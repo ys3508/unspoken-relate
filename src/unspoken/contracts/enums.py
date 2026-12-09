@@ -1,0 +1,37 @@
+"""Closed vocabularies. The store does not enforce enumerations, so these are the authority."""
+from __future__ import annotations
+
+MODES = ("SYNTHETIC_LAB", "RESEARCH_REPLAY", "PROSPECTIVE_PILOT", "LIVE_CARE")
+ENABLED_MODES = ("SYNTHETIC_LAB", "RESEARCH_REPLAY")
+SYNTHETIC_NAMESPACE = "synthetic"
+
+STORE_ROLES = ("authoritative", "engineering_control")
+
+TIME_BASES = ("utc", "local_wall_clock", "relative_seconds", "day")
+PRECISIONS = ("instant", "second", "minute", "hour_window", "day", "period")
+AVAILABILITY_BASES = ("measured", "replay_assumption", "fixture")
+
+ENTITY_TYPES = ("release", "platform", "household", "participant", "channel",
+                "observation", "coverage", "context_fact", "label")
+SCOPE_KINDS = ("household", "participant", "platform")
+
+OBSERVATION_RESULTS = ("detected", "not_detected", "no_record", "invalid")
+QUALITIES = ("ok", "suspect", "imputed", "imputation_unknown")
+COVERAGE_STATUSES = ("verified_available", "partial", "unavailable", "unknown", "not_applicable")
+COVERAGE_BASES = ("device_report", "operator_record", "inferred_from_gap", "fixture_declared", "none")
+PROPOSITION_STATUSES = ("supported", "contradicted", "unresolved", "independently_verified", "superseded")
+
+VERIFICATION_STATES = ("unverified", "source_reported", "independently_verified")
+SOURCE_ROLES = ("resident", "caregiver", "clinician", "operator", "system", "fixture")
+ACCESS_CLASSES = ("synthetic", "open", "restricted", "request_only")
+COMPOSITION_STATUSES = ("single_occupant", "multi_occupant", "unknown")
+
+LABEL_TIME_SEMANTICS = ("event_onset", "review_time", "assessment_date", "unknown")
+LABEL_INDEPENDENCE = ("independent", "same_channel_threshold", "model_selected", "unknown")
+
+INGEST_OUTCOMES = ("accepted", "duplicate", "corrected", "quarantined", "rejected")
+CHANGE_KINDS = ("observation", "correction", "coverage", "context", "outcome", "consent", "policy")
+QUEUE_STATUSES = ("pending", "in_flight", "done", "failed")
+
+# Privacy operations are distinct and must not be conflated (owner decision 2, 2026-12-09).
+PRIVACY_ACTIONS = ("revoke_access", "withdraw_consent", "erasure", "correct_record")

@@ -1,0 +1,885 @@
+{
+  "$id": "unspoken.ingest/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "access_class": {
+          "enum": [
+            "synthetic",
+            "open",
+            "restricted",
+            "request_only"
+          ]
+        },
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "release"
+        },
+        "licence_status": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_uri": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "study_setting": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "time_basis": {
+          "enum": [
+            "utc",
+            "local_wall_clock",
+            "relative_seconds",
+            "day"
+          ]
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key",
+        "time_basis",
+        "licence_status",
+        "access_class",
+        "study_setting"
+      ],
+      "title": "release",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "platform"
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key"
+      ],
+      "title": "platform",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "composition_status": {
+          "enum": [
+            "single_occupant",
+            "multi_occupant",
+            "unknown"
+          ]
+        },
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "household"
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key"
+      ],
+      "title": "household",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "participant"
+        },
+        "linkage_basis": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key"
+      ],
+      "title": "participant",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "detectable_property": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "channel"
+        },
+        "modality": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "platform_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "subject_scope": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "maxLength": 96,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "household",
+                "participant",
+                "platform"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "key"
+          ],
+          "type": "object"
+        },
+        "unit": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "value_max": {
+          "type": "number"
+        },
+        "value_min": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key",
+        "modality",
+        "subject_scope",
+        "detectable_property"
+      ],
+      "title": "channel",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "availability_basis": {
+          "enum": [
+            "measured",
+            "replay_assumption",
+            "fixture"
+          ]
+        },
+        "available_at": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "channel_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "observation"
+        },
+        "event_end": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "event_start": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "precision": {
+          "enum": [
+            "instant",
+            "second",
+            "minute",
+            "hour_window",
+            "day",
+            "period"
+          ]
+        },
+        "quality": {
+          "enum": [
+            "ok",
+            "suspect",
+            "imputed",
+            "imputation_unknown"
+          ]
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "detected",
+            "not_detected",
+            "no_record",
+            "invalid"
+          ]
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_pointer": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "fixture"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "file_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "file"
+                },
+                "row_end": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "row_start": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "session_key": {
+                  "maxLength": 96,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "file_sha256",
+                "row_start",
+                "row_end"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "subject_scope": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "maxLength": 96,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "household",
+                "participant",
+                "platform"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "key"
+          ],
+          "type": "object"
+        },
+        "supersedes_version": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "unit": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "value_num": {
+          "type": "number"
+        },
+        "value_text": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key",
+        "channel_key",
+        "subject_scope",
+        "event_start",
+        "event_end",
+        "precision",
+        "available_at",
+        "availability_basis",
+        "result",
+        "quality",
+        "source_pointer"
+      ],
+      "title": "observation",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "availability_basis": {
+          "enum": [
+            "measured",
+            "replay_assumption",
+            "fixture"
+          ]
+        },
+        "available_at": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "device_report",
+            "operator_record",
+            "inferred_from_gap",
+            "fixture_declared",
+            "none"
+          ]
+        },
+        "channel_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "coverage"
+        },
+        "event_end": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "event_start": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "reason": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "verified_available",
+            "partial",
+            "unavailable",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "supersedes_version": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key",
+        "channel_key",
+        "event_start",
+        "event_end",
+        "available_at",
+        "availability_basis",
+        "status",
+        "basis"
+      ],
+      "title": "coverage",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "availability_basis": {
+          "enum": [
+            "measured",
+            "replay_assumption",
+            "fixture"
+          ]
+        },
+        "available_at": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "context_fact"
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "predicate": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_role": {
+          "enum": [
+            "resident",
+            "caregiver",
+            "clinician",
+            "operator",
+            "system",
+            "fixture"
+          ]
+        },
+        "subject_scope": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "maxLength": 96,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "household",
+                "participant",
+                "platform"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "key"
+          ],
+          "type": "object"
+        },
+        "supersedes_version": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "valid_from": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "valid_to": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "value_text": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "verification_state": {
+          "enum": [
+            "unverified",
+            "source_reported",
+            "independently_verified"
+          ]
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key",
+        "subject_scope",
+        "predicate",
+        "valid_from",
+        "available_at",
+        "availability_basis",
+        "verification_state",
+        "source_role"
+      ],
+      "title": "context_fact",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "label"
+        },
+        "event_start": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "independence": {
+          "enum": [
+            "independent",
+            "same_channel_threshold",
+            "model_selected",
+            "unknown"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "original_type": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "outcome_eligible": {
+          "type": "boolean"
+        },
+        "process_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "selection_mechanism": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "subject_scope": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "maxLength": 96,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "household",
+                "participant",
+                "platform"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "key"
+          ],
+          "type": "object"
+        },
+        "supersedes_version": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "time_semantic": {
+          "enum": [
+            "event_onset",
+            "review_time",
+            "assessment_date",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key",
+        "subject_scope",
+        "original_type",
+        "time_semantic",
+        "selection_mechanism",
+        "independence",
+        "outcome_eligible"
+      ],
+      "title": "label",
+      "type": "object"
+    }
+  ],
+  "title": "Unspoken ingest record"
+}

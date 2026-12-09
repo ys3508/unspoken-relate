@@ -1,0 +1,228 @@
+"""The schema registry: the single definition of labels, properties and relationship types.
+
+Both stores generate their DDL from this module and the write layer validates against it.
+Relate 1.6.0 enforces part of it (keys, required properties, property types, one source and
+one target label per relationship type); it does not enforce closed vocabularies,
+enumerations or acyclicity (capability spike S02b, S02c, G05), so the write layer does.
+
+Deviations from `docs/main/graph-ontology-v0.1.md`, each forced by a spike finding:
+- Shared super-labels carry the edge contracts, because a relationship type can name only one
+  source and one target label.
+- `FROM_SOURCE` (fact -> source record) is separate from `DERIVED_FROM` (derived -> evidence),
+  for the same reason.
+- `SERVES` (channel -> scope) and `LABEL_FOR` (label -> scope) make scope membership explicit.
+- A `Placement` node carries the validity interval that the ontology put on `LOCATED_IN`,
+  because relationship-property indexes are not used by the planner (M05b).
+
+Labels marked `declared` are registered so the vocabulary is complete; their property
+contracts are added with the module that owns them.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from ..contracts import enums as E
+from ..contracts.timebase import SUFFIX
+
+SCHEMA_ID = "unspoken-graph/1"
+
+# Property kinds: str, int, float, bool, strlist, utc (always-UTC datetime), time (basis-dependent).
+CORE = {"id": ("str", True, None), "origin": ("str", True, E.MODES), "dataset_id": ("str", True, None),
+        "release": ("str", True, None), "recorded_at_utc": ("utc", True, None)}
+VERSIONED = {"logical_id": ("str", True, None), "version": ("int", True, None)}
+OPERATIONAL_PROPS = ("stale", "stale_reason")       # processing state, excluded from the content hash
+OPERATIONAL_LABELS = ("StoreMeta", "ChangeEvent", "PrivacyMark")   # not facts; never exported or hashed
+
+SUPER_LABELS = ("Node", "Evidence", "Derived", "Versioned", "Scope", "Label", "CareRecord")
+
+
+@dataclass(frozen=True)
+class LabelSpec:
+    name: str
+    supers: tuple[str, ...] = ()
+    props: dict = field(default_factory=dict)         # name -> (kind, required, enum or None)
+    times: dict = field(default_factory=dict)         # base name -> required
+    indexed: tuple[str, ...] = ()                     # property or time base names
+    status: str = "active"                            # active | declared
+
+    @property
+    def versioned(self) -> bool:
+        return "Versioned" in self.supers
+
+    def all_labels(self) -> tuple[str, ...]:
+        return ("Node", self.name) + self.supers
+
+    def properties(self) -> dict:
+        """Physical properties: name -> (kind, required, enum)."""
+        out = dict(CORE)
+        if self.versioned:
+            out.update(VERSIONED)
+        out.update(self.props)
+        for base in self.times:
+            for sfx in SUFFIX.values():
+                out[base + sfx] = ("time" + sfx, False, None)
+        return out
+
+
+@dataclass(frozen=True)
+class RelSpec:
+    name: str
+    source: str            # a label or super-label
+    target: str
+    family: str | None = None      # "dependency" or "version": must stay acyclic within the family
+
+
+def _L(name, supers=(), props=None, times=None, indexed=(), status="active"):
+    return LabelSpec(name, tuple(supers), props or {}, times or {}, tuple(indexed), status)
+
+
+_S, _I, _F, _B = "str", "int", "float", "bool"
+_AVAIL = {"availability_basis": (_S, True, E.AVAILABILITY_BASES)}
+
+LABELS: dict[str, LabelSpec] = {s.name: s for s in [
+    _L("DatasetRelease", (), {"time_basis": (_S, True, E.TIME_BASES), "licence_status": (_S, True, None),
+                              "access_class": (_S, True, E.ACCESS_CLASSES), "study_setting": (_S, True, None),
+                              "source_uri": (_S, False, None), "manifest_sha256": (_S, False, None)}),
+    _L("SourceRecord", (), {"pointer_kind": (_S, True, ("fixture", "file")), "file_sha256": (_S, False, None)}),
+    _L("Platform", ("Scope",), {"description": (_S, False, None)}),
+    _L("Household", ("Scope",), {"composition_status": (_S, False, E.COMPOSITION_STATUSES)}),
+    _L("StudyParticipant", ("Scope",), {"linkage_basis": (_S, False, None)}),
+    _L("Channel", (), {"modality": (_S, True, None), "detectable_property": (_S, True, None),
+                       "scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS),
+                       "platform_id": (_S, False, None), "unit": (_S, False, None),
+                       "value_min": (_F, False, None), "value_max": (_F, False, None)}, indexed=("scope_id",)),
+    _L("Observation", ("Evidence", "Versioned"),
+       {"channel_id": (_S, True, None), "scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS),
+        "precision": (_S, True, E.PRECISIONS), "result": (_S, True, E.OBSERVATION_RESULTS),
+        "quality": (_S, True, E.QUALITIES), "value_num": (_F, False, None), "value_text": (_S, False, None),
+        "unit": (_S, False, None), "tz_original": (_S, False, None), "source_id": (_S, True, None),
+        "source_row_start": (_I, False, None), "source_row_end": (_I, False, None), **_AVAIL},
+       {"event_start": True, "event_end": True, "available_at": True},
+       indexed=("logical_id", "scope_id", "channel_id", "event_start", "available_at")),
+    _L("CoverageWindow", ("Evidence", "Versioned"),
+       {"channel_id": (_S, True, None), "status": (_S, True, E.COVERAGE_STATUSES),
+        "basis": (_S, True, E.COVERAGE_BASES), "reason": (_S, False, None), **_AVAIL},
+       {"event_start": True, "event_end": True, "available_at": True},
+       indexed=("logical_id", "channel_id", "event_start", "available_at")),
+    _L("ContextFact", ("Evidence", "Versioned"),
+       {"scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS), "predicate": (_S, True, None),
+        "value_text": (_S, False, None), "verification_state": (_S, True, E.VERIFICATION_STATES),
+        "source_role": (_S, True, E.SOURCE_ROLES), **_AVAIL},
+       {"valid_from": True, "valid_to": False, "available_at": True},
+       indexed=("logical_id", "scope_id", "valid_from", "available_at")),
+    _L("LabelRecord", ("Label", "Versioned"),
+       {"scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS), "original_type": (_S, True, None),
+        "time_semantic": (_S, True, E.LABEL_TIME_SEMANTICS), "selection_mechanism": (_S, True, None),
+        "independence": (_S, True, E.LABEL_INDEPENDENCE), "outcome_eligible": (_B, True, None),
+        "process_id": (_S, False, None)},
+       {"event_start": False}, indexed=("logical_id", "scope_id")),
+    _L("LabelProcess", ("Label",)),
+    _L("VerificationRecord", ("Label",), status="declared"),
+    # What is left after an erasure: a count and a time. It names no subject and no erased record.
+    _L("Tombstone", ("Evidence",), {"n_nodes": (_I, True, None), "n_edges": (_I, True, None),
+                                    "reason": (_S, True, ("erasure",))}),
+    # Declared: vocabulary complete, property contracts arrive with their modules.
+    _L("Resident", ("Scope",), status="declared"),
+    _L("Room", status="declared"),
+    _L("Sensor", status="declared"),
+    _L("Placement", times={"valid_from": False, "valid_to": False}, status="declared"),
+    _L("Capability", status="declared"),
+    _L("OccupancyAssertion", ("Evidence", "Versioned"), status="declared"),
+    _L("Feature", ("Evidence", "Derived", "Versioned"), status="declared"),
+    _L("Episode", ("Evidence", "Derived", "Versioned"), status="declared"),
+    _L("RoutineVersion", ("Evidence", "Derived", "Versioned"), status="declared"),
+    _L("Hypothesis", status="declared"),
+    _L("AssessmentVersion", ("Evidence", "Derived", "Versioned"), {"rule_version": (_S, False, None)},
+       {"cutoff": False}, status="declared"),
+    _L("DecisionVersion", ("Evidence", "Derived", "Versioned"), {"policy_version": (_S, False, None)},
+       {"cutoff": False}, status="declared"),
+    _L("PolicyVersion", ("Evidence", "Versioned"), status="declared"),
+    _L("Watch", status="declared"),
+    _L("Notification", status="declared"),
+    _L("CareAction", ("Evidence", "CareRecord", "Versioned"), status="declared"),
+    _L("Outcome", ("Evidence", "CareRecord", "Versioned"), status="declared"),
+    _L("EvidenceReceipt", status="declared"),
+    _L("Claim", status="declared"),
+    _L("ConsentGrant", status="declared"),
+    _L("Study", status="declared"),
+    _L("ScientificClaim", status="declared"),
+    _L("EvidenceReview", status="declared"),
+]}
+
+RELS: dict[str, RelSpec] = {r.name: r for r in [
+    RelSpec("IN_RELEASE", "SourceRecord", "DatasetRelease"),
+    RelSpec("FROM_SOURCE", "Evidence", "SourceRecord"),
+    RelSpec("USES_PLATFORM", "Channel", "Platform"),
+    RelSpec("SERVES", "Channel", "Scope"),
+    RelSpec("PRODUCED", "Channel", "Observation"),
+    RelSpec("HAS_COVERAGE", "Channel", "CoverageWindow"),
+    RelSpec("HAS_CAPABILITY", "Channel", "Capability"),
+    RelSpec("OBSERVED_IN", "Observation", "Household"),
+    RelSpec("RECORDED_FOR", "Observation", "StudyParticipant"),
+    RelSpec("OBSERVED_ON", "Observation", "Platform"),
+    RelSpec("APPLIES_TO", "ContextFact", "Scope"),
+    RelSpec("LABEL_FOR", "LabelRecord", "Scope"),
+    RelSpec("GENERATED_BY", "LabelRecord", "LabelProcess"),
+    RelSpec("INPUT_CHANNEL", "LabelProcess", "Channel"),
+    RelSpec("CONFIRMED_BY", "LabelRecord", "VerificationRecord"),
+    RelSpec("CONTAINS", "Household", "Room"),
+    RelSpec("HAS_PLACEMENT", "Sensor", "Placement"),
+    RelSpec("IN_ROOM", "Placement", "Room"),
+    RelSpec("HAS_CHANNEL", "Sensor", "Channel"),
+    RelSpec("HAS_EPISODE", "Household", "Episode"),
+    RelSpec("INVOLVES", "Episode", "Resident"),
+    RelSpec("COMPARED_WITH", "Episode", "RoutineVersion"),
+    RelSpec("SIMILAR_TO", "Episode", "Episode"),
+    RelSpec("DERIVED_FROM", "Derived", "Evidence", "dependency"),
+    RelSpec("DEPENDS_ON", "Derived", "Evidence", "dependency"),
+    RelSpec("SUPERSEDES", "Versioned", "Versioned", "version"),
+    RelSpec("SUPPORTS", "AssessmentVersion", "Hypothesis"),
+    RelSpec("CONTRADICTS", "AssessmentVersion", "Hypothesis"),
+    RelSpec("WATCHES", "DecisionVersion", "Watch"),
+    RelSpec("FOR_DECISION", "Notification", "DecisionVersion"),
+    RelSpec("ADDRESSES", "CareRecord", "Evidence"),
+    RelSpec("USED", "EvidenceReceipt", "Evidence"),
+    RelSpec("HAS_CLAIM", "EvidenceReceipt", "Claim"),
+    RelSpec("REVIEWS", "EvidenceReview", "ScientificClaim"),
+    RelSpec("ABOUT_STUDY", "ScientificClaim", "Study"),
+    RelSpec("INFORMED_BY", "PolicyVersion", "EvidenceReview"),
+]}
+
+FAMILIES = {fam: tuple(r.name for r in RELS.values() if r.family == fam) for fam in ("dependency", "version")}
+SCOPE_LABEL = {"household": "Household", "participant": "StudyParticipant", "platform": "Platform"}
+SCOPE_EDGE = {"household": "OBSERVED_IN", "participant": "RECORDED_FOR", "platform": "OBSERVED_ON"}
+
+
+RECORD_KIND = {"Observation": "observation", "CoverageWindow": "coverage", "ContextFact": "context_fact"}
+RELATE_TYPE = {"str": "STRING", "int": "INTEGER", "float": "FLOAT", "bool": "BOOLEAN", "utc": "ZONED DATETIME",
+               "time_utc": "ZONED DATETIME", "time_local": "LOCAL DATETIME", "time_day": "DATE",
+               "time_rel_s": "FLOAT"}
+
+
+def record_kind(label: str) -> str:
+    """The access-control partition a label belongs to."""
+    if label in RECORD_KIND:
+        return RECORD_KIND[label]
+    supers = LABELS[label].supers
+    if "Label" in supers:
+        return "label"
+    return "derived" if "Derived" in supers else "registry"
+
+
+def primary_label(labels) -> str:
+    found = [x for x in labels if x in LABELS]
+    if len(found) != 1:
+        raise ValueError(f"node does not have exactly one registered label: {sorted(labels)}")
+    return found[0]
+
+
+def labels_of(label: str) -> tuple[str, ...]:
+    return LABELS[label].all_labels()
+
+
+def has_label(label: str, wanted: str) -> bool:
+    return wanted in labels_of(label)
+
+
+def time_props(label: str) -> list[str]:
+    return [base + sfx for base in LABELS[label].times for sfx in SUFFIX.values()]

@@ -1,0 +1,62 @@
+"""Write the JSON Schema of the ingest contract from the code, so the two cannot drift.
+
+    python -m unspoken.contracts.export_schema schemas/ingest-1.schema.json
+
+The schema describes structure and vocabularies. Time values depend on the release's time
+basis, which a JSON Schema cannot know; `records.validate` is the authority.
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+from . import enums as E
+from . import records as R
+
+_PART = {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "maxLength": 96}
+_KINDS = {
+    "text": {"type": "string", "minLength": 1, "maxLength": 200},
+    "part": _PART,
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "num": {"type": "number"},
+    "int": {"type": "integer"},
+    "bool": {"type": "boolean"},
+    "time": {"description": "ISO 8601 string or number, in the time basis of the release", "type": ["string", "number"]},
+    "scope": {"type": "object", "additionalProperties": False, "required": ["kind", "key"],
+              "properties": {"kind": {"enum": list(E.SCOPE_KINDS)}, "key": _PART}},
+    "pointer": {"oneOf": [
+        {"type": "object", "additionalProperties": False, "required": ["kind"], "properties": {"kind": {"const": "fixture"}}},
+        {"type": "object", "additionalProperties": False, "required": ["kind", "file_sha256", "row_start", "row_end"],
+         "properties": {"kind": {"const": "file"}, "file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                        "row_start": {"type": "integer", "minimum": 1}, "row_end": {"type": "integer", "minimum": 1},
+                        "session_key": _PART}}]},
+}
+
+
+def _prop(kind):
+    return {"enum": list(kind)} if isinstance(kind, tuple) else _KINDS[kind]
+
+
+def build() -> dict:
+    common = {"contract": {"const": R.CONTRACT}, "origin": {"enum": list(E.MODES)},
+              "dataset_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"}, "release": _PART,
+              "source_key": _PART}
+    variants = []
+    for et in E.ENTITY_TYPES:
+        props = {**common, "entity_type": {"const": et}}
+        props.update({k: _prop(v) for k, v in {**R.REQUIRED[et], **R.OPTIONAL[et]}.items()})
+        if et in R.VERSIONED:
+            props["supersedes_version"] = {"type": "integer", "minimum": 1}
+        variants.append({"title": et, "type": "object", "additionalProperties": False,
+                         "required": list(R.COMMON_REQUIRED) + list(R.REQUIRED[et]), "properties": props})
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "unspoken.ingest/1",
+            "title": "Unspoken ingest record", "oneOf": variants}
+
+
+if __name__ == "__main__":
+    text = json.dumps(build(), indent=2, sort_keys=True) + "\n"
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], "w", encoding="utf-8") as f:
+            f.write(text)
+    else:
+        sys.stdout.write(text)

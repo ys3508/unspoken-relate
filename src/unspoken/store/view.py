@@ -1,0 +1,100 @@
+"""The read view: as-of queries, and a log of exactly what each query returned.
+
+Reasoning code reads through a View and nothing else. Each call is authorised for the subject
+it names, answers "what was known at time T" using known-at time only, and appends one row to
+the read log with the identifiers it returned. That row is what an evidence receipt will be
+built from, so a claim can cite only what was actually read.
+
+`as_of` is given in the contract form of the release's time basis and parsed here, so it can
+never be compared with a stored value of another time family.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from ..contracts import ids, timebase
+from ..contracts.errors import ContractError
+from ..contracts.jsonio import canon_value, content_hash
+from ..governance.gateway import Grant
+from .base import Store
+
+
+class View:
+    def __init__(self, store: Store, grant: Grant, *, log_path: str | Path | None = None) -> None:
+        self._s, self._g = store, grant
+        self._log_path = Path(log_path) if log_path else None
+        self.read_log: list[dict] = []
+
+    # ------------------------------------------------------------------ helpers
+    def _basis(self, node_id: str) -> str:
+        ns, rel = ids.release_of(node_id)
+        rid = ids.make(ns, rel, "release", rel)
+        release = self._s._b.get_nodes([rid]).get(rid)       # release metadata is not personal data
+        if release is None:
+            raise ContractError("unregistered_release", f"{ns}:{rel}")
+        return release["time_basis"]
+
+    def _as_of(self, label: str, where: list, *, scope_id: str, as_of: Any, start: str, end: str,
+               event_from: Any = None, event_to: Any = None) -> list[dict]:
+        basis = self._basis(scope_id)
+        sfx = timebase.suffix(basis)
+        where = where + [("available_at" + sfx, "<=", timebase.parse(basis, as_of, "as_of"))]
+        if event_from is not None:
+            where.append((end + sfx, ">", timebase.parse(basis, event_from, "event_from")))
+        if event_to is not None:
+            where.append((start + sfx, "<", timebase.parse(basis, event_to, "event_to")))
+        rows = self._s.select(self._g, label, where, scope_ids=[scope_id])
+        latest: dict[str, dict] = {}
+        for r in rows:                                       # the newest version known by then
+            if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
+                latest[r["logical_id"]] = r
+        return sorted(latest.values(), key=lambda r: (canon_value(r[start + sfx]), r["id"]))
+
+    def _log(self, query: str, params: dict, rows: list[dict]) -> list[dict]:
+        row = {"read": len(self.read_log) + 1, "store_id": self._s.store_id, "actor_id": self._g.actor.actor_id,
+               "role": self._g.actor.role, "purpose": self._g.resource.purpose, "query": query,
+               "params": canon_value(params), "returned": [r["id"] for r in rows]}
+        self.read_log.append(row)
+        if self._log_path:
+            with self._log_path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, sort_keys=True) + "\n")
+        return rows
+
+    # ------------------------------------------------------------------ queries
+    def observations(self, scope_id: str, *, as_of: Any, event_from: Any = None, event_to: Any = None,
+                     channel_id: str | None = None) -> list[dict]:
+        where = [("scope_id", "=", scope_id)] + ([("channel_id", "=", channel_id)] if channel_id else [])
+        rows = self._as_of("Observation", where, scope_id=scope_id, as_of=as_of, start="event_start",
+                           end="event_end", event_from=event_from, event_to=event_to)
+        return self._log("observations", {"scope_id": scope_id, "as_of": as_of, "event_from": event_from,
+                                          "event_to": event_to, "channel_id": channel_id}, rows)
+
+    def coverage(self, channel_id: str, *, as_of: Any, event_from: Any = None, event_to: Any = None) -> list[dict]:
+        channel = self._s._b.get_nodes([channel_id]).get(channel_id)
+        if channel is None or channel["label"] != "Channel":
+            raise ContractError("unknown_reference:channel", channel_id)
+        rows = self._as_of("CoverageWindow", [("channel_id", "=", channel_id)], scope_id=channel["scope_id"],
+                           as_of=as_of, start="event_start", end="event_end", event_from=event_from,
+                           event_to=event_to)
+        return self._log("coverage", {"channel_id": channel_id, "as_of": as_of, "event_from": event_from,
+                                      "event_to": event_to}, rows)
+
+    def context(self, scope_id: str, *, as_of: Any) -> list[dict]:
+        rows = self._as_of("ContextFact", [("scope_id", "=", scope_id)], scope_id=scope_id, as_of=as_of,
+                           start="valid_from", end="valid_from")
+        return self._log("context", {"scope_id": scope_id, "as_of": as_of}, rows)
+
+    def channels(self, scope_id: str) -> list[dict]:
+        rows = self._s.select(self._g, "Channel", [("scope_id", "=", scope_id)], scope_ids=[scope_id])
+        return self._log("channels", {"scope_id": scope_id}, rows)
+
+    def labels(self, scope_id: str) -> list[dict]:
+        """Reference labels. Only an offline scorer's grant gets past the store."""
+        rows = self._s.select(self._g, "LabelRecord", [("scope_id", "=", scope_id)], scope_ids=[scope_id])
+        return self._log("labels", {"scope_id": scope_id}, rows)
+
+    def receipt_basis(self) -> str:
+        """One hash over every query made and every identifier returned, in order."""
+        return content_hash([{k: r[k] for k in ("query", "params", "returned")} for r in self.read_log])

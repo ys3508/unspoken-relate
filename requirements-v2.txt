@@ -1,0 +1,2 @@
+# V2 runtime dependency. The V1 requirements files are hash-pinned and stay unchanged.
+relate-db==1.6.0

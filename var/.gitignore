@@ -1,0 +1,3 @@
+# Stores, journals and access logs are never committed.
+*
+!.gitignore

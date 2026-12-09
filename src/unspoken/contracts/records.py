@@ -1,0 +1,220 @@
+"""The ingest record contract, `unspoken.ingest/1`.
+
+A source adapter emits one JSON object per fact. This module checks the object against a
+closed field list, parses its times in the time basis of its dataset release, and returns a
+normalised record with a payload hash. Unknown keys are refused; nothing is defaulted.
+"""
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass, field
+from typing import Any, Callable
+
+from . import enums as E
+from . import ids, timebase
+from .errors import ContractError
+from .jsonio import canon_value, content_hash
+
+CONTRACT = "unspoken.ingest/1"
+
+_NAMESPACE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+_PART = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_TEXT_MAX = 200
+
+ID_TYPE = {"release": "release", "platform": "platform", "household": "household",
+           "participant": "participant", "channel": "channel", "observation": "observation",
+           "coverage": "coverage", "context_fact": "context", "label": "label"}
+VERSIONED = ("observation", "coverage", "context_fact", "label")
+
+COMMON_REQUIRED = ("contract", "origin", "dataset_id", "release", "entity_type", "source_key")
+COMMON_OPTIONAL = ("supersedes_version",)
+
+# field -> kind. Kinds: text, part, num, int, bool, scope, pointer, time, or a tuple of allowed values.
+REQUIRED: dict[str, dict[str, Any]] = {
+    "release": {"time_basis": E.TIME_BASES, "licence_status": "text", "access_class": E.ACCESS_CLASSES,
+                "study_setting": "text"},
+    "platform": {},
+    "household": {},
+    "participant": {},
+    "channel": {"modality": "part", "subject_scope": "scope", "detectable_property": "part"},
+    "observation": {"channel_key": "part", "subject_scope": "scope", "event_start": "time", "event_end": "time",
+                    "precision": E.PRECISIONS, "available_at": "time", "availability_basis": E.AVAILABILITY_BASES,
+                    "result": E.OBSERVATION_RESULTS, "quality": E.QUALITIES, "source_pointer": "pointer"},
+    "coverage": {"channel_key": "part", "event_start": "time", "event_end": "time", "available_at": "time",
+                 "availability_basis": E.AVAILABILITY_BASES, "status": E.COVERAGE_STATUSES,
+                 "basis": E.COVERAGE_BASES},
+    "context_fact": {"subject_scope": "scope", "predicate": "part", "valid_from": "time", "available_at": "time",
+                     "availability_basis": E.AVAILABILITY_BASES, "verification_state": E.VERIFICATION_STATES,
+                     "source_role": E.SOURCE_ROLES},
+    "label": {"subject_scope": "scope", "original_type": "text", "time_semantic": E.LABEL_TIME_SEMANTICS,
+              "selection_mechanism": "text", "independence": E.LABEL_INDEPENDENCE, "outcome_eligible": "bool"},
+}
+OPTIONAL: dict[str, dict[str, Any]] = {
+    "release": {"source_uri": "text", "manifest_sha256": "sha256"},
+    "platform": {"description": "text"},
+    "household": {"composition_status": E.COMPOSITION_STATUSES},
+    "participant": {"linkage_basis": "text"},
+    "channel": {"platform_key": "part", "unit": "part", "value_min": "num", "value_max": "num"},
+    "observation": {"value_num": "num", "value_text": "text", "unit": "part"},
+    "coverage": {"reason": "text"},
+    "context_fact": {"value_text": "text", "valid_to": "time"},
+    "label": {"event_start": "time", "process_key": "part"},
+}
+
+
+@dataclass(frozen=True)
+class IngestRecord:
+    entity_type: str
+    origin: str
+    dataset_id: str
+    release: str
+    source_key: str
+    logical_id: str
+    basis: str
+    supersedes_version: int | None
+    payload: dict[str, Any]            # canonical, JSON-able; times normalised
+    payload_hash: str
+    times: dict[str, Any] = field(compare=False)      # field -> stored Python value
+    notes: dict[str, Any] = field(compare=False)      # not hashed: original offsets
+
+    @property
+    def versioned(self) -> bool:
+        return self.entity_type in VERSIONED
+
+
+def scope_id(dataset_id: str, release: str, scope: dict[str, str]) -> str:
+    return ids.make(dataset_id, release, scope["kind"], scope["key"])
+
+
+def _check(kind: Any, name: str, v: Any) -> Any:
+    if isinstance(kind, tuple):
+        if v not in kind:
+            raise ContractError(f"bad_enum:{name}", repr(v))
+        return v
+    if kind == "text":
+        if not isinstance(v, str) or not v or len(v) > _TEXT_MAX or "\n" in v:
+            raise ContractError(f"bad_type:{name}", "expected a short single-line string")
+        return v
+    if kind == "part":
+        if not isinstance(v, str) or not _PART.match(v) or len(v) > 96:
+            raise ContractError(f"bad_type:{name}", "expected an identifier part")
+        return v
+    if kind == "sha256":
+        if not isinstance(v, str) or not _SHA256.match(v):
+            raise ContractError(f"bad_type:{name}", "expected a lower-case SHA-256")
+        return v
+    if kind == "num":
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            raise ContractError(f"bad_type:{name}", "expected a finite number")
+        return float(v)
+    if kind == "int":
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ContractError(f"bad_type:{name}", "expected an integer")
+        return v
+    if kind == "bool":
+        if not isinstance(v, bool):
+            raise ContractError(f"bad_type:{name}", "expected true or false")
+        return v
+    if kind == "scope":
+        if not isinstance(v, dict) or set(v) != {"kind", "key"}:
+            raise ContractError(f"bad_type:{name}", "expected {kind, key}")
+        _check(E.SCOPE_KINDS, f"{name}.kind", v["kind"])
+        _check("part", f"{name}.key", v["key"])
+        return {"kind": v["kind"], "key": v["key"]}
+    if kind == "pointer":
+        if not isinstance(v, dict) or v.get("kind") not in ("fixture", "file"):
+            raise ContractError(f"bad_type:{name}", "expected a fixture or file pointer")
+        if v["kind"] == "fixture":
+            if set(v) != {"kind"}:
+                raise ContractError(f"unknown_key:{name}", str(sorted(set(v) - {"kind"})))
+            return {"kind": "fixture"}
+        allowed = {"kind", "file_sha256", "row_start", "row_end", "session_key"}
+        if set(v) - allowed:
+            raise ContractError(f"unknown_key:{name}", str(sorted(set(v) - allowed)))
+        for req in ("file_sha256", "row_start", "row_end"):
+            if req not in v:
+                raise ContractError(f"missing_key:{name}.{req}")
+        out = {"kind": "file", "file_sha256": _check("sha256", f"{name}.file_sha256", v["file_sha256"]),
+               "row_start": _check("int", f"{name}.row_start", v["row_start"]),
+               "row_end": _check("int", f"{name}.row_end", v["row_end"])}
+        if out["row_start"] < 1 or out["row_end"] < out["row_start"]:
+            raise ContractError(f"bad_type:{name}", "row range must be 1-based and ordered")
+        if "session_key" in v:
+            out["session_key"] = _check("part", f"{name}.session_key", v["session_key"])
+        return out
+    raise AssertionError(kind)
+
+
+def validate(obj: Any, basis_lookup: Callable[[str, str], str | None]) -> IngestRecord:
+    """Check one ingest object. `basis_lookup(dataset_id, release)` gives the time basis of a
+    registered release, or None. Raises ContractError with a reason code."""
+    if not isinstance(obj, dict):
+        raise ContractError("bad_type:record", "expected an object")
+    for k in COMMON_REQUIRED:
+        if k not in obj:
+            raise ContractError(f"missing_key:{k}")
+    if obj["contract"] != CONTRACT:
+        raise ContractError("bad_contract", repr(obj["contract"]))
+    et = _check(E.ENTITY_TYPES, "entity_type", obj["entity_type"])
+    origin = _check(E.MODES, "origin", obj["origin"])
+    dataset_id = obj["dataset_id"]
+    if not isinstance(dataset_id, str) or not _NAMESPACE.match(dataset_id):
+        raise ContractError("bad_type:dataset_id", "expected a lower-case namespace")
+    release = _check("part", "release", obj["release"])
+    source_key = _check("part", "source_key", obj["source_key"])
+
+    required, optional = REQUIRED[et], OPTIONAL[et]
+    allowed = set(COMMON_REQUIRED) | set(required) | set(optional)
+    if et in VERSIONED:
+        allowed |= set(COMMON_OPTIONAL)
+    extra = set(obj) - allowed
+    if extra:
+        raise ContractError("unknown_key", str(sorted(extra)))
+    for k in required:
+        if k not in obj:
+            raise ContractError(f"missing_key:{k}")
+
+    supersedes = obj.get("supersedes_version")
+    if supersedes is not None and (isinstance(supersedes, bool) or not isinstance(supersedes, int) or supersedes < 1):
+        raise ContractError("bad_type:supersedes_version", "expected an integer >= 1")
+
+    basis = obj["time_basis"] if et == "release" else basis_lookup(dataset_id, release)
+    if et == "release":
+        _check(E.TIME_BASES, "time_basis", basis)
+    elif basis is None:
+        raise ContractError("unregistered_release", f"{dataset_id}:{release}")
+
+    payload: dict[str, Any] = {"contract": CONTRACT, "origin": origin, "dataset_id": dataset_id,
+                               "release": release, "entity_type": et, "source_key": source_key}
+    if supersedes is not None:
+        payload["supersedes_version"] = supersedes
+    times: dict[str, Any] = {}
+    notes: dict[str, Any] = {}
+    for name, kind in {**required, **optional}.items():
+        if name not in obj:
+            continue
+        if kind == "time":
+            times[name] = timebase.parse(basis, obj[name], name)
+            payload[name] = canon_value(times[name])
+            if basis == "utc" and (off := timebase.original_offset(obj[name])) not in (None, "Z", "+00:00"):
+                notes.setdefault("tz_original", {})[name] = off
+        else:
+            payload[name] = _check(kind, name, obj[name])
+
+    if "value_num" in payload and "value_text" in payload:
+        raise ContractError("value_conflict", "give value_num or value_text, not both")
+    if "value_min" in payload and "value_max" in payload and payload["value_min"] > payload["value_max"]:
+        raise ContractError("bad_type:value_min", "value_min exceeds value_max")
+    if et == "coverage" and payload["status"] == "verified_available":
+        ok = ("device_report", "operator_record") + (("fixture_declared",) if origin == "SYNTHETIC_LAB" else ())
+        if payload["basis"] not in ok:
+            raise ContractError("coverage_basis_too_weak",
+                                f"verified_available cannot rest on basis {payload['basis']!r}")
+
+    return IngestRecord(entity_type=et, origin=origin, dataset_id=dataset_id, release=release,
+                        source_key=source_key,
+                        logical_id=ids.make(dataset_id, release, ID_TYPE[et], source_key), basis=basis,
+                        supersedes_version=supersedes, payload=payload, payload_hash=content_hash(payload),
+                        times=times, notes=notes)
