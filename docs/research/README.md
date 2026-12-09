@@ -13,6 +13,8 @@ Date: 2026-12-09. Investigation only. No model was trained, no earlier result wa
 | `prospective-data-inventory.md` | **Prospective Data Inventory.** Data that does not exist yet and would need consent and collection |
 | `proposed-evaluation-protocol.md` | Draft protocol for a new, separate study. Not frozen |
 | `references.md` | Every source, with how it was checked |
+| `biomni/` | A separate investigation's report and tables, kept as received |
+| `biomni-reconciliation.md` | That report checked against files and records: what agrees, what the files contradict, what to adopt |
 | `tools/` | Scripts that produced the file-level numbers |
 | `audit-output/` | The scripts' aggregate outputs |
 

@@ -1,0 +1,23 @@
+dataset,score_inc,score_rel,score_gt,score_lm,score_acc,score_pr,score_gen,user,deploy,clin,rank_user,rank_deploy,rank_clin
+TIHM (Zenodo 7622128),9,10,8,8,9,8,6,8.65,8.75,8.45,1,1,2
+ORCATECH Life Lab + CART,9,10,8,10,4,7,7,8.4,7.5,8.7,2,6,1
+MAISON-LLF (v4 features + v1 raw),8,9,8,9,10,7,5,8.3,8.55,8.3,3,2,3
+RESILIENT (73 older adults),8,9,7,9,8,7,6,8.0,7.95,8.0,4,3,5
+NHATS,5,10,9,9,7,6,10,7.75,7.25,8.15,5,13,4
+NSOC,7,9,8,6,7,6,9,7.4,7.1,7.35,6,16,7
+CASAS cognitive assessment (15717153),7,9,7,4,10,8,5,7.25,7.95,6.65,7,3,12
+iHomeLab 4-country 62 homes,7,8,3,9,8,8,8,7.15,7.4,6.8,9,10,11
+UK Biobank 100k accelerometry,6,9,8,9,3,6,8,7.15,6.2,7.65,9,21,6
+DementiaBank (Pitt + newer),6,8,8,7,7,8,6,7.15,7.25,7.2,9,13,8
+Glasgow radar signatures (99 subjects),8,7,7,4,8,9,6,7.05,7.55,6.55,11,5,14
+CASAS free-living 189 homes (15708568),6,8,5,7,9,8,8,7.0,7.45,6.65,12,7,12
+SMART BEAR clinical dataset,6,8,7,7,7,7,6,6.9,6.95,6.9,13,17,9
+SPHERE house scripted v2.0,7,7,7,4,9,8,5,6.75,7.4,6.3,14,10,16
+HAR70+ (UCI),6,8,8,3,10,7,6,6.75,7.4,6.3,14,10,16
+SHHS via NSRR,5,7,9,6,7,6,9,6.65,6.5,6.9,16,18,9
+mm-ADL + mm-ADL-Home,7,6,7,4,9,9,5,6.65,7.45,6.2,16,7,18
+CASAS cognitive errors (15716889),6,8,6,3,10,8,4,6.45,7.4,5.75,18,10,20
+E-care@home 6-month continuous,6,7,3,8,9,8,4,6.45,7.2,6.05,18,15,19
+SINS acoustic (KU Leuven),7,6,8,5,6,6,5,6.35,6.3,6.4,20,19,15
+SisFall,5,7,6,2,8,7,5,5.6,6.25,5.05,21,20,21
+Synthea synthetic health records,2,4,2,3,10,10,2,4.15,6.0,3.35,22,22,22

@@ -24,6 +24,7 @@ python3 -I docs/research/tools/tihm_label_days.py data/raw/external/tihm_zenodo-
 python3 -I docs/research/tools/maison_llf_profile.py data/raw/external/maison-llf-v4_zenodo-17943110
 python3 -I docs/research/tools/resilient_profile.py data/raw/external/resilient-v3_zenodo-16755408
 python3 -I docs/research/tools/smarthome4eu_profile.py data/raw/external/smarthome-4eu_zenodo-14243471
+python3 -I docs/research/tools/biomni_checks.py data/raw/external/tihm_zenodo-7622128/extracted/Dataset data/raw/external/maison-llf-v4_zenodo-17943110 docs/research/biomni
 ```
 
 ## What each script reports
@@ -36,6 +37,7 @@ python3 -I docs/research/tools/smarthome4eu_profile.py data/raw/external/smartho
 | `maison_llf_profile.py` | `maison_llf_v4_profile.txt` | Rows per participant, date ranges, clinical assessment timing, coverage indicators, data dictionary |
 | `resilient_profile.py` | `resilient_v3_profile.txt` | Demographics, assessment completeness, per-table coverage, table schemas, sampling intervals |
 | `smarthome4eu_profile.py` | `smarthome4eu_events_profile.txt` | Homes, countries, rooms, sensor types, date range and per-home coverage in the event file |
+| `biomni_checks.py` | `biomni_checks.txt` | File-level figures used in `../biomni-reconciliation.md` |
 
 ## Rules these scripts follow
 

@@ -1,0 +1,14 @@
+## TIHM
+labels by type: {'Blood pressure': 305, 'Agitation': 135, 'Body water': 68, 'Pulse': 95, 'Weight': 4, 'Body temperature': 1} | total 608 | not agitation: 473
+participants with sleep data: 17 | with any label: 12
+participants with agitation labels: 27 | of these with sleep data: 6 | agitation labels they hold: 36
+participants with any label: 49
+age bands: {'(70, 80]': 17, '(80, 90]': 26, '(90, 110]': 13}
+## MAISON-LLF v4
+fracture type: {'hip fracture': 4, 'pelvis fracture': 3, 'femur fracture': 3, 'hip replacement': 8}
+distinct clinical dates per participant: {4: 18}
+TUG, last assessment against first: faster 13 | equal 2 | slower 3
+## Biomni dataset inventory
+rows: 66
+names listed more than once: {'sphere house': 2, 'aras': 2, 'van kasteren': 2, 'sisfall': 2, 'har70': 2, 'tihm': 2} | distinct after merging: 60
+licence UNKNOWN: 19 | verification_depth mentions 'downloaded': 4

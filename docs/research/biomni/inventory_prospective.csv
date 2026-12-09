@@ -1,0 +1,13 @@
+data,why,granularity,consent,priority,dependency
+Continuous PIR + door + appliance events,Baseline behavioral observability; continuity with CASAS/TIHM family,Event-level timestamps,Full smart-home consent + household information,essential,None
+Under-mattress sleep mat,"Sleep disruption is a validated decline precursor [@344, @347, @348]; TIHM-style labels",~1-min states + nightly summaries,Same; explain heart-rate capture,essential,Single-sleeper bed
+Optional wrist wearable (sleep/motion),Ground truth for ambient sleep/movement inference without video,Minutes,"Optional, revocable separately",high,Adherence risk; keep optional (brief requirement)
+"Spot-check physiology (BP, weight, temp)",Context for TIHM-style health events; adherence itself is signal,Per-use,Health data consent,high,Device purchase
+mmWave radar zone (bathroom + living),Still-person presence resolves the top PIR blind spot; fall-related motion,"Point-cloud features, no raw RF stored",Explain RF sensing explicitly,high,Hardware + tuning; legal review (RF exposure trivial at 60 GHz but document)
+"Biweekly geriatric assessments (TUG, MoCA/MMSE, Lawton IADL, frailty)",Clinical anchors linking behavior to function (MAISON-LLF pattern),Biweekly -> quarterly after year 1,Clinical data + records linkage,essential,Clinical partner (occupational therapy/geriatrics)
+Medication dispenser log,The only defensible adherence ground truth,Per dispense event,Health data,high,Dispenser hardware; pharmacy agreement
+Caregiver feedback events (confirm/correct every alert),"Label source for alert-quality learning [@374, @377]",Per alert,Caregiver agreement,essential,Alert interface; escalation policy
+"Household context register (visitors, pets, travel, home changes)",Alternative-explanation resolution; reduces false positives,Weekly check-in + event log,Household members,high,None
+Sensor-health/maintenance log,Distinguish malfunction from behavior change (observability matrix row 12),Continuous heartbeats + service visits,N/A,essential,Firmware support
+Calendar/scheduled events,Explains routine deviations (appointments),Daily,Shared by participant,medium,Calendar integration + privacy care
+Camera video (research ground truth ONLY),Independent annotation where ethically permitted; never a deployment modality,Labelled segments only,Separate explicit video consent; local processing only,optional,Ethics approval; storage segregation
