@@ -1,0 +1,70 @@
+## Demographics rows 56 age Counter({'(80, 90]': 26, '(70, 80]': 17, '(90, 110]': 13}) sex Counter({'Female': 28, 'Male': 28})
+## Activity: rows=1030559 patients=56 range=2019-04-01 00:05:46..2019-06-30 23:59:32 patient-days=2722 days/patient q=[3, 40, 53, 66, 89]
+## Labels: rows=608 patients=49 range=2019-04-04 09:10:21..2019-06-30 14:20:25 patient-days=475 days/patient q=[1, 4, 6, 11, 49]
+## Physiology: rows=17679 patients=55 range=2019-04-01 07:58:18..2019-06-30 23:50:21 patient-days=2160 days/patient q=[1, 24, 41, 54, 83]
+## Sleep: rows=461423 patients=17 range=2019-04-01 00:00:00..2019-06-30 23:59:00 patient-days=835 days/patient q=[5, 31, 59, 66, 85]
+## patients union 56 | in all of Activity+Physiology+Labels: 48 | all 4 incl sleep: 12
+   activity-not-demo 0 labels-not-activity 0 phys-not-activity 0 sleep-not-activity 0
+## patient-days with any record: 2800 | activity∩physiology: 2086 | activity only: 636 | physiology only: 74
+## activity coverage within first..last day per patient q= [0.829, 0.936, 0.979, 0.986, 1.0] mean 0.96
+## Activity locations [('Kitchen', 227312), ('Hallway', 193984), ('Lounge', 180767), ('Bedroom', 131133), ('Fridge Door', 108803), ('Bathroom', 82027), ('Front Door', 58287), ('Back Door', 48246)]
+   events per patient-day q= [1, 293, 383, 467, 912]
+   distinct locations per patient: Counter({8: 46, 7: 6, 6: 2, 5: 2})
+   seconds field distinct values: 60 | sub-second present: False
+## Physiology device_type x unit
+   Body Temperature | Cel | n= 5617 | patients= 55 | q= [32.1, 36.2, 36.5, 36.7, 43.0]
+   Systolic blood pressure | mm[Hg] | n= 2305 | patients= 54 | q= [70.0, 123.0, 138.0, 150.0, 211.0]
+   Diastolic blood pressure | mm[Hg] | n= 2305 | patients= 54 | q= [40.0, 68.0, 76.0, 84.0, 194.0]
+   Heart rate | beats/min | n= 2305 | patients= 54 | q= [42.0, 64.0, 72.0, 80.0, 132.0]
+   Body weight | kg | n= 1874 | patients= 46 | q= [44.4, 61.2, 69.6, 83.0, 101.7]
+   O/E - muscle mass | kg | n= 1264 | patients= 45 | q= [30.3, 39.8, 47.7, 54.6, 70.5]
+   Total body water | % | n= 1264 | patients= 45 | q= [36.0, 46.8, 49.4, 52.6, 78.0]
+   Skin Temperature | Cel | n= 745 | patients= 13 | q= [29.1, 33.4, 34.2, 34.8, 74.1]
+   readings per patient-day by device (median,max): {'Body Temperature': (2.0, 17), 'Systolic blood pressure': (1, 12), 'Diastolic blood pressure': (1, 12), 'Heart rate': (1, 12), 'Body weight': (1, 13), 'O/E - muscle mass': (1, 6), 'Total body water': (1, 6), 'Skin Temperature': (1, 7)}
+   hour-of-day hist: [(0, 19), (1, 9), (2, 15), (3, 6), (4, 16), (5, 42), (6, 315), (7, 1402), (8, 3777), (9, 3395), (10, 2235), (11, 1387), (12, 958), (13, 672), (14, 651), (15, 487), (16, 500), (17, 407), (18, 316), (19, 185), (20, 233), (21, 273), (22, 303), (23, 76)]
+## Sleep states Counter({'LIGHT': 239102, 'AWAKE': 93752, 'DEEP': 89398, 'REM': 39171}) snoring Counter({'False': 445404, 'True': 16019})
+   delta seconds between consecutive rows: mode [(60.0, 458119), (300.0, 525), (240.0, 420), (360.0, 384)] | missing hr: 0 missing rr: 0
+   hour-of-day hist: [(0, 41923), (1, 43482), (2, 44599), (3, 43447), (4, 42006), (5, 41091), (6, 34466), (7, 19860), (8, 10075), (9, 4419), (10, 2158), (11, 1532), (12, 1258), (13, 1130), (14, 1355), (15, 1650), (16, 1965), (17, 3248), (18, 6867), (19, 7840), (20, 9808), (21, 20719), (22, 35405), (23, 41120)]
+## Labels types [('Blood pressure', 305), ('Agitation', 135), ('Pulse', 95), ('Body water', 68), ('Weight', 4), ('Body temperature', 1)]
+   patients per type {'Blood pressure': 42, 'Agitation': 27, 'Body water': 6, 'Pulse': 16, 'Weight': 3, 'Body temperature': 1}
+   labels per patient q= [1, 4, 7, 16, 55] | top-5 patients share: 0.352
+   label hour-of-day: [(8, 214), (9, 52), (10, 41), (11, 27), (12, 98), (13, 22), (14, 20), (15, 39), (16, 23), (17, 14), (18, 53), (19, 5)]
+   label weekday (Mon=0): [(0, 85), (1, 103), (2, 73), (3, 85), (4, 93), (5, 89), (6, 80)]
+   label seconds==00 share: 0.028 | time 00:00:00 share: 0.0
+   exact duplicate label rows: 0 | same patient+timestamp different types: 21
+## Label timing relative to physiology readings (same patient)
+-- Agitation: n=135 | any phys reading: exact-timestamp 0 (0%), same-day 113 (84%), within prior 24h 108 (80%) | nearest-reading |dt| sec q=[151, 7247, 12935, 30858, 1228078]
+     exact-timestamp device types: []
+     same-day device types: [('Body Temperature', 107), ('Systolic blood pressure', 74), ('Heart rate', 74), ('Diastolic blood pressure', 74), ('Body weight', 73), ('O/E - muscle mass', 50), ('Total body water', 50), ('Skin Temperature', 20)]
+-- Blood pressure: n=305 | any phys reading: exact-timestamp 0 (0%), same-day 303 (99%), within prior 24h 269 (88%) | nearest-reading |dt| sec q=[13, 931, 2082, 2672, 73548]
+     exact-timestamp device types: []
+     same-day device types: [('Systolic blood pressure', 302), ('Heart rate', 302), ('Diastolic blood pressure', 302), ('Body Temperature', 296), ('Body weight', 253), ('O/E - muscle mass', 221), ('Total body water', 221), ('Skin Temperature', 71)]
+-- Body temperature: n=1 | any phys reading: exact-timestamp 0 (0%), same-day 1 (100%), within prior 24h 1 (100%) | nearest-reading |dt| sec q=[10978, 10978, 10978, 10978, 10978]
+     exact-timestamp device types: []
+     same-day device types: [('Body Temperature', 1), ('O/E - muscle mass', 1), ('Systolic blood pressure', 1), ('Heart rate', 1), ('Body weight', 1), ('Diastolic blood pressure', 1), ('Total body water', 1)]
+-- Body water: n=68 | any phys reading: exact-timestamp 0 (0%), same-day 13 (19%), within prior 24h 10 (15%) | nearest-reading |dt| sec q=[720, 2195, 2831, 2989, 73548]
+     exact-timestamp device types: []
+     same-day device types: [('O/E - muscle mass', 13), ('Body weight', 13), ('Total body water', 13), ('Systolic blood pressure', 10), ('Heart rate', 10), ('Diastolic blood pressure', 10), ('Body Temperature', 8)]
+-- Pulse: n=95 | any phys reading: exact-timestamp 0 (0%), same-day 95 (100%), within prior 24h 81 (85%) | nearest-reading |dt| sec q=[17, 1569, 2489, 2898, 39524]
+     exact-timestamp device types: []
+     same-day device types: [('Systolic blood pressure', 95), ('Heart rate', 95), ('Diastolic blood pressure', 95), ('Body Temperature', 94), ('Body weight', 51), ('O/E - muscle mass', 41), ('Total body water', 41), ('Skin Temperature', 21)]
+-- Weight: n=4 | any phys reading: exact-timestamp 0 (0%), same-day 4 (100%), within prior 24h 4 (100%) | nearest-reading |dt| sec q=[2352, 2405, 2594, 2594, 3759]
+     exact-timestamp device types: []
+     same-day device types: [('Body Temperature', 4), ('O/E - muscle mass', 4), ('Systolic blood pressure', 4), ('Heart rate', 4), ('Body weight', 4), ('Diastolic blood pressure', 4), ('Total body water', 4), ('Skin Temperature', 1)]
+## Share of ALL readings beyond candidate ranges, with and without an exact-timestamp label of any type
+   Body Temperature: unlabeled n=5617 q=[32.1, 36.2, 36.5, 36.7, 43.0] | exact-labelled n=0 q=[]
+   Systolic blood pressure: unlabeled n=2305 q=[70.0, 123.0, 138.0, 150.0, 211.0] | exact-labelled n=0 q=[]
+   Diastolic blood pressure: unlabeled n=2305 q=[40.0, 68.0, 76.0, 84.0, 194.0] | exact-labelled n=0 q=[]
+   Heart rate: unlabeled n=2305 q=[42.0, 64.0, 72.0, 80.0, 132.0] | exact-labelled n=0 q=[]
+   Body weight: unlabeled n=1874 q=[44.4, 61.2, 69.6, 83.0, 101.7] | exact-labelled n=0 q=[]
+   O/E - muscle mass: unlabeled n=1264 q=[30.3, 39.8, 47.7, 54.6, 70.5] | exact-labelled n=0 q=[]
+   Total body water: unlabeled n=1264 q=[36.0, 46.8, 49.4, 52.6, 78.0] | exact-labelled n=0 q=[]
+   Skin Temperature: unlabeled n=745 q=[29.1, 33.4, 34.2, 34.8, 74.1] | exact-labelled n=0 q=[]
+## Activity presence on label days
+   Agitation: label-days with activity data 134/135
+   Blood pressure: label-days with activity data 302/305
+   Body temperature: label-days with activity data 1/1
+   Body water: label-days with activity data 68/68
+   Pulse: label-days with activity data 94/95
+   Weight: label-days with activity data 4/4
+## label patient-days: {'Blood pressure': 251, 'Agitation': 115, 'Body water': 63, 'Pulse': 76, 'Weight': 4, 'Body temperature': 1} | any-label patient-days: 475 of 2800

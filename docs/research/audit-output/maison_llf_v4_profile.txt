@@ -1,0 +1,41 @@
+## feature descriptions (xlsx)
+  | data modality- 1 | feature 1 | Description
+  | acceleration- | count, entropy, kurtosis, mean, skew, std, and sum | The total count, entropy, kurtosis, mean, skewness, standard deviation, and sum of acceleration data in a day.
+  | coefficient-of-variation | Measures the relative variability of daily physical activity, indicating how consistently an individual moves throughout the day in relation to their average activity level.
+  | minutes-with-data | Represents the total number of minutes within a 24-hour period (from 12:00 AM to the following 12:00 AM) during which acceleration data was recorded, providing insight into the smartwatch's active recording time, even if it was not necessarily worn on the wris
+  | hours-with-data | Represents the total number of hours within a 24-hour period (from 12:00 AM to the following 12:00 AM) during which acceleration data was recorded, providing insight into the smartwatch's active recording time, even if it was not necessarily worn on the wrist.
+  | movement-events-00to06, movement-events-06to12, movement-events-12to18, movement-events-18to24 | Represents the number of detected movement events between 12:00 AM and 6:00 AM, 6:00 AM and 12:00 PM, 12:00 PM and 18:00 PM, 18:00 PM and 12:00 AM, based on acceleration values exceeding a dynamic threshold, and reflects physical activity or restlessness.
+  | movement-events-24h | Represents the total number of detected movement events over a full 24-hour period (from 12:00 AM to the following 12:00 AM), based on acceleration values exceeding a dynamic threshold, and provides an overall measure of daily physical activity.
+  | intradaily-variability | Quantifies the fragmentation of daily activity patterns by measuring the frequency and extent of transitions between active and inactive periods within a 24-hour day; higher values indicate more erratic or irregular activity rhythms.
+  | heartrate- | count, max, mean, min, and std  | The count, maximum, mean, minimum, and standard deviation of heartrate in a day.
+  | hours-with-data | represents the number of distinct hours within a 24-hour period (from 12:00 AM to the following 12:00 AM) during which at least one heart rate measurement was recorded, reflecting periods of active heart rate monitoring and providing an estimate of smartwatch 
+  | motion (step)- | count | The total count of motions (steps) per day.
+  | max | The maximum number of motions (steps) in hours of a day.
+  | max-timestamp | The timestamp (hour of day) in which there has been maximum number of motions (steps) in a day.
+  | mean | The average number of motions (steps) in hours of a day with at least one motion (step).
+  | ratio | The ratio of the number of hours with at least a motion (step) to the number of hours without any motion (step) in a day.
+  | position- | count | The total count of position data in a day.
+  | duration  | The duration (in hours) of being outside the home in a day.
+  | distance-travelled | The total distance (in kilometers) traveled outside the home in a day.
+  | sleep- | deep, light, rem, snoring, and total | The duration (in hours) of deep, light, rapid-eye-movement, snoring, and total sleep.
+  | duration-to-sleep and duration-to-wakeup | The duration (in hours) to sleep and to wake up.
+  | heartrate-max, heartrate-mean, and heartrate-min | The maximum, mean, and minimum heartrate during sleep.
+  | wakeup-count | The count of wakeups during sleep time.
+  | 1 Feature naming convention in the dataset: ‘data modality’ + ‘-‘ + ‘feature’
+## coverage indicators (post-imputation file)
+   acceleration-minutes-with-data: q=[1.0, 360.0, 627.0, 909.0, 1272.0, 1399.0, 1440.0] zeros=0 non-integer=0
+   acceleration-hours-with-data: q=[0.0, 7.0, 11.0, 15.0, 21.0, 23.0, 24.0] zeros=3 non-integer=0
+   heartrate-hours-with-data: q=[1.0, 4.0, 7.0, 10.0, 12.0, 14.0, 24.0] zeros=0 non-integer=0
+   heartrate-count: q=[1.0, 129.0, 217.0, 373.0, 536.0, 1314.0, 9091.0] zeros=0 non-integer=0
+   motion-count: q=[0.0, 5.0, 12.0, 20.0, 29.0, 54.0, 720.0] zeros=42 non-integer=0
+   position-count: q=[0.0, 0.0, 0.0, 0.0, 16.0, 138.0, 1223.0] zeros=674 non-integer=0
+   sleep-total: q=[0.3, 3.02, 6.16, 8.55, 10.58, 12.78, 31.75] zeros=0 non-integer=994
+   step-count: q=[1.0, 273.0, 610.0, 1273.0, 2495.0, 5436.0, 68895.0] zeros=0 non-integer=0
+## monitoring start years: Counter({'2024': 7, '2025': 5, '2023': 4, '2022': 2}) | ended on/before 2025-01-03 (date of v1-v3): 11 | started after 2025-01-03: 5
+   calendar span vs rows per participant (span,rows): [((56, 56), 18)]
+## clinical-timestamp relative to daily timestamp: {'clin>=day': 1008}
+   days from daily row to its clinical-timestamp q= [0, 1, 3, 7, 10, 12, 13]
+   rows per (participant, clinical-timestamp): [(14, 72)]
+   rows differing from modal clinical tuple within same (participant, clinical-timestamp): 10
+## participants with nonconstant ohs: 17 | nonconstant oks: 17
+   tug==0 rows: 14 | chairstand==0 rows: 266

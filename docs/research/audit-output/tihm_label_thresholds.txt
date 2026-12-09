@@ -1,0 +1,32 @@
+# A. For each label: was there an out-of-threshold reading of the matching device earlier the same day / within prior 24h / prior 72h?
+-- Blood pressure: labels=305 | matching-device reading in prior 24h: 223 | out-of-threshold earlier same day: 23 (8%) | prior 24h: 43 (14%) | prior 72h: 66 (22%)
+     minutes from most recent out-of-threshold reading to label q(0,10,25,50,75,90,100)=[1.4, 26.9, 107.8, 1387.1, 2722.4, 2946.3, 4262.4]
+     triggering values [Diastolic blood pressure] n=51 q=[40.0, 45.0, 48.0, 114.0, 122.0, 136.0, 152.0]
+     triggering values [Systolic blood pressure] n=15 q=[70.0, 75.0, 78.0, 192.0, 198.0, 208.0, 211.0]
+-- Pulse: labels=95 | matching-device reading in prior 24h: 72 | out-of-threshold earlier same day: 15 (16%) | prior 24h: 54 (57%) | prior 72h: 75 (79%)
+     minutes from most recent out-of-threshold reading to label q(0,10,25,50,75,90,100)=[2.3, 57.8, 643.7, 1384.6, 1446.8, 2751.2, 4271.5]
+     triggering values [Heart rate] n=75 q=[42.0, 50.0, 101.0, 104.0, 109.0, 120.0, 130.0]
+-- Body temperature: labels=1 | matching-device reading in prior 24h: 1 | out-of-threshold earlier same day: 1 (100%) | prior 24h: 1 (100%) | prior 72h: 1 (100%)
+     minutes from most recent out-of-threshold reading to label q(0,10,25,50,75,90,100)=[198.5, 198.5, 198.5, 198.5, 198.5, 198.5, 198.5]
+     triggering values [Body Temperature] n=1 q=[43.0, 43.0, 43.0, 43.0, 43.0, 43.0, 43.0]
+-- Body water: labels=68 | matching-device reading in prior 24h: 3 | out-of-threshold earlier same day: 3 (4%) | prior 24h: 3 (4%) | prior 72h: 3 (4%)
+     minutes from most recent out-of-threshold reading to label q(0,10,25,50,75,90,100)=[51.7, 51.7, 96.4, 96.4, 111.8, 111.8, 111.8]
+     triggering values [Total body water] n=3 q=[38.6, 38.6, 39.1, 39.1, 39.8, 39.8, 39.8]
+# B. Reverse: of patient-days with an out-of-threshold reading, how many have a label of the matching type the same day / within 24h after?
+-- Blood pressure: patient-days with matching device reading=1733 | with out-of-threshold reading=63 (3.6%) | of those, label same day=58 (92%), label within 24h after=29 (46%)
+-- Pulse: patient-days with matching device reading=1733 | with out-of-threshold reading=142 (8.2%) | of those, label same day=70 (49%), label within 24h after=45 (32%)
+-- Body temperature: patient-days with matching device reading=2082 | with out-of-threshold reading=39 (1.9%) | of those, label same day=1 (3%), label within 24h after=1 (3%)
+-- Body water: patient-days with matching device reading=1143 | with out-of-threshold reading=15 (1.3%) | of those, label same day=13 (87%), label within 24h after=3 (20%)
+# C. Weight labels (5% loss rule) - n is tiny; listing only counts
+   weight labels: 4
+# D. Body water: label days without any Total body water reading that day
+   body-water labels=68 | no body-water reading that day=55 | patient has no body-water readings at all in file=54
+   body-water labels per patient (sorted counts): [54, 5, 3, 3, 2, 1]
+# E. Agitation: label spacing and clock time
+   hour hist: [(8, 10), (9, 1), (12, 79), (18, 45)]
+   agitation labels per patient (sorted): [33, 12, 12, 11, 11, 8, 6, 6, 4, 4, 4, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+   hours between consecutive agitation labels within patient q= [4.0, 6.0, 18.0, 48.0, 120.0, 264.0, 888.0]
+# F. All label types: hour histogram by type
+   Blood pressure [(8, 119), (9, 39), (10, 34), (11, 23), (12, 13), (13, 16), (14, 15), (15, 12), (16, 12), (17, 12), (18, 6), (19, 4)]
+   Pulse [(8, 24), (9, 9), (10, 6), (11, 3), (12, 3), (13, 4), (14, 4), (15, 26), (16, 11), (17, 2), (18, 2), (19, 1)]
+   Body water [(8, 57), (9, 3), (10, 1), (11, 1), (12, 3), (13, 2), (15, 1)]

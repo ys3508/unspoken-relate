@@ -1,0 +1,490 @@
+{
+ "generated": "2026-12-09",
+ "purpose": "Sources checked for docs/research (Data Inventory & Research Gap Analysis). Downloaded files are stored under data/raw/external/, which is git-ignored and never committed.",
+ "method": "Zenodo REST API (https://zenodo.org/api/records/<id>) for metadata and checksums; files downloaded from the same API; MD5 compared with the record; SHA-256 computed locally.",
+ "sources": [
+  {
+   "name": "TIHM: An open dataset for remote healthcare monitoring in dementia",
+   "record_id": 7622128,
+   "doi": "10.5281/zenodo.7622128",
+   "concept_doi": "10.5281/zenodo.7622127",
+   "api": "https://zenodo.org/api/records/7622128",
+   "publication_date": "2023-02-10",
+   "version": "1.0",
+   "access_right": "open",
+   "licence_field": "cc-by-4.0",
+   "creators": [
+    "Palermo, Francesca",
+    "Chen, Yu",
+    "Capstick, Alexander",
+    "Fletcher-Loyd, Nan",
+    "Walsh, Chloe",
+    "Kouchaki, Samaneh",
+    "True, Jessica",
+    "Balazikova, Olga",
+    "Soreq, Eyal",
+    "Scott, Gregory",
+    "Rostill, Helen",
+    "Nilforooshan, Ramin",
+    "Barnaghi, Payam"
+   ],
+   "priority": "P0",
+   "status": "files inspected 2026-12-09",
+   "notes": "Licence field is cc-by-4.0; the record's notes field says the dataset cannot be used for commercial purposes. Treated as research-only. Only version.",
+   "files": [
+    {
+     "name": "TIHM_Dataset.zip",
+     "bytes": 6978042,
+     "md5_record": "ccf913f38a7808bc366bf0e799b409e4",
+     "downloaded": true,
+     "local_path": "data/raw/external/tihm_zenodo-7622128/TIHM_Dataset.zip",
+     "md5_local": "ccf913f38a7808bc366bf0e799b409e4",
+     "sha256_local": "368d642b4cdc680d0706abfd3c8b2e5387824d9737ad33f50531bafa6a4bf5a1",
+     "md5_match": true
+    }
+   ]
+  },
+  {
+   "name": "MAISON-LLF: Multimodal Sensor Dataset for Monitoring Older Adults Post Lower-Limb Fractures in Community Settings",
+   "record_id": 17943110,
+   "doi": "10.5281/zenodo.17943110",
+   "concept_doi": "10.5281/zenodo.14597612",
+   "api": "https://zenodo.org/api/records/17943110",
+   "publication_date": "2025-12-15",
+   "version": null,
+   "access_right": "open",
+   "licence_field": "cc-zero",
+   "creators": [
+    "Abedi, Ali",
+    "Chu, Charlene",
+    "Khan, Shehroz S"
+   ],
+   "priority": "P1",
+   "status": "files inspected 2026-12-09",
+   "notes": "Version 4 (latest): daily features and clinical variables for 18 participants, post-imputation. Versions 1-3 (10 participants, raw sensor data) are embargoed until 2026-12-31 and their files are not visible.",
+   "files": [
+    {
+     "name": "maison-llf-features.csv",
+     "bytes": 331199,
+     "md5_record": "bd1b76a38164b7139869b7b8275a99e2",
+     "downloaded": true,
+     "local_path": "data/raw/external/maison-llf-v4_zenodo-17943110/maison-llf-features.csv",
+     "md5_local": "bd1b76a38164b7139869b7b8275a99e2",
+     "sha256_local": "1887404c8645dc5ccce98e7dc7ed4460850526d1d7c5ce7933fa7a5876b4dcb7",
+     "md5_match": true
+    },
+    {
+     "name": "maison-llf-demographics.csv",
+     "bytes": 1415,
+     "md5_record": "2c8ac17d7db4f6d01164b3bc62fdab34",
+     "downloaded": true,
+     "local_path": "data/raw/external/maison-llf-v4_zenodo-17943110/maison-llf-demographics.csv",
+     "md5_local": "2c8ac17d7db4f6d01164b3bc62fdab34",
+     "sha256_local": "c4884e432661f4214f880fed6b91f3c47bb0206a795ff9339f7fd517f32c84d4",
+     "md5_match": true
+    },
+    {
+     "name": "maison-llf-feature-descriptions.xlsx",
+     "bytes": 10101,
+     "md5_record": "346bea57e2ac16e688273b49a371047b",
+     "downloaded": true,
+     "local_path": "data/raw/external/maison-llf-v4_zenodo-17943110/maison-llf-feature-descriptions.xlsx",
+     "md5_local": "346bea57e2ac16e688273b49a371047b",
+     "sha256_local": "3c2ee45576e433343799b6784533492df4b8970627ca6d4300398566287c4844",
+     "md5_match": true
+    }
+   ],
+   "versions": [
+    {
+     "record_id": 14597613,
+     "doi": "10.5281/zenodo.14597613",
+     "created": "2025-01-23",
+     "access_right": "embargoed",
+     "embargo_date": "2026-12-31",
+     "file_count_visible": 0
+    },
+    {
+     "record_id": 14803293,
+     "doi": "10.5281/zenodo.14803293",
+     "created": "2025-02-04",
+     "access_right": "embargoed",
+     "embargo_date": "2026-12-31",
+     "file_count_visible": 0
+    },
+    {
+     "record_id": 14911563,
+     "doi": "10.5281/zenodo.14911563",
+     "created": "2025-02-22",
+     "access_right": "embargoed",
+     "embargo_date": "2026-12-31",
+     "file_count_visible": 0
+    },
+    {
+     "record_id": 17943110,
+     "doi": "10.5281/zenodo.17943110",
+     "created": "2025-12-15",
+     "access_right": "open",
+     "embargo_date": null,
+     "file_count_visible": 3
+    }
+   ]
+  },
+  {
+   "name": "The RESILIENT Dataset: Multimodal Monitoring of Ageing-Related Comorbidities and Cognitive Decline",
+   "record_id": 16755408,
+   "doi": "10.5281/zenodo.16755408",
+   "concept_doi": "10.5281/zenodo.15045662",
+   "api": "https://zenodo.org/api/records/16755408",
+   "publication_date": "2025-03-18",
+   "version": null,
+   "access_right": "open",
+   "licence_field": "cc-by-4.0",
+   "creators": [
+    "Nilforooshan, Ramin",
+    "Barnaghi, Payam"
+   ],
+   "priority": "P1",
+   "status": "files inspected 2026-12-09",
+   "notes": "Latest of three open versions. Sleep mat and smartwatch only; no ambient sensors. ACE-III at baseline and 6 months.",
+   "files": [
+    {
+     "name": "Sleepmat_Watch_Data.zip",
+     "bytes": 19677853,
+     "md5_record": "c35aa3271189137050118491c030cbda",
+     "downloaded": true,
+     "local_path": "data/raw/external/resilient-v3_zenodo-16755408/Sleepmat_Watch_Data.zip",
+     "md5_local": "c35aa3271189137050118491c030cbda",
+     "sha256_local": "9eb0532f1fb538dbaa27ca89d7271a6b5647a60b9a74709c28ce631cb3440501",
+     "md5_match": true
+    },
+    {
+     "name": "Resilient_metadata.zip",
+     "bytes": 5249,
+     "md5_record": "07fe55b326a6e7acc2062386d5925fc0",
+     "downloaded": true,
+     "local_path": "data/raw/external/resilient-v3_zenodo-16755408/Resilient_metadata.zip",
+     "md5_local": "07fe55b326a6e7acc2062386d5925fc0",
+     "sha256_local": "a8786db210e2b5cc205df53385c241bb61f03e3e54513043ad3eafbe06080e9c",
+     "md5_match": true
+    },
+    {
+     "name": "Demographics.csv",
+     "bytes": 56975,
+     "md5_record": "c41834a6a415afbd7422b08cb4ccfbe1",
+     "downloaded": true,
+     "local_path": "data/raw/external/resilient-v3_zenodo-16755408/Demographics.csv",
+     "md5_local": "c41834a6a415afbd7422b08cb4ccfbe1",
+     "sha256_local": "4ae3163de997f9345e9a286aef449420c83240193f4574ff0aa52ba1af4fd965",
+     "md5_match": true
+    },
+    {
+     "name": "summary_stats_per_participant.csv",
+     "bytes": 18787,
+     "md5_record": "58aa6804170084ef25bc2d077e6e8172",
+     "downloaded": true,
+     "local_path": "data/raw/external/resilient-v3_zenodo-16755408/summary_stats_per_participant.csv",
+     "md5_local": "58aa6804170084ef25bc2d077e6e8172",
+     "sha256_local": "7fdcadd6381e29fbe291dff48e6efaf92c8aa729b57f105d9f70c75416860869",
+     "md5_match": true
+    }
+   ],
+   "versions": [
+    {
+     "record_id": 15045663,
+     "doi": "10.5281/zenodo.15045663",
+     "created": "2025-04-28",
+     "access_right": "open",
+     "files": [
+      {
+       "name": "Demographics.csv",
+       "bytes": 37512
+      },
+      {
+       "name": "Sleepmat_Watch_Data.zip",
+       "bytes": 19330232
+      }
+     ]
+    },
+    {
+     "record_id": 15877645,
+     "doi": "10.5281/zenodo.15877645",
+     "created": "2025-07-14",
+     "access_right": "open",
+     "files": [
+      {
+       "name": "Demographics.csv",
+       "bytes": 24829
+      },
+      {
+       "name": "Sleepmat_Watch_Data.zip",
+       "bytes": 19677853
+      },
+      {
+       "name": "summary_stats_per_participant.csv",
+       "bytes": 18787
+      },
+      {
+       "name": "Resilient_metadata.zip",
+       "bytes": 5249
+      }
+     ]
+    },
+    {
+     "record_id": 16755408,
+     "doi": "10.5281/zenodo.16755408",
+     "created": "2025-08-06",
+     "access_right": "open",
+     "files": [
+      {
+       "name": "Sleepmat_Watch_Data.zip",
+       "bytes": 19677853
+      },
+      {
+       "name": "Resilient_metadata.zip",
+       "bytes": 5249
+      },
+      {
+       "name": "Demographics.csv",
+       "bytes": 56975
+      },
+      {
+       "name": "summary_stats_per_participant.csv",
+       "bytes": 18787
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Smart Home environment data across 4 European countries",
+   "record_id": 14243471,
+   "doi": "10.5281/zenodo.14243471",
+   "concept_doi": "10.5281/zenodo.14243470",
+   "api": "https://zenodo.org/api/records/14243471",
+   "publication_date": "2024-11-29",
+   "version": null,
+   "access_right": "open",
+   "licence_field": "cc-by-4.0",
+   "creators": [
+    "Winterberger, Stefan",
+    "An, Dmitriy",
+    "Biallas, Martin",
+    "Paice, Andrew"
+   ],
+   "priority": "P1",
+   "status": "event file inspected 2026-12-09; periodic environmental file not downloaded",
+   "notes": "Event file holds 46 home identifiers in 3 countries over about 8 months; the record description gives 62 users, 4 countries and 359 days.",
+   "files": [
+    {
+     "name": "event_data.zip",
+     "bytes": 6750384,
+     "md5_record": "f40231e51df0f95d24da2d9b630da89d",
+     "downloaded": true,
+     "local_path": "data/raw/external/smarthome-4eu_zenodo-14243471/event_data.zip",
+     "md5_local": "f40231e51df0f95d24da2d9b630da89d",
+     "sha256_local": "933462393e78ba69bd9e3d8c8b6ab2729151a77f0e968209cfb44cd46c6d4853",
+     "md5_match": true
+    },
+    {
+     "name": "periodic_data_monthly_csv.zip",
+     "bytes": 509774902,
+     "md5_record": "d33fd429c834c2d53d1514f6527c4d5f",
+     "downloaded": false
+    }
+   ]
+  },
+  {
+   "name": "CASAS Smart Home dataset - scripted activities, with and without activity errors",
+   "record_id": 15712834,
+   "doi": "10.5281/zenodo.15712834",
+   "concept_doi": "10.5281/zenodo.15712833",
+   "api": "https://zenodo.org/api/records/15712834",
+   "publication_date": "2025-06-21",
+   "version": null,
+   "access_right": "open",
+   "licence_field": "cc-by-4.0",
+   "creators": [
+    "Cook, Diane"
+   ],
+   "priority": "reference",
+   "status": "metadata re-read 2026-12-09; files not downloaded in this audit",
+   "notes": "Audited in prior work (docs/data-manifest.md). Not re-downloaded.",
+   "files": [
+    {
+     "name": "adl_noerror.zip",
+     "bytes": 84251,
+     "md5_record": "07c9c499d0cb328432124dfd6605b30f",
+     "downloaded": false
+    },
+    {
+     "name": "adl_error.zip",
+     "bytes": 66934,
+     "md5_record": "37b5b5b4667874acd8237332febcb8f0",
+     "downloaded": false
+    },
+    {
+     "name": "Chinook.png",
+     "bytes": 231570,
+     "md5_record": "5700f03dd7626947914af5fee26e0684",
+     "downloaded": false
+    },
+    {
+     "name": "Chinook_Cabinet.png",
+     "bytes": 55108,
+     "md5_record": "ee9b325a7f0cae40472decd8494df904",
+     "downloaded": false
+    }
+   ]
+  },
+  {
+   "name": "CASAS Smart Home dataset - scripted complex activities with injected cognitive-related errors",
+   "record_id": 15716889,
+   "doi": "10.5281/zenodo.15716889",
+   "concept_doi": "10.5281/zenodo.15716888",
+   "api": "https://zenodo.org/api/records/15716889",
+   "publication_date": "2025-06-22",
+   "version": null,
+   "access_right": "open",
+   "licence_field": "cc-by-4.0",
+   "creators": [
+    "Cook, Diane"
+   ],
+   "priority": "reference",
+   "status": "metadata re-read 2026-12-09; files not downloaded in this audit",
+   "notes": "Used in prior work under a locked holdout. Excluded from new protocol. Not re-downloaded.",
+   "files": [
+    {
+     "name": "cognitive_errors.zip",
+     "bytes": 26658417,
+     "md5_record": "7460f9c19fcaf3b76438022f1038cc43",
+     "downloaded": false
+    }
+   ]
+  },
+  {
+   "name": "CASAS Smart Home dataset - scripted complex activities, activity scores, and cognitive diagnosis",
+   "record_id": 15717153,
+   "doi": "10.5281/zenodo.15717153",
+   "concept_doi": "10.5281/zenodo.15713578",
+   "api": "https://zenodo.org/api/records/15717153",
+   "publication_date": "2025-06-22",
+   "version": null,
+   "access_right": "open",
+   "licence_field": "cc-by-4.0",
+   "creators": [
+    "Cook, Diane"
+   ],
+   "priority": "reference",
+   "status": "metadata re-read 2026-12-09; files not downloaded in this audit",
+   "notes": "Used in prior work. Excluded from new protocol. Not re-downloaded.",
+   "files": [
+    {
+     "name": "cognitive_assessment.zip",
+     "bytes": 12635022,
+     "md5_record": "7357205e9218523a8be966a74f3721cc",
+     "downloaded": false
+    },
+    {
+     "name": "Chinook.jpg",
+     "bytes": 265866,
+     "md5_record": "3570aa1be61c5b71f8b2a2d7a81dcd10",
+     "downloaded": false
+    }
+   ]
+  },
+  {
+   "name": "CASAS Smart Home dataset - free living, motion, door, activity labels",
+   "record_id": 15708568,
+   "doi": "10.5281/zenodo.15708568",
+   "concept_doi": "10.5281/zenodo.15708567",
+   "api": "https://zenodo.org/api/records/15708568",
+   "publication_date": "2025-06-20",
+   "version": null,
+   "access_right": "open",
+   "licence_field": "cc-by-4.0",
+   "creators": [
+    "Cook, Diane"
+   ],
+   "priority": "reference",
+   "status": "metadata re-read 2026-12-09; files not downloaded in this audit",
+   "notes": "Used in the prior longitudinal study. No clinical outcome. Not re-downloaded.",
+   "files": [
+    {
+     "name": "data.zip",
+     "bytes": 2723059864,
+     "md5_record": "973a4ec0b67269566227ce8a5a3a9e21",
+     "downloaded": false
+    },
+    {
+     "name": "floorplans.zip",
+     "bytes": 15140892,
+     "md5_record": "f108101628fa24fae6ff8687c6d98d68",
+     "downloaded": false
+    },
+    {
+     "name": "labeled_data.zip",
+     "bytes": 236037656,
+     "md5_record": "ec37d679e85a6ae39e84994888afd514",
+     "downloaded": false
+    }
+   ]
+  },
+  {
+   "name": "CASAS Smart Home dataset (raw) - free living, motion, door, activity labels",
+   "record_id": 16343844,
+   "doi": "10.5281/zenodo.16343844",
+   "concept_doi": "10.5281/zenodo.16343843",
+   "api": "https://zenodo.org/api/records/16343844",
+   "publication_date": "2025-07-23",
+   "version": null,
+   "access_right": "open",
+   "licence_field": "cc-by-4.0",
+   "creators": [
+    "Cook, Diane"
+   ],
+   "priority": "reference",
+   "status": "metadata re-read 2026-12-09; files not downloaded in this audit",
+   "notes": "Inventory only in prior work. Not re-downloaded.",
+   "files": [
+    {
+     "name": "rawdata.zip",
+     "bytes": 1483627911,
+     "md5_record": "4ec752e9a6390bda88d533672899c7c7",
+     "downloaded": false
+    },
+    {
+     "name": "translatefiles.zip",
+     "bytes": 28554,
+     "md5_record": "f62c2d9d7584ea91581d8835130f5cb4",
+     "downloaded": false
+    }
+   ]
+  },
+  {
+   "name": "CASAS Smart Home dataset (aruba, cairo, milan, tulum) - free living, motion, door, temperature, activity labels",
+   "record_id": 17180309,
+   "doi": "10.5281/zenodo.17180309",
+   "concept_doi": "10.5281/zenodo.17180308",
+   "api": "https://zenodo.org/api/records/17180309",
+   "publication_date": "2025-09-23",
+   "version": null,
+   "access_right": "open",
+   "licence_field": "cc-by-4.0",
+   "creators": [
+    "Cook, Diane"
+   ],
+   "priority": "reference",
+   "status": "metadata re-read 2026-12-09; files not downloaded in this audit",
+   "notes": "Used in the prior longitudinal study. Not re-downloaded.",
+   "files": [
+    {
+     "name": "new_labeled_data.zip",
+     "bytes": 33021523,
+     "md5_record": "86954063e1d2099d288f59227b19a749",
+     "downloaded": false
+    }
+   ]
+  }
+ ],
+ "not_in_manifest": "Radar datasets and the other candidates in data-inventory.md Sections C and D2 were not downloaded; their identifiers are in references.md. Application-gated programmes (Section B) have no public files."
+}

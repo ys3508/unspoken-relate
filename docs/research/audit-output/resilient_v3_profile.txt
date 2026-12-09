@@ -1,0 +1,53 @@
+## Demographics: rows 73 columns 231 distinct user_id 73
+   Sex {'Female': 42, 'Male': 30, '': 1}
+   Age group {'[76, 87]': 45, '[88, 99]': 14, '[72, 75]': 11, '': 3}
+   Essential hypertension {'True': 43, '': 18, 'False': 12}
+   Osteoarthritis {'False': 27, 'True': 28, '': 18}
+   phq_total: non-missing 73/73 q=[0.0, 2.0, 4.0, 7.0, 25.0]
+   gad_total: non-missing 73/73 q=[0.0, 0.0, 2.0, 4.0, 20.0]
+   gds_total: non-missing 73/73 q=[0.0, 2.0, 4.0, 6.0, 13.0]
+   ace_total: non-missing 56/73 q=[57.0, 77.0, 86.0, 91.0, 95.0]
+   ace_total_6months: non-missing 48/73 q=[60.0, 82.0, 88.0, 93.0, 98.0]
+   ACE-III baseline and 6-month both present: 48 | change q=[-15.0, -2.0, 3.0, 5.0, 11.0] | declined by >=3 points: 12
+   phq_date: non-missing 73 range 02/07/2024..31/05/2024
+   gad_date: non-missing 72 range 02/07/2024..31/05/2024
+   gds_date: non-missing 73 range 02/07/2024..31/05/2024
+   ace_date: non-missing 56 range 02/07/2024..31/05/2024
+   ace_date_6months: non-missing 48 range 2024-02-27..2025-07-23
+   non-assessment columns: ['Sex', 'Age group', 'Essential hypertension', 'Osteoarthritis', 'attention_subscale_6months', 'memory_subscale_6months', 'fluency_subscale_6months', 'language_subscale_6months', 'visuospatial_subscale_6months']
+## summary_stats rows 292 participants 73
+   ScanWatch_HR.csv: participants 73 | num_days q=[11.0, 100.0, 148.0, 178.0, 185.0] | avg_records_per_day q=[38.0, 86.8, 111.2, 123.2, 136.8] | dates 2023-08-25..2025-05-18
+   ScanWatch_Steps.csv: participants 73 | num_days q=[6.0, 103.0, 178.0, 184.0, 185.0] | avg_records_per_day q=[22.0, 23.8, 23.9, 23.9, 24.0] | dates 2023-08-25..2025-05-18
+   Sleep_physio.csv: participants 73 | num_days q=[0.0, 70.0, 110.0, 147.0, 182.0] | avg_records_per_day q=[0.0, 110.0, 132.2, 210.4, 641.4] | dates ..2025-05-19
+   Sleep_state.csv: participants 73 | num_days q=[8.0, 100.0, 152.0, 182.0, 185.0] | avg_records_per_day q=[5.6, 101.6, 117.1, 126.0, 227.2] | dates 2023-08-25..2025-05-19
+   participants with all four tables: 73 | demographics ids not in summary: 0 | summary ids not in demographics: 0
+## data zip: csv members 292 participant folders 73
+   ScanWatch_HR.csv: header=['HR Timestamp', 'Heart Rate'] | time format sample='2025-02-16 22:08:24+00:00' | most common gaps (s)=[(600.0, 222), (599.0, 171), (601.0, 161)]
+   ScanWatch_Steps.csv: header=['Steps Timestamp', 'Steps'] | time format sample='2025-01-24 09:00:00+00:00' | most common gaps (s)=[(3600.0, 563)]
+   Sleep_state.csv: header=['Start time', 'End time', 'Sleep state'] | time format sample='2025-02-19 07:29:00+00:00' | most common gaps (s)=[(60.0, 1453), (600.0, 773), (120.0, 154)]
+        Sleep state: values ['REM', 'deep', 'light', 'wakeup']
+   Sleep_physio.csv: header=['Heart Rate', 'Timestamp', 'Respiration Rate', 'Snoring', 'SDNN_1'] | time format sample='2025-01-29 07:11:00+00:00' | most common gaps (s)=[(60.0, 3041), (120.0, 33), (180.0, 22)]
+        Snoring: values ['0.0', '100.0']
+## demographics dictionary: lines 165
+    File Name,Variable Names,Description ,Data Type,Categories,Notes
+    Demographics.csv,user_id,Participant Universally Unique Identifier (UID),int,-,-
+    Demographics.csv,Sex,Sex,str,Female/Male,-
+    Demographics.csv,Age group,Age group,str,-,-
+    Demographics.csv,Essential hypertension,Presence of  essential hypertension,bool,TRUE/FALSE,-
+    Demographics.csv,Osteoarthritis,Presence of  osteoarthritis,bool,TRUE/FALSE,-
+    Demographics.csv,phq_date,Date of phq-9  assessment,date,-,DD/MM/YYYY
+    Demographics.csv,phq1,Little interest or pleasure in doing things,int,"Not at all : 0, Several days: 1,  More then half of the days: 2,  Nearly every day: 3",-
+## device data dictionary
+File Name,Variable Names,Description ,Data Type,Units,Notes
+Sleep_state.csv,Start time,Start of sleep stage,datetime,ISO 8601,YYYY-MM-DD HH:MM:SS +UTC 
+Sleep_state.csv,End time,End of sleep stage,datetime,ISO 8602,YYYY-MM-DD HH:MM:SS +UTC 
+Sleep_state.csv,Sleep state,Sleep state,string,-,-
+Sleep_physio.csv,Heart Rate,Heart rate ,float64,beats per minute,-
+Sleep_physio.csv,Timestamp,Time of sleep physiology  recorded ,datetime,ISO 8602,YYYY-MM-DD HH:MM:SS +UTC
+Sleep_physio.csv,Respiration Rate,Respiration rate ,float64,breaths per minute,-
+Sleep_physio.csv,Snoring,Total snoring time,float64,seconds,-
+Sleep_physio.csv,SDNN_1,Heart rate variability - Standard deviation of the NN over 1 minute,float64,miliseconds,-
+ScanWatch_Steps.csv,Steps Timestamp,Time of  steps  recording,datetime,ISO 8602,YYYY-MM-DD HH:MM:SS +UTC
+ScanWatch_Steps.csv,Steps,Number of steps,float64,steps,-
+ScanWatch_HR.csv,HR Timestamp,Time of heart rate recording,datetime,ISO 8602,YYYY-MM-DD HH:MM:SS +UTC
+ScanWatch_HR.csv,Heart Rate,Heart rate ,float64,beats per minute,-

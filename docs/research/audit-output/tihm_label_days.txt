@@ -1,0 +1,31 @@
+-- Blood pressure / same-day max Systolic blood pressure: label-days n=248 q=[70.0, 109.0, 151.0, 163.0, 169.0, 176.0, 211.0] | other days n=1485 q=[87.0, 113.0, 123.0, 136.0, 147.0, 154.0, 197.0]
+     >190 (paper): label-days 6/248 (2%) | other days 2/1485 (0.1%)
+     >180: label-days 15/248 (6%) | other days 5/1485 (0.3%)
+     >160: label-days 159/248 (64%) | other days 22/1485 (1.5%)
+     >150: label-days 188/248 (76%) | other days 234/1485 (15.8%)
+     >140: label-days 199/248 (80%) | other days 578/1485 (38.9%)
+-- Blood pressure / same-day min Systolic blood pressure: label-days n=248 q=[70.0, 98.0, 128.0, 146.0, 161.0, 167.0, 188.0] | other days n=1485 q=[87.0, 111.0, 122.0, 134.0, 145.0, 152.0, 192.0]
+     <80 (paper): label-days 7/248 (3%) | other days 0/1485 (0.0%)
+     <90: label-days 18/248 (7%) | other days 5/1485 (0.3%)
+     <100: label-days 27/248 (11%) | other days 24/1485 (1.6%)
+     <110: label-days 42/248 (17%) | other days 122/1485 (8.2%)
+-- Blood pressure / same-day max Diastolic blood pressure: label-days n=248 q=[40.0, 51.0, 78.0, 90.0, 100.0, 113.0, 194.0] | other days n=1485 q=[44.0, 63.0, 68.0, 74.0, 82.0, 89.0, 116.0]
+     >110 (paper): label-days 27/248 (11%) | other days 2/1485 (0.1%)
+     >100: label-days 59/248 (24%) | other days 8/1485 (0.5%)
+     >90: label-days 123/248 (50%) | other days 105/1485 (7.1%)
+-- Blood pressure / same-day min Diastolic blood pressure: label-days n=248 q=[40.0, 48.0, 67.0, 79.0, 90.0, 99.0, 140.0] | other days n=1485 q=[44.0, 62.0, 68.0, 74.0, 80.0, 87.0, 112.0]
+     <50 (paper): label-days 29/248 (12%) | other days 2/1485 (0.1%)
+     <60: label-days 50/248 (20%) | other days 81/1485 (5.5%)
+     <65: label-days 58/248 (23%) | other days 230/1485 (15.5%)
+-- Pulse / same-day max Heart rate: label-days n=76 q=[42.0, 49.0, 78.0, 104.0, 109.0, 115.0, 132.0] | other days n=1657 q=[47.0, 59.0, 64.0, 71.0, 79.0, 88.0, 130.0]
+     >100 (paper): label-days 51/76 (67%) | other days 8/1657 (0.5%)
+     >90: label-days 54/76 (71%) | other days 102/1657 (6.2%)
+-- Pulse / same-day min Heart rate: label-days n=76 q=[42.0, 48.0, 71.0, 104.0, 107.0, 111.0, 132.0] | other days n=1657 q=[47.0, 58.0, 63.0, 70.0, 78.0, 85.0, 130.0]
+     <55 (paper): label-days 19/76 (25%) | other days 64/1657 (3.9%)
+     <60: label-days 19/76 (25%) | other days 223/1657 (13.5%)
+## Blood pressure: label patient-days=251, with a same-day Systolic blood pressure reading=248 (99%)
+## Pulse: label patient-days=76, with a same-day Heart rate reading=76 (100%)
+## Body water: label patient-days=63, with a same-day Total body water reading=13 (21%)
+## Weight: label patient-days=4, with a same-day Body weight reading=4 (100%)
+## BP label-days with reading: 248; satisfying the published rule on a same-day reading: 58 (23%)
+## BP∩Pulse label-days: 17 | agitation∩any physiology-named label-days: 15 of 115
