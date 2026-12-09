@@ -1,112 +1,63 @@
-# Unspoken: public research release
+# Unspoken Relate
 
-<p align="center"><a href="https://ys3508.github.io/Unspoken/"><img src="media/unspoken-banner.jpg" alt="Unspoken. Hear what they don’t say. A research prototype: no cameras, nothing to wear, nothing to press." width="100%"></a></p>
+Entry in preparation for the [Relate by Neo4j Hackathon](https://relate.devpost.com/): a connected-context layer, built with Relate, for Unspoken, a research prototype that studies whether camera-free home sensors can show when an older adult is struggling with an everyday task.
 
-**Live website:** https://ys3508.github.io/Unspoken/ · **Film (1:58):** https://ys3508.github.io/Unspoken/#film
+> **Status on 2026-12-09: repository initialized, Relate integration not started.**
+> This repository was created from the Unspoken public research release at commit `3a57d4d` (tag `unspoken-baseline`). Everything in it at that commit is prior work. No Relate code, graph or store exists yet. The sections below follow the hackathon's README template and say plainly which parts are still empty. They will be filled in only as the work is done.
 
-Can ambient smart-home sensors tell when an older adult is struggling with an everyday task? This repository is the **public release** of the Unspoken study. The study used public CASAS recordings, a preregistered protocol, a locked holdout set and a one-time final evaluation.
+## Use case
 
-**Headline:** *No conclusive evidence of benefit beyond simple task-and-time baselines.*
+**Not finalized.** The specific use case for the Relate integration, and which relationships it will model, have not been decided.
 
-This is not evidence of equivalence. It is not clinical validation, and it is not evidence of benefit to caregivers. The results describe scripted recordings in one research apartment. They are not a diagnosis or a monitoring tool.
+What exists today is the prior work this entry builds on. Unspoken used public CASAS smart-home recordings, a preregistered protocol, a locked holdout set and a one-time final evaluation. Its headline result is *no conclusive evidence of benefit beyond simple task-and-time baselines*. It is not a clinical or monitoring tool. See [UNSPOKEN_RESEARCH_README.md](UNSPOKEN_RESEARCH_README.md) for the full release notes and [docs/prior-work.md](docs/prior-work.md) for what is prior work and what is new.
 
-Three kinds of data are kept apart throughout:
+## How it uses Relate
 
-- **Sensor-recorded events:** raw CASAS motion, door, item and power events.
-- **Human annotations:** error codes, error onsets, activity boundaries and labels added by the dataset's observers and annotators.
-- **Computed results:** this project's alerts, scores, rankings, intervals and explanations.
+- Mode: **not chosen yet** (in memory | directory | single file)
+- Why this mode: not decided
+- What the graph models: not decided
 
-## The film
+Relate is not used anywhere in this repository yet. There is no Relate dependency, no Cypher, and no graph.
 
-<a href="https://ys3508.github.io/Unspoken/#film"><img src="media/unspoken-film-card.jpg" alt="Watch the film: Unspoken, in two minutes (1:58)" width="100%"></a>
+One constraint is already fixed. Participant-level and household-level records were deliberately withheld from the public release ([RELEASE_EXCLUSIONS.md](RELEASE_EXCLUSIONS.md), [PRIVACY_DISCLOSURE.md](PRIVACY_DISCLOSURE.md)), and the contest rules say not to use Relate with sensitive data. Any graph built here will use only material that is already public in this repository (aggregates, protocol and provenance records, the rounded public demo, invented synthetic scenarios) or new synthetic data.
 
-Click the image to watch the two-minute film on the website, with sound and English captions. A silent preview:
+## Setup and run
 
-<p align="center"><img src="media/unspoken-film-teaser.gif" alt="Silent preview of the film: a day at home, a phone call, then the product and the Unspoken logo" width="480"></p>
+**Relate:** nothing to run yet.
 
-<img src="media/unspoken-film-stills.jpg" alt="Four stills from the film: Unaware, Unwilling, Unable, and “Oh, I’m fine, sweetheart.”" width="100%">
-
-The opening scene is an AI-generated dramatization, not study participants. The product scenes show the website and its published results.
-
-## The website
-
-Screenshots of the live research demo, taken on 2026-12-06. Each one links to its page.
-
-<table>
-<tr><td width="50%"><a href="https://ys3508.github.io/Unspoken/"><img src="media/site/01-home.jpg" alt="Website screenshot: Home"></a><br><sub><b>Home</b></sub></td><td width="50%"><a href="https://ys3508.github.io/Unspoken/#film"><img src="media/site/02-film.jpg" alt="Website screenshot: The film"></a><br><sub><b>The film</b></sub></td></tr>
-<tr><td width="50%"><a href="https://ys3508.github.io/Unspoken/notice.html"><img src="media/site/03-notice.jpg" alt="Website screenshot: Notice: how was the day?"></a><br><sub><b>Notice: how was the day?</b></sub></td><td width="50%"><a href="https://ys3508.github.io/Unspoken/prioritize.html"><img src="media/site/04-prioritize.jpg" alt="Website screenshot: Prioritize: what should I look at first?"></a><br><sub><b>Prioritize: what should I look at first?</b></sub></td></tr>
-<tr><td width="50%"><a href="https://ys3508.github.io/Unspoken/prioritize.html#bands"><img src="media/site/05-review-findings.jpg" alt="Website screenshot: What reviewing in this order found"></a><br><sub><b>What reviewing in this order found</b></sub></td><td width="50%"><a href="https://ys3508.github.io/Unspoken/explain.html"><img src="media/site/06-explain.jpg" alt="Website screenshot: Explain: why this one?"></a><br><sub><b>Explain: why this one?</b></sub></td></tr>
-<tr><td width="50%"><a href="https://ys3508.github.io/Unspoken/replay.html"><img src="media/site/07-replay.jpg" alt="Website screenshot: Replay: see how Unspoken sees a home"></a><br><sub><b>Replay: see how Unspoken sees a home</b></sub></td><td width="50%"><a href="https://ys3508.github.io/Unspoken/evidence.html"><img src="media/site/08-evidence-lab.jpg" alt="Website screenshot: Evidence Lab"></a><br><sub><b>Evidence Lab</b></sub></td></tr>
-</table>
-
-Notice shows one rounded day from a real household study. Prioritize, Explain and Replay use completed laboratory activities from different people. Nothing on the site is live.
-
-## Project media
-
-<img src="media/unspoken-notice-prioritize-explain.jpg" alt="Notice, Prioritize, Explain: the three views of the research demo, each with its screen" width="100%">
-
-<img src="media/unspoken-evidence.png" alt="Shaped by evidence: 28 homes; 65.2% vs 19.6%; 24.8%; no clear gain from more complex models" width="100%">
-
-<p align="center"><img src="media/unspoken-social-square.jpg" alt="Unspoken. Care beyond words. A research prototype that helps families understand everyday life at home." width="420"></p>
-
-All media files are in `media/`. Every figure on them is taken from `CANONICAL_REPORTING.md`; the same limits apply (retrospective results, not a clinical tool, not evidence of benefit to care).
-
-## Start here
-
-| File | What it is |
-|---|---|
-| `CANONICAL_REPORTING.md` / `.json` | Every reportable number, with its denominator, comparator, CI, evidence class, limitations and source file. Use only this for README, Evidence Lab, Devpost or video copy |
-| `REPRODUCIBILITY.md` | Three reproducibility levels, and what each needs |
-| `PROVENANCE.md` | Protocol versions, freeze dates, commits, and how this release differs from the private archive |
-| `PRIVACY_DISCLOSURE.md` | Historical provider-metadata disclosure, unresolved items, and a proposed (not completed) remediation plan |
-| `RELEASE_EXCLUSIONS.md` | What is withheld and why |
-| `RELEASE_MANIFEST.json` | Every file, its SHA-256, its source, and any redaction applied |
-| `docs/errata.md` | Dated corrections; the frozen reports are not edited |
-
-## Quick public check (Level 1; no data, no key, no network)
+**Prior work (works today):** the Level-1 public check of the research release. It needs Python 3.14 and no data, key or network after install.
 
 ```bash
 python3.14 -m venv .venv && .venv/bin/python -m pip install -r requirements-lock.txt
 .venv/bin/python public_verify/verify_public.py
 ```
 
-Expected ending: `RESULT: PUBLIC LEVEL-1 CHECKS PASSED; LEVEL 2/3 CHECKS LISTED ABOVE WERE NOT EXECUTED`. The script lists every check it could not run and why. It never reports unrestricted success.
+Expected ending: `RESULT: PUBLIC LEVEL-1 CHECKS PASSED; LEVEL 2/3 CHECKS LISTED ABOVE WERE NOT EXECUTED`. This was run on the baseline commit on 2026-12-09 and ended with that line (21 checks passed; the rest are listed by the script as not run or unavailable, with reasons).
 
-## Results in one table
+No API key is needed for anything in this repository at present. The historical LLM comparison in the prior work used the Anthropic API; it is closed and is not re-run by the check above.
 
-See `CANONICAL_REPORTING.md` for the full table.
+## Where the data lives
 
-| Study | Result | Class |
-|---|---|---|
-| Study A, online detection (133 error-positive activities) | Timer M0 detected 33/133 = 24.8% [17.5, 32.2] after onset, at 8.0 unmatched alerts per 100. **100/133 (75.2%) were not detected after onset**: 96 had no alert, 4 had only an early alert | Primary |
-| Study A, sensor ML vs baselines | Sensor ML M2 − task + duration AUROC −0.018 [−0.068, 0.034] (S2); S1 timeliness +0.023 [−0.022, 0.067] | Secondary, not supported |
-| Review bands (460 completed activities) | Top 10%: 30/46 = 65.2%; next 20%: 40/92 = 43.5%; bottom 70%: 63/322 = 19.6% | Descriptive |
-| Prioritize, one pick per person (46 persons) | Task-only 76.09%, task + duration 73.91%, random 39.93%; task + duration − task-only −2.17 pp [−10.87, +4.35] | Points prespecified; CIs and contrasts post hoc |
-| Study B (54 prompted activities) | P1 9/54 = 16.7% [7.5, 27.3]; P2 − P1 +0.074 [−0.000, 0.167] full, +0.042 [−0.030, 0.130] restricted | Primary; secondary not met |
-| LLM comparison (302 activities) | Untrained LLM − task + duration AUROC −0.131 to −0.183, all CIs exclude 0 | Prespecified LLM comparison |
-| Longitudinal Notice (28 homes) | Personal minus other-homes interval score −0.513 [−0.672, −0.373] | Primary (separate study) |
-| TRACE S2 verifier test | 0/80 boundary claims accepted (Wilson upper 4.6%); 746/746 expected outcomes | Secondary engineering endpoint; precision does not exclude 2% |
-| TRACE-Synthetic pilots (12 invented scenarios) | First: 24/36 requests succeeded (E3 schema too large to compile). Corrective: 36/36; E3 proposed 80 claims, all 80 accepted, 5 qualified; each typed arm covered 35/36 key facts | Synthetic engineering pilot; same-author automatic check; not pooled |
+**There is no Relate store in this repository yet.** Its path will be recorded here when it exists.
 
-**E0 (deterministic template) remains the product-default explanation.** Experimental execution is closed. The formal 60-scenario synthetic evaluation was not run.
+Prior-work data already in the repository: aggregate result files under `data/` and `results/`, the rounded public demo and aggregates under `longitudinal/public/`, and invented scenarios under `trace-synthetic/`. Raw CASAS data is not redistributed.
 
-## Layout
+## Prior work and what is new
 
-| Path | Contents |
+| | |
 |---|---|
-| `scripts/`, `tests/` | Research pipeline, evaluation and holdout-lock code; frozen TRACE engine (`scripts/trace_engine`) and synthetic suite scorer (`scripts/trace_suite`) |
-| `docs/`, `docs/trace/` | Protocol, amendments 1–6, freeze log, frozen reports, development reports, errata. Files beginning with a *Public derivative* banner are redacted copies |
-| `data/` | Aggregate result files only (same paths as in the research archive) |
-| `results/prioritize/`, `results/trace/` | Post-hoc Prioritize bootstrap aggregates and code; TRACE S2 aggregate counts; synthetic verifier results |
-| `longitudinal/` | Longitudinal protocol, code, tests, the owner-approved rounded v3 public demo, attribution, and aggregate results |
-| `trace-synthetic/` | Synthetic pilot protocol, code, pilot scenarios, answers, requests, responses and reports for both pilots |
-| `public_verify/` | `verify_public.py`, `screen_release.py` |
-| `media/` | README images: banner, film card, silent film preview, film stills, website screenshots (`media/site/`) and project media |
+| Source repository | https://github.com/ys3508/Unspoken (public research release) |
+| Baseline commit | `3a57d4d9e5d4895862b9c485d4becc6b28389d17` (2026-12-06), tag `unspoken-baseline` |
+| New in this repository | `git log unspoken-baseline..HEAD` |
 
-The website (`web/`) is not part of this candidate; its snapshot is pending.
+Full account: [docs/prior-work.md](docs/prior-work.md).
 
-## Data and licences
+## Tools and AI use
 
-Media: the film's opening scene and the film stills in `media/` are AI-generated dramatization, not study participants. The homepage photographs visible in the website screenshots are under the Unsplash License and are credited on the website.
+- **Relate capabilities used:** none yet.
+- **Third-party tools and data in the prior work:** Python 3.14, NumPy, SciPy, scikit-learn and the Anthropic SDK (pinned in `requirements-lock.txt`); CASAS public datasets (not redistributed).
+- **AI tools:** the prior work was developed with substantial help from AI coding assistants, and this repository was set up with Claude Code. Details are in [docs/prior-work.md](docs/prior-work.md).
 
-CASAS data: Diane Cook, CASAS, Washington State University, CC BY 4.0, from Zenodo 15716889, 15717153, 15712834, 15708568, 16343844, 17180309. The data is not redistributed here; see `docs/data-manifest.md` and `scripts/fetch_data.py`. Longitudinal attribution: `longitudinal/public/ATTRIBUTION.txt`. Code: MIT (`LICENSE`).
+## Licence
+
+Code: MIT ([LICENSE](LICENSE)). CASAS source data and the derived data files under `data/` are CC BY 4.0 (Diane Cook, CASAS, Washington State University). Media notes and attribution are in [UNSPOKEN_RESEARCH_README.md](UNSPOKEN_RESEARCH_README.md#data-and-licences) and `longitudinal/public/ATTRIBUTION.txt`.

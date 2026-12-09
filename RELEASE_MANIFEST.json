@@ -59,8 +59,8 @@
    "transform": {}
   },
   {
-   "note": "2026-12-06: banner, film, website and project-media sections added, with a media/ row in Layout and a media note in Data and licences; no result or claim changed. Previous sha256 1756880a0bdc2367dfa8df7e5ee9a8e6699c6903adbf1d0cb525161ad24ae5ec",
-   "path": "README.md",
+   "note": "2026-12-06: banner, film, website and project-media sections added, with a media/ row in Layout and a media note in Data and licences; no result or claim changed. Previous sha256 1756880a0bdc2367dfa8df7e5ee9a8e6699c6903adbf1d0cb525161ad24ae5ec. 2026-12-09: in the unspoken-relate repository this file was renamed from README.md to UNSPOKEN_RESEARCH_README.md; bytes and sha256 unchanged (see docs/prior-work.md)",
+   "path": "UNSPOKEN_RESEARCH_README.md",
    "sha256": "9df71c89b094fc82769384967cd8994153059920594a2ebda907b080ca957eaa",
    "source": "public repository, branch main; based on main:closeout/public_docs/README.md (untracked working tree)",
    "source_sha256": "9df71c89b094fc82769384967cd8994153059920594a2ebda907b080ca957eaa",
