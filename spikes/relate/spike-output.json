@@ -1,0 +1,300 @@
+{
+ "relate": "1.6.0",
+ "python": "3.14.0",
+ "results": [
+  {
+   "id": "A01",
+   "area": "api",
+   "need": "client version is pinned and importable",
+   "status": "OK",
+   "observed": "relate 1.6.0; apilevel=2.0; paramstyle=named; threadsafety=1"
+  },
+  {
+   "id": "A02",
+   "area": "api",
+   "need": "parameters are bound, never interpolated",
+   "status": "OK",
+   "observed": "round-trip str/list/map ok: a'); MATCH (..., [1, 2], {'k': 1}"
+  },
+  {
+   "id": "A03",
+   "area": "api",
+   "need": "a connection is confined to its opening thread",
+   "status": "OK",
+   "observed": "ProgrammingError(kind=WrongThread, code=None): Relate connection used from a thread other than the one that opened it: connections are thread-affine (DB-API threadsafety = 1). Create the connection on the thread that uses it."
+  },
+  {
+   "id": "P01",
+   "area": "persistence",
+   "need": "a single-file store survives close and reopen",
+   "status": "OK",
+   "observed": "reopened count=1; file bytes=32768"
+  },
+  {
+   "id": "P02",
+   "area": "persistence",
+   "need": "a directory store survives close and reopen; codec is inspectable",
+   "status": "OK",
+   "observed": "reopened count=2; files=['.relate.lock', '.relate.writer', '.relate/schema/schema.cypher', 'graph.json', 'manifest.json', 'wal/.relate.lock', 'wal/.relate.writer', 'wal/00000002.log']"
+  },
+  {
+   "id": "P03",
+   "area": "persistence",
+   "need": "committed work survives a hard process kill without close()",
+   "status": "OK",
+   "observed": "child exit=9; after recovery ids=['committed']"
+  },
+  {
+   "id": "P04",
+   "area": "persistence",
+   "need": "a second writer process is refused while one holds the store",
+   "status": "OK",
+   "observed": "second writer: OperationalError StorageError storage locked: <tmp>/p04.rl | read-only beside writer (.rl): OperationalError StorageError storage locked: <tmp>/p04.rl"
+  },
+  {
+   "id": "P05",
+   "area": "persistence",
+   "need": "a directory store can be read by a second process while the writer is open",
+   "status": "OK",
+   "observed": "opened read-only, count 1"
+  },
+  {
+   "id": "P06",
+   "area": "persistence",
+   "need": "read_only=True refuses writes and leaves the store bytes unchanged",
+   "status": "OK",
+   "observed": "sha before=3c61a51887a2744f after=3c61a51887a2744f; write: OperationalError(kind=WriteOnReadOnlyAccessDatabase, code=None): semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on thi"
+  },
+  {
+   "id": "P07",
+   "area": "persistence",
+   "need": "a store copied on disk opens as an independent branch (what-if isolation)",
+   "status": "OK",
+   "observed": "authoritative count=1, branch count=2, authoritative sha unchanged=True"
+  },
+  {
+   "id": "P08b",
+   "area": "persistence",
+   "need": "a content hash computed by query is identical for identical content",
+   "status": "OK",
+   "observed": "logical hash run1=92984ae42429746b run2=92984ae42429746b"
+  },
+  {
+   "id": "P08",
+   "area": "persistence",
+   "need": "identical logical content gives identical store bytes (file hash usable as graph hash)",
+   "status": "DIFFERS",
+   "observed": "file sha run1=267fcdff68632dfa run2=b5eb4d10ef831558 (store bytes are not canonical; use the query-level hash in P08b)"
+  },
+  {
+   "id": "P09",
+   "area": "persistence",
+   "need": "namespaces beyond the fixed ones can hold a separate graph",
+   "status": "DIFFERS",
+   "observed": "NotSupportedError(kind=UnsupportedAdministrationCommand, code=None): semantic error: UnsupportedAdministrationCommand: Unsupported administr | OperationalError(kind=DatabaseNotFound, code=None): semantic error: DatabaseNotFound: Graph not found: whatif"
+  },
+  {
+   "id": "T01",
+   "area": "transactions",
+   "need": "several statements commit or roll back together",
+   "status": "OK",
+   "observed": "after rollback=0, after commit=2"
+  },
+  {
+   "id": "T02",
+   "area": "transactions",
+   "need": "a failed statement poisons the transaction; nothing partial is committed",
+   "status": "OK",
+   "observed": "violation: IntegrityError(kind=ConstraintVerificationFailed, code=None): semantic error: ConstraintValidationFailed: `s_id` uniquen | commit: OperationalError(kind=SemanticError, code=None): semantic error: transaction failed; rollback required | D nodes after=0"
+  },
+  {
+   "id": "T03",
+   "area": "transactions",
+   "need": "uniqueness is enforced at statement time, not only at commit",
+   "status": "OK",
+   "observed": "IntegrityError(kind=ConstraintVerificationFailed, code=None): semantic error: ConstraintValidationFailed: `s_id` uniqueness"
+  },
+  {
+   "id": "T04",
+   "area": "transactions",
+   "need": "one process can hold several writing connections to a file store",
+   "status": "DIFFERS",
+   "observed": "second connect() in the same process: OperationalError(kind=StorageError, code=None): storage locked: <tmp>/t04.rl; relate.Database.connect exists=False (writes must go through one connection on one thread)"
+  },
+  {
+   "id": "T05",
+   "area": "transactions",
+   "need": "nested transactions or savepoints exist",
+   "status": "DIFFERS",
+   "observed": "connection attributes for begin/savepoint: [] (docs: single-level, no savepoints)"
+  },
+  {
+   "id": "T06",
+   "area": "transactions",
+   "need": "MERGE on a keyed node is idempotent (duplicate ingest does not duplicate)",
+   "status": "OK",
+   "observed": "count=1, seen sequence=[1, 2, 3]"
+  },
+  {
+   "id": "S01",
+   "area": "schema",
+   "need": "uniqueness, existence, type and node-key constraints are enforced",
+   "status": "OK",
+   "observed": "unique: refused (IntegrityError); exists: refused (IntegrityError); type: refused (IntegrityError); nodekey: refused (IntegrityError); rel-exists: refused (IntegrityError)"
+  },
+  {
+   "id": "S02",
+   "area": "schema",
+   "need": "edge domain/range is enforceable: a graph type restricts which labels a relationship type connects",
+   "status": "OK",
+   "observed": "valid: accepted; label ancestry: refused; cross-kind supersede: refused; constraint kinds=['RELATIONSHIP_SOURCE_LABEL', 'RELATIONSHIP_TARGET_LABEL']"
+  },
+  {
+   "id": "S02b",
+   "area": "schema",
+   "need": "a relationship type can have several allowed target labels (union range)",
+   "status": "DIFFERS",
+   "observed": "{'union': 'syntax error: parse error: expected RightParen, got \"|\" (Pipe)', 'two elements': 'syntax error: SyntaxError: duplicate identifying label'} (one source and one target label per relationship type: shared super-labels are required)"
+  },
+  {
+   "id": "S02c",
+   "area": "schema",
+   "need": "the graph type is closed: unknown labels, relationship types, properties and enum values are refused",
+   "status": "DIFFERS",
+   "observed": "unknown label: accepted; unknown relationship type: accepted; undeclared property: accepted; value outside enum: accepted; missing required property: refused; enum constraint DDL: refused (closed vocabulary and enums must be checked by the write layer)"
+  },
+  {
+   "id": "S03",
+   "area": "schema",
+   "need": "the ontology preview can store and apply a typed graph spec",
+   "status": "INFO",
+   "observed": "set ok | apply ok | reversed edge refused: IntegrityError(kind=ConstraintVerificationFailed, code=None): ConstraintValidationFailed: endpoint label presence verifi | valid edge accepted (preview feature: syntax may change between releases)"
+  },
+  {
+   "id": "S04",
+   "area": "schema",
+   "need": "property values may be lists; maps as stored properties",
+   "status": "OK",
+   "observed": "list round-trip=['a', 'b']; map property refused: DataError(kind=TypeError, code=None): type error: InvalidPropertyType; mixed list refused: DataError(kind=TypeError, code=None): type error: InvalidPropertyType"
+  },
+  {
+   "id": "M01",
+   "area": "time",
+   "need": "zoned, local and date values are distinct stored types and round-trip to Python",
+   "status": "OK",
+   "observed": "types: ZONED DATETIME NOT NULL / LOCAL DATETIME NOT NULL / DATE NOT NULL; python: datetime=datetime.datetime(2026, 1, 1, 9, 0, tzinfo=datetime.timezone.utc), datetime=datetime.datetime(2019, 6, 15, 8, 0), date=datetime.date(2026, 1, 1), named zone=Temporal(kind=\"datetime\", text=\"2026-03-08T01:30-08:00[America/Los_Angeles]\")"
+  },
+  {
+   "id": "M02",
+   "area": "time",
+   "need": "Python datetime parameters are accepted and compare correctly with stored values",
+   "status": "OK",
+   "observed": "aware->ZONED DATETIME NOT NULL, naive->LOCAL DATETIME NOT NULL, date->DATE NOT NULL, compare=True"
+  },
+  {
+   "id": "M03",
+   "area": "time",
+   "need": "the same instant written with two offsets compares as equal",
+   "status": "DIFFERS",
+   "observed": "a=b False, a<=b True, a>=b False, epochMillis equal True (offset takes part in ordering: normalise to UTC before writing)"
+  },
+  {
+   "id": "M03b",
+   "area": "time",
+   "need": "a zoned value compared with a local datetime or a date raises an error instead of matching nothing",
+   "status": "DIFFERS",
+   "observed": "no error; rows returned=['zoned'] (mixed-type comparison yields null, so the row silently drops out of an as-of filter: one time type per property, enforced by a type constraint)"
+  },
+  {
+   "id": "M04",
+   "area": "time",
+   "need": "bitemporal as-of query: event-window overlap AND available_at <= cutoff, on indexed datetimes",
+   "status": "OK",
+   "observed": "as-of 10:00 -> ['on-time']; as-of 13:00 -> ['late', 'on-time']; plan operators=['ProduceResults', 'NodeIndexSeekByRange']"
+  },
+  {
+   "id": "M05b",
+   "area": "time",
+   "need": "the planner uses a range index for the same predicate on a relationship property",
+   "status": "DIFFERS",
+   "observed": "operators=['EagerAggregation', 'Expand']; 40.3 ms over 50k relationships (validity intervals belong on nodes, not on edges)"
+  },
+  {
+   "id": "M05",
+   "area": "time",
+   "need": "the planner uses a range index for a datetime range predicate on a node property",
+   "status": "OK",
+   "observed": "operators=['EagerAggregation', 'NodeIndexSeekByRange']; 1.31 ms over 50k nodes"
+  },
+  {
+   "id": "M06",
+   "area": "time",
+   "need": "the engine offers time travel / as-of reads of past graph states",
+   "status": "DIFFERS",
+   "observed": "['ProgrammingError', 'ProgrammingError', 'ProgrammingError'] (no engine-level history: as-of must be modelled with version nodes and known-at properties)"
+  },
+  {
+   "id": "M07",
+   "area": "time",
+   "need": "duration arithmetic and truncation needed for windows are available",
+   "status": "OK",
+   "observed": "truncate=datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), between.minutes=90, inSeconds=91800, epochSeconds=1767258000, dayOfWeek=4"
+  },
+  {
+   "id": "G01",
+   "area": "traversal",
+   "need": "forward lineage: decision -> ... -> source record over mixed edge types, bounded depth",
+   "status": "OK",
+   "observed": "paths=[['d2', 'a2', 'f1', 'o1', 'src1'], ['d2', 'a2', 'f1', 'o2', 'src1']]"
+  },
+  {
+   "id": "G02",
+   "area": "traversal",
+   "need": "reverse impact: everything downstream of a corrected source record, and nothing unrelated",
+   "status": "OK",
+   "observed": "affected=['a1', 'a2', 'd1', 'd2', 'f1', 'o1', 'o2']"
+  },
+  {
+   "id": "G03",
+   "area": "traversal",
+   "need": "quantified path patterns (GQL-style) are accepted",
+   "status": "OK",
+   "observed": "reached=['src1']"
+  },
+  {
+   "id": "G04",
+   "area": "traversal",
+   "need": "version chain: latest version and full SUPERSEDES history",
+   "status": "OK",
+   "observed": "latest=['d2'], chain=['d2', 'd1']"
+  },
+  {
+   "id": "G05",
+   "area": "traversal",
+   "need": "a cycle in DEPENDS_ON/SUPERSEDES can be detected by query; the engine does not forbid it",
+   "status": "OK",
+   "observed": "cycle edge accepted by engine; nodes on a SUPERSEDES cycle found by query=2; bounded traversal over the cycle terminated in 0.3 ms"
+  },
+  {
+   "id": "G06",
+   "area": "traversal",
+   "need": "shortest path and subquery forms used by explain(): shortestPath, EXISTS, COUNT, COLLECT, CALL, UNION, OPTIONAL MATCH",
+   "status": "OK",
+   "observed": "{'shortestPath': 4, 'SHORTEST 1': 4, 'EXISTS{}': 3, 'COUNT{}': 2, 'COLLECT{}': 2, 'CALL(){}': 1, 'UNION': '4 rows', 'OPTIONAL': None, 'label-expr': 6, 'CASE+reduce': 7}"
+  },
+  {
+   "id": "G07",
+   "area": "traversal",
+   "need": "triggers, change feeds or subscriptions exist for watch-style reactions",
+   "status": "DIFFERS",
+   "observed": "['ProgrammingError', 'ProgrammingError', 'ProgrammingError']; procedures available (36): ['apoc.algo.dijkstra', 'apoc.create.addLabels', 'apoc.merge.relationship', 'db.awaitIndex', 'db.awaitIndexes', 'db.checkpoint', 'db.clearQueryCaches', 'db.create.setNodeVectorProperty', 'db.create.setRelationshipVectorProperty', 'db.createLabel', 'db.createProperty', 'db.createRelationshipType', 'db.index.fulltext.awaitEventuallyConsistentIndexRefresh', 'db.index.fulltext.listAvailableAnalyzers', 'db.index.fulltext.queryNodes', 'db.index.fulltext.queryRelationships', 'db.index.vector.queryNodes', 'db.index.vector.queryRelationships', 'db.info', 'db.labels', 'db.listLocks', 'db.ping', 'db.prepareForReplanning', 'db.propertyKeys', 'db.relationshipTypes', 'db.schema.nodeTypeProperties', 'db.schema.relTypeProperties', 'db.schema.visualization', 'db.stats.retrieve', 'dbms.components', 'dbms.info', 'dbms.listCapabilities', 'dbms.listConfig', 'dbms.showCurrentUser', 'tx.getMetaData', 'tx.setMetaData']"
+  },
+  {
+   "id": "X01",
+   "area": "scale",
+   "need": "rough ingest and query cost at 200k observations on this machine (not a benchmark)",
+   "status": "INFO",
+   "observed": "ingest 200000 obs + edges in 4.0s (49,524/s); one-home one-day window count=144 in 162.2 ms; global one-hour index range count=120 in 76.7 ms; memory_usage=MemoryUsage(used=198586451, limit=None); close+checkpoint 0.8s; file 61.0 MB; reopen 0.7s"
+  }
+ ]
+}

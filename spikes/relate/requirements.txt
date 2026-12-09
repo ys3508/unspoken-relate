@@ -1,0 +1,3 @@
+# Pinned for the capability spike. Wheel checked on 2026-12-09 (macOS arm64):
+# relate_db-1.6.0-cp39-abi3-macosx_11_0_arm64.whl sha256 91b99d0d72f37fb76faff5d93dd7cb9767987da945c3a2817dc810b12dd80c8f
+relate-db==1.6.0

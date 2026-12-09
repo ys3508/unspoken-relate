@@ -1,0 +1,71 @@
+# Conflicts between the earlier research protocols and the V2 design documents
+
+Date: 2026-12-09. Status: **register of open conflicts. Nothing here is resolved by this file, no protocol is frozen, and no model has been trained.**
+
+A conflict is listed when two documents in this repository cannot both be followed as written. "Proposed handling" is a recommendation for the owner, not a decision.
+
+## 1. Documents compared
+
+| Short name | File | Standing |
+|---|---|---|
+| V1 protocol | `docs/protocol.md`, amendments 1–5, `docs/trace/protocol-amendment-6-trace.md`, `docs/protocol-changes.md` | Frozen, executed, hash-pinned |
+| Longitudinal protocol | `longitudinal/PROTOCOL.md`, `longitudinal/config.yaml`, `longitudinal/freeze.json` | Frozen, executed, hash-pinned |
+| Draft v0.1 | `docs/research/proposed-evaluation-protocol.md` | Draft written during the data audit; not frozen |
+| Biomni E1–E6 | `docs/research/biomni/research_experiments.csv` | Proposal from the external tool; not frozen |
+| Spec v0.2 | `docs/main/unspoken-intelligence-spec-v0.2.md` | Owner's design proposal; not frozen |
+| Ontology v0.1 | `docs/main/graph-ontology-v0.1.md` | Owner's design proposal |
+| Register | `docs/main/research-evidence-reconciliation.md` | Owner's decision register (R01–R14, experiment dispositions) |
+| Roadmap | `docs/main/research-development-roadmap.md` | Owner's proposal |
+
+The Register already disposes of the Biomni experiments and lists five amendments that Draft v0.1 needs. Those are repeated here only where the texts still disagree after applying it.
+
+## 2. Conflicts that concern data already used or exposed
+
+| ID | Topic | Earlier text | V2 text | Why they cannot both hold | Proposed handling |
+|---|---|---|---|---|---|
+| PC-01 | Scripted CASAS in new work | Draft v0.1 §2: "**Excluded** … Not reused" | Spec §14: "development-only fixtures, after allowlist check"; Register E6: "Proceed with development-only CASAS" | One excludes the dataset; the other admits its development persons | Admit development persons for **engineering fixtures and adapter tests only**, never for outcome claims. Keep "excluded" for every comparison that reports a metric. Amend Draft v0.1 §2 accordingly |
+| PC-02 | The development-person list | V1: the split and linkage files are withheld from the public release (`RELEASE_EXCLUSIONS.md`) | Spec T23: files outside "an explicit development-person allowlist" are never parsed | In this repository the list does not exist, so T23 can only pass by refusing every scripted-CASAS file | Accept that outcome: the guard fails closed when the list is absent. Scripted-CASAS work happens only on a machine that holds the private list. Do not publish the list; its complement is the holdout |
+| PC-03 | Aggregate holdout access | V1 amendment 4: no holdout record accessed "in any form, including aggregate counts" | Biomni script parsed all 328 session files on 2026-12-09 | The rule was not followed by a tool outside the repository's guard | Disclosed in `holdout-exposure-disclosure-2026-12-09.md`. Whether to enter it in the pinned V1 timeline is the owner's decision (that file, §6) |
+| PC-04 | Homes behind the personal-baseline result | Longitudinal protocol: all 28 households were analysed in the frozen run; there is no held-out household | Spec §8: baseline windows and minimum support "defined on development data"; Spec §14 allows free-living CASAS for "baseline engineering" and says "verify overlap with prior 28-home analysis" | No development/confirmation separation exists in those homes. Tuning a new baseline on them and then citing the −0.513 result as support would be circular | Carry the frozen parameters over as inherited defaults (warm-up 20 episodes, history 20–60, 10th–90th percentile interval). Do not re-tune on those homes. Any new tuning uses synthetic data or a dataset not in the frozen run (the four-country event file is the available candidate) |
+| PC-05 | What the personal baseline was computed on | Longitudinal protocol: durations of **annotated** activity episodes (begin/end markers written by annotators) | Spec §8 and ontology: `RoutineVersion` over features of sensor-derived episodes, with "no outcome labels in online features" | The frozen result is about annotation-derived episodes. Unannotated data (TIHM, the four-country set, any deployment) has no such episodes | Record `construction: annotation_derived` or `sensor_derived` on every Episode. State in every report that the V1 longitudinal result does not transfer to sensor-derived episodes; it motivates them |
+| PC-06 | TIHM and MAISON-LLF exposure | Draft v0.1 §6: a participant-level TIHM split "opened once" | The 2026-12-09 audit and the Biomni report both computed label counts and timing over all participants | A test portion drawn now has already been seen in aggregate | Keep the disclosure in Draft v0.1 §6.1; describe any future TIHM split as "label-distribution exposed". Prefer the single frozen leave-one-participant-out run that Draft v0.1 already recommends |
+
+## 3. Conflicts in endpoints, metrics and controls
+
+| ID | Topic | Earlier text | V2 text | Why they cannot both hold | Proposed handling |
+|---|---|---|---|---|---|
+| PC-07 | TIHM predictive metrics | Draft v0.1 §4.1: AUPRC primary, AUROC, alerts per participant-week at fixed sensitivity, calibration. §7: smallest effect defined on AUPRC and a 20% alert reduction | Spec §16: sensitivity, specificity, precision, false alerts per person-day and lead time are "blocked for TIHM"; Register: no conventional AUPRC without assumptions | Every Draft v0.1 predictive metric needs verified negatives, which the released file does not have | Withdraw Draft v0.1 §4.1 and the §7 effect definition for TIHM. Replace with: positive-label coverage with stated denominators, review burden, and the label-quality controls. Keep §4.1 as written only for datasets with verified negatives, none of which is in hand |
+| PC-08 | Control C1 | Draft v0.1 §5: predicting the blood-pressure alert from same-day readings should be "near-perfect"; otherwise "the pipeline is broken" | Audit finding (`label-provenance-audit.md` §1): published thresholds reproduce about 23% of labels; Register: "remove near-perfect C1 expectation" | The expectation contradicts the audit's own file-level result | Rewrite C1: the expected value is the audit's measured reproduction rate with its interval, and the control is a leakage demonstration, not a pipeline check |
+| PC-09 | Control C2 | Draft v0.1 §5: a D1-only score above the floor means "a residual leak exists" | Register: above floor "can reflect real association or leakage, investigate rather than declare leak" | One text decides the interpretation in advance | Adopt the Register wording |
+| PC-10 | Gating complex models | Draft v0.1 §3.2: "M2 is only run if M1 beats M0 by the margin set in §7" | Register: "do not gate all complex models on simple model success" | Opposite rules | Open. The gate limits multiplicity; removing it lets a complex model show value that a simple one cannot. Not urgent: no model is trained at this stage. Decide when the protocol is unified |
+| PC-11 | MAISON-LLF as an outcome dataset | Draft v0.1 §2 and §3.1: secondary dataset with data tiers D0–D3, analysed by leave-one-participant-out | Spec §14: "daily-feature descriptive recovery"; Register R07: imputation unflagged, zero-coded tests unresolved, forward analysis blocked if imputation imports future information | A leave-one-out prediction across tiers is a forward analysis | Descriptive use only until the maintainers answer the imputation and zero-code questions or the unimputed files are released (embargo to 2026-12-31). Amend Draft v0.1 §2–3 |
+| PC-12 | Biomni E1, E4, E5 | E1 transfers endpoints from CASAS to MAISON-LLF; E4 uses "all sessions" of public CASAS; E5 scores alert precision on TIHM | Spec §14, §16; Register dispositions | Each needs data or labels that do not exist or are closed | Already disposed of in the Register. No further action beyond citing the Register when the unified protocol is written |
+| PC-13 | One protocol or two | Draft v0.1 and Biomni E1–E6 both exist | Roadmap: "Use one reconciled protocol, not two" | Two documents currently define overlapping experiments | Write a single `protocol-v2-draft` after the engineering foundation exists; mark Draft v0.1 and E1–E6 as superseded inputs, keeping both files unchanged |
+
+## 4. Conflicts in representation and vocabulary
+
+| ID | Topic | Earlier text | V2 text | Why they cannot both hold | Proposed handling |
+|---|---|---|---|---|---|
+| PC-14 | Comparison arm for the graph | Draft v0.1 §3.4: R0 is "flat tables: one row per window" | Spec §15: "matched graph and relational implementations", normalized SQL | A flat table is a weaker comparator than normalized SQL | Use normalized SQL (SQLite) with the same contracts and rules. Amend Draft v0.1 §3.4 |
+| PC-15 | Edge names | Draft v0.1 §3.4: `MEASURED_BY`, `DERIVED_FROM`, `TRIGGERED`, `VERIFIED_BY`, `PRECEDES` | Ontology §3: `PRODUCED`, `DERIVED_FROM`, `GENERATED_BY`, `CONFIRMED_BY`, no general ordering or causal edge | Two vocabularies for the same relations | The ontology's names win. `PRECEDES` and `TRIGGERED` are dropped: order is computed from times, and "triggered" is expressed as `GENERATED_BY` plus `INPUT_CHANNEL` |
+| PC-16 | Claim vocabulary of TRACE | V1 TRACE (`scripts/trace_engine/schema.py`): a closed list of typed claims with **no free-text field**; `BEHAVIOUR_INFERENCE`, `SAFETY`, `PREDICTION`, `DIAGNOSIS` and others are forbidden and always rejected | Spec §12: claim types include `inference` and `recommendation`; the example receipt carries a `text` field | The V1 verifier rejects every claim of two V2 types, and its central safety property is the absence of free text | V2 defines a new, separately versioned claim schema. `inference` and `recommendation` are admitted only as outputs of a named deterministic rule with evidence IDs. `text` is rendered from a template at output time and is never an input field. The V1 engine and its results are not modified |
+| PC-17 | What the TRACE results cover | Amendment 6 and `docs/trace/trace-report.md` evaluate the V1 claim schema on V1 ledgers | Spec §12: "Extend V1 TRACE concepts" | Results for one schema do not carry to another | State in every V2 document that the V1 TRACE error rates do not describe the V2 verifier. The V2 verifier needs its own fixture suite |
+| PC-18 | The word "scope" | V1 TRACE: `scope` is a six-character hash of one activity identifier | Ontology: `scope` is the subject and extent of a fact (household, resident, episode) | Same word, unrelated meanings | V2 uses `scope` in the ontology's sense. The V1 meaning stays inside `scripts/trace_engine/` |
+| PC-19 | "Alert", "review band" and action class | V1: tick-level alert outcomes (`detected`, `early_alert`, `missed`, `unmatched_alert`, `silent`) and ranking bands (`review_first`, `review_next`, `routine`) | Spec §10: action classes `RECORD`, `REVIEW`, `URGENT_VERIFY`, `COVERAGE_LOST`, `ABSTAIN`, plus a separate lifecycle | Similar words for different objects. A V1 band is a rank cut; a V2 action is a policy output | No mapping between them. V1 alert metrics are never reported for V2 decisions |
+| PC-20 | Time representation | Scripted CASAS loader: seconds relative to task start, date ignored. Longitudinal loader: naive local wall clock, time-zone-aware values **rejected**, DST windows excluded | Ontology §4: event time, known-at, valid time and recorded-at kept distinct; Spec §6: time zone information preserved | The V1 loaders cannot supply a zoned instant or a known-at time | Each dataset release declares one time basis (`utc`, `local_wall_clock`, `relative_seconds`, `day`). Known-at is a declared replay assumption wherever the source has no arrival time, which is every dataset inspected so far. Detail in `spec-technical-review.md` TR-07 and TR-08 |
+
+## 5. Conflicts between the V2 documents and the demonstrations
+
+| ID | Topic | Text | Problem | Proposed handling |
+|---|---|---|---|---|
+| PC-21 | Silent Home as a detection | Spec §17: "Detect coincident gaps without reading the paper as prior evidence; show paper's later outage account in a separate reveal" | The outage dates are already in this repository's audit (`docs/research/research-gap-analysis.md` §3, and the TIHM missingness row of `data-inventory.md`) and in the design documents themselves. The replay cannot be blind | Present it as a known-answer replay: "does a coverage-aware rule separate this known interruption from inactivity, where a plain inactivity rule does not". Fix the rule and its parameters on synthetic fixtures first and record that the dates were known |
+| PC-22 | Three coverage states on real data | Spec §7 acceptance: known-offline, unknown and verified coverage give distinguishable statuses | None of the inspected TIHM files carries device-health or heartbeat records. On that data coverage can be `unknown` or `inferred from gaps`, never `verified_available` | The three-state acceptance test is demonstrated on synthetic fixtures. The TIHM replay shows two states and says so |
+| PC-23 | Same Signal, Different Context | Spec §17: outcome-blind matching rule on TIHM windows | TIHM label counts and label days have been examined (PC-06). The rule can be written without labels, but the author is not label-naive | Write the rule from sensor and coverage fields only, commit it before running, and disclose the prior exposure. Keep the synthetic fixture as the primary demonstration |
+| PC-24 | Licence and public display | Spec §14: TIHM "research-only pending contradictory licence clarification" | The repository is public and is a competition entry | No TIHM row, participant-level figure or store in the repository or in any public demo. Aggregates only, with the licence note. Already the Spec's default; listed because the roadmap's demo plan names TIHM first |
+
+## 6. What this register does not settle
+
+- The unified protocol itself (PC-13).
+- Whether complex models are gated (PC-10).
+- Whether the V1 timeline is amended (PC-03).
+- Endpoints for any dataset with independent outcomes, since none is accessible yet.

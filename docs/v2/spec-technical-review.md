@@ -1,0 +1,78 @@
+# Technical review of the V2 specification and ontology
+
+Date: 2026-12-09. Reviewed: `docs/main/unspoken-intelligence-spec-v0.2.md` (Spec), `docs/main/graph-ontology-v0.1.md` (Ontology). Evidence: `relate-capability-spike.md` (check IDs in brackets), `repository-assessment.md`, and the data audit under `docs/research/`.
+
+Each item is one of four kinds:
+
+- **A — the application must do it.** The Spec asks for a behaviour Relate 1.6.0 does not provide. It is implementable in application code; the Spec should stop attributing it to the graph store.
+- **B — the documents contradict themselves or each other.**
+- **C — not achievable with the data in hand.** No engineering changes this.
+- **D — collides with a constraint of this repository.**
+
+No long-term capability is removed by this review. Where something cannot be done now, the item says what it waits for.
+
+## 1. Summary
+
+| Kind | Count | Items |
+|---|---|---|
+| A | 9 | TR-01 to TR-06, TR-09, TR-10, TR-12 |
+| B | 6 | TR-07, TR-08, TR-11, TR-13, TR-14, TR-15 |
+| C | 6 | TR-16 to TR-21 |
+| D | 5 | TR-22 to TR-26 |
+
+Three items need an owner decision before code is written: TR-01 (where authorisation lives), TR-13 (deletion against immutable history) and TR-21 (who writes the answer keys).
+
+## 2. Kind A — behaviours Relate does not provide
+
+| ID | Spec or Ontology text | Finding | What to build instead |
+|---|---|---|---|
+| TR-01 | Spec C11 "Enforce consent, authorization"; Ontology §3 "No store-wide identity queries for ordinary caregivers"; Spec §3 "Read-only, bounded graph retrieval for external agents" | Relate has no users, roles or privileges, no row-level or label-level access control, and no documented encryption at rest. Anyone who can open the store file, or reach `relate serve` or its MCP surface, reads everything | A policy gate in the application: every read goes through a function that takes an actor, a purpose and a scope, and no caller receives a connection or raw Cypher. An MCP or agent surface is offered only on synthetic stores until a per-actor design exists. File-system permissions and disk encryption are a deployment requirement outside Relate. **Decision needed:** accept that "enforced" means "enforced by the single application process that owns the store" |
+| TR-02 | Spec §6 two time axes; Ontology §6 `as_of(scope, cutoff)` | No engine-level history or time travel [M06] | Model it: immutable version nodes, `SUPERSEDES`, `available_at` and `recorded_at` on every fact, and one shared as-of predicate used by every read. Verified to work and to use a range index [M04, M05] |
+| TR-03 | Ontology §3 time-scoped edges (`LOCATED_IN`, `APPLIES_TO`, `HAS_COVERAGE` "documented time-scoped placement") | A range index on a relationship property is created but not used by the planner [M05b] | Put validity intervals on nodes. `CoverageWindow` and `ContextFact` already are nodes. Add a `Placement` node between `Sensor` and `Room`. Edges carry no queried time property |
+| TR-04 | Spec §11 "Identify … relevant scoped watches"; Ontology `affected_by(new_record)` | No triggers, change feed or subscriptions [G07] | The revision engine runs in the writing process after each accepted change: reverse traversal over dependency edges plus a query over `Watch` nodes by scope, event type and interval |
+| TR-05 | Ontology §3 `DERIVED_FROM` "acyclic", `SUPERSEDES` "no cycles", `DEPENDS_ON` "no cycles" | Not enforceable as a constraint; a cycle-closing edge is accepted [G05] | The write layer runs a bounded reachability check inside the transaction before commit. An audit query in the test suite checks the whole store |
+| TR-06 | Ontology §2 node registry and §3 edge contract read as a closed schema | Edge endpoints are enforceable with a graph type [S02], but with one source and one target label per relationship type [S02b]. Unknown labels, unknown relationship types, undeclared properties and out-of-range enumeration values are all accepted [S02c] | Super-labels for the edge contracts (`:Evidence` as the target of `DEPENDS_ON` and `USED`, `:Derived` as the source of `DERIVED_FROM`, `:Version` for `SUPERSEDES`, `:Scope` as the target of `APPLIES_TO`). A single write layer validates vocabulary and enumerations; nothing else writes |
+| TR-09 | Ontology §6 `branch_what_if()` "isolated store or overlay; authoritative graph hash/state unchanged" | A store holds one user graph [P09]. Store bytes are not canonical, so a file hash is not a graph hash [P08] | A branch is a separate store built from a copy or from an export [P07]. "Unchanged" is asserted with a query-level content hash [P08b] |
+| TR-10 | Spec §11 "Use transactional or idempotent writes"; T09, T16 | Transactions are atomic and durable [T01, T02, P03]. But: one commit is limited to 64 MiB, there are no savepoints [T05], and only one writing connection per process exists [T04] | Decisions, receipts and supersession edges are written in one transaction. Bulk ingest is chunked, so it is **not** atomic as a whole: an ingest journal with batch status and idempotent `MERGE` on keyed nodes [T06] makes it resumable. All writes are serialised through one owner thread |
+| TR-12 | Ontology `USED` "EvidenceReceipt → exact used node, not entire retrieved subgraph" | Relate does not report which nodes a statement read | Reasoning code never issues queries. It receives records through a read interface that logs every identifier it returns; the receipt is that log. This also lets the same reasoning code run over Relate and over SQL |
+
+## 3. Kind B — contradictions in the documents
+
+| ID | Texts | Contradiction | Proposed resolution |
+|---|---|---|---|
+| TR-07 | Ontology §4 "Keep all four [times] distinct"; Spec §6 "Timezone uncertainty … preserved rather than fabricated"; versus the single `event_start`/`available_at` in the Ontology §5 example | TIHM timestamps carry no zone; MAISON-LLF has dates; scripted CASAS has seconds relative to a task start. In Relate a zoned value compared with a local value or a date yields null without error [M03b], and the same instant with two offsets is unequal [M03]. One property name cannot safely hold all of these | Each dataset release declares one `time_basis`: `utc`, `local_wall_clock`, `relative_seconds` or `day`. Properties are named per basis (`event_start_utc`, `event_start_local`, `event_start_rel_s`, `event_day`), each fixed by a type constraint. Zoned input is normalised to UTC with the original offset kept as text. As-of cut-offs are expressed in the release's basis. No comparison crosses bases, which matches the rule against cross-dataset joins |
+| TR-08 | Ontology §5 example record: `"scope":{"kind":…,"id":…}`, `"value":null`, `"unit":null` | Maps cannot be stored as properties, and a list cannot mix types [S04]. A `value` that is sometimes a number and sometimes text cannot carry a type constraint | The JSON contract stays nested for readability. The stored form is flat: `scope_kind`, `scope_id`, `value_num`, `value_text`, `unit`; the scope is also an edge. The contract document states both forms |
+| TR-11 | Spec §6 "Duplicate source keys are idempotent; corrections create versions"; Ontology §1 "Every ID is stable and scoped to dataset + release + entity type + source key" | If the node identifier is the source key, a correction to the same key cannot be a new node | Two identifiers: `logical_id` (namespace, release, type, source key) and `version`. The node key is the pair. A re-delivery with the same payload hash is a duplicate; a different payload under the same `logical_id` is a correction and creates the next version with `SUPERSEDES` |
+| TR-13 | Spec §11 "immutable history", "without deleting … prior decisions"; Ontology `DEPENDS_ON` "immutable provenance"; versus Spec §11 "Revocation/deletion obligations override indefinite retention" and T14 | A receipt lists exact evidence identifiers. Deleting evidence breaks receipts; keeping it breaks revocation. In Relate a deleted value also persists in the write-ahead log until a checkpoint, in backups, in what-if copies, and in a store file that does not shrink | Define revocation as: payload properties removed, node kept as a tombstone with identifier, type, times and `redacted_at`; dependents marked `evidence_inaccessible`; the store compacted by clone; every branch and backup derived from it purged or rebuilt. Receipts stay structurally valid and say which inputs are no longer available. **Decision needed**, with governance review, before any real personal data is loaded. Until then T14 is implemented and tested on synthetic data only |
+| TR-14 | Spec §12 example receipt contains a `text` field; Spec §12 also says "any added unsupported claim is rejected" and E0-style deterministic rendering is the default | The V1 engine's guarantee rests on claims having no free-text field (`scripts/trace_engine/schema.py`). A stored `text` field reintroduces it | Claims are typed and carry no text. Text exists only in the rendered output and is produced from a template keyed by claim type |
+| TR-15 | Spec §7 coverage states `verified_available / partial / unavailable / unknown / not_applicable`; Ontology §2 `CoverageWindow` "observed vs assumed"; T19 "suspected shared interruption, not confirmed device failure" | A gap inferred from missing events has no state of its own. Writing it as `unavailable` overstates it; writing it as `unknown` loses the inference | Keep the five states and add a required `basis`: `device_report`, `operator_record`, `inferred_from_gap`, `fixture_declared`, `none`. A window with `inferred_from_gap` may support a *suspected* interruption and nothing stronger. `verified_available` requires `device_report` or `operator_record` |
+
+## 4. Kind C — not achievable with the data in hand
+
+| ID | Spec text | Why not | Waits for |
+|---|---|---|---|
+| TR-16 | Spec §7 acceptance on real data; demo "Silent Home" | None of the five TIHM files carries device-health records. Coverage on TIHM can be `unknown` or inferred from gaps. `verified_available`, and therefore a valid `not_detected`, cannot be established for any real window | Synthetic fixtures now. A dataset with heartbeat or battery records, or prospective data (`docs/research/prospective-data-inventory.md`, item R6). The four-country set has an unopened 510 MB "periodic" file that may hold such records; not inspected |
+| TR-17 | Spec §6 "available-at time"; Spec §11 late data; demo "The Alert That Changed Its Mind" | No inspected dataset records when a reading arrived. On real data the knowledge-time axis is always a declared replay assumption | The Spec already requires the late-arrival branch to be synthetic. The data contract carries `availability_basis` on every record so a replay can never be mistaken for measured latency |
+| TR-18 | Spec §9 "expected discriminatory value"; "entropy/information gain only if … appropriate empirical basis" | There are no candidate probabilities and no evidence likelihoods, and no dataset in hand from which to estimate them | The planner ranks by a declared rule: which open hypotheses a piece of evidence can distinguish, then burden and permission. It reports a rank and its reasons, never a number that reads as probability |
+| TR-19 | Ontology `INVOLVES` Episode → Resident; Spec T17 | TIHM ambient events and free-living CASAS events are household-level. The public TIHM demographics file has age band and sex only; household composition is not in it | Episodes attach to a household scope. `INVOLVES` is written only from an explicit occupancy assertion, which today exists only in fixtures |
+| TR-20 | Spec §8 retrieval of "comparable historical episodes" on real data | The V1 longitudinal baselines were computed on annotated activity episodes (`repository-assessment.md` §4.4). Unannotated data has no episodes until a constructor is defined, and a new constructor is unvalidated | Start with window features that need no constructor (event counts per location and time block), state that they are not activities, and treat any episode constructor as a research parameter |
+| TR-21 | Spec §16 and Ontology §7 "independent answer keys" | The implementer of the rules cannot also be the independent author of the expected answers | **Decision needed:** who writes the answer keys. Proposal: keys are written from the Spec text and the fixture inputs, before the corresponding module exists, by the owner or by a separate session that has no access to the implementation, and are committed first so the order is visible in history |
+
+Already stated in the Spec and confirmed, so not repeated as items: clinical sensitivity, specificity, false-alert rate and lead time on TIHM; any claim about the cause of the V1 result; raw-event replay on MAISON-LLF v4.
+
+## 5. Kind D — collisions with this repository
+
+| ID | Spec text | Collision | Proposed resolution |
+|---|---|---|---|
+| TR-22 | Spec §17 layout: `src/ingest/`, `src/graph/`, `src/trace/`, `tests/`, `schemas/`, `web/` | The repository has no package; scripts import each other through `sys.path`. Top-level packages named `graph` or `trace` are generic and sit beside the existing `trace_engine`. `public_verify/verify_public.py` runs every `tests/test_*.py` in the top-level `tests/` directory with an interpreter that will not have Relate installed | One package, `src/unspoken/`, with sub-packages. V2 tests in `tests/v2/`, which the verifier's non-recursive search does not reach. A `pyproject.toml` at the root (a new file) |
+| TR-23 | Spec §3 Relate as a dependency | `requirements.txt` and `requirements-lock.txt` are hash-pinned in `RELEASE_MANIFEST.json`; editing them fails the Level-1 check | Declare `relate-db==1.6.0` in `pyproject.toml` and a new `requirements-v2.txt`. The V1 files stay as they are |
+| TR-24 | Spec §14 "Keep raw records local and git-ignored"; real stores never public | `.gitignore` is also hash-pinned. Adding a pattern for store files changes its hash | A nested `.gitignore` inside the new store directory, and a test that fails if any `.rl` file or store directory is tracked |
+| TR-25 | Ontology §1 stable identifiers built from source keys | The release screen (`public_verify/screen_release.py`) flags participant, file and household identifiers of the CASAS datasets wherever they appear in a committed file | Real identifiers are formed at run time inside adapters and never written to committed fixtures, tests, logs or documents. Committed examples use the `synthetic:` namespace |
+| TR-26 | Spec §12 "Extend V1 TRACE concepts" | `scripts/trace_engine/` is hash-pinned twice: in the release manifest and in `trace-synthetic/locks/core.json`. Its ledger and renderer also need scikit-learn at run time, through one lazy import of a V1 analysis module | V2 TRACE is new code under `src/unspoken/trace/`. It reuses the V1 design (typed claims, strict JSON, check order, reason codes) and none of the pinned files |
+
+## 6. Smaller points
+
+- Spec §5 gives every Observation a long list of properties. At about 1 kB per node [X01], facts that are constant for a channel or a release belong on the `Channel` or `DatasetRelease` node, not on each observation.
+- Spec §10 lists eight lifecycle states and five notification states but no transition table. The plan defines one (`implementation-plan.md` §3.9); it needs the owner's review because it encodes care policy.
+- Spec fixture B uses a "concerning posture signal". No modality in any inspected real dataset supplies one; it exists only as a synthetic channel and should be labelled so in the fixture.
+- Spec §18 lists competition repositories as design references. None of their code was opened or used for this review or for the spike.
