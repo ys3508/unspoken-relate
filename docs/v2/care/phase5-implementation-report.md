@@ -208,9 +208,18 @@ All runs: Python 3.14, macOS, one process.
 | After pinning, examples regenerated: test_care, test_trace, test_memory, test_gate1_review, the pinned classes and test_store, in memory mode | final code before mutants | 156 OK | 382 s |
 | Phase 5 mutants (13, targeted at `test_care`) | see 7.3 | see 7.3 | see 7.3 |
 
-### 7.3 Mutants
+### 7.3 Mutants (13, area `CARE`, targeted at `test_care`, in-memory Relate, 2 workers)
 
-See the delivery note. The list and its results are in `tests/v2/mutation_check.py` (area `CARE`). Each mutant breaks one Phase 5 rule:
+| Run | Code | Result | Wall time |
+|---|---|---|---|
+| All 13 | `4e610d9` + the uncommitted Phase 5 tree. Its product code is identical to `eb296ac`; only test assertions and docs differ | 11 caught by a failing assertion; 1 error-only; 1 missed | about 42 min. The 2 non-caught mutants also ran the full suite (314 tests, about 10 min each), as the runner requires |
+| The 2 affected, rerun | `eb296ac` (clean) | 2/2 caught by a failing assertion; unmutated baseline `test_care` 31 OK | 77 s baseline + 92 s |
+
+The error-only and missed results, and how each was closed:
+- **Error-only: "any outcome source resolves urgent verify".** The resolved case had no `refusal` field, so the test raised `KeyError` instead of failing. The test now reads the field with `.get` and asserts the whole tuple (state, applied, refusal), so the wrong resolution fails as an assertion. The check itself is unchanged.
+- **Missed: "unverified placement counted as verified".** This was a real test gap: no test had an assessment whose coverage basis cites no placement at all. Added `PolicyRules.test_not_detected_with_no_placement_in_the_basis_is_not_recorded`.
+
+Each mutant breaks one Phase 5 rule:
 - acknowledgement resolves the case;
 - any outcome source resolves URGENT_VERIFY;
 - partial verification resolves the whole case;
