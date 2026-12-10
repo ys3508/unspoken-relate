@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Unspoken V2 product-experience visual prototype. Synthetic preview content only.">
+  <title>Unspoken V2 — Product Experience Prototype</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#overview" aria-label="Unspoken home">
+      <svg class="brand-mark" viewBox="0 0 48 32" aria-hidden="true">
+        <path d="M5 23c8 0 7-14 15-14s7 14 15 14c4 0 6-3 8-7"/>
+        <path d="M5 16c5 0 6-8 11-8s7 16 16 16c5 0 8-4 11-10"/>
+      </svg>
+      <span>Unspoken</span>
+    </a>
+    <nav class="primary-nav" aria-label="Product sections">
+      <a data-route-link href="#overview">Home</a>
+      <a data-route-link href="#memory">Living Memory</a>
+      <a data-route-link href="#investigation">Investigation</a>
+      <a data-route-link href="#research">Research</a>
+    </nav>
+    <a class="demo-link" href="#investigation"><span class="pulse-dot"></span> Guided demo</a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false">Menu</button>
+  </header>
+
+  <main id="main">
+    <section class="route" data-route="overview" aria-labelledby="overview-title">
+      <div class="page-intro overview-intro">
+        <div>
+          <p class="eyebrow">Morrow House · Synthetic preview</p>
+          <h1 id="overview-title">A quieter way to<br><em>understand change.</em></h1>
+          <p class="lede">Unspoken remembers the rhythm of a home, notices when it changes, and shows what the evidence can—and cannot—establish.</p>
+        </div>
+        <div class="understanding-note">
+          <p class="note-label"><span class="pulse-dot"></span> Today’s understanding</p>
+          <p class="note-main">The home’s overnight pattern has been different for five observed nights.</p>
+          <p class="note-sub">This is a change in household sensor records. The cause is not yet known.</p>
+          <a class="text-link" href="#investigation">Understand the change <span>→</span></a>
+        </div>
+      </div>
+
+      <section class="home-composition" aria-label="Home coverage and open questions">
+        <div class="floorplan-panel">
+          <div class="section-heading inline-heading">
+            <div>
+              <p class="eyebrow">The home</p>
+              <h2>What can be sensed here</h2>
+            </div>
+            <span class="source-badge preview">Illustrative layout</span>
+          </div>
+          <div class="floorplan" role="img" aria-label="Illustrative home plan showing verified, partial, and unavailable sensing coverage">
+            <div class="room room-bedroom">
+              <span class="room-name">Bedroom</span>
+              <button class="sensor verified" type="button" aria-label="Bedroom motion sensor, verified coverage"><i></i>Motion</button>
+            </div>
+            <div class="room room-hall">
+              <span class="room-name">Hall</span>
+              <button class="sensor partial" type="button" aria-label="Hall motion sensor, partial coverage"><i></i>Motion</button>
+            </div>
+            <div class="room room-bath">
+              <span class="room-name">Bathroom</span>
+              <button class="sensor unavailable" type="button" aria-label="Bathroom door sensor, unavailable"><i></i>Door</button>
+            </div>
+            <div class="room room-kitchen">
+              <span class="room-name">Kitchen</span>
+              <button class="sensor verified" type="button" aria-label="Kitchen motion sensor, verified coverage"><i></i>Motion</button>
+            </div>
+            <div class="room room-lounge">
+              <span class="room-name">Living room</span>
+              <button class="sensor verified" type="button" aria-label="Living room motion sensor, verified coverage"><i></i>Motion</button>
+            </div>
+          </div>
+          <div class="coverage-legend" aria-label="Coverage legend">
+            <span><i class="legend-dot verified"></i>Verified</span>
+            <span><i class="legend-dot partial"></i>Partial</span>
+            <span><i class="legend-dot unavailable"></i>Unavailable</span>
+            <span class="legend-note">Coverage describes sensing capability, not where a person is.</span>
+          </div>
+        </div>
+
+        <aside class="change-panel">
+          <p class="eyebrow">Meaningful change</p>
+          <p class="change-date">Mar 10–14</p>
+          <h2>More recorded room transitions overnight</h2>
+          <div class="change-compare" aria-label="Reference and current comparison">
+            <div><span>Reference rhythm</span><strong>2–4</strong><small>transitions / observed night</small></div>
+            <div class="current"><span>Recent observations</span><strong>7–9</strong><small>transitions / eligible night</small></div>
+          </div>
+          <div class="plain-warning"><span>!</span><p><strong>Not a health conclusion.</strong><br>The records do not identify a resident or explain why the pattern changed.</p></div>
+          <a class="button dark" href="#investigation">Open investigation <span>→</span></a>
+        </aside>
+      </section>
+
+      <section class="known-unknown">
+        <div>
+          <p class="eyebrow">What the evidence supports</p>
+          <h2>Five eligible nights show a persistent change.</h2>
+          <p>Compared with the preserved reference baseline, household-level room transitions are higher in the verified observation windows.</p>
+        </div>
+        <div>
+          <p class="eyebrow unknown">Still unresolved</p>
+          <h2>Why the rhythm changed.</h2>
+          <p>Sensor records alone cannot establish sleep, health, identity, intent, or whether anyone needs assistance.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="route" data-route="memory" aria-labelledby="memory-title" hidden>
+      <div class="page-intro compact">
+        <div>
+          <p class="eyebrow">Living Memory · Household level</p>
+          <h1 id="memory-title">The home’s rhythm,<br><em>held with context.</em></h1>
+        </div>
+        <div class="intro-aside">
+          <p>Reference patterns remain visible. Missing evidence stays missing. A new pattern never silently becomes “normal.”</p>
+          <span class="source-badge engine">Engine-ready surface</span>
+        </div>
+      </div>
+
+      <section class="memory-shell">
+        <div class="memory-toolbar">
+          <div class="segmented" role="group" aria-label="Memory construct">
+            <button class="active" type="button">Room transitions</button>
+            <button type="button">Detection count</button>
+            <button type="button">Room share</button>
+          </div>
+          <div class="select-like"><span>Observed window</span><strong>8 pm–6 am</strong></div>
+        </div>
+
+        <div class="memory-chart-wrap">
+          <div class="chart-summary">
+            <div><p class="eyebrow">Reference baseline</p><strong>2–4</strong><span>transitions / eligible night</span></div>
+            <div><p class="eyebrow">Current pattern</p><strong>7–9</strong><span>Mar 10–14 · 5 eligible nights</span></div>
+            <div><p class="eyebrow">Candidate baseline</p><strong>Pending</strong><span>Never applied without approval</span></div>
+          </div>
+          <div class="axis-label">Recorded transitions <span>verified observation windows only</span></div>
+          <div class="memory-chart" aria-label="Timeline of nightly room transitions with reference range, missing data, and ineligible days">
+            <div class="y-axis"><span>10</span><span>8</span><span>6</span><span>4</span><span>2</span><span>0</span></div>
+            <div class="plot">
+              <div class="reference-band"><span>Preserved reference range</span></div>
+              <div class="bar ok" style="--v:28%"><i>3</i><small>Mar 1</small></div>
+              <div class="bar ok" style="--v:36%"><i>4</i><small>2</small></div>
+              <div class="bar ok" style="--v:22%"><i>2</i><small>3</small></div>
+              <div class="bar missing" style="--v:100%"><i>Missing</i><small>4</small></div>
+              <div class="bar ok" style="--v:30%"><i>3</i><small>5</small></div>
+              <div class="bar ineligible" style="--v:62%"><i>6*</i><small>6</small></div>
+              <div class="bar ok" style="--v:38%"><i>4</i><small>7</small></div>
+              <div class="bar ok" style="--v:28%"><i>3</i><small>8</small></div>
+              <div class="bar current" style="--v:72%"><i>7</i><small>10</small></div>
+              <div class="bar current" style="--v:84%"><i>8</i><small>11</small></div>
+              <div class="bar current" style="--v:76%"><i>7</i><small>12</small></div>
+              <div class="bar current" style="--v:92%"><i>9</i><small>13</small></div>
+              <div class="bar current" style="--v:82%"><i>8</i><small>14</small></div>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="swatch reference"></i>Reference range</span>
+            <span><i class="swatch current"></i>Persistent change</span>
+            <span><i class="swatch missing"></i>Missing, not zero</span>
+            <span><i class="swatch ineligible"></i>Observed but ineligible</span>
+          </div>
+        </div>
+
+        <div class="memory-detail-grid">
+          <article class="day-detail">
+            <p class="eyebrow">Selected night · Mar 13</p>
+            <h2>Included in the current pattern</h2>
+            <dl>
+              <div><dt>Coverage</dt><dd>8 h verified</dd></div>
+              <div><dt>Completeness</dt><dd>Complete for declared window</dd></div>
+              <div><dt>Recorded value</dt><dd>9 room transitions</dd></div>
+              <div><dt>Baseline eligibility</dt><dd class="yes">Eligible</dd></div>
+            </dl>
+            <button class="text-button" data-open-receipt type="button">Why was this included? <span>→</span></button>
+          </article>
+          <article class="baseline-stack">
+            <div class="baseline-line active"><span>Reference · v1</span><strong>Current comparison</strong><small>Mar 1–8 · preserved</small></div>
+            <div class="baseline-line"><span>Candidate · v2</span><strong>Not approved</strong><small>Mar 10–14 · under review</small></div>
+            <div class="baseline-line muted"><span>Approved baseline</span><strong>None</strong><small>No approval record</small></div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section class="route" data-route="investigation" aria-labelledby="investigation-title" hidden>
+      <div class="investigation-header">
+        <div>
+          <p class="eyebrow">Investigation 01 · The changing nights</p>
+          <h1 id="investigation-title">A different overnight rhythm</h1>
+          <p>Household-level records · Mar 10–14 · Last revised Mar 15, 9:42 am</p>
+        </div>
+        <div class="status-cluster">
+          <span class="source-badge preview">Preview fixture</span>
+          <span class="status-pill review">Needs understanding</span>
+        </div>
+      </div>
+
+      <nav class="investigation-rail" aria-label="Investigation steps">
+        <button class="active" data-investigation-tab="story" type="button"><span>01</span>Understand</button>
+        <button data-investigation-tab="graph" type="button"><span>02</span>Trace evidence</button>
+        <button data-investigation-tab="history" type="button"><span>03</span>See revisions</button>
+      </nav>
+
+      <div class="investigation-view" data-investigation-view="story">
+        <section class="investigation-columns">
+          <article class="investigation-section changed">
+            <p class="eyebrow">What has changed?</p>
+            <h2>Recorded room transitions are higher than the preserved reference rhythm.</h2>
+            <div class="mini-comparison">
+              <div><span>Reference</span><strong>2–4</strong><small>per eligible night</small></div>
+              <div><span>Recent</span><strong>7–9</strong><small>per eligible night</small></div>
+              <div class="range-arrow" aria-hidden="true">→</div>
+            </div>
+            <ul class="fact-list">
+              <li><span class="fact-icon supported">✓</span><div><strong>Supported</strong><p>Five eligible nights differ from the reference range.</p></div></li>
+              <li><span class="fact-icon limited">~</span><div><strong>Limited</strong><p>Hall coverage is partial during part of this period.</p></div></li>
+              <li><span class="fact-icon unknown">?</span><div><strong>Unknown</strong><p>The records do not establish who moved or why.</p></div></li>
+            </ul>
+            <button class="button outline" data-open-receipt type="button">View evidence receipt</button>
+          </article>
+
+          <article class="investigation-section hypotheses">
+            <p class="eyebrow">What could explain it?</p>
+            <h2>Keep explanations open until evidence can distinguish them.</h2>
+            <div class="hypothesis-list">
+              <button class="hypothesis selected" type="button">
+                <span class="hypothesis-icon">↻</span>
+                <span><strong>Routine or household change</strong><small>Compatible with current records · not established</small></span>
+                <i>+</i>
+              </button>
+              <button class="hypothesis" type="button">
+                <span class="hypothesis-icon">⌂</span>
+                <span><strong>Environmental change</strong><small>Evidence not yet available</small></span>
+                <i>+</i>
+              </button>
+              <button class="hypothesis" type="button">
+                <span class="hypothesis-icon">⌁</span>
+                <span><strong>Sensing limitation</strong><small>Partial hall coverage is relevant</small></span>
+                <i>+</i>
+              </button>
+              <button class="hypothesis disabled" type="button" disabled>
+                <span class="hypothesis-icon">···</span>
+                <span><strong>Engine-generated hypotheses</strong><small>Phase 6 interface not available on this branch</small></span>
+                <i>—</i>
+              </button>
+            </div>
+            <p class="boundary-note">Prototype labels above demonstrate hierarchy only. They are not probabilities or engine conclusions.</p>
+          </article>
+
+          <article class="investigation-section next">
+            <p class="eyebrow">What should we learn next?</p>
+            <h2>Ask for evidence that can separate explanations.</h2>
+            <div class="next-evidence-card unavailable-card">
+              <span class="unavailable-label">Interface pending</span>
+              <h3>Next Best Evidence</h3>
+              <p>The product surface is ready to show the engine’s recommendation, rationale, privacy cost, authorization requirement, and limits.</p>
+              <dl>
+                <div><dt>Could distinguish</dt><dd>Provided by engine</dd></div>
+                <div><dt>Privacy cost</dt><dd>Provided by contract</dd></div>
+                <div><dt>Cannot establish</dt><dd>Required field</dd></div>
+              </dl>
+            </div>
+            <button class="button disabled" type="button" disabled>Add evidence when command interface is ready</button>
+            <p class="boundary-note">The frontend will never silently fall back to a fixture in engine mode.</p>
+          </article>
+        </section>
+      </div>
+
+      <div class="investigation-view" data-investigation-view="graph" hidden>
+        <section class="graph-layout">
+          <div class="graph-canvas">
+            <div class="graph-toolbar">
+              <div><p class="eyebrow">Evidence path</p><h2>From observation to current understanding</h2></div>
+              <div class="graph-filters"><button class="active" type="button">Current</button><button type="button">Compare revision</button></div>
+            </div>
+            <div class="graph-stage" aria-label="Illustrative task-oriented evidence graph">
+              <svg viewBox="0 0 1040 480" preserveAspectRatio="none" aria-hidden="true">
+                <path class="edge support" d="M130 95 C270 95, 230 240, 390 240"/>
+                <path class="edge coverage" d="M130 240 C250 240, 260 240, 390 240"/>
+                <path class="edge exclude" d="M130 385 C270 385, 245 240, 390 240"/>
+                <path class="edge support" d="M510 240 C620 240, 620 145, 735 145"/>
+                <path class="edge context" d="M510 240 C620 240, 620 335, 735 335"/>
+                <path class="edge neutral dashed" d="M855 145 C930 145, 920 240, 980 240"/>
+                <path class="edge neutral dashed" d="M855 335 C930 335, 920 240, 980 240"/>
+              </svg>
+              <button class="graph-node observation n1" type="button"><small>Observation</small><strong>Night summaries</strong><span>5 eligible versions</span></button>
+              <button class="graph-node coverage-node n2" type="button"><small>Coverage</small><strong>Verified windows</strong><span>8 h / night</span></button>
+              <button class="graph-node excluded n3" type="button"><small>Excluded</small><strong>Mar 4 missing</strong><span>Not treated as zero</span></button>
+              <button class="graph-node change-node n4 selected" type="button"><small>Change record</small><strong>Persistent change</strong><span>Version 2 · current</span></button>
+              <button class="graph-node hypothesis-node n5" type="button"><small>Possible explanation</small><strong>Routine change</strong><span>Unresolved</span></button>
+              <button class="graph-node hypothesis-node n6" type="button"><small>Possible explanation</small><strong>Sensing limitation</strong><span>Partial coverage</span></button>
+              <div class="graph-node decision-node n7"><small>Next evidence</small><strong>Unavailable</strong><span>Awaiting interface</span></div>
+            </div>
+            <div class="graph-legend"><span><i class="line support"></i>Supports</span><span><i class="line coverage"></i>Coverage basis</span><span><i class="line context"></i>Context</span><span><i class="line exclude"></i>Excluded</span></div>
+          </div>
+          <aside class="node-inspector">
+            <p class="eyebrow">Selected node</p>
+            <span class="status-pill current">Current</span>
+            <h2>Persistent pattern change</h2>
+            <p class="inspector-copy">A descriptive household-level change record compared against the preserved reference baseline.</p>
+            <dl>
+              <div><dt>Object</dt><dd>ChangeRecord</dd></div>
+              <div><dt>Version</dt><dd>v2</dd></div>
+              <div><dt>Knowledge horizon</dt><dd>Preview value</dd></div>
+              <div><dt>Evidence roles</dt><dd>From backend only</dd></div>
+            </dl>
+            <button class="button dark" data-open-receipt type="button">Open evidence receipt</button>
+          </aside>
+        </section>
+      </div>
+
+      <div class="investigation-view" data-investigation-view="history" hidden>
+        <section class="history-layout">
+          <div class="history-intro">
+            <p class="eyebrow">Revision history</p>
+            <h2>The system keeps what it believed—and why that understanding changed.</h2>
+            <p>Historical assessments remain readable as historical. Pending, stale, failed, and unavailable states are never presented as current.</p>
+          </div>
+          <div class="revision-timeline">
+            <article class="revision current-revision">
+              <div class="revision-marker"><span>3</span></div>
+              <div class="revision-card">
+                <div class="revision-meta"><span class="status-pill current">Current</span><time>Mar 15 · 9:42 am</time></div>
+                <h3>Persistent change remains; coverage limitation added</h3>
+                <p>A device-status record changed how the hall evidence is qualified. The household-level pattern remains different.</p>
+                <div class="revision-diff"><span class="added">+ Partial hall coverage</span><span class="unchanged">= Change record unchanged</span></div>
+              </div>
+            </article>
+            <article class="revision">
+              <div class="revision-marker"><span>2</span></div>
+              <div class="revision-card">
+                <div class="revision-meta"><span class="status-pill historical">Historical</span><time>Mar 14 · 6:10 am</time></div>
+                <h3>Fifth eligible night strengthens the descriptive pattern</h3>
+                <p>The current window gained one eligible day. The preserved reference baseline did not change.</p>
+                <div class="revision-diff"><span class="added">+ Mar 14 eligible summary</span><span class="unchanged">= Reference v1</span></div>
+              </div>
+            </article>
+            <article class="revision">
+              <div class="revision-marker"><span>1</span></div>
+              <div class="revision-card">
+                <div class="revision-meta"><span class="status-pill historical">Historical</span><time>Mar 13 · 6:08 am</time></div>
+                <h3>Candidate pattern first recorded</h3>
+                <p>Four eligible nights were outside the reference range. Cause remained not assessed.</p>
+                <div class="revision-diff"><span class="added">+ ChangeRecord v1</span><span class="unknown-chip">? Cause unknown</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="route" data-route="research" aria-labelledby="research-title" hidden>
+      <div class="research-hero">
+        <p class="eyebrow">Research & transparency</p>
+        <h1 id="research-title">Built around what<br><em>the evidence cannot say.</em></h1>
+        <p>Unspoken V2 is synthetic research software, not a clinical product. Its purpose is to make evidence, uncertainty, provenance, and revision understandable.</p>
+      </div>
+      <section class="research-grid">
+        <a href="https://ys3508.github.io/Unspoken/" target="_blank" rel="noreferrer"><span>01</span><h2>V1 Research Archive</h2><p>Original Notice, Prioritize, Explain, Replay, Evidence Lab, methodology, and limitations.</p><strong>Open archive ↗</strong></a>
+        <article><span>02</span><h2>Sensing boundaries</h2><p>PIR records do not establish identity, sleep, eating, medication, health, intent, or safety.</p></article>
+        <article><span>03</span><h2>V2 architecture</h2><p>Versioned household evidence, coverage-aware memory, selective revision, and graph provenance.</p></article>
+        <article><span>04</span><h2>Current status</h2><p>Observability and temporal memory exist on synthetic fixtures. Intelligence phases remain interface-gated.</p></article>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="receipt-dialog" id="receipt-dialog" aria-labelledby="receipt-title">
+    <div class="dialog-head">
+      <div><p class="eyebrow">Evidence receipt</p><h2 id="receipt-title">Why this conclusion?</h2></div>
+      <button class="close-button" type="button" data-close-receipt aria-label="Close evidence receipt">×</button>
+    </div>
+    <div class="receipt-summary">
+      <span class="status-pill current">Current · preview fixture</span>
+      <p>Five eligible nights show more recorded room transitions than the preserved reference range.</p>
+      <small>This sentence demonstrates the display contract. Evidence roles must come from TRACE, never from frontend inference.</small>
+    </div>
+    <div class="receipt-groups">
+      <section><h3><i class="receipt-icon support">✓</i> Supporting evidence</h3><ul><li><strong>Five eligible night summaries</strong><span>Household level · versions shown in technical details</span></li><li><strong>Reference baseline v1</strong><span>Preserved comparison · 7 support days</span></li></ul></section>
+      <section><h3><i class="receipt-icon coverage">◫</i> Coverage evidence</h3><ul><li><strong>Verified observation windows</strong><span>8 pm–6 am · declared construct</span></li></ul></section>
+      <section><h3><i class="receipt-icon missing">?</i> Missing or unavailable</h3><ul><li><strong>Cause of the change</strong><span>Not established by current evidence</span></li><li><strong>Resident identity</strong><span>Outside sensor capability</span></li></ul></section>
+    </div>
+    <details class="technical-details">
+      <summary>Technical details <span>Versions, horizon, provenance</span></summary>
+      <dl><div><dt>Display state</dt><dd>preview_fixture</dd></div><div><dt>API version</dt><dd>Not connected</dd></div><div><dt>Assessment time</dt><dd>2026-03-15T09:42:00Z</dd></div><div><dt>Knowledge horizon</dt><dd>Required from backend</dd></div><div><dt>Fitness</dt><dd>Layout demonstration only</dd></div></dl>
+    </details>
+  </dialog>
+
+  <div class="prototype-banner"><strong>Visual prototype</strong><span>Synthetic illustrative content · no live engine connection · not a medical or safety tool</span></div>
+  <script src="app.js"></script>
+</body>
+</html>
