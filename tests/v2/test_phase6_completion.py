@@ -290,3 +290,29 @@ class Governance(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CoveragePolicyRule(unittest.TestCase):
+    """synthetic-care@0.3 on an observation assessment, through the pure policy function: an
+    authorised impairment opens COVERAGE_LOST and a not_detected under it is not RECORDed, even
+    with an independently verified placement. Policy 0.2 ignores the same input."""
+
+    X = {"kind": "observation_assessment", "id": "synthetic:p:obs_assessment:x@1", "property": "presence",
+         "status": "contradicted", "result": "not_detected", "capability": "verified_available",
+         "supporting_ids": [], "contradicting_ids": [], "coverage_basis_ids": ["synthetic:p:placement:k@1"],
+         "uncertainty_reasons": [], "context_ids": [], "spaces": ["kitchen"], "window_end": None,
+         "coverage_impaired_ids": ["synthetic:p:coverage_verification:cv@1"]}
+    PL = {"synthetic:p:placement:k@1": "independently_verified"}
+
+    def test_impairment_opens_coverage_lost_and_blocks_record(self):
+        from unspoken.care.policy import POLICIES, decide
+        out = decide(POLICIES["synthetic-care@0.3"], [dict(self.X)], self.PL)
+        self.assertEqual(out["action_classes"], ["ABSTAIN", "COVERAGE_LOST"])     # never RECORD
+        self.assertEqual(out["actions"]["COVERAGE_LOST"]["rules"], ["coverage_verified_impaired"])
+        self.assertIn("synthetic:p:coverage_verification:cv@1", out["actions"]["COVERAGE_LOST"]["basis_ids"])
+        self.assertIn("coverage_verified_impaired:synthetic:p:obs_assessment:x", out["abstain_reasons"])
+
+    def test_policy_without_the_rule_records_the_same_input(self):
+        from unspoken.care.policy import POLICIES, decide
+        out = decide(POLICIES["synthetic-care@0.2"], [dict(self.X)], self.PL)
+        self.assertEqual(out["action_classes"], ["RECORD"])
