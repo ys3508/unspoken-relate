@@ -203,9 +203,13 @@ class ErasureAndParity(unittest.TestCase):
             b_before = rc(w, b_day, scope=M.B)["receipt_id"]
             admin = w.env.grant("system_engine", "admin", kinds=())
             privacy.withdraw_consent(w.env.store, w.env.journal, w.env.gw, admin, M.A)
-            with self.assertRaises(AccessDenied) as e:
+            try:                                             # a refusal, not "not found" or a crash
                 rc(w, a_day)
-            self.assertEqual(e.exception.code, "consent_withdrawn")
+                self.fail("a receipt of a withdrawn household was served")
+            except AccessDenied as e:
+                self.assertEqual(e.code, "consent_withdrawn")
+            except Exception as e:                           # noqa: BLE001
+                self.fail(f"withdrawn household answered with {type(e).__name__}, not a consent refusal")
             after = rc(w, b_day, scope=M.B)
             self.assertEqual((after["receipt_id"], after["current_standing"]), (b_before, {"fitness": "current"}))
         finally:

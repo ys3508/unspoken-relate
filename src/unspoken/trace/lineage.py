@@ -33,7 +33,8 @@ ROLE = {
     "COMPARED_AGAINST": "derived_input", "MONITORED": "derived_input", "EXCLUDED": "excluded",
 }
 # Inputs that did not contribute to the conclusion: cited, never followed further.
-NOT_FOLLOWED = {"context", "excluded", "registry"}
+# Context, registry and excluded inputs are cited but never traced into: only CONTRIBUTING
+# roles (or a plain dependency) are followed, see _followed().
 CONTRIBUTING = {"direct_support", "direct_contradiction", "coverage", "derived_input"}
 EDGE_TYPES = ("DEPENDS_ON",) + tuple(ROLE)
 

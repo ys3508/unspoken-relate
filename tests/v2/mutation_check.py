@@ -248,7 +248,7 @@ M = [
   'if spec.status != "active" or label not in ("Observation", "ContextFact", "LabelRecord", "Room", "ObservationAssessment", "CoverageWindow", "Placement", "DeviceStatus"):'),
  # --- added by the independent Phase 3 / Gate 1 audit (docs/v2/review/temporal-memory/) -----------
  ("TRACE excluded input traced into", "src/unspoken/trace/lineage.py",
-  'NOT_FOLLOWED = {"context", "excluded", "registry"}', 'NOT_FOLLOWED = {"context", "registry"}'),
+  "    return bool(set(roles) & CONTRIBUTING) or", '    return bool(set(roles) & (CONTRIBUTING | {"excluded"})) or'),
  ("TRACE scope not enforced on lineage reads", "src/unspoken/trace/lineage.py",
   "    top = store.get(grant, [subject_id], scope_ids=[scope_id])", "    top = store.get(grant, [subject_id], scope_ids=None)"),
  ("TRACE horizon breach not reported", "src/unspoken/trace/lineage.py",
