@@ -36,7 +36,7 @@ The urgent-case safety (C03), atomic cross-layer revision (C11), late placement 
 | G2-C08 | — | Test gap (closed) | Late placement verification versus a historical decision | Pinned: holds |
 | G2-C03 | — | Test gap (closed) | Urgent case after the triggering signal is withdrawn, then ordinary motion | Pinned: holds |
 | G2-C11 | — | Verification weakness (closed) | Failure inside the final `after()` handler | Pinned: nothing published; decision withheld |
-| G2-C14 | P3 | Verification weakness | 11 Care mutant results came from an unrecorded, uncommitted tree; no source hash or snapshot exists | Targeted rerun on committed code (§K) |
+| G2-C14 | P3 | Verification weakness | 11 Care mutant results came from an unrecorded, uncommitted tree; no source hash or snapshot exists | Closed: 13/13 caught on committed code (§K) |
 
 ## D. Phase 4 — TRACE
 
@@ -90,7 +90,7 @@ All on macOS arm64, Python 3.14, relate-db 1.6.0. "fixed" means `7c6bbd3` plus t
 | same, against 7c6bbd3 `src/` | 7c6bbd3 | memory | 7 new tests | C15 and T09 FAIL; 5 pins OK | ~30 s | 1 |
 | `unittest test_care test_trace test_closure test_memory` | fixed | memory | modules touching the changed files | **91 OK** | 6 min 21 s | 1 |
 | `mutation_check.py --targeted --only G2-` | fixed | targeted | 2 new mutants | **2/2 caught by assertion**, 0 invalid | 36 s | 1 |
-| `mutation_check.py --targeted --only "CARE "` | fixed (care code = eb296ac) | targeted, file store | 13 Care mutants (C14) | see §K | see §K | 1 |
+| `mutation_check.py --targeted --only "CARE "` | fixed (care code = eb296ac) | targeted, file store | 13 Care mutants (C14) | **13/13 caught**, 0 invalid, 0 error-only | ~22 min | 1 |
 
 ## I. Fixes
 
@@ -116,7 +116,7 @@ All on macOS arm64, Python 3.14, relate-db 1.6.0. "fixed" means `7c6bbd3` plus t
 | Gate 1 (95 mutants) | Carried forward, except the request-processing path | That path changed (`no_handler`), and G2-C15 was a real regression of it; covered now by the G2-C15 mutant |
 | TRACE 8 on `a386bbd` | **Verified carry-forward** | The only product change after it was a dead constant (T08) |
 | TRACE 2 on `bf10002` | Verified (same code as `4e610d9`) | — |
-| Care 11 on the uncommitted tree | **Unverified from records**: no hash or snapshot exists. Rerun targeted on committed code | Result: CARE_RERUN_RESULT |
+| Care 11 on the uncommitted tree | **Unverified from records**: no hash or snapshot exists. Rerun targeted on committed code | **Now verified:** 13/13 caught by failed assertions on committed code (care modules identical to `eb296ac`), 0 missed, 0 invalid, 0 error-only; baseline 31 tests OK; about 20 min, 1 worker, file store |
 | Care 2 on `eb296ac` | Carried forward | Care modules unchanged by this branch |
 
 ## L. Gate 2 closure checklist
