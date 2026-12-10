@@ -72,7 +72,10 @@ FRESHNESS = ("current", "stale", "pending_revision")
 # from when, until revoked. Nothing here is an authenticated real-world identity.
 ACTOR_ROLES = ("caregiver", "clinician", "operator", "resident", "installer")
 OPERATIONS = ("approve_baseline", "acknowledge", "verify", "record_outcome", "cancel_by_policy",
-              "verify_placement", "record_notification")
+              "verify_placement", "record_notification",
+              # Gate 2 owner directions (2026-12-10): synthetic escalation after an unresolved urgent
+              # verification, reviewed administrative cancellation, operator requeue of parked work.
+              "escalate", "cancel_administratively", "requeue_change")
 AUTHENTICATION = ("synthetic_unauthenticated",)
 GRANT_STATES = ("active", "revoked")
 # Placement verification provenance. A fixture assumption is labelled as such and never counts
@@ -82,11 +85,12 @@ PLACEMENT_VERIFICATION_METHODS = ("on_site_inspection", "installer_commissioning
 # Care decision engine (Spec v0.2 §10; lifecycle review L1-L11). Four separate state spaces.
 ACTION_CLASSES = ("RECORD", "REVIEW", "URGENT_VERIFY", "COVERAGE_LOST", "ABSTAIN")
 CARE_STATES = ("OPEN", "ACKNOWLEDGED", "VERIFYING", "RESOLVED", "REOPENED", "SUPERSEDED", "UNRESOLVED",
-               "CANCELLED_BY_POLICY")
+               "CANCELLED_BY_POLICY", "CANCELLED_ADMINISTRATIVELY")
 NOTIFICATION_STATES = ("QUEUED", "SENT", "DELIVERED", "FAILED", "ACKNOWLEDGED")
 # Human (or sandbox) care events, journalled. `sensor_activity` and coverage are not care events.
 CARE_EVENTS = ("acknowledge", "start_verification", "verified_outcome", "verification_lapsed", "policy_cancel",
+               "follow_up_verification", "escalate", "administrative_cancel",
                "notification_sent", "notification_delivered", "notification_failed", "notification_acknowledged")
 OUTCOME_SOURCES = ("direct_observation", "resident_report", "clinical_confirmation")
-OUTCOMES = ("safe_verified", "concern_confirmed", "no_finding")
+OUTCOMES = ("safe_verified", "concern_confirmed", "no_finding", "inconclusive")
 POLICY_STATUSES = ("synthetic_development", "reviewed")

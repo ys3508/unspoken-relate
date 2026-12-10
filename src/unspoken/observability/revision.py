@@ -31,6 +31,12 @@ from .watch import Match, change_seq, latest
 U = "_utc"
 
 
+
+class HandlerUnavailable(LookupError):
+    """No extension in this worker handles the change. Retryable once a worker with the handler
+    runs: the change is parked (never completed) and can be requeued by an authorised operator
+    (`observability.recovery`)."""
+
 class Reviser:
     def __init__(self, store: Store, engine: Engine, read_grant: Grant, write_grant: Grant, *,
                  worker: str = "obs-reviser", extensions: tuple | list = ()) -> None:
@@ -175,7 +181,7 @@ class Reviser:
                 # extension took: its handler is missing. It must not be completed (that would
                 # lose it for good); it fails, stays open in the queue, and keeps what it can
                 # change withheld until a worker with the handler processes it (Gate 2, G2-C15).
-                raise LookupError(f"no handler for {node['label']}")
+                raise HandlerUnavailable(f"no handler for {node['label']}")
             if node is None or node["state"] != "active" or node["version"] != 1:
                 # Retired (or erased since): nothing new to compute; its answers stop being revised.
                 self.store.queue_complete(self._w, cid)

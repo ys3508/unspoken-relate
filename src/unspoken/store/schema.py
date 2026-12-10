@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from ..contracts import enums as E
 from ..contracts.timebase import SUFFIX
 
-SCHEMA_ID = "unspoken-graph/3"   # /3: Phase 5 care labels (synthetic stores rebuild from the journal)
+SCHEMA_ID = "unspoken-graph/4"   # /3: Phase 5 care labels; /4: Gate 2 case fields and states (synthetic stores rebuild from the journal)
 
 # Property kinds: str, int, float, bool, strlist, utc (always-UTC datetime), time (basis-dependent).
 CORE = {"id": ("str", True, None), "origin": ("str", True, E.MODES), "dataset_id": ("str", True, None),
@@ -240,7 +240,12 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        "actor_id": (_S, False, None), "actor_role": (_S, False, None), "grant_id": (_S, False, None),
        "basis_ids": ("strlist", True, None), "decision_id": (_S, True, None),
        "case_scope": ("strlist", True, None), "predecessor": (_S, False, None),
-       "successor": (_S, False, None), "obligations": ("strlist", True, None)},
+       "successor": (_S, False, None), "obligations": ("strlist", True, None),
+       # Gate 2 owner directions: why a case is UNRESOLVED; the rule and exact evidence versions
+       # that reopened it; an administrative cancellation's reason and supporting evidence.
+       "unresolved_reason": (_S, False, None), "reopen_rule": (_S, False, None),
+       "reopen_evidence_ids": ("strlist", False, None), "cancel_reason": (_S, False, None),
+       "cancel_evidence_ids": ("strlist", False, None)},
        {"cutoff": True}, indexed=("logical_id", "scope_id", "request_key", "cutoff")),
     _L("PolicyVersion", ("Evidence", "Versioned"), status="declared"),
     _L("Watch", status="declared"),
@@ -256,7 +261,7 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        {"scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS), "case_key": (_S, True, None),
         "event": (_S, True, E.CARE_EVENTS), "actor_id": (_S, True, None),
         "verification_scope": ("strlist", False, None), "notification_key": (_S, False, None),
-        "reason": (_S, False, None), **_AVAIL},
+        "reason": (_S, False, None), "evidence_ids": ("strlist", False, None), **_AVAIL},
        {"occurred_at": True, "available_at": True}, indexed=("logical_id", "scope_id", "case_key", "available_at")),
     _L("Outcome", ("Evidence", "CareRecord", "Versioned"),
        {"scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS), "case_key": (_S, True, None),

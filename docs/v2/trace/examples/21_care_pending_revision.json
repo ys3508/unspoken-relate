@@ -3,7 +3,7 @@
   "data": {
     "cases": {
       "home-a-ep1:REVIEW#1": {
-        "computed_at": "2026-12-10T18:30:23.836197Z",
+        "computed_at": "2026-12-10T20:19:51.958293Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "freshness": "pending_revision",
         "id": "synthetic:mem1:care_case:63ff9677838f656a3dd0477a78c9c28d@1",
@@ -15,7 +15,7 @@
       }
     },
     "decision": {
-      "computed_at": "2026-12-10T18:30:23.835476Z",
+      "computed_at": "2026-12-10T20:19:51.957580Z",
       "cutoff": "2026-03-17T00:00:00.000000Z",
       "freshness": "pending_revision",
       "id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
@@ -29,7 +29,7 @@
       "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1": {
         "case_key": "home-a-ep1:REVIEW#1",
         "channel": "sandbox",
-        "computed_at": "2026-12-10T18:30:23.836567Z",
+        "computed_at": "2026-12-10T20:19:51.958666Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
         "freshness": "current",

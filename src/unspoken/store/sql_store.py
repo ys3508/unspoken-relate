@@ -24,10 +24,10 @@ CREATE TABLE edges(type TEXT NOT NULL, src TEXT NOT NULL REFERENCES nodes(id) ON
                    dst TEXT NOT NULL REFERENCES nodes(id) ON DELETE CASCADE, PRIMARY KEY(type, src, dst));
 CREATE INDEX edges_dst ON edges(dst, type);
 CREATE TABLE changes(id TEXT PRIMARY KEY, kind TEXT NOT NULL, subject_id TEXT NOT NULL, status TEXT NOT NULL,
-                     attempts INTEGER NOT NULL, worker TEXT, last_error TEXT);
+                     attempts INTEGER NOT NULL, worker TEXT, last_error TEXT, requeue_log TEXT);
 CREATE TABLE privacy(scope_id TEXT PRIMARY KEY, action TEXT NOT NULL, at_utc TEXT NOT NULL);
 """
-_CHANGE_COLS = ("id", "kind", "subject_id", "status", "attempts", "worker", "last_error")
+_CHANGE_COLS = ("id", "kind", "subject_id", "status", "attempts", "worker", "last_error", "requeue_log")
 
 
 def _decode(label: str, props: dict) -> dict:
@@ -142,9 +142,9 @@ class SqliteBackend:
             for t, s, d in edges:
                 c.execute("INSERT INTO edges VALUES (?, ?, ?)", (t, s, d))
             for ch in changes:
-                c.execute("INSERT INTO changes VALUES (?, ?, ?, ?, ?, ?, ?)",
+                c.execute("INSERT INTO changes VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                           (ch["id"], ch["kind"], ch["subject_id"], ch["status"], ch["attempts"], ch.get("worker"),
-                           ch.get("last_error")))
+                           ch.get("last_error"), ch.get("requeue_log")))
             for node_id, reason in stale:
                 c.execute("UPDATE nodes SET stale = 1, stale_reason = ? WHERE id = ?", (reason, node_id))
             if done_change is not None:

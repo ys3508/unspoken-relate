@@ -18,7 +18,12 @@ Engineering choices recorded for review (not care policy):
   recommends its class. An open URGENT_VERIFY is never superseded that way: it stays open and
   records that the decision changed (I2).
 - A closed (RESOLVED/UNRESOLVED) case is REOPENED (L7) when a newer decision recommends its class
-  on a basis that includes input versions the case had not seen, known after it closed.
+  on a basis that includes exact input versions the case had not relied on and that entered the
+  journal after the case's closure horizon (`lifecycle.reopen_evidence`; Gate 2 owner direction:
+  journal position and version identity, not recorded or event time). The rule and the evidence
+  versions are recorded on the reopening version.
+- A permanently closed case (SUPERSEDED, CANCELLED_BY_POLICY, CANCELLED_ADMINISTRATIVELY) is never
+  reopened; if a newer decision still recommends its class, a successor case opens (fail-safe).
 - RECORD and ABSTAIN are recorded in the decision; they open no case and send nothing.
 """
 from __future__ import annotations
@@ -27,7 +32,7 @@ import json
 
 from ..contracts import ids
 from ..contracts.jsonio import canon_value, content_hash
-from ..governance.gateway import Grant
+from ..governance.gateway import AccessDenied, Grant
 from ..observability.requests import window_request
 from ..observability.watch import latest
 from ..store.base import Store
@@ -205,7 +210,7 @@ class CareEngine:
             cur = self.current_case(req, cls, pending)
             basis = actions.get(cls, {}).get("basis_ids", [])
             if cls in dec["action_classes"]:
-                if cur is None or cur["state"] in ("SUPERSEDED", "CANCELLED_BY_POLICY"):
+                if cur is None or cur["state"] in LC.PERMANENT:
                     gen = 1 if cur is None else _gen(cur) + 1
                     n, e = self._case(req, pol, cls, gen, prev=None, state="OPEN", from_state=None, event="open",
                                       event_id=dec["id"], dec=dec, basis=basis, pending=pending, trigger=trigger,
@@ -223,11 +228,12 @@ class CareEngine:
                         nodes += n
                         edges += e
                 else:                                     # RESOLVED / UNRESOLVED: L7 on material new evidence
-                    new = set(basis) - set(cur["basis_ids"])
-                    if new and dec["known_by_utc"] > cur["known_by_utc"]:
+                    new = LC.reopen_evidence(cur, self._nodes(basis, req["scope_id"], pending))
+                    if new:
                         n, e = self._case(req, pol, cls, _gen(cur), prev=cur, state="REOPENED",
                                           from_state=cur["state"], event="new_material_evidence", event_id=dec["id"],
-                                          dec=dec, basis=basis, pending=pending, trigger=trigger)
+                                          dec=dec, basis=basis, pending=pending, trigger=trigger,
+                                          extra={"reopen_rule": LC.REOPEN_RULE, "reopen_evidence_ids": new})
                         nodes += n
                         edges += e
                         n, e = self._notify(req, pol, cls, dec, n[0].props, pending, trigger)
@@ -252,7 +258,7 @@ class CareEngine:
 
     def _case(self, req, pol, cls, gen, *, prev, state, from_state, event, event_id, dec, basis, pending, trigger,
               predecessor=None, successor=None, applied=True, refusal=None, actor=None, grant=None, cutoff=None,
-              known_by=None, seq=None, extra_deps=()) -> tuple[list, list]:
+              known_by=None, seq=None, extra_deps=(), extra=None) -> tuple[list, list]:
         lid = self._case_lid(req, cls, gen)
         content = {"case_key": f"{req['episode_key']}:{cls}#{gen}", "action_class": cls, "state": state,
                    "from_state": from_state, "event": event, "event_id": event_id, "applied": applied,
@@ -262,7 +268,10 @@ class CareEngine:
                    "case_scope": list(prev["case_scope"]) if prev else self._case_scope(dec, cls, pending),
                    "predecessor": predecessor if prev is None else prev.get("predecessor"),
                    "successor": successor,
-                   "obligations": _obligations(cls, state)}
+                   "obligations": _obligations(cls, state, pol)}
+        if state == "UNRESOLVED" and prev is not None and prev.get("unresolved_reason"):
+            content["unresolved_reason"] = prev["unresolved_reason"]     # stays until the case moves on
+        content.update(extra or {})
         node, n, e = self._version("CareCase", lid, req, pol, content, prev,
                                    cutoff=_max(cutoff, dec["cutoff" + U], prev and prev["cutoff" + U]),
                                    known_by=_max(known_by, dec["known_by_utc"], prev and prev["known_by_utc"]),
@@ -272,6 +281,13 @@ class CareEngine:
         # history stale; reconciliation (above) decides what a new decision does to a case.
         e.append(EdgeOp("DECIDED_BY", node["id"], dec["id"]))
         return n, e
+
+    def _nodes(self, ids_: list[str], scope: str, pending: dict) -> list[dict]:
+        """Stored versions by id, including those written earlier in this pass."""
+        here = {p["id"]: p for p in pending.values() if p.get("id") in ids_}
+        rest = [i for i in ids_ if i not in here]
+        got = self.store.get(self._r, rest, scope_ids=[scope]) if rest else {}
+        return [here.get(i) or got[i] for i in ids_ if i in here or i in got]
 
     def _case_scope(self, dec: dict, cls: str, pending: dict) -> list[str]:
         """What a verification must cover to resolve the case: the spaces of its basis inputs
@@ -316,23 +332,64 @@ class CareEngine:
         op = LC.OPERATION.get(ev["event"])
         grant, why = A.authorise(grants, actor_id=ev["actor_id"], operation=op or "", scope_id=scope,
                                  at=ev["occurred_at" + U], known_at=ev["available_at" + U]) if op else (None, "not_a_care_event")
+        evidence = sorted(ev.get("evidence_ids") or [])
         if grant is None:
             new_state, refusal = case["state"], "not_authorised:" + why
         elif ev["event"] == "verified_outcome" and ev["occurred_at" + U] < _opened_at(self, case):
             new_state, refusal = case["state"], "outcome_before_case_opened"     # L4: after the case opened
+        elif ev["event"] == "administrative_cancel" and not self._in_household(evidence, scope):
+            new_state, refusal = case["state"], "cancel_evidence_not_found"      # supporting evidence must exist here
         else:
             new_state, refusal = LC.apply_care_event(case["state"], case["action_class"], ev, pol,
                                                      opened_scope=list(case["case_scope"]))
+        extra = {}
+        if refusal is None and new_state == "UNRESOLVED" and case["state"] != "UNRESOLVED":
+            extra["unresolved_reason"] = LC.unresolved_reason(ev, list(case["case_scope"]))
+        if refusal is None and new_state == "CANCELLED_ADMINISTRATIVELY":
+            extra.update(cancel_reason=ev["reason"], cancel_evidence_ids=evidence)
         actor = {"actor_id": ev["actor_id"], "actor_role": grant["actor_role"] if grant else None}
         n, e = self._case(req, pol, case["action_class"], _gen(case), prev=case, state=new_state,
                           from_state=case["state"], event=ev["event"], event_id=ev["id"], dec=dec,
                           basis=list(case["basis_ids"]), pending=pending, trigger=trigger,
                           applied=refusal is None, refusal=refusal, actor=actor, grant=grant,
-                          cutoff=ev["available_at" + U], known_by=ev["recorded_at_utc"], seq=seq, extra_deps=[ev["id"]])
+                          cutoff=ev["available_at" + U], known_by=ev["recorded_at_utc"], seq=seq, extra_deps=[ev["id"]],
+                          extra=extra)
         e.append(EdgeOp("APPLIED_EVENT", n[0].id, ev["id"]))
         if grant is not None:
             e.append(EdgeOp("AUTHORISED_BY", n[0].id, grant["id"]))
+        if refusal is None and ev["event"] == "escalate":
+            n2, e2 = self._escalate(req, pol, case, n[0].props, ev, dec, seq=seq, trigger=trigger, pending=pending)
+            n, e = n + n2, e + e2
         return n, e, {"case": n[0].id, "state": new_state, "refusal": refusal}
+
+    def _in_household(self, ids_: list[str], scope: str) -> bool:
+        """Every id names a stored, readable version of this household. Another household's id is
+        treated as not found, and nothing about it is disclosed."""
+        if not ids_:
+            return False
+        try:
+            return len(self.store.get(self._r, ids_, scope_ids=[scope])) == len(set(ids_))
+        except AccessDenied:
+            return False
+
+    def _escalate(self, req, pol, case, version, ev, dec, *, seq, trigger, pending) -> tuple[list, list]:
+        """A synthetic escalation: one sandbox notification per role the policy names. Nothing is
+        sent; the case stays UNRESOLVED with its outstanding obligation."""
+        nodes, edges = [], []
+        for role in sorted(pol.escalation.get(case["action_class"], [])):
+            key = f"{ev['id']}|sandbox|{role}|{case['case_key']}|escalation"
+            lid = self._oid(req, "notification", key)
+            if self._latest("Notification", lid, req["scope_id"], pending) is not None:
+                continue
+            content = {"notification_key": key, "case_key": case["case_key"], "channel": "sandbox",
+                       "recipient_role": role, "state": "QUEUED", "event_id": ev["id"], "decision_id": dec["id"]}
+            _, n, e = self._version("Notification", lid, req, pol, content, None, cutoff=version["cutoff_utc"],
+                                    known_by=version["known_by_utc"], seq=version["knowledge_seq"], trigger=trigger,
+                                    deps=[], pending=pending)
+            e.append(EdgeOp("FOR_DECISION", n[0].id, dec["id"]))
+            nodes += n
+            edges += e
+        return nodes, edges
 
     def _notification_event(self, ev, grants, *, seq, trigger):
         scope = ev["scope_id"]
@@ -558,7 +615,8 @@ BODY = {"DecisionVersion": ("action_classes", "actions", "input_ids", "abstain_r
                             "placement_basis", "context_ids", "episode_key"),
         "CareCase": ("case_key", "action_class", "state", "from_state", "event", "event_id", "applied", "refusal",
                      "actor_id", "actor_role", "grant_id", "basis_ids", "decision_id", "case_scope", "predecessor",
-                     "successor", "obligations"),
+                     "successor", "obligations", "unresolved_reason", "reopen_rule", "reopen_evidence_ids",
+                     "cancel_reason", "cancel_evidence_ids"),
         "Notification": ("notification_key", "case_key", "channel", "recipient_role", "state", "decision_id")}
 
 
@@ -574,12 +632,13 @@ def _gen(case: dict) -> int:
     return int(case["case_key"].rsplit("#", 1)[1])
 
 
-def _obligations(cls: str, state: str) -> list[str]:
+def _obligations(cls: str, state: str, pol: Policy) -> list[str]:
     if state in LC.OPEN_STATES:
         return {"URGENT_VERIFY": ["urgent_verification_open"], "REVIEW": ["human_review_open"],
                 "COVERAGE_LOST": ["coverage_check_open"]}.get(cls, [])
     if state == "UNRESOLVED" and cls == "URGENT_VERIFY":
-        return ["urgent_verification_unresolved_escalation_rule_pending"]   # Q2: no escalation rule yet
+        # An unsuccessful verification does not remove the obligation (owner direction, Gate 2).
+        return ["urgent_verification_outstanding"] + ([] if pol.escalation.get(cls) else ["escalation_rule_pending"])
     return []
 
 

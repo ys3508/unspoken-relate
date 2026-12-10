@@ -20,6 +20,8 @@ _KINDS = {
              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"},
     "part": _PART,
     "partlist": {"type": "array", "items": _PART, "minItems": 1, "maxItems": 32, "uniqueItems": True},
+    "idlist": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*@[1-9][0-9]*$",
+                                          "maxLength": 200}, "minItems": 1, "maxItems": 32, "uniqueItems": True},
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "num": {"type": "number"},
     "int": {"type": "integer", **_INT64},
