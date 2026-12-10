@@ -24,8 +24,8 @@
     "configuration": {
       "params": null,
       "rule_version": "mem/0.1-unvalidated",
-      "schema": "unspoken-graph/5",
-      "schema_version": 5
+      "schema": "unspoken-graph/6",
+      "schema_version": 6
     },
     "contract": "unspoken.trace.receipt/0.1-provisional",
     "current_standing": {
@@ -2813,7 +2813,7 @@
       "version": 1
     },
     "times": {
-      "computed_at": "2026-12-10T21:28:59.060156Z",
+      "computed_at": "2026-12-10T21:47:43.701122Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:request:synthetic:mem1:request:kc@1"

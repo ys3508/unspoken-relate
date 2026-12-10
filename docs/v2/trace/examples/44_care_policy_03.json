@@ -1,0 +1,76 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": {
+    "admin_cancel": {
+      "COVERAGE_LOST": [
+        "confirmed_duplicate",
+        "test_case",
+        "incorrectly_attributed"
+      ],
+      "REVIEW": [
+        "confirmed_duplicate",
+        "test_case",
+        "incorrectly_attributed"
+      ],
+      "URGENT_VERIFY": [
+        "confirmed_duplicate",
+        "test_case",
+        "incorrectly_attributed"
+      ]
+    },
+    "allow_fixture_placement": true,
+    "cancel_rules": {
+      "synthetic-cancel/superseded-review": [
+        "REVIEW",
+        "COVERAGE_LOST"
+      ]
+    },
+    "case_classes": [
+      "URGENT_VERIFY",
+      "REVIEW",
+      "COVERAGE_LOST"
+    ],
+    "coverage_verification": true,
+    "escalation": {
+      "URGENT_VERIFY": [
+        "operator"
+      ]
+    },
+    "functional_review": true,
+    "policy_hash": "ad23a82850ac5707ae6bb2c2a875b3fb1e7ab6c7b6f5e0bdf2455f33ea59e556",
+    "policy_id": "synthetic-care",
+    "recipients": {
+      "COVERAGE_LOST": [
+        "operator"
+      ],
+      "REVIEW": [
+        "caregiver"
+      ],
+      "URGENT_VERIFY": [
+        "caregiver"
+      ]
+    },
+    "resolvable_by": {
+      "COVERAGE_LOST": [
+        "direct_observation"
+      ],
+      "REVIEW": [
+        "direct_observation",
+        "resident_report",
+        "clinical_confirmation"
+      ],
+      "URGENT_VERIFY": [
+        "direct_observation",
+        "clinical_confirmation"
+      ]
+    },
+    "status": "synthetic_development",
+    "urgent_properties": [
+      "synthetic_help_signal"
+    ],
+    "verification_deadline": {},
+    "version": "0.3"
+  },
+  "kind": "care_policy",
+  "synthetic": true
+}

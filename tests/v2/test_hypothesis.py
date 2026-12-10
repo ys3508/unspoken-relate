@@ -73,7 +73,7 @@ class Graph(Base):
             self.assertEqual(h["change_id"], cr["id"])
             self.assertIn(("DEPENDS_ON", cr["id"]), edges(w, h["id"], "DEPENDS_ON"))
             self.assertEqual(edges(w, h["id"], "ABOUT_CHANGE"), [("ABOUT_CHANGE", cr["id"])])
-            self.assertEqual(h["rule_version"], "hyp/0.1-unvalidated")
+            self.assertEqual(h["rule_version"], "hyp/0.2-unvalidated")
 
     def test_hyp01_ambiguous_change_keeps_every_applicable_family_unresolved(self):
         v = H.view(self.w)

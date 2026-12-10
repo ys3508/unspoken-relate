@@ -21,7 +21,8 @@
       "care_case_history",
       "care_policy",
       "hypotheses",
-      "hypothesis_history"
+      "hypothesis_history",
+      "evidence_requests"
     ],
     "not_implemented": [
       "scientific_evidence",

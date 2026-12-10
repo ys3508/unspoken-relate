@@ -46,9 +46,10 @@ CHANGE = {"id": "mem_change:x@3", "status": "observed_pattern_change", "construc
           "scope_id": H}
 
 
-def assess(facts=(), *, change=None, grants=GRANTS, composition="single_occupant", placements=None, pv=None):
+def assess(facts=(), *, change=None, grants=GRANTS, composition="single_occupant", placements=None, pv=None,
+           coverage=None):
     return R.assess(change or CHANGE, list(facts), grants, composition=composition, placements=placements or {},
-                    placement_verifications=pv or {})
+                    placement_verifications=pv or {}, coverage=coverage)
 
 
 def fam(a, f):
@@ -116,25 +117,77 @@ class Hypotheses(unittest.TestCase):
         self.assertEqual(state(a, "H2", "presence"), "unresolved")
         self.assertEqual(state(a, "H5", "relationship"), "unresolved")
 
-    def test_verified_placement_of_every_channel_contradicts_sensing_presence(self):
+    def test_verified_placement_alone_does_not_contradict_a_sensing_limitation(self):
         a = assess(placements={"p1": "independently_verified"}, pv={"p1": "pver:1@1"})
+        self.assertEqual(state(a, "H5", "presence"), "unresolved")
+        self.assertEqual(fam(a, "H5")["proposition"]["presence"]["reason"], "placement_verified_coverage_unverified")
+        g = next(g for g in a["gaps"] if g["gap_id"] == "H5:presence")
+        self.assertEqual((g["kind"], g["addressable"]), ("missing_sensing_verification", True))
+
+    def test_verified_placement_and_confirmed_coverage_contradict_sensing_presence(self):
+        cov = {"ch1|kitchen": {"status": "confirmed", "ids": ["cver:1@1"]}}
+        a = assess(placements={"p1": "independently_verified"}, pv={"p1": "pver:1@1"}, coverage=cov)
         self.assertEqual(state(a, "H5", "presence"), "contradicted")
-        a = assess(placements={"p1": "independently_verified", "p2": "fixture_assumption"}, pv={"p1": "pver:1@1"})
+        self.assertEqual(fam(a, "H5")["proposition"]["presence"]["contradicting"], ["cver:1@1", "pver:1@1"])
+        # One fixture placement, or one channel whose coverage is only a fixture assumption: not contradicted.
+        a = assess(placements={"p1": "independently_verified", "p2": "fixture_assumption"}, pv={"p1": "pver:1@1"},
+                   coverage=cov)
+        self.assertEqual(state(a, "H5", "presence"), "unresolved")
+        cov2 = {**cov, "ch2|kitchen": {"status": "fixture_assumption", "ids": ["cver:2@1"]}}
+        a = assess(placements={"p1": "independently_verified"}, pv={"p1": "pver:1@1"}, coverage=cov2)
         self.assertEqual(state(a, "H5", "presence"), "unresolved")
 
-    def test_hyp05_health_needs_authorised_verified_clinician_observation(self):
+    def test_authorised_impairment_finding_verifies_a_sensing_limitation(self):
+        cov = {"ch1|kitchen": {"status": "impaired", "ids": ["cver:3@1"]}}
+        a = assess(coverage=cov)
+        self.assertEqual(state(a, "H5", "presence"), "independently_verified")
+        self.assertEqual([c["role"] for c in a["contributions"] if c["evidence_id"] == "cver:3@1"], ["supports"])
+        # The limitation does not explain departures observed on other days.
+        self.assertEqual(state(a, "H5", "relationship"), "unresolved")
+        self.assertEqual(fam(a, "H5")["proposition"]["relationship"]["reason"],
+                         "sensing_limited_days_are_not_the_departure_days")
+        # Sensing-limited days plus an impairment: supported (the day evidence is not a verification).
+        a = assess(change={**CHANGE, "sensing_days": {"d12": "device_failure"}}, coverage=cov)
+        self.assertEqual(state(a, "H5", "presence"), "supported")
+
+    def test_confirmed_coverage_against_sensing_limited_days_is_kept_as_conflict(self):
+        cov = {"ch1|kitchen": {"status": "confirmed", "ids": ["cver:1@1"]}}
+        a = assess(change={**CHANGE, "sensing_days": {"d12": "device_failure"}, "departure_days": ["d13"]},
+                   placements={"p1": "independently_verified"}, pv={"p1": "pver:1@1"}, coverage=cov)
+        p = fam(a, "H5")["proposition"]["presence"]
+        self.assertEqual((p["status"], p["reason"], p["conflict"]), ("unresolved", "conflicting_evidence", True))
+        g = next(g for g in a["gaps"] if g["gap_id"] == "H5:relationship")
+        self.assertEqual(g["departure_days"], ["d13"])
+
+    def test_hyp05_health_needs_authorised_verified_functional_observation(self):
         a = assess()
         self.assertEqual(state(a, "H1", "presence"), "unresolved")
         caregiver = fact("f1", "functional_observation", by="cg-1")          # no grant for the operation
         a = assess([caregiver])
         self.assertEqual(state(a, "H1", "presence"), "unresolved")
         self.assertIn("reporter_not_authorised", str(a["contributions"]))
+        # A role title is not authority: a "clinician" without the grant operation does not count.
+        titled = fact("f0", "functional_observation", by="cg-2", role="clinician", state="independently_verified")
+        self.assertEqual(state(assess([titled]), "H1", "presence"), "unresolved")
+        # Authorised but not independently verified: an unverified contribution with an addressable gap.
         unverified = fact("f2", "functional_observation", by="clin-1", role="clinician")
-        self.assertEqual(state(assess([unverified]), "H1", "presence"), "unresolved")
+        a = assess([unverified])
+        self.assertEqual(state(a, "H1", "presence"), "unresolved")
+        c = [c for c in a["contributions"] if c["evidence_id"] == "ctx:f2@1"]
+        self.assertEqual([(x["role"], x["reason"]) for x in c],
+                         [("unverified", "functional_observation_not_independently_verified")])
+        g = next(g for g in a["gaps"] if g["gap_id"] == "H1:presence")
+        self.assertEqual((g["kind"], g["addressable"], g["unverified"]), ("unverified_context", True, ["ctx:f2@1"]))
         ok = fact("f3", "functional_observation", by="clin-1", role="clinician", state="independently_verified")
         a = assess([ok])
         self.assertEqual(state(a, "H1", "presence"), "independently_verified")
         self.assertEqual(state(a, "H1", "relationship"), "unresolved")     # not an explanation of the change
+        # The grant operation, not the role, is what counts.
+        cg = fact("f4", "functional_observation", by="clin-1", role="caregiver", state="independently_verified")
+        self.assertEqual(state(assess([cg]), "H1", "presence"), "independently_verified")
+        # A verified finding of no functional change contradicts the factor, within its scope.
+        no = fact("f5", "functional_observation", "absent", by="clin-1", state="independently_verified")
+        self.assertEqual(state(assess([no]), "H1", "presence"), "contradicted")
 
     def test_hyp06_conflict_is_kept_not_averaged(self):
         a = assess([fact("r1", "routine_change", by="cg-1"), fact("r2", "routine_change", "absent", by="cg-2")])
@@ -202,6 +255,26 @@ class Independence(unittest.TestCase):
         pair = {"a": "x", "b": "y", "lineage_complete": True, "independent_direct_sources": True}
         self.assertEqual(I.interpret(pair), "no_known_overlap")
         g = I.groups(["x", "y"], [{**pair, "category": "no_known_overlap"}])
+        self.assertEqual((g["known_distinct_groups"], g["independence_claimed"]), (2, False))
+
+    def test_scoped_independence_verification_only_upgrades_no_known_overlap(self):
+        fs = [fact("r1", "routine_change", by="cg-1"), fact("v", "visitor_present", by="cg-2"),
+              fact("r2", "routine_change", by="cg-1"), fact("x", "visitor_present", by=None)]
+        calls = []
+
+        def verify(a, b, at):
+            calls.append((a, b))
+            return "iver:1@1"
+        pairs = {(p["a"], p["b"]): p for p in I.reporter_pairs(fs, verify)}
+        self.assertEqual(pairs[("ctx:r1@1", "ctx:v@1")]["category"], "verified_independent")
+        self.assertEqual(pairs[("ctx:r1@1", "ctx:v@1")]["verification_id"], "iver:1@1")
+        self.assertEqual(pairs[("ctx:r1@1", "ctx:r2@1")]["category"], "known_shared_source")   # never overridden
+        self.assertEqual(pairs[("ctx:r1@1", "ctx:x@1")]["category"], "independence_unknown")   # never overridden
+        self.assertTrue(all(set(c) == {"cg-1", "cg-2"} for c in calls))
+        two = [fs[0], fs[1]]
+        g = I.groups([f["id"] for f in two], I.reporter_pairs(two, verify))
+        self.assertEqual((g["known_distinct_groups"], g["independence_claimed"]), (2, True))
+        g = I.groups([f["id"] for f in two], I.reporter_pairs(two))
         self.assertEqual((g["known_distinct_groups"], g["independence_claimed"]), (2, False))
 
     def test_unexamined_pairs_are_not_separate(self):
@@ -350,6 +423,111 @@ class NextBestEvidence(unittest.TestCase):
         out = nbe(a)
         self.assertEqual(assess(), a)
         self.assertNotIn("evidence_id", str(out["recommended"]))
+
+
+
+def cver(key, finding="coverage_confirmed", *, frm=10, to=16, at=16.5, by="tech-1", method="on_site_walk_test",
+         ch="ch1", space="kitchen", state="active", version=1):
+    return {"id": f"cver:{key}@{version}", "logical_id": f"cver:{key}", "version": version, "scope_id": H,
+            "channel_id": ch, "spatial_scope": space, "finding": finding, "method": method, "verifier_id": by,
+            "valid_from_utc": day(frm), "valid_to_utc": day(to), "available_at_utc": day(at), "state": state}
+
+
+class CoverageAndIndependenceAuthority(unittest.TestCase):
+    def status(self, vers, *, known=NOW, grants=GRANTS):
+        from unspoken.care import authority as A
+        return A.coverage_status("ch1", "kitchen", START, END, vers, grants, known_at=known)
+
+    def test_confirmed_only_when_authorised_and_covering_the_whole_interval(self):
+        self.assertEqual(self.status([cver("a")])[:2], ("confirmed", ["cver:a@1"]))
+        self.assertEqual(self.status([cver("a", to=14)])[2], "confirmation_does_not_cover_interval")
+        self.assertEqual(self.status([cver("a", to=13), cver("b", frm=13)])[0], "confirmed")     # contiguous pieces
+        self.assertEqual(self.status([cver("a", to=12), cver("b", frm=13)])[0], "unverified")    # a gap
+        self.assertEqual(self.status([cver("a", by="cg-1")])[2], "verifier_not_authorised:operation_not_granted")
+        self.assertEqual(self.status([cver("a", method="synthetic_fixture_assumption")])[0], "fixture_assumption")
+        self.assertEqual(self.status([cver("a", ch="ch2")])[0], "unverified")                   # another channel
+        self.assertEqual(self.status([cver("a", space="hall")])[0], "unverified")               # another space
+
+    def test_impairment_outranks_confirmation_and_later_knowledge_does_not_leak(self):
+        self.assertEqual(self.status([cver("a"), cver("b", "coverage_impaired", frm=12, to=13)])[:2],
+                         ("impaired", ["cver:b@1"]))
+        self.assertEqual(self.status([cver("a", at=18)])[0], "unverified")                      # known later
+        revoked = cver("a", state="revoked", at=16.8, version=2)
+        self.assertEqual(self.status([cver("a"), revoked])[0], "unverified")
+        self.assertEqual(self.status([cver("a"), revoked], known=day(16.6))[0], "confirmed")   # as known then
+
+    def test_independence_verification_is_scoped_authorised_and_not_a_fixture(self):
+        from unspoken.care import authority as A
+        g = GRANTS + [grant("aud-1", ["verify_independence"])]
+        v = {"id": "iver:1@1", "logical_id": "iver:1", "version": 1, "scope_id": H, "source_kind": "reporter",
+             "source_a": "cg-1", "source_b": "cg-2", "method": "documented_separate_provenance",
+             "verifier_id": "aud-1", "valid_from_utc": day(0), "valid_to_utc": None,
+             "available_at_utc": day(5), "state": "active"}
+        ok = dict(scope_id=H, known_at=NOW)
+        self.assertEqual(A.independence_verification("reporter", "cg-2", "cg-1", day(16), [v], g, **ok), "iver:1@1")
+        self.assertIsNone(A.independence_verification("channel", "cg-1", "cg-2", day(16), [v], g, **ok))
+        self.assertIsNone(A.independence_verification("reporter", "cg-1", "cg-3", day(16), [v], g, **ok))
+        self.assertIsNone(A.independence_verification("reporter", "cg-1", "cg-2", day(16), [v], GRANTS, **ok))
+        self.assertIsNone(A.independence_verification("reporter", "cg-1", "cg-2", day(16), [v], g,
+                                                      scope_id="household:synthetic:home-b", known_at=NOW))
+        self.assertIsNone(A.independence_verification("reporter", "cg-1", "cg-2", day(16), [v], g,
+                                                      scope_id=H, known_at=day(4)))
+        fx = {**v, "method": "synthetic_fixture_assumption"}
+        self.assertIsNone(A.independence_verification("reporter", "cg-1", "cg-2", day(16), [fx], g, **ok))
+
+
+class EvidenceRequestLifecycle(unittest.TestCase):
+    G = GRANTS + [grant("cg-1b", ["request_evidence"]), grant("tech-1b", ["respond_evidence_request"])]
+    REC = {"id": "rec:1@2", "scope_id": H, "change_key": "chg", "cutoff_utc": day(16),
+           "candidates": [{"kind": "verify_device_coverage", "eligibility": "executable_now"},
+                          {"kind": "additional_ambient_observation", "eligibility": "unsupported_or_prohibited"}]}
+
+    def ev(self, event, actor="cg-1b", **kw):
+        return {"id": f"ev:{event}@1", "scope_id": H, "event": event, "actor_id": actor, "occurred_at_utc": day(17),
+                "available_at_utc": day(17), "change_key": "chg", "candidate_kind": "verify_device_coverage",
+                "evidence_ids": [], **kw}
+
+    def judge(self, ev, prev=None, rec=REC, evidence=None):
+        from unspoken.hypothesis import requests as Q
+        return Q.judge(ev, prev, self.G, recommendation=rec, evidence=evidence or {})
+
+    def test_request_needs_authority_and_an_executable_candidate_of_that_recommendation(self):
+        self.assertEqual(self.judge(self.ev("request")), ("REQUESTED", None))
+        self.assertEqual(self.judge(self.ev("request", actor="tech-1b"))[1],
+                         "actor_not_authorised:operation_not_granted")
+        self.assertEqual(self.judge(self.ev("request", actor="system"))[1],
+                         "actor_not_authorised:system_cannot_authorise_itself")
+        self.assertEqual(self.judge(self.ev("request", candidate_kind="additional_ambient_observation"))[1],
+                         "candidate_not_executable_in_recommendation")
+        self.assertEqual(self.judge(self.ev("request"), rec={**self.REC, "scope_id": "household:x:y"})[1],
+                         "recommendation_other_household")
+        self.assertEqual(self.judge(self.ev("request"), rec={**self.REC, "cutoff_utc": day(18)})[1],
+                         "recommendation_not_known_when_requested")
+        self.assertEqual(self.judge(self.ev("request"), rec=None)[1], "recommendation_not_found")
+
+    def test_transitions_and_fulfilment_with_exact_acquired_evidence(self):
+        req = {"state": "REQUESTED"}
+        self.assertEqual(self.judge(self.ev("request"), prev=req)[1], "request_already_exists")
+        self.assertEqual(self.judge(self.ev("fulfil", actor="tech-1b", evidence_ids=["cver:a@1"]), prev=req)[1],
+                         "transition_not_allowed:REQUESTED->fulfil")
+        self.assertEqual(self.judge(self.ev("accept", actor="tech-1b"), prev=req), ("ACCEPTED", None))
+        acc = {"state": "ACCEPTED"}
+        good = {"cver:a@1": {"label": "CoverageVerification", "scope_id": H, "available_at_utc": day(16.9)}}
+        f = self.ev("fulfil", actor="tech-1b", evidence_ids=["cver:a@1"])
+        self.assertEqual(self.judge(f, prev=acc, evidence=good), ("FULFILLED", None))
+        self.assertEqual(self.judge(f, prev=acc, evidence={})[1], "evidence_not_found")
+        late = {"cver:a@1": {**good["cver:a@1"], "available_at_utc": day(18)}}
+        self.assertEqual(self.judge(f, prev=acc, evidence=late)[1], "evidence_not_available_when_fulfilled")
+        other = {"cver:a@1": {**good["cver:a@1"], "scope_id": "household:x:y"}}
+        self.assertEqual(self.judge(f, prev=acc, evidence=other)[1], "evidence_other_household")
+        for lbl in ("Hypothesis", "EvidenceRecommendation", "EvidenceRequest", "DecisionVersion"):
+            bad = {"cver:a@1": {**good["cver:a@1"], "label": lbl}}
+            self.assertEqual(self.judge(f, prev=acc, evidence=bad)[1], "not_acquired_evidence", lbl)
+        for st in ("FULFILLED", "DECLINED", "CANCELLED"):
+            self.assertIsNotNone(self.judge(self.ev("cancel", reason="x"), prev={"state": st})[1], st)
+        self.assertEqual(self.judge(self.ev("cancel", reason="x"), prev=acc), ("CANCELLED", None))
+        self.assertEqual(self.judge(self.ev("decline", actor="tech-1b", reason="x"), prev=acc), ("DECLINED", None))
+        self.assertEqual(self.judge(self.ev("accept", actor="tech-1b"), prev=None)[1], "no_request")
 
 
 if __name__ == "__main__":

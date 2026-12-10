@@ -45,7 +45,10 @@ CONCLUSION = {
                    "presence_reason", "relationship_status", "relationship_reason", "conflict", "gaps",
                    "independence", "rule_version"),
     "EvidenceRecommendation": ("status", "recommended", "selection", "abstain_reason", "rule_version"),
+    "EvidenceRequest": ("request_key", "state", "from_state", "event", "applied", "refusal", "actor_id",
+                        "candidate_kind", "family", "fulfilled_by", "rule_version"),
 }
+NOT_FITNESS_ROLES = {"acted_on", "fulfilment"}
 JSON_FIELDS = ("actions", "values", "intervals", "sustained", "missing", "unusable", "counts", "excluded", "days", "params",
                "gaps", "contributions", "independence", "recommended", "candidates", "selection", "requirements")
 
@@ -84,6 +87,13 @@ def fitness(store, grant: Grant, node: dict, scope_id: str, *, obs=None, mem=Non
         if hyp is None:
             return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
         pending = hyp.pending(scope_id).get(node["logical_id"])
+    elif node["label"] == "EvidenceRequest":
+        hyp = getattr(mem, "hypothesis", None) if mem is not None else None
+        if hyp is None:
+            return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
+        rows = [r for r in hyp.evidence_requests(grant, node["change_key"], scope_id) if r["id"].split("@")[0]
+                == node["logical_id"]]
+        pending = "evidence_request_event" if rows and rows[0]["freshness"] == "pending_revision" else None
     else:
         if mem is None:
             return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
@@ -99,7 +109,10 @@ def receipt(store, grant: Grant, version_id: str, scope_id: str, *, obs=None, me
     lin = lineage(store, grant, version_id, scope_id)
     node = store.get(grant, [version_id], scope_ids=[scope_id])[version_id]
     fit = fitness(store, grant, node, scope_id, obs=obs, mem=mem, care=care)
-    stale_inputs = sorted(i for i, n in lin["nodes"].items() if i != version_id and n["state"] == "stale")
+    # A record cited only as what a request acted on, or as what fulfilled it, does not decide the
+    # request's fitness (its own lifecycle does); every other stale input does.
+    stale_inputs = sorted(i for i, n in lin["nodes"].items() if i != version_id and n["state"] == "stale"
+                          and not (n["roles"] and set(n["roles"]) <= NOT_FITNESS_ROLES))
     erased = sorted(i for i, n in lin["nodes"].items() if n["state"] == "erased")
 
     conclusion = {k: _val(node, k) for k in CONCLUSION[node["label"]] if k in node}

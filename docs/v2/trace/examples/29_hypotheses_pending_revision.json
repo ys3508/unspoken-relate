@@ -5,7 +5,7 @@
     "hypotheses": [
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.416186Z",
+        "computed_at": "2026-12-10T21:47:56.235254Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H1",
         "freshness": "pending_revision",
@@ -14,13 +14,13 @@
         "known_by": "2026-02-01T00:01:38.000000Z",
         "label": "Hypothesis",
         "pending_reason": "input_pending",
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "version": 1,
         "withheld_values": true
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.416571Z",
+        "computed_at": "2026-12-10T21:47:56.235695Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H2",
         "freshness": "pending_revision",
@@ -29,13 +29,13 @@
         "known_by": "2026-02-01T00:01:38.000000Z",
         "label": "Hypothesis",
         "pending_reason": "input_pending",
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "version": 1,
         "withheld_values": true
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.416939Z",
+        "computed_at": "2026-12-10T21:47:56.236100Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H3",
         "freshness": "pending_revision",
@@ -44,13 +44,13 @@
         "known_by": "2026-02-01T00:01:38.000000Z",
         "label": "Hypothesis",
         "pending_reason": "input_pending",
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "version": 1,
         "withheld_values": true
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.417293Z",
+        "computed_at": "2026-12-10T21:47:56.236494Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H4",
         "freshness": "pending_revision",
@@ -59,13 +59,13 @@
         "known_by": "2026-02-01T00:01:38.000000Z",
         "label": "Hypothesis",
         "pending_reason": "input_pending",
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "version": 1,
         "withheld_values": true
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.417642Z",
+        "computed_at": "2026-12-10T21:47:56.236885Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H5",
         "freshness": "pending_revision",
@@ -74,13 +74,13 @@
         "known_by": "2026-02-01T00:01:38.000000Z",
         "label": "Hypothesis",
         "pending_reason": "input_pending",
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "version": 1,
         "withheld_values": true
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.417993Z",
+        "computed_at": "2026-12-10T21:47:56.237274Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H6",
         "freshness": "pending_revision",
@@ -89,14 +89,14 @@
         "known_by": "2026-02-01T00:01:38.000000Z",
         "label": "Hypothesis",
         "pending_reason": "input_pending",
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "version": 1,
         "withheld_values": true
       }
     ],
     "recommendation": {
       "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-      "computed_at": "2026-12-10T21:29:09.782567Z",
+      "computed_at": "2026-12-10T21:47:56.635966Z",
       "cutoff": "2026-03-17T00:00:00.000000Z",
       "family": null,
       "freshness": "pending_revision",

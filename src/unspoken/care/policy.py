@@ -20,6 +20,16 @@ Rules (synthetic-care/0.1):
 - COVERAGE_LOST  a source's capability is unavailable, unknown or partial, or a change record is
                  not assessable because of sensing. A separate technical case; it never edits a
                  safety case (I5).
+- (0.3) COVERAGE_LOST also when an authorised coverage verification found a channel behind an
+                 input impaired during its window; a `not_detected` under such a finding is not
+                 RECORDed (abstain, reason kept). A confirmed coverage verification removes nothing.
+- (0.3) REVIEW   also when an authorised, independently verified functional observation (a
+                 ContextFact recorded under `record_functional_observation`) reports a functional
+                 change during a memory input's interval. It opens a review obligation only: it
+                 never opens, resolves, downgrades or escalates an URGENT_VERIFY case.
+                 Care never reads a Hypothesis or a recommendation: no hypothesis label or
+                 epistemic status sets an action, an unresolved health hypothesis never
+                 escalates, and a benign explanation never establishes safety (acyclic graph).
 - ABSTAIN        no substantive class (URGENT_VERIFY, REVIEW, RECORD) is supported: each reason
                  is recorded. A first-class outcome, not a default fallback.
 """
@@ -49,6 +59,8 @@ class Policy:
     # Gate 2 owner directions (2026-12-10), present only from synthetic-care/0.2:
     escalation: dict = field(default_factory=dict)     # class -> sandbox roles an UNRESOLVED case may be escalated to
     admin_cancel: dict = field(default_factory=dict)   # class -> reasons a reviewed administrative cancellation may name
+    coverage_verification: bool = False           # 0.3: authorised coverage findings feed COVERAGE_LOST
+    functional_review: bool = False               # 0.3: verified functional observations open REVIEW
 
     @property
     def key(self) -> str:
@@ -62,7 +74,9 @@ class Policy:
                 "allow_fixture_placement": self.allow_fixture_placement,
                 # listed only when set, so earlier policy versions keep their published hash
                 **({"escalation": self.escalation} if self.escalation else {}),
-                **({"admin_cancel": self.admin_cancel} if self.admin_cancel else {})}
+                **({"admin_cancel": self.admin_cancel} if self.admin_cancel else {}),
+                **({"coverage_verification": True} if self.coverage_verification else {}),
+                **({"functional_review": True} if self.functional_review else {})}
 
     @property
     def hash(self) -> str:
@@ -94,6 +108,14 @@ POLICIES: dict[str, Policy] = {p.key: p for p in [
            escalation={"URGENT_VERIFY": ["operator"]},
            admin_cancel={c: ["confirmed_duplicate", "test_case", "incorrectly_attributed"]
                          for c in ("URGENT_VERIFY", "REVIEW", "COVERAGE_LOST")}),
+    # 0.2 plus the Phase 6 completion rules (owner direction 2026-12-10): verified underlying
+    # coverage evidence and authorised verified functional evidence, read directly (never via a
+    # hypothesis). Synthetic development values, not care policy.
+    Policy("synthetic-care", "0.3", "synthetic_development", **_BASE,
+           escalation={"URGENT_VERIFY": ["operator"]},
+           admin_cancel={c: ["confirmed_duplicate", "test_case", "incorrectly_attributed"]
+                         for c in ("URGENT_VERIFY", "REVIEW", "COVERAGE_LOST")},
+           coverage_verification=True, functional_review=True),
 ]}
 
 
@@ -145,7 +167,12 @@ def decide(policy: Policy, inputs: list[dict], placement: dict[str, str]) -> dic
                 add("URGENT_VERIFY", "urgent_signal_supported", (x["supporting_ids"] or []) + [x["id"]], x["spaces"])
             if low:
                 add("COVERAGE_LOST", f"capability_{x['capability']}", [x["id"]], x["spaces"])
-            if x["status"] == "contradicted" and x["result"] == "not_detected" and not low:
+            impaired = policy.coverage_verification and x.get("coverage_impaired_ids")
+            if impaired:
+                add("COVERAGE_LOST", "coverage_verified_impaired", list(impaired) + [x["id"]], x["spaces"])
+            if x["status"] == "contradicted" and x["result"] == "not_detected" and impaired:
+                abstain.append(f"coverage_verified_impaired:{x['id'].split('@')[0]}")
+            elif x["status"] == "contradicted" and x["result"] == "not_detected" and not low:
                 kinds = {placement.get(p, "unverified") for p in x["coverage_basis_ids"] if p in placement}
                 if not kinds:
                     kinds = {"unverified"}
@@ -174,6 +201,11 @@ def decide(policy: Policy, inputs: list[dict], placement: dict[str, str]) -> dic
             sensing = sorted(set(x["reasons"] or []) & SENSING_DAY_CLASSES)
             if sensing:
                 add("COVERAGE_LOST", "memory_days_lost_to_sensing:" + ",".join(sensing), [x["id"]], x["spaces"])
+            if policy.coverage_verification and x.get("coverage_impaired_ids"):
+                add("COVERAGE_LOST", "coverage_verified_impaired", list(x["coverage_impaired_ids"]) + [x["id"]],
+                    x["spaces"])
+            if policy.functional_review and x.get("functional_ids"):
+                add("REVIEW", "authorised_functional_observation", list(x["functional_ids"]) + [x["id"]], x["spaces"])
     if not any(c in actions for c in SUBSTANTIVE):
         add("ABSTAIN", "no_substantive_class_supported", [])
         if not abstain:

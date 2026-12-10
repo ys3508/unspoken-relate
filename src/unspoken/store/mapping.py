@@ -14,12 +14,14 @@ LABEL_OF = {"release": "DatasetRelease", "platform": "Platform", "household": "H
             "coverage": "CoverageWindow", "context_fact": "ContextFact", "label": "LabelRecord",
             "placement": "Placement", "device_status": "DeviceStatus", "request": "MonitorRequest",
             "authority_grant": "ConsentGrant", "placement_verification": "PlacementVerification",
-            "care_event": "CareAction"}
+            "care_event": "CareAction", "coverage_verification": "CoverageVerification",
+            "independence_verification": "IndependenceVerification", "evidence_request": "EvidenceRequestEvent"}
 CHANGE_OF = {"observation": "observation", "coverage": "coverage", "context_fact": "context",
              "placement": "coverage", "device_status": "coverage", "request": "request",
              "channel": "registry",
              # Phase 5 inputs are handled like requests: the worker applies them to what rests on them.
-             "authority_grant": "request", "placement_verification": "request", "care_event": "request"}       # OBS-R09: a new channel can change what a window could observe
+             "authority_grant": "request", "placement_verification": "request", "care_event": "request",
+             "coverage_verification": "request", "independence_verification": "request", "evidence_request": "request"}       # OBS-R09: a new channel can change what a window could observe
 _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_setting", "source_uri", "manifest_sha256"),
          "platform": ("description",), "household": ("composition_status",), "participant": ("linkage_basis",),
          "channel": ("modality", "detectable_property", "unit", "value_min", "value_max", "availability_basis"),
@@ -38,6 +40,12 @@ _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_sett
                              "availability_basis"),
          "placement_verification": ("spatial_scope", "method", "verifier_id", "source_evidence", "state", "reason",
                                     "availability_basis"),
+         "coverage_verification": ("spatial_scope", "finding", "method", "verifier_id", "source_evidence", "state",
+                                   "reason", "availability_basis"),
+         "independence_verification": ("source_kind", "source_a", "source_b", "method", "verifier_id",
+                                       "source_evidence", "state", "reason", "availability_basis"),
+         "evidence_request": ("request_key", "event", "actor_id", "recommendation_id", "candidate_kind", "family",
+                              "change_key", "evidence_ids", "reason", "availability_basis"),
          "care_event": ("case_key", "event", "actor_id", "verification_scope", "source_kind", "outcome",
                         "notification_key", "reason", "evidence_ids", "availability_basis")}
 
@@ -118,6 +126,10 @@ def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime
             target, v = ids.node_id(plid, v), v + 1
         if target is not None:
             edges.append(EdgeOp("VERIFIES", nid, target))
+    elif et == "coverage_verification":
+        edges.append(EdgeOp("VERIFIES_COVERAGE", nid, props["channel_id"]))
+    elif et == "independence_verification":
+        edges.append(EdgeOp("INDEPENDENCE_FOR", nid, props["scope_id"]))
     elif et == "device_status":
         edges.append(EdgeOp("HAS_STATUS", props["channel_id"], nid))
     elif et == "label":

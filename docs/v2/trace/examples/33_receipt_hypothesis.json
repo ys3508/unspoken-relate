@@ -88,19 +88,20 @@
             "basis": "reporter",
             "category": "no_known_overlap"
           }
-        ]
+        ],
+        "verified_pairs": []
       },
       "presence_reason": "conflicting_evidence",
       "presence_status": "unresolved",
       "relationship_reason": "no_evidence_links_factor_to_change",
       "relationship_status": "unresolved",
-      "rule_version": "hyp/0.1-unvalidated"
+      "rule_version": "hyp/0.2-unvalidated"
     },
     "configuration": {
       "params": null,
-      "rule_version": "hyp/0.1-unvalidated",
-      "schema": "unspoken-graph/5",
-      "schema_version": 5
+      "rule_version": "hyp/0.2-unvalidated",
+      "schema": "unspoken-graph/6",
+      "schema_version": 6
     },
     "contract": "unspoken.trace.receipt/0.1-provisional",
     "current_standing": {
@@ -1538,7 +1539,7 @@
       "version": 4
     },
     "times": {
-      "computed_at": "2026-12-10T21:29:10.175076Z",
+      "computed_at": "2026-12-10T21:47:57.079538Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:context:synthetic:mem1:context:r3@1"

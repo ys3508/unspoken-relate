@@ -1,0 +1,105 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": {
+    "conclusion": {
+      "actor_id": "inst-2",
+      "applied": true,
+      "candidate_kind": "verify_device_coverage",
+      "event": "fulfil",
+      "family": "H5",
+      "from_state": "ACCEPTED",
+      "fulfilled_by": [
+        "synthetic:mem1:coverage_verification:cv1@1"
+      ],
+      "request_key": "rq-1",
+      "rule_version": "evreq/0.1-synthetic",
+      "state": "FULFILLED"
+    },
+    "configuration": {
+      "params": null,
+      "rule_version": "evreq/0.1-synthetic",
+      "schema": "unspoken-graph/6",
+      "schema_version": 6
+    },
+    "contract": "unspoken.trace.receipt/0.1-provisional",
+    "current_standing": {
+      "fitness": "current"
+    },
+    "evidence": {
+      "contributions": {
+        "acted_on": [
+          {
+            "cutoff": "2026-03-17T00:00:00.000000Z",
+            "id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@6",
+            "knowledge_seq": 106,
+            "label": "EvidenceRecommendation",
+            "stale_reason": "superseded_by:synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@2",
+            "state": "stale",
+            "status": "recommend",
+            "version": 6
+          }
+        ],
+        "fulfilment": [
+          {
+            "available_at": "2026-03-17T18:20:00.000000Z",
+            "channel_id": "synthetic:mem1:channel:kitchen-pir",
+            "id": "synthetic:mem1:coverage_verification:cv1@1",
+            "label": "CoverageVerification",
+            "recorded_at": "2026-02-01T00:01:50.000000Z",
+            "state": "present",
+            "version": 1
+          }
+        ],
+        "reported_event": [
+          {
+            "available_at": "2026-03-17T18:30:00.000000Z",
+            "id": "synthetic:mem1:evidence_request:e3@1",
+            "label": "EvidenceRequestEvent",
+            "recorded_at": "2026-02-01T00:01:51.000000Z",
+            "state": "present",
+            "version": 1
+          }
+        ]
+      },
+      "excluded": [],
+      "lineage_nodes": 3
+    },
+    "generated_at": "2026-03-18T12:00:00.000000Z",
+    "kind": "historical_assessment",
+    "knowledge_horizon": {
+      "breaches": [],
+      "cutoff": "2026-03-17T18:30:00.000000Z",
+      "journal": {
+        "dataset": "synthetic",
+        "release": "mem1",
+        "store_id": "main"
+      },
+      "knowledge_seq": 111,
+      "known_by": "2026-02-01T00:01:51.000000Z"
+    },
+    "lineage_access": "complete",
+    "missing_disputed_unavailable": {
+      "erased_inputs": 0,
+      "reasons": [],
+      "unavailable_inputs": [],
+      "withheld_outside_scope": 0
+    },
+    "receipt_id": "8b93cbee504c3a51a8cc2e4ea737d10b",
+    "reproducibility": "reproducible_from_journal_prefix",
+    "subject": {
+      "id": "synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb@3",
+      "label": "EvidenceRequest",
+      "logical_id": "synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb",
+      "scope_id": "synthetic:mem1:household:home-a",
+      "version": 3
+    },
+    "times": {
+      "computed_at": "2026-12-10T21:48:15.830192Z",
+      "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
+      "physical_receipt_time": "not_recorded",
+      "trigger": "change:request:synthetic:mem1:evidence_request:e3@1"
+    }
+  },
+  "kind": "receipt",
+  "synthetic": true
+}

@@ -24,6 +24,11 @@ Everything here is synthetic development: actors are `synthetic_unauthenticated`
 | Administrative cancellation (Gate 2) | `care_event` | `event: "administrative_cancel"`, `reason` (a reason the policy lists: `confirmed_duplicate`, `test_case`, `incorrectly_attributed`), `evidence_ids` (exact version ids in the same household) | `CANCELLED_ADMINISTRATIVELY`; never a resolution or a safety verification. Operation `cancel_administratively`. Not from `RESOLVED` |
 | Sandbox delivery state | `care_event` | `event: "notification_sent" / "_delivered" / "_failed" / "_acknowledged"`, `notification_key` | Moves the notification only, never the case |
 | Verify a placement | `placement_verification` | `placement_key`, `channel_key`, `spatial_scope`, `method`, `verifier_id`, `valid_from`, `state` | Recomputes only the decisions citing that placement |
+| Verify coverage (Phase 6) | `coverage_verification` | `channel_key`, `spatial_scope`, `finding` (`coverage_confirmed` / `coverage_impaired`), `method`, `verifier_id`, `valid_from`, `valid_to`, `state` | Counts only if the verifier holds `verify_coverage`. Reassesses the household's hypotheses (H5); under `synthetic-care@0.3` an impairment opens `COVERAGE_LOST`. Revocation only |
+| Verify two sources independent (Phase 6) | `independence_verification` | `source_kind` (`reporter` / `channel`), `source_a`, `source_b`, `method`, `verifier_id`, `valid_from`, `state` | Counts only if the verifier holds `verify_independence`. Upgrades only a `no_known_overlap` pair. Revocation only |
+| Request evidence (Phase 6) | `evidence_request` | `request_key`, `event: "request"`, `actor_id`, `occurred_at`, `recommendation_id` (one exact recommendation version id), `candidate_kind`, `change_key` (optional `family`, `reason`) | Operation `request_evidence`. The candidate must be `executable_now` in that recommendation version |
+| Accept / decline / cancel a request | `evidence_request` | `event: "accept"` / `"decline"` (`reason`) / `"cancel"` (`reason`) | `accept` / `decline`: `respond_evidence_request`; `cancel`: `request_evidence` |
+| Fulfil a request | `evidence_request` | `event: "fulfil"`, `evidence_ids` (exact version ids, same household, available by then) | Only from `ACCEPTED`. Never evidence itself: the supplied evidence is ingested on its own and revises hypotheses through its own change |
 | Approve a candidate baseline | `request` | `request_kind: "baseline_approval"`, `target_key`, `target_version`, `approver_id`, `approver_role` | Activates exactly that candidate version if the approver holds `approve_baseline` |
 
 ## Ingest outcomes the UI must show
@@ -35,6 +40,14 @@ An accepted act can still be refused when it is judged. The refusal is a stored 
 - `not_authorised:<code>`, where `<code>` is `system_cannot_authorise_itself`, `no_grant_for_actor`, `grant_revoked`, `operation_not_granted`, or `grant_not_effective`;
 - `outcome_source_cannot_resolve_class`, `outcome_requires_verifying`, `outcome_before_case_opened`;
 - `urgent_verify_cannot_be_cancelled_by_policy`, `no_cancel_rule_for_class`, `case_closed`, `case_closed_permanently`.
+
+Evidence request refusals are stored the same way (`EvidenceRequest` version, `applied: false`), shown in
+`evidence_requests[].history`: `actor_not_authorised:<code>`, `request_already_exists`, `no_request`,
+`transition_not_allowed:<state>-><event>`, `recommendation_not_found`, `recommendation_other_household`,
+`recommendation_not_for_change`, `recommendation_not_known_when_requested`,
+`candidate_not_executable_in_recommendation`, `evidence_not_found`, `evidence_other_household`,
+`not_acquired_evidence`, `evidence_not_available_when_fulfilled`. A refused first `request` creates no
+request (the journalled event is its record).
 
 Between an accepted command and the worker's pass, affected reads return `freshness: pending_revision` and withhold their values.
 

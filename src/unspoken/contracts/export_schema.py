@@ -58,6 +58,9 @@ def _conditional(et: str) -> list[dict]:
     if et == "care_event":
         return [rule("event", ev, R.care_event_needs(ev), R.CARE_EVENT_FIELDS, R.CARE_EVENT_MAY.get(ev, ()))
                 for ev in E.CARE_EVENTS]
+    if et == "evidence_request":
+        return [rule("event", ev, R.EVIDENCE_REQUEST_NEEDS.get(ev, ()), R.EVIDENCE_REQUEST_FIELDS,
+                     R.EVIDENCE_REQUEST_MAY.get(ev, ())) for ev in E.EVIDENCE_REQUEST_EVENTS]
     return []
 
 

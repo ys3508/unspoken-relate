@@ -18,13 +18,28 @@ or contradiction only if its reporter held `report_context` (or, for functional 
 recorded as an unverified contribution and leaves a gap. Ambient sensing never supports H1.
 Scientific context (Phase 7) may inform applicability and requirements, never a personal fact.
 
-Rule version `hyp/0.1-unvalidated`: every rule below is a synthetic development rule.
+H1 (owner direction, 2026-12-10): authority comes from the grant operation
+`record_functional_observation`, not from a role title. An authorised observation that is
+independently verified may support or contradict the functional-change factor within its own
+scope; an authorised but unverified one is an unverified contribution with an addressable gap (it
+is neither support nor an exclusion). A functional change never establishes the relationship to
+the household change by itself.
+
+H5: placement verification says where a device is, not that its sensing worked. The sensing-
+limitation factor is contradicted only by verified placement of every channel AND an authorised
+coverage verification (`coverage_confirmed`) of every channel over the whole interval; an
+authorised `coverage_impaired` finding supports it (verified), as do the change record's own
+sensing-limited days (supported, not verified). The relationship stays unresolved: memory never
+classes a sensing-limited day as a departure, so the departures were observed on other days, and
+only a coverage verification of those days could link or unlink them.
+
+Rule version `hyp/0.2-unvalidated`: every rule below is a synthetic development rule.
 """
 from __future__ import annotations
 
 from ..care import authority as A
 
-RULE_VERSION = "hyp/0.1-unvalidated"
+RULE_VERSION = "hyp/0.2-unvalidated"
 U = "_utc"
 
 # family -> (key, factor)
@@ -44,14 +59,14 @@ RELATION_PREDICATES = {"explains_observed_change": "supports", "does_not_explain
 GATE_PREDICATES = ("household_unoccupied",)
 CONTEXT_PREDICATES = tuple(FACTOR_PREDICATES) + tuple(RELATION_PREDICATES) + GATE_PREDICATES
 SENSING_DAY_CLASSES = ("device_failure", "device_relocation", "incomplete_sensing")
-# Who may report what. H1 functional observations need a clinician and a verified record.
+# Who may report what (by grant operation, never by role title).
 OPERATION_FOR = {"functional_observation": "record_functional_observation"}
 DEFAULT_OPERATION = "report_context"
 PARTS = ("presence", "relationship")
 
 # What would count, per family (the proposition's declared evidence requirements).
 REQUIREMENTS = {
-    "H1": {"presence": "authorised, independently verified functional observation (clinician)",
+    "H1": {"presence": "functional observation recorded under record_functional_observation and independently verified",
            "presence_against": "authorised functional observation finding no change",
            "relationship": "authorised assessment linking the functional change to the observed change"},
     "H2": {"presence": "authorised report of a routine change in the interval",
@@ -66,8 +81,9 @@ REQUIREMENTS = {
            "presence_against": "authorised report of no environmental change",
            "relationship": "authorised report linking the environmental change to the observed change"},
     "H5": {"presence": "coverage or device records showing a sensing limitation in the interval",
-           "presence_against": "independently verified placement of every channel and verified coverage",
-           "relationship": "verification that the limitation affected the compared days"},
+           "presence_against": "independently verified placement of every channel and an authorised coverage "
+                               "verification (coverage_confirmed) of every channel over the whole interval",
+           "relationship": "coverage verification of the days on which the change was observed"},
     "H6": {"presence": "none: an explanation outside the model cannot be observed directly",
            "presence_against": "none: an explanation outside the model cannot be excluded",
            "relationship": "none"},
@@ -117,10 +133,9 @@ def classify_context(facts: list[dict], grants: list[dict], start, end) -> dict:
             out["unverified"].append({"id": f["id"], "reason": f"reporter_not_authorised:{why}",
                                       "predicate": f["predicate"], "families": families_of(f)})
             continue
-        if f["predicate"] == "functional_observation" and (f["source_role"] != "clinician"
-                                                          or f["verification_state"] != "independently_verified"):
-            out["excluded"].append({"id": f["id"], "reason": "not_qualifying_functional_evidence",
-                                    "families": families_of(f)})
+        if f["predicate"] == "functional_observation" and f["verification_state"] != "independently_verified":
+            out["unverified"].append({"id": f["id"], "reason": "functional_observation_not_independently_verified",
+                                      "predicate": f["predicate"], "families": families_of(f)})
             continue
         out["usable"].append(f)
     return out
@@ -166,14 +181,17 @@ def applicability(fam: str, change: dict, usable: list[dict], composition: str) 
 
 
 def assess(change: dict, facts: list[dict], grants: list[dict], *, composition: str,
-           placements: dict[str, str], placement_verifications: dict[str, str]) -> dict:
+           placements: dict[str, str], placement_verifications: dict[str, str],
+           coverage: dict[str, dict] | None = None) -> dict:
     """Hypotheses for one ChangeRecord version.
 
     `change`: id, status, construct, spaces, interval (start, end of the monitored period),
     sensing_days (day -> sensing class), source_id (the ChangeRecord version, the coverage basis
     for H5). `placements`: placement id -> independently_verified | fixture_assumption |
     unverified for the channels behind the change; `placement_verifications`: placement id ->
-    verification id when verified."""
+    verification id when verified. `coverage`: "channel|space" -> {"status": confirmed | impaired |
+    fixture_assumption | unverified, "ids": [...]} from `authority.coverage_status`."""
+    coverage = coverage or {}
     if change["status"] != "observed_pattern_change":
         return {"rule_version": RULE_VERSION, "change_id": change["id"], "status": "no_change_to_explain",
                 "families": [], "contributions": [], "gaps": [], "excluded": []}
@@ -201,18 +219,26 @@ def assess(change: dict, facts: list[dict], grants: list[dict], *, composition: 
                                           "role": "unverified"})
                     continue
                 (rel_for if RELATION_PREDICATES[f["predicate"]] == "supports" else rel_against).append(f["id"])
+        none_reason = "no_evidence"
         if fam == "H5":
             days = sorted(d for d, c in change.get("sensing_days", {}).items() if c in SENSING_DAY_CLASSES)
+            impaired = sorted({i for c in coverage.values() if c["status"] == "impaired" for i in c["ids"]})
             if days:
                 pres_for.append(change["source_id"])
                 verified = False
-            elif placements and all(s == "independently_verified" for s in placements.values()):
+            pres_for += impaired
+            placed = bool(placements) and all(s == "independently_verified" for s in placements.values())
+            confirmed = bool(coverage) and all(c["status"] == "confirmed" for c in coverage.values())
+            if placed and confirmed:
                 pres_against += sorted(placement_verifications.values())
+                pres_against += sorted({i for c in coverage.values() for i in c["ids"]})
+            elif placed:
+                none_reason = "placement_verified_coverage_unverified"
         if fam == "H6":
             presence = _state([], [], False, "outside_model_cannot_be_observed")
             relationship = _state([], [], False, "outside_model_cannot_be_excluded")
         else:
-            presence = _state(sorted(pres_for), sorted(pres_against), verified and bool(pres_for), "no_evidence")
+            presence = _state(sorted(pres_for), sorted(pres_against), verified and bool(pres_for), none_reason)
             if presence["status"] == "contradicted":
                 relationship = _state([], sorted(set(pres_against) | set(rel_against)), False, "")
                 relationship["reason"] = "factor_absent"
@@ -224,6 +250,8 @@ def assess(change: dict, facts: list[dict], grants: list[dict], *, composition: 
                 relationship = _state([], sorted(rel_against), False, "no_evidence_links_factor_to_change")
                 if rel_for:          # a relation claim without an established factor does not count
                     relationship["reason"] = "relationship_claimed_but_factor_not_established"
+                elif fam == "H5" and presence["status"] in ("supported", "independently_verified"):
+                    relationship["reason"] = "sensing_limited_days_are_not_the_departure_days"
         entry["proposition"] = {
             "subject": {"scope": "household", "scope_id": change.get("scope_id")},
             "spaces": list(change.get("spaces") or []), "interval": [start, end],
@@ -270,6 +298,8 @@ def _gap(fam: str, part: str, st: dict, entry: dict, ctx: dict, change: dict) ->
     return {"gap_id": f"{fam}:{part}", "family": fam, "part": part, "kind": kind, "addressable": addressable,
             "reason": st["reason"], "supporting": st["supporting"], "contradicting": st["contradicting"],
             "unverified": unverified if part == "presence" else [],
+            **({"departure_days": list(change.get("departure_days") or [])} if fam == "H5" and part == "relationship"
+               else {}),
             "requirement": REQUIREMENTS[fam]["presence" if part == "presence" else "relationship"],
             "spaces": list(change.get("spaces") or []), "interval": list(change["interval"]),
             "applicability": entry["applicability"]}

@@ -54,7 +54,8 @@
             "care_case_history",
             "care_policy",
             "hypotheses",
-            "hypothesis_history"
+            "hypothesis_history",
+            "evidence_requests"
           ]
         },
         "synthetic": {
@@ -159,6 +160,25 @@
             "properties": {
               "data": {
                 "$ref": "#/$defs/sharedAncestry"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "evidence_requests"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidenceRequest"
+                }
               }
             }
           }
@@ -735,7 +755,7 @@
         "independence_unknown",
         "verified_independent"
       ],
-      "description": "no_known_overlap is NOT independence; independence_claimed is always false in rule version hyp/0.1."
+      "description": "no_known_overlap is NOT independence. verified_independent only with a scoped, authorised IndependenceVerification over an otherwise no_known_overlap pair (the pair then carries verification_id)."
     },
     "eligibility": {
       "enum": [
@@ -925,7 +945,12 @@
               "type": "integer"
             },
             "independence_claimed": {
-              "const": false
+              "type": "boolean",
+              "description": "true only when every pair across groups is verified_independent (hyp/0.2); false otherwise"
+            },
+            "verified_pairs": {
+              "type": "array",
+              "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}
             },
             "pairs": {
               "type": "array",
@@ -1178,6 +1203,111 @@
           }
         }
       }
+    },
+    "evidenceRequest": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "freshness",
+        "is_evidence"
+      ],
+      "properties": {
+        "label": {
+          "const": "EvidenceRequest"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "freshness": {
+          "enum": [
+            "current",
+            "pending_revision"
+          ]
+        },
+        "is_evidence": {
+          "const": false
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "state": {
+          "enum": [
+            "REQUESTED",
+            "ACCEPTED",
+            "FULFILLED",
+            "DECLINED",
+            "CANCELLED"
+          ]
+        },
+        "fulfilled_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recommendation_id": {
+          "type": "string"
+        },
+        "candidate_kind": {
+          "type": "string"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "version",
+              "event",
+              "state",
+              "applied"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "freshness": {
+                "const": "pending_revision"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "withheld_values"
+            ],
+            "not": {
+              "required": [
+                "state"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "freshness": {
+                "const": "current"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "state",
+              "history",
+              "fulfilled_by",
+              "recommendation_id"
+            ]
+          }
+        }
+      ]
     }
   }
 }

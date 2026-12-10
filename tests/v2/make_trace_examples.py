@@ -140,4 +140,31 @@ aw = H.world(actors=False)
 aapi = ReadAPI(aw.env.store, aw.obs, aw.memory, aw.env.journal, clock=CLOCK, care=aw.care, hypothesis=aw.hyp)
 dump("38_hypotheses_abstain", aapi.hypotheses(aw.read, ck, H.A))
 aw.close()
+
+# ---- Phase 6 completion: coverage verification, verified independence, evidence requests ---------
+pw = H.world(extra=H.PHASE6_GRANTS, policy=("synthetic-care", "0.3"))
+papi = ReadAPI(pw.env.store, pw.obs, pw.memory, pw.env.journal, clock=CLOCK, care=pw.care, hypothesis=pw.hyp)
+prec = pw.hyp.read(pw.read, ck, H.A)["recommendation"]
+pw.offer(H.evreq("e1", "rq-1", "request", "carer-3", recommendation_id=[prec["id"]],
+                 candidate_kind="verify_device_coverage", change_key=ck, family="H5"))
+pw.run()
+pw.offer(H.evreq("e2", "rq-1", "accept", "inst-2", at="18:10"))
+dump("39_evidence_requests_pending", papi.evidence_requests(pw.read, ck, H.A))
+pw.run()
+cv = H.ID + "coverage_verification:cv1@1"
+pw.offer(H.coverage_ver("cv1", "coverage_impaired", verifier="inst-2", frm=13, to=14, hhmm="18:20"))
+pw.run()
+pw.offer(H.evreq("e3", "rq-1", "fulfil", "inst-2", at="18:30", evidence_ids=[cv]))
+pw.run()
+dump("40_evidence_requests_fulfilled", papi.evidence_requests(pw.read, ck, H.A))
+dump("41_hypotheses_coverage_verified_impairment", papi.hypotheses(pw.read, ck, H.A))
+pw.offer(H.fact("r1", "routine_change", by="carer-1"), H.fact("r2", "routine_change", by="carer-2"),
+         H.independence_ver("iv1"))
+pw.run()
+dump("42_hypotheses_verified_independent_reporters", papi.hypotheses(pw.read, ck, H.A))
+dump("43_care_policy_03_coverage_lost_from_verification", papi.care_view(pw.read, H.ID + "request:care-a", H.A))
+dump("44_care_policy_03", papi.care_policy("synthetic-care", "0.3"))
+req_id = papi.evidence_requests(pw.read, ck, H.A)["data"][0]["id"]
+dump("45_receipt_evidence_request", papi.receipt(pw.read, req_id, H.A))
+pw.close()
 print("wrote", len(list(OUT.glob("*.json"))), "examples to", OUT)

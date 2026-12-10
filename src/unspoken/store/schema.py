@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from ..contracts import enums as E
 from ..contracts.timebase import SUFFIX
 
-SCHEMA_ID = "unspoken-graph/5"   # /3: Phase 5 care labels; /4: Gate 2 case fields and states; /5: Phase 6 hypothesis labels (synthetic stores rebuild from the journal)
+SCHEMA_ID = "unspoken-graph/6"   # /3: Phase 5 care labels; /4: Gate 2 case fields and states; /5: Phase 6 hypothesis labels; /6: coverage and independence verification, evidence requests (synthetic stores rebuild from the journal)
 
 # Property kinds: str, int, float, bool, strlist, utc (always-UTC datetime), time (basis-dependent).
 CORE = {"id": ("str", True, None), "origin": ("str", True, E.MODES), "dataset_id": ("str", True, None),
@@ -312,6 +312,40 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
         "verifier_id": (_S, True, None), "source_evidence": ("strlist", False, None)},
        {"valid_from": True, "valid_to": False, "available_at": True},
        indexed=("logical_id", "scope_id", "placement_id", "available_at")),
+    # Phase 6 completion. Coverage verification provenance: an authorised actor found a channel's
+    # sensing in a space working (coverage_confirmed) or not (coverage_impaired) over [valid_from,
+    # valid_to). Distinct from placement verification (where the device is).
+    _L("CoverageVerification", ("Evidence", "Versioned"),
+       {**_INPUT, "channel_id": (_S, True, None), "spatial_scope": (_S, True, None),
+        "finding": (_S, True, E.COVERAGE_FINDINGS), "method": (_S, True, E.COVERAGE_VERIFICATION_METHODS),
+        "verifier_id": (_S, True, None), "source_evidence": ("strlist", False, None)},
+       {"valid_from": True, "valid_to": True, "available_at": True},
+       indexed=("logical_id", "scope_id", "channel_id", "available_at")),
+    # Scoped verification that two named sources (reporters or channels) are independent.
+    _L("IndependenceVerification", ("Evidence", "Versioned"),
+       {**_INPUT, "source_kind": (_S, True, E.INDEPENDENCE_SOURCE_KINDS), "source_a": (_S, True, None),
+        "source_b": (_S, True, None), "method": (_S, True, E.INDEPENDENCE_VERIFICATION_METHODS),
+        "verifier_id": (_S, True, None), "source_evidence": ("strlist", False, None)},
+       {"valid_from": True, "valid_to": False, "available_at": True},
+       indexed=("logical_id", "scope_id", "available_at")),
+    # One journalled evidence request event (open, accept, decline, fulfil, cancel).
+    _L("EvidenceRequestEvent", ("Evidence", "Versioned"),
+       {"scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS), "request_key": (_S, True, None),
+        "event": (_S, True, E.EVIDENCE_REQUEST_EVENTS), "actor_id": (_S, True, None),
+        "recommendation_id": ("strlist", False, None), "candidate_kind": (_S, False, None),
+        "family": (_S, False, E.HYPOTHESIS_FAMILIES), "change_key": (_S, False, None),
+        "evidence_ids": ("strlist", False, None), "reason": (_S, False, None), **_AVAIL},
+       {"occurred_at": True, "available_at": True}, indexed=("logical_id", "scope_id", "request_key", "available_at")),
+    # The evidence request itself, one version per event applied or refused. Never evidence for a
+    # hypothesis (a request is not acquired evidence); fulfilment names exact evidence versions.
+    _L("EvidenceRequest", ("Evidence", "Derived", "Versioned"), {**_HYP,
+       "request_key": (_S, True, None), "state": (_S, True, E.EVIDENCE_REQUEST_STATES),
+       "from_state": (_S, False, E.EVIDENCE_REQUEST_STATES), "event": (_S, True, None), "event_id": (_S, True, None),
+       "applied": (_B, True, None), "refusal": (_S, False, None), "actor_id": (_S, True, None),
+       "grant_id": (_S, False, None), "change_key": (_S, True, None), "recommendation_id": (_S, True, None),
+       "candidate_kind": (_S, True, None), "family": (_S, False, E.HYPOTHESIS_FAMILIES),
+       "fulfilled_by": ("strlist", True, None), "reason": (_S, False, None)},
+       {"cutoff": True}, indexed=("logical_id", "scope_id", "request_key", "change_key", "cutoff")),
     _L("EvidenceReceipt", status="declared"),
     _L("Claim", status="declared"),
     _L("Study", status="declared"),
@@ -388,6 +422,13 @@ RELS: dict[str, RelSpec] = {r.name: r for r in [
     RelSpec("TESTS", "EvidenceRecommendation", "Hypothesis"),   # a candidate could test it
     RelSpec("CONSTRAINED_BY", "EvidenceRecommendation", "CareCase"),  # an open obligation it must respect
     RelSpec("GRANTED_FOR", "ConsentGrant", "Scope"),
+    RelSpec("VERIFIES_COVERAGE", "CoverageVerification", "Channel"),
+    RelSpec("INDEPENDENCE_FOR", "IndependenceVerification", "Scope"),
+    RelSpec("COVERAGE_VERIFIED_BY", "Hypothesis", "CoverageVerification"),   # H5 coverage provenance read
+    RelSpec("INDEPENDENCE_VERIFIED_BY", "Hypothesis", "IndependenceVerification"),
+    RelSpec("FOR_RECOMMENDATION", "EvidenceRequest", "EvidenceRecommendation"),  # the exact version it acts on
+    RelSpec("FULFILLED_BY", "EvidenceRequest", "Evidence"),        # exact evidence versions supplied
+    RelSpec("APPLIED_REQUEST_EVENT", "EvidenceRequest", "EvidenceRequestEvent"),
     RelSpec("VERIFIES", "PlacementVerification", "Placement"),
     RelSpec("ADDRESSES", "CareRecord", "Evidence"),
     RelSpec("USED", "EvidenceReceipt", "Evidence"),
@@ -403,7 +444,8 @@ SCOPE_EDGE = {"household": "OBSERVED_IN", "participant": "RECORDED_FOR", "platfo
 
 
 RECORD_KIND = {"Observation": "observation", "CoverageWindow": "coverage", "ContextFact": "context_fact",
-               "Placement": "coverage", "DeviceStatus": "coverage", "PlacementVerification": "coverage"}
+               "Placement": "coverage", "DeviceStatus": "coverage", "PlacementVerification": "coverage",
+               "CoverageVerification": "coverage", "IndependenceVerification": "context_fact"}
 RELATE_TYPE = {"str": "STRING", "int": "INTEGER", "float": "FLOAT", "bool": "BOOLEAN", "utc": "ZONED DATETIME",
                "time_utc": "ZONED DATETIME", "time_local": "LOCAL DATETIME", "time_day": "DATE",
                "time_rel_s": "FLOAT"}

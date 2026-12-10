@@ -38,12 +38,15 @@ from ..store.base import Store
 from ..store.ops import EdgeOp, NodeOp
 from . import independence as I
 from . import nbe as N
+from . import requests as Q
 from . import rules as R
 
 U = "_utc"
 HYP_SEMANTIC = ("applicability", "applicability_reason", "factor", "presence_status", "presence_reason",
                 "relationship_status", "relationship_reason", "conflict", "requirements", "gaps", "contributions",
                 "independence", "input_ids", "spaces")
+REQ_BODY = ("request_key", "state", "from_state", "event", "event_id", "applied", "refusal", "actor_id", "grant_id",
+            "change_key", "recommendation_id", "candidate_kind", "family", "fulfilled_by", "reason")
 REC_SEMANTIC = ("status", "recommended", "candidates", "selection", "hypothesis_ids", "care_case_ids",
                 "abstain_reason")
 JSON_FIELDS = ("requirements", "gaps", "contributions", "independence", "recommended", "candidates", "selection")
@@ -98,6 +101,30 @@ class HypothesisEngine:
         node = self.store.get(self._r, [scope], scope_ids=[scope]).get(scope) or {}
         return node.get("composition_status") or "unknown"
 
+    def _coverage(self, scope: str, pls: list[dict], start, end, *, cutoff, known_by) -> tuple[dict, list]:
+        """"channel|space" -> coverage verification status over the change interval, as known at
+        the cut-off (authorised verifier, labelled fixture assumptions never verified)."""
+        vers = [v for v in self._sel("CoverageVerification", scope) if v["recorded_at_utc"] <= known_by]
+        grants = [g for g in self._sel("ConsentGrant", scope) if g["recorded_at_utc"] <= known_by]
+        out, used = {}, []
+        for ch, sp in sorted({(p["channel_id"], p["spatial_scope"]) for p in pls}):
+            st, vids, why = A.coverage_status(ch, sp, start, end, vers, grants, known_at=cutoff)
+            if self.store.mode != "SYNTHETIC_LAB" and st == "fixture_assumption":
+                st = "unverified"
+            out[f"{ch}|{sp}"] = {"status": st, "ids": vids, "reason": why}
+            used += [v["id"] for v in vers if v["channel_id"] == ch and v["spatial_scope"] == sp
+                     and v["available_at" + U] <= cutoff]
+        return out, sorted(set(used))
+
+    def _independence_check(self, scope: str, *, cutoff, known_by):
+        vers = [v for v in self._sel("IndependenceVerification", scope) if v["recorded_at_utc"] <= known_by]
+        grants = [g for g in self._sel("ConsentGrant", scope) if g["recorded_at_utc"] <= known_by]
+        read = sorted(v["id"] for v in vers if v["available_at" + U] <= cutoff)
+
+        def verify(a, b, at):
+            return A.independence_verification("reporter", a, b, at, vers, grants, scope_id=scope, known_at=cutoff)
+        return verify, read
+
     def _placements(self, scope: str, spaces: list[str], start, end, *, cutoff, known_by
                     ) -> tuple[dict, dict, list]:
         """Placements in the change's spaces during its interval, and their verification status
@@ -120,6 +147,7 @@ class HypothesisEngine:
                 used.append(vid)
                 if st == "independently_verified":
                     verified[p["id"]] = vid
+        self._last_pls = pls
         return status, verified, sorted(set(used))
 
     def _context(self, scope: str, *, cutoff, known_by) -> list[dict]:
@@ -154,6 +182,7 @@ class HypothesisEngine:
         change = {"id": cr["id"], "status": cr["status"], "construct": cr.get("construct"),
                   "spaces": list(cr.get("spaces") or []), "interval": (start, end), "scope_id": scope,
                   "sensing_days": {d["id"]: d["class"] for d in days if isinstance(d, dict)},
+                  "departure_days": sorted(d["id"] for d in days if isinstance(d, dict) and d.get("class") == "departure"),
                   "source_id": cr["id"]}
         facts = self._context(scope, cutoff=cutoff, known_by=known_by)
         # Only context overlapping the change interval is read: other context is irrelevant to it,
@@ -163,14 +192,21 @@ class HypothesisEngine:
         grants = [g for g in self._sel("ConsentGrant", scope) if g["recorded_at_utc"] <= known_by]
         placements, pv, pl_used = self._placements(scope, change["spaces"], start, end, cutoff=cutoff,
                                                      known_by=known_by)
+        coverage, cov_used = self._coverage(scope, self._last_pls, start, end, cutoff=cutoff, known_by=known_by)
+        verify, ind_read = self._independence_check(scope, cutoff=cutoff, known_by=known_by)
+        self._verify = verify
         a = R.assess(change, hyp_facts, grants, composition=self._composition(scope), placements=placements,
-                     placement_verifications=pv)
+                     placement_verifications=pv, coverage=coverage)
         fmap = {f["id"]: f for f in hyp_facts}
         consulted = {fam: sorted(f["id"] for f in hyp_facts if fam in R.families_of(f)) for fam in R.FAMILIES}
         nodes, edges, hyp_nodes = [], [], []
         for fam in a["families"]:
+            extra = (pl_used + cov_used) if fam["family"] == "H5" else []
+            if any(f["predicate"] in R.FACTOR_PREDICATES or f["predicate"] in R.RELATION_PREDICATES
+                   for f in hyp_facts if fam["family"] in R.families_of(f)):
+                extra = extra + ind_read          # read when its facts' reporters are compared
             n, e, node = self._hypothesis(cr, a, fam, fmap, consulted[fam["family"]],
-                                          pl_used if fam["family"] == "H5" else [], cutoff=cutoff, known_by=known_by,
+                                          extra, cutoff=cutoff, known_by=known_by,
                                           seq=seq, trigger=trigger, pending=pending)
             nodes += n
             edges += e
@@ -182,7 +218,7 @@ class HypothesisEngine:
 
     def _independence(self, ids_: list[str], fmap: dict[str, dict], labels: dict[str, str]) -> dict:
         facts = [fmap[i] for i in ids_ if i in fmap]
-        pairs = I.reporter_pairs(facts)
+        pairs = I.reporter_pairs(facts, getattr(self, "_verify", None))
         others = [i for i in ids_ if i not in fmap]
         for i, x in enumerate(sorted(ids_)):
             for y in sorted(ids_)[i + 1:]:
@@ -202,7 +238,8 @@ class HypothesisEngine:
         gaps = [g for g in a["gaps"] if g["family"] == fam["family"]]
         counted = sorted({c["evidence_id"] for c in contributions if c["role"] in
                           ("supports", "contradicts", "coverage_basis") and c["family"] == fam["family"]})
-        labels = {i: ("ContextFact" if i in fmap else "ChangeRecord" if i == cr["id"] else "PlacementVerification")
+        labels = {i: ("ContextFact" if i in fmap else "ChangeRecord" if i == cr["id"] else
+                      "CoverageVerification" if ":coverage_verification:" in i else "PlacementVerification")
                   for i in counted}
         content = {"family_key": fam["key"], "applicability": fam["applicability"],
                    "applicability_reason": fam["applicability_reason"],
@@ -236,6 +273,12 @@ class HypothesisEngine:
                     edges.append(EdgeOp("SENSING_BASIS" if e == cr["id"] else PART_EDGE[(part, "supports")], nid, e))
                 for e in prop[part]["contradicting"]:
                     edges.append(EdgeOp(PART_EDGE[(part, "contradicts")], nid, e))
+        for d in content["input_ids"]:
+            if ":coverage_verification:" in d:
+                edges.append(EdgeOp("COVERAGE_VERIFIED_BY", nid, d))
+        for p_ in content["independence"]["pairs"]:
+            if p_.get("verification_id"):
+                edges.append(EdgeOp("INDEPENDENCE_VERIFIED_BY", nid, p_["verification_id"]))
         for c in contributions:
             if c["role"] == "unverified":
                 edges.append(EdgeOp("CONTEXT_FOR", nid, c["evidence_id"]))
@@ -302,6 +345,94 @@ class HypothesisEngine:
         pending[lid] = {**node, "_label": label}
         return node, [NodeOp(label, nid, node)], edges
 
+    # ------------------------------------------------------------------ evidence requests
+    def request_lid(self, scope: str, request_key: str) -> str:
+        ns, rel = ids.release_of(scope)
+        return ids.make(ns, rel, "evidence_request", content_hash([scope, request_key])[:32])
+
+    def apply_request_event(self, ev: dict, *, seq: int, trigger: str) -> tuple[list, list, dict]:
+        """One evidence request event: a new EvidenceRequest version (applied or refused)."""
+        scope = ev["scope_id"]
+        lid = self.request_lid(scope, ev["request_key"])
+        prev = self._latest("EvidenceRequest", lid, scope, {})
+        grants = [g for g in self._sel("ConsentGrant", scope) if g["recorded_at_utc"] <= ev["recorded_at_utc"]]
+        rec_id = (list(ev.get("recommendation_id") or []) or [None])[0] if prev is None else prev["recommendation_id"]
+        rec = self.store.get(self._r, [rec_id], scope_ids=None).get(rec_id) if rec_id else None
+        if rec is not None and rec.get("label") != "EvidenceRecommendation":
+            rec = None
+        if rec is not None:
+            rec = {**rec, "candidates": _norm(rec.get("candidates"))}
+        evidence = self.store.get(self._r, list(ev.get("evidence_ids") or []), scope_ids=None) \
+            if ev["event"] == "fulfil" else {}
+        nxt, refusal = Q.judge(ev, prev, grants, recommendation=rec, evidence=evidence)
+        if prev is None and refusal is not None:
+            return [], [], {"evidence_request": None, "refused": refusal}
+        g = None
+        if refusal is None:
+            g, _ = A.authorise(grants, actor_id=ev["actor_id"], operation=Q.OPERATION[ev["event"]], scope_id=scope,
+                               at=ev["occurred_at" + U], known_at=ev["available_at" + U])
+        version = 1 if prev is None else prev["version"] + 1
+        nid = ids.node_id(lid, version)
+        ns, rel = ids.release_of(scope)
+        now = self.obs._clock()
+        fulfilled = sorted(ev.get("evidence_ids") or []) if nxt == "FULFILLED" else \
+            list((prev or {}).get("fulfilled_by") or [])
+        node = {"id": nid, "logical_id": lid, "version": version, "origin": self.store.mode, "dataset_id": ns,
+                "release": rel, "recorded_at_utc": now, "computed_at_utc": now, "scope_id": scope,
+                "scope_kind": "household", "rule_version": Q.RULE_VERSION, "trigger": trigger,
+                "cutoff_utc": _max(ev["available_at" + U], prev and prev["cutoff" + U]),
+                "known_by_utc": _max(ev["recorded_at_utc"], prev and prev["known_by_utc"]), "knowledge_seq": seq,
+                "request_key": ev["request_key"], "state": nxt or prev["state"], "event": ev["event"],
+                "event_id": ev["id"], "applied": refusal is None, "actor_id": ev["actor_id"],
+                "change_key": prev["change_key"] if prev else ev["change_key"], "recommendation_id": rec_id,
+                "candidate_kind": prev["candidate_kind"] if prev else ev["candidate_kind"],
+                "fulfilled_by": fulfilled,
+                **({"from_state": prev["state"]} if prev else {}),
+                **({"refusal": refusal} if refusal else {}),
+                **({"grant_id": g["id"]} if g else {}),
+                **({"family": (prev or ev).get("family")} if (prev or ev).get("family") else {}),
+                **({"reason": ev["reason"]} if ev.get("reason") else {})}
+        edges = [EdgeOp("DEPENDS_ON", nid, ev["id"]), EdgeOp("APPLIED_REQUEST_EVENT", nid, ev["id"]),
+                 EdgeOp("FOR_RECOMMENDATION", nid, rec_id)]
+        if prev is not None:
+            edges.append(EdgeOp("SUPERSEDES", nid, prev["id"]))
+        edges += [EdgeOp("FULFILLED_BY", nid, i) for i in (fulfilled if nxt == "FULFILLED" else [])]
+        return [NodeOp("EvidenceRequest", nid, node)], edges, {"evidence_request": nid, "state": node["state"],
+                                                               "refusal": refusal}
+
+    def evidence_requests(self, grant: Grant, change_key: str, scope: str) -> list[dict]:
+        """Every evidence request for one observed change: latest version, with its history.
+        A request whose event is still queued reads pending_revision, values withheld."""
+        from ..governance.gateway import AccessDenied
+        from ..observability.watch import open_changes
+        rows = self.store.select(grant, "EvidenceRequest", [("change_key", "=", change_key)], scope_ids=[scope])
+        queued = set()
+        for c in open_changes(self.store, self._r):
+            try:
+                n = self.store.get(self._r, [c["subject_id"]], scope_ids=[scope]).get(c["subject_id"])
+            except AccessDenied:
+                continue
+            if n is not None and n["label"] == "EvidenceRequestEvent" and n.get("scope_id") == scope:
+                queued.add(self.request_lid(scope, n["request_key"]))
+        by: dict[str, list] = {}
+        for r in rows:
+            by.setdefault(r["logical_id"], []).append(r)
+        out = []
+        for lid, vs in sorted(by.items()):
+            vs.sort(key=lambda r: r["version"])
+            r = vs[-1]
+            head = {"label": "EvidenceRequest", "id": r["id"], "version": r["version"],
+                    "cutoff": canon_value(r["cutoff" + U]), "computed_at": canon_value(r["computed_at_utc"]),
+                    "rule_version": r["rule_version"], "is_evidence": False}
+            if lid in queued:
+                out.append({**head, "freshness": "pending_revision", "withheld_values": True})
+                continue
+            out.append({**head, "freshness": "current", **{k: _norm(r[k]) for k in REQ_BODY if k in r},
+                        "history": [{"version": v["version"], "event": v["event"], "state": v["state"],
+                                     "applied": v["applied"], **({"refusal": v["refusal"]} if v.get("refusal") else {})}
+                                    for v in vs]})
+        return out
+
     # ------------------------------------------------------------------ revision entry point
     def after(self, change: dict, scope: str, nodes: list[NodeOp], *, horizon=None) -> tuple[list, list, dict]:
         """Selective revision after one pass. Which changes are reassessed:
@@ -327,7 +458,8 @@ class HypothesisEngine:
                         c["event_start" + U], c["event_end" + U], subject["valid_from" + U],
                         subject.get("valid_to" + U)):
                     targets.setdefault(lid, "context_changed")
-        elif lbl in ("ConsentGrant", "PlacementVerification") and subject.get("scope_id") == scope:
+        elif lbl in ("ConsentGrant", "PlacementVerification", "CoverageVerification", "IndependenceVerification") \
+                and subject.get("scope_id") == scope:
             for lid in crs:
                 targets.setdefault(lid, f"{lbl}_changed")
         if any(p["_label"] == "CareCase" and p.get("scope_id") == scope for p in pending.values()):
@@ -374,6 +506,8 @@ class HypothesisEngine:
                 continue
             relevant = (n["label"] == "ContextFact" and n["predicate"] in R.CONTEXT_PREDICATES
                         + (UNAVAILABLE_PREDICATE,)) or n["label"] in ("ConsentGrant", "PlacementVerification",
+                                                                      "CoverageVerification",
+                                                                      "IndependenceVerification",
                                                                       "CareAction", "Outcome")
             if not relevant:
                 continue

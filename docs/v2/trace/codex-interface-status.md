@@ -15,10 +15,11 @@ Authoritative as of branch `v2/hypothesis-intelligence-provisional` (the commit 
 
 - Read contract **`unspoken.read/0.3-provisional`**, schema `schemas/read-0.3-provisional.schema.json`. It is validated with `jsonschema` (draft 2020-12) against every example by `tests/v2/test_gate2_gaps.py`. The dev dependency is listed in `requirements-v2-dev.txt` and `pyproject.toml [dev]`.
 - Ingest contract **`unspoken.ingest/1`**, schema `schemas/ingest-1.schema.json`. This schema now also states which fields each `request_kind` and each care `event` requires or forbids. These are the same tables the Python contract checks.
-- Graph schema **`unspoken-graph/5`**:
+- Graph schema **`unspoken-graph/6`**:
   - `/3` added the Phase 5 care labels;
   - `/4` added the Gate 2 case fields and states;
-  - `/5` added the Phase 6 hypothesis labels.
+  - `/5` added the Phase 6 hypothesis labels;
+  - `/6` added coverage and independence verification and evidence requests (Phase 6 completion).
 
   Synthetic stores rebuild from the journal.
 
@@ -32,7 +33,9 @@ Authoritative as of branch `v2/hypothesis-intelligence-provisional` (the commit 
 | `lineage(...)`, `explain(...)`, `coverage(...)`, `monitoring_summary(...)` | Exact lineage; evidence by role; observability | 05–08 |
 | `shared_ancestry(grant, version_ids, scope)` | Pairwise overlap | 09 |
 | `care_view(grant, care_request, scope, as_of=None)`, `care_case_history(...)`, `care_policy(...)` | Phase 5 care | 20–24, 26 |
-| `hypotheses(grant, change, scope, as_of=None)`, `hypothesis_history(...)` | Phase 6 hypotheses and next-best-evidence recommendation | 27–38 |
+| `hypotheses(grant, change, scope, as_of=None)`, `hypothesis_history(...)` | Phase 6 hypotheses and next-best-evidence recommendation | 27–38, 41, 42 |
+| `evidence_requests(grant, change, scope)` | Evidence requests on one change: state, history, exact recommendation acted on, exact evidence supplied; `is_evidence: false` always | 39 pending, 40, 45 receipt |
+| `care_view(...)` under `synthetic-care@0.3`, `care_policy("synthetic-care", "0.3")` | Care reading verified coverage and functional evidence directly | 43, 44 |
 
 ## Changes the UI must handle (since 0.2)
 
@@ -61,6 +64,14 @@ Authoritative as of branch `v2/hypothesis-intelligence-provisional` (the commit 
 - **Deprecated:** `independent_direct_sources`. Do not display it.
 
 **Phase 6** hypotheses and recommendations: see the Phase 6 rendering rules in `frontend-read-contract.md`.
+
+**Phase 6 completion (additive within 0.3; graph `/6`)**
+- New endpoint `evidence_requests`. A request is a lifecycle record, never evidence. Show `fulfilled_by` as "supplied", not as support.
+- Hypotheses: H5 can now be `independently_verified` (authorised impairment finding) or `contradicted` (verified placement **and** confirmed coverage). Verified placement alone stays `unresolved` (`placement_verified_coverage_unverified`). An authorised but unverified functional observation now shows as an `unverified` contribution with an `unverified_context` gap (it was an exclusion).
+- Independence: a pair may read `verified_independent` with a `verification_id`; `independence_claimed` can now be `true` (only when every pair across groups is verified). `verified_pairs` lists them.
+- Care `synthetic-care@0.3`: rules `coverage_verified_impaired` (COVERAGE_LOST) and `authorised_functional_observation` (REVIEW). Neither touches `URGENT_VERIFY`.
+- New ingest commands: `coverage_verification`, `independence_verification`, `evidence_request` (see `docs/v2/care/command-interface.md`).
+- Still no HTTP service: all of the above are Python `ReadAPI` methods and ingest records.
 
 ## Pending and historical reads (unchanged rules)
 

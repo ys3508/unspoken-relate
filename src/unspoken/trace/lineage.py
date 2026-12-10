@@ -24,7 +24,7 @@ from ..governance.gateway import AccessDenied, Grant
 
 U = "_utc"
 DERIVED = ("ObservationAssessment", "Feature", "RoutineVersion", "ChangeRecord", "DecisionVersion", "CareCase",
-           "Notification", "Hypothesis", "EvidenceRecommendation")
+           "Notification", "Hypothesis", "EvidenceRecommendation", "EvidenceRequest")
 
 # role edge -> how the input contributed (the receipt groups by this)
 ROLE = {
@@ -44,6 +44,13 @@ ROLE = {
     "FACTOR_CONTRADICTED_BY": "direct_contradiction", "LINK_SUPPORTED_BY": "direct_support",
     "LINK_CONTRADICTED_BY": "direct_contradiction", "SENSING_BASIS": "coverage", "EXCLUDED_CONTEXT": "excluded",
     "TESTS": "derived_input", "CONSTRAINED_BY": "constraint",
+    # Phase 6 completion: the coverage verifications an H5 hypothesis read (coverage evidence);
+    # the independence verification behind a verified_independent pair (cited, never followed);
+    # an evidence request acts on one exact recommendation version (cited, never followed: a later
+    # revision of that recommendation is history, not a defect of the request), applies a journalled event,
+    # and names the exact evidence versions supplied (cited as fulfilment, never as support).
+    "COVERAGE_VERIFIED_BY": "coverage", "INDEPENDENCE_VERIFIED_BY": "independence_basis",
+    "FOR_RECOMMENDATION": "acted_on", "APPLIED_REQUEST_EVENT": "reported_event", "FULFILLED_BY": "fulfilment",
 }
 # Inputs that did not contribute to the conclusion: cited, never followed further.
 # Context, registry and excluded inputs are cited but never traced into: only CONTRIBUTING

@@ -130,8 +130,8 @@
     "configuration": {
       "params": null,
       "rule_version": "nbe/0.1-unvalidated",
-      "schema": "unspoken-graph/5",
-      "schema_version": 5
+      "schema": "unspoken-graph/6",
+      "schema_version": 6
     },
     "contract": "unspoken.trace.receipt/0.1-provisional",
     "current_standing": {
@@ -1637,7 +1637,7 @@
       "version": 10
     },
     "times": {
-      "computed_at": "2026-12-10T21:29:10.388833Z",
+      "computed_at": "2026-12-10T21:47:57.315008Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:context:synthetic:mem1:context:x1@1"

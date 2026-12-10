@@ -39,7 +39,7 @@ from ..store.base import Store
 from ..store.ops import EdgeOp, NodeOp
 from . import authority as A
 from . import lifecycle as LC
-from .policy import Policy, PolicyRefused, decide, resolve
+from .policy import POLICIES, Policy, PolicyRefused, decide, resolve
 
 U = "_utc"
 DECISION_SEMANTIC = ("action_classes", "actions", "input_ids", "abstain_reasons", "limitations", "placement_basis",
@@ -102,7 +102,8 @@ class CareEngine:
                                "coverage_basis_ids": list(best.get("coverage_basis_ids") or []),
                                "uncertainty_reasons": list(best.get("uncertainty_reasons") or []),
                                "context_ids": list(best.get("context_ids") or []),
-                               "spaces": [best["spatial_scope"]], "window_end": best["event_end" + U]})
+                               "spaces": [best["spatial_scope"]], "window_end": best["event_end" + U],
+                               "window_start": best["event_start" + U]})
             elif src["request_kind"] == "memory":
                 stored = self._sel("ChangeRecord", scope, [("request_key", "=", src["logical_id"])])
                 cands = [p for p in pending.values() if p.get("_label") == "ChangeRecord"
@@ -121,7 +122,8 @@ class CareEngine:
                     rows.append(r)
                     inputs.append({"kind": "change_record", "id": r["id"], "status": r["status"],
                                    "comparison": r["comparison"], "reasons": reasons,
-                                   "context_ids": list(r.get("context_ids") or []), "spaces": list(r["spaces"])})
+                                   "context_ids": list(r.get("context_ids") or []), "spaces": list(r["spaces"]),
+                                   "window_start": r["event_start" + U], "window_end": r["event_end" + U]})
             else:
                 missing.append(f"source_kind_not_decidable:{key}")
         return inputs, rows, missing
@@ -150,6 +152,87 @@ class CareEngine:
                     used.append(vid)
         return out, sorted(set(used))
 
+    def _evidence_extras(self, pol: Policy, scope: str, inputs: list[dict], *, cutoff, known_by) -> list[str]:
+        """Policy 0.3: attach to each input the authorised coverage findings of `coverage_impaired`
+        for the channels behind it, and (memory inputs) the authorised, independently verified
+        functional observations reporting a change in its interval. Read directly from the
+        verifications and context facts, never from a hypothesis. Returns every record read."""
+        if not (pol.coverage_verification or pol.functional_review):
+            return []
+        grants = [g for g in self.grants(scope) if g["recorded_at_utc"] <= known_by]
+        read: list[str] = []
+        if pol.coverage_verification:
+            vers = [v for v in self._sel("CoverageVerification", scope) if v["recorded_at_utc"] <= known_by]
+            read += [v["id"] for v in vers if v["available_at" + U] <= cutoff]
+            pls = []
+            for ch in self._sel("Channel", scope):
+                pls += self.store.select(self._r, "Placement", [("channel_id", "=", ch["id"])], scope_ids=[scope])
+            pls = [p for p in latest([p for p in pls if p["recorded_at_utc"] <= known_by])]
+            for x in inputs:
+                start, end = x["window_start"], x["window_end"]
+                pairs = {(p["channel_id"], p["spatial_scope"]) for p in pls if p["spatial_scope"] in x["spaces"]
+                         and p["valid_from" + U] < end and (p.get("valid_to" + U) is None or start < p["valid_to" + U])}
+                imp = []
+                for ch, sp in sorted(pairs):
+                    st, vids, _ = A.coverage_status(ch, sp, start, end, vers, grants, known_at=cutoff)
+                    if st == "impaired":
+                        imp += vids
+                if imp:
+                    x["coverage_impaired_ids"] = sorted(set(imp))
+        if pol.functional_review:
+            facts = [f for f in latest([f for f in self._sel("ContextFact", scope, [("predicate", "=",
+                                                                                         "functional_observation")])
+                                        if f["recorded_at_utc"] <= known_by]) if f["available_at" + U] <= cutoff]
+            read += [f["id"] for f in facts]
+            for x in inputs:
+                if x["kind"] != "change_record":
+                    continue
+                ok = []
+                for f in facts:
+                    if f["value_text"] != "present" or f["verification_state"] != "independently_verified":
+                        continue
+                    if not (f["valid_from" + U] < x["window_end"] and (f.get("valid_to" + U) is None
+                                                                      or x["window_start"] < f["valid_to" + U])):
+                        continue
+                    g, _ = A.authorise(grants, actor_id=f.get("reported_by") or "", operation="record_functional_observation",
+                                       scope_id=scope, at=f["available_at" + U], known_at=f["available_at" + U])
+                    if g is not None:
+                        ok.append(f["id"])
+                if ok:
+                    x["functional_ids"] = sorted(ok)
+        return sorted(set(read))
+
+    def policy_requests(self, scope: str, flag: str, known_by) -> list[dict]:
+        """Active care requests of the household whose policy has `flag` set."""
+        out = []
+        for req in self.care_requests(scope, known_by):
+            if req["state"] != "active":
+                continue
+            try:
+                pol = resolve(req["policy_id"], req["policy_version"], self.store.mode)
+            except PolicyRefused:
+                continue
+            if getattr(pol, flag):
+                out.append(req)
+        return out
+
+    def after_evidence(self, node: dict, flag: str, *, seq: int, trigger: str) -> tuple[list, list, dict]:
+        """A coverage verification (or a functional observation) changes only the decisions whose
+        policy reads it; a decision whose content does not change writes nothing."""
+        scope = node["scope_id"]
+        out_n, out_e, acc = [], [], {}
+        for req in self.policy_requests(scope, flag, node["recorded_at_utc"]):
+            prev = self._latest("DecisionVersion", self._oid(req, "decision"), scope, {})
+            if prev is None:
+                continue
+            n, e, a = self.decide(req, cutoff=_max(prev["cutoff" + U], node["available_at" + U]),
+                                  known_by=_max(prev["known_by_utc"], node["recorded_at_utc"]), seq=seq,
+                                  trigger=trigger, pending={})
+            out_n += n
+            out_e += e
+            acc[req["logical_id"]] = a
+        return out_n, out_e, ({"care": acc} if acc else {})
+
     # ------------------------------------------------------------------ decide
     def decide(self, req: dict, *, cutoff, known_by, seq: int, trigger: str, pending: dict[str, dict]
                ) -> tuple[list[NodeOp], list[EdgeOp], dict]:
@@ -162,6 +245,7 @@ class CareEngine:
         known_by = _max(known_by, *(r.get("known_by_utc") for r in rows))
         seq = _max(seq, *(r.get("knowledge_seq") for r in rows))
         placement, verifications = self._placements(req["scope_id"], inputs, cutoff=cutoff, known_by=known_by)
+        extras = self._evidence_extras(pol, req["scope_id"], inputs, cutoff=cutoff, known_by=known_by)
         out = decide(pol, inputs, placement)
         if missing:
             out["abstain_reasons"] = sorted(set(out["abstain_reasons"]) | set(missing))
@@ -178,12 +262,12 @@ class CareEngine:
             return [], [], {"decision": "unchanged", "decision_id": prev["id"]}
         if prev is not None and prev["cutoff" + U] > cutoff:
             cutoff = prev["cutoff" + U]                  # a newer version never knows less
-        deps = content["input_ids"] + verifications + sorted({p for p in placement})
+        deps = content["input_ids"] + verifications + sorted({p for p in placement}) + extras
         node, n, e = self._version("DecisionVersion", lid, req, pol, content, prev, cutoff=cutoff, known_by=known_by,
                                    seq=seq, trigger=trigger, deps=deps, pending=pending)
         nodes += n
         edges += e
-        basis = sorted({b for a in out["actions"].values() for b in a["basis_ids"]} & set(content["input_ids"]))
+        basis = sorted({b for a in out["actions"].values() for b in a["basis_ids"]} & set(content["input_ids"] + extras))
         edges += [EdgeOp("ACTION_BASIS", node["id"], b) for b in basis]
         edges += [EdgeOp("CONTEXT_FOR", node["id"], c) for c in context]
         n2, e2, acc = self._reconcile(req, pol, node, prev, pending=pending, trigger=trigger)
@@ -545,6 +629,12 @@ class CareEngine:
                 continue
             if "placement_id" in n and "method" in n:
                 out[decision["logical_id"]] = "placement_verification_pending"
+            pol = POLICIES.get(f"{decision['policy_id']}@{decision['policy_version']}")
+            if pol is not None and n.get("scope_id") == scope:
+                if pol.coverage_verification and n["label"] == "CoverageVerification":
+                    out[decision["logical_id"]] = "coverage_verification_pending"
+                if pol.functional_review and n["label"] == "ContextFact" and n.get("predicate") == "functional_observation":
+                    out[decision["logical_id"]] = "functional_observation_pending"
             if "case_key" in n and "event" in n:
                 out["case:" + n["case_key"]] = "care_event_pending"
                 if n.get("notification_key"):

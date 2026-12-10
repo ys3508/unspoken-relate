@@ -88,3 +88,72 @@ def placement_status(placement: dict, verifications: list[dict], grants: list[di
     if found_fixture is not None:
         return "fixture_assumption", found_fixture["id"], "synthetic_fixture_assumption"
     return "unverified", None, sorted(set(reasons))[0] if reasons else "no_verification_record"
+
+
+def _verifier_ok(v: dict, grants: list[dict], operation: str) -> tuple[bool, str | None]:
+    if v["method"] == "synthetic_fixture_assumption":
+        return False, "synthetic_fixture_assumption"
+    g, why = authorise(grants, actor_id=v["verifier_id"], operation=operation, scope_id=v["scope_id"],
+                       at=v["available_at" + U], known_at=v["available_at" + U])
+    return g is not None, (None if g is not None else f"verifier_not_authorised:{why}")
+
+
+def coverage_status(channel_id: str, space: str, start: dt.datetime, end: dt.datetime, verifications: list[dict],
+                    grants: list[dict], *, known_at: dt.datetime) -> tuple[str, list[str], str]:
+    """(status, verification ids, reason) for one channel's sensing in one space over [start, end),
+    as known at `known_at`. Status:
+
+      impaired     an authorised verification found the sensing impaired during part of the interval
+      confirmed    authorised verifications found it working over the whole interval (and none impaired)
+      fixture_assumption   only labelled fixture assumptions cover it (never verified)
+      unverified   nothing qualifying
+
+    A heartbeat, a placement verification or a coverage record is not a coverage verification.
+    An impairment anywhere in the interval outranks confirmations (fail closed)."""
+    cands = [v for v in _known(verifications, known_at).values()
+             if v["state"] == "active" and v["channel_id"] == channel_id and v["spatial_scope"] == space
+             and v["valid_from" + U] < end and start < v["valid_to" + U]]
+    if not cands:
+        return "unverified", [], "no_coverage_verification"
+    impaired, confirmed, fixture, reasons = [], [], [], []
+    for v in sorted(cands, key=lambda v: v["id"]):
+        ok, why = _verifier_ok(v, grants, "verify_coverage")
+        if why == "synthetic_fixture_assumption":
+            fixture.append(v["id"])
+            continue
+        if not ok:
+            reasons.append(why)
+            continue
+        (impaired if v["finding"] == "coverage_impaired" else confirmed).append(v)
+    if impaired:
+        return "impaired", sorted(v["id"] for v in impaired), "coverage_impaired"
+    # Confirmations must together cover the whole interval, without a gap.
+    t = start
+    for v in sorted(confirmed, key=lambda v: v["valid_from" + U]):
+        if v["valid_from" + U] > t:
+            break
+        t = max(t, v["valid_to" + U])
+    if confirmed and t >= end:
+        return "confirmed", sorted(v["id"] for v in confirmed), "coverage_confirmed"
+    if confirmed:
+        return "unverified", [], "confirmation_does_not_cover_interval"
+    if fixture:
+        return "fixture_assumption", sorted(fixture), "synthetic_fixture_assumption"
+    return "unverified", [], sorted(set(reasons))[0]
+
+
+def independence_verification(kind: str, a: str, b: str, at: dt.datetime, verifications: list[dict],
+                              grants: list[dict], *, scope_id: str, known_at: dt.datetime) -> str | None:
+    """The id of an authorised verification that sources `a` and `b` (of `kind`: reporter or
+    channel) are independent for this household at `at`, as known at `known_at`; else None.
+    Graph separation is never a substitute; a fixture assumption never verifies."""
+    for v in sorted(_known(verifications, known_at).values(), key=lambda v: v["id"]):
+        if v["state"] != "active" or v["scope_id"] != scope_id or v["source_kind"] != kind \
+                or {v["source_a"], v["source_b"]} != {a, b}:
+            continue
+        if not (v["valid_from" + U] <= at and (v.get("valid_to" + U) is None or at < v["valid_to" + U])):
+            continue
+        ok, _ = _verifier_ok(v, grants, "verify_independence")
+        if ok:
+            return v["id"]
+    return None

@@ -17,7 +17,7 @@ are journalled ingest records (see docs/v2/care/command-interface.md).
 
 0.3 adds Phase 6 reads (provisional): `hypotheses` (the competing hypotheses and the next best
 evidence for one observed change) and `hypothesis_history`. Every earlier endpoint is unchanged
-apart from the contract string. Hypothesis and recommendation receipts come from `receipt`.
+apart from the contract string. Additive within 0.3 (Phase 6 completion): `evidence_requests`. Hypothesis and recommendation receipts come from `receipt`.
 
 Future modules (scientific evidence, what-if) are not served. `capabilities()` lists them as
 `not_implemented`.
@@ -57,7 +57,8 @@ class ReadAPI:
             "implemented": ["observation_assessment", "assessment_history", "coverage", "monitoring_summary",
                             "memory_objects", "lineage", "shared_ancestry", "receipt"]
                            + (["care", "care_case_history", "care_policy"] if self.care is not None else [])
-                           + (["hypotheses", "hypothesis_history"] if self.hypothesis is not None else []),
+                           + (["hypotheses", "hypothesis_history", "evidence_requests"]
+                              if self.hypothesis is not None else []),
             "not_implemented": list(FUTURE), "freshness_states": list(FRESHNESS)})
 
     # ---------------------------------------------------------------- observations and coverage
@@ -130,6 +131,13 @@ class ReadAPI:
     def hypothesis_history(self, grant: Grant, logical_id: str, scope_id: str) -> dict:
         """Every version of one hypothesis or recommendation, oldest first, with its trigger."""
         return self._env("hypothesis_history", self.hypothesis.history(grant, logical_id, scope_id))
+
+    def evidence_requests(self, grant: Grant, change_key: str, scope_id: str) -> dict:
+        """The evidence requests made on one observed change's recommendations: state, history,
+        the exact recommendation version acted on and the exact evidence versions supplied.
+        `is_evidence` is always false: a request is never evidence. A request whose event is
+        still queued reads `pending_revision` with values withheld. (0.3, additive.)"""
+        return self._env("evidence_requests", self.hypothesis.evidence_requests(grant, change_key, scope_id))
 
     @staticmethod
     def error(exc: Exception) -> dict:

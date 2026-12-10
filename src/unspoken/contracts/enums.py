@@ -13,7 +13,10 @@ AVAILABILITY_BASES = ("measured", "replay_assumption", "fixture")
 
 ENTITY_TYPES = ("release", "platform", "household", "participant", "channel",
                 "observation", "coverage", "context_fact", "label", "placement", "device_status", "request",
-                "authority_grant", "placement_verification", "care_event")
+                "authority_grant", "placement_verification", "care_event",
+                # Phase 6 completion: scoped coverage verification, scoped source-independence
+                # verification, and the evidence request lifecycle (a request is never evidence).
+                "coverage_verification", "independence_verification", "evidence_request")
 SCOPE_KINDS = ("household", "participant", "platform")
 
 OBSERVATION_RESULTS = ("detected", "not_detected", "no_record", "invalid")
@@ -78,7 +81,10 @@ OPERATIONS = ("approve_baseline", "acknowledge", "verify", "record_outcome", "ca
               "report_context", "record_functional_observation", "verify_coverage",
               # Gate 2 owner directions (2026-12-10): synthetic escalation after an unresolved urgent
               # verification, reviewed administrative cancellation, operator requeue of parked work.
-              "escalate", "cancel_administratively", "requeue_change")
+              "escalate", "cancel_administratively", "requeue_change",
+              # Phase 6 completion: verify that two sources are independent (scoped), and open,
+              # answer or fulfil an evidence request.
+              "verify_independence", "request_evidence", "respond_evidence_request")
 AUTHENTICATION = ("synthetic_unauthenticated",)
 # Phase 6: competing hypotheses and next best evidence (synthetic development rules).
 HYPOTHESIS_FAMILIES = ("H1", "H2", "H3", "H4", "H5", "H6")
@@ -90,6 +96,19 @@ GRANT_STATES = ("active", "revoked")
 # as an independently verified fact.
 PLACEMENT_VERIFICATION_METHODS = ("on_site_inspection", "installer_commissioning_record", "photo_review",
                                   "synthetic_fixture_assumption")
+# Coverage verification (Phase 6): whether a channel's sensing worked in a space over an interval.
+# Distinct from placement (where the device is). A fixture assumption never counts as verified.
+COVERAGE_VERIFICATION_METHODS = ("on_site_walk_test", "remote_functional_test", "installer_commissioning_record",
+                                 "synthetic_fixture_assumption")
+COVERAGE_FINDINGS = ("coverage_confirmed", "coverage_impaired")
+# Source independence verification (Phase 6): two named sources (human reporters or channels) are
+# independent for a household over an interval. Graph separation alone never establishes this.
+INDEPENDENCE_SOURCE_KINDS = ("reporter", "channel")
+INDEPENDENCE_VERIFICATION_METHODS = ("documented_separate_provenance", "synthetic_fixture_assumption")
+# Evidence request lifecycle (Phase 6). Journalled events; the derived EvidenceRequest node moves
+# REQUESTED -> ACCEPTED -> FULFILLED, or DECLINED / CANCELLED. A request is never evidence.
+EVIDENCE_REQUEST_EVENTS = ("request", "accept", "decline", "fulfil", "cancel")
+EVIDENCE_REQUEST_STATES = ("REQUESTED", "ACCEPTED", "FULFILLED", "DECLINED", "CANCELLED")
 # Care decision engine (Spec v0.2 §10; lifecycle review L1-L11). Four separate state spaces.
 ACTION_CLASSES = ("RECORD", "REVIEW", "URGENT_VERIFY", "COVERAGE_LOST", "ABSTAIN")
 CARE_STATES = ("OPEN", "ACKNOWLEDGED", "VERIFYING", "RESOLVED", "REOPENED", "SUPERSEDED", "UNRESOLVED",

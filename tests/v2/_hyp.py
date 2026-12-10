@@ -31,12 +31,38 @@ def fact(key, predicate, value="present", *, by="carer-1", role="caregiver", sta
                verification_state=state, source_role=role, **extra, **kw)
 
 
-def world(extra=(), *, signal=False, actors=True, **kw) -> M.World:
+def coverage_ver(key, finding="coverage_confirmed", *, verifier="inst-1", method="on_site_walk_test", frm=11, to=17,
+                 at=17, hhmm="06:00", home="home-a", ch="kitchen-pir", space="kitchen") -> dict:
+    return M.r("coverage_verification", key, subject_scope={"kind": "household", "key": home}, channel_key=ch,
+               spatial_scope=space, finding=finding, method=method, verifier_id=verifier, valid_from=M.ts(frm),
+               valid_to=M.ts(to), available_at=M.ts(at, hhmm), availability_basis="fixture", state="active")
+
+
+def independence_ver(key, a="carer-1", b="carer-2", *, verifier="audit-1", method="documented_separate_provenance",
+                     at=17, hhmm="06:00", home="home-a") -> dict:
+    return M.r("independence_verification", key, subject_scope={"kind": "household", "key": home},
+               source_kind="reporter", source_a=a, source_b=b, method=method, verifier_id=verifier,
+               valid_from=M.ts(1), available_at=M.ts(at, hhmm), availability_basis="fixture", state="active")
+
+
+def evreq(key, request_key, event, actor, *, at="18:00", day=17, home="home-a", **kw) -> dict:
+    return M.r("evidence_request", key, subject_scope={"kind": "household", "key": home}, request_key=request_key,
+               event=event, actor_id=actor, occurred_at=M.ts(day, at), available_at=M.ts(day, at),
+               availability_basis="fixture", **kw)
+
+
+PHASE6_GRANTS = [M.grant("audit-1", ("verify_independence",), role="operator", key="grant-audit-1-home-a"),
+                 M.grant("carer-3", ("request_evidence",), role="caregiver", key="grant-carer-3-home-a"),
+                 M.grant("inst-2", ("respond_evidence_request", "verify_coverage"), role="installer",
+                         key="grant-inst-2-home-a")]
+
+
+def world(extra=(), *, signal=False, actors=True, policy=("synthetic-care", "0.1"), **kw) -> M.World:
     recs = M.base(kitchen={n: 2 for n in range(12, 17)})
     recs += C.help_channel() + ([C.help_signal()] if signal else [])
     recs += [C.obs_request("help-bath", "synthetic_help_signal", "bathroom"), M.memory_request("kc")]
     recs += (HYP_ACTORS if actors else []) + list(extra)
-    recs += [C.care_request()]
+    recs += [C.care_request(policy=policy)]
     return M.World(recs, care=True, hypothesis=True, **kw)
 
 

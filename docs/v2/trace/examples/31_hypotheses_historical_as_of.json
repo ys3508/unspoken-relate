@@ -7,7 +7,7 @@
         "applicability": "applicable",
         "applicability_reason": "activity_change_of_a_single_occupant_household",
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.416186Z",
+        "computed_at": "2026-12-10T21:47:56.235254Z",
         "conflict": false,
         "contributions": [],
         "current_freshness": "current",
@@ -29,7 +29,7 @@
             "kind": "missing_information",
             "part": "presence",
             "reason": "no_evidence",
-            "requirement": "authorised, independently verified functional observation (clinician)",
+            "requirement": "functional observation recorded under record_functional_observation and independently verified",
             "spaces": [
               "kitchen"
             ],
@@ -65,7 +65,8 @@
           "independence_claimed": false,
           "known_distinct_groups": 0,
           "non_fact_inputs": [],
-          "pairs": []
+          "pairs": [],
+          "verified_pairs": []
         },
         "input_ids": [
           "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
@@ -78,11 +79,11 @@
         "relationship_reason": "no_evidence_links_factor_to_change",
         "relationship_status": "unresolved",
         "requirements": {
-          "presence": "authorised, independently verified functional observation (clinician)",
+          "presence": "functional observation recorded under record_functional_observation and independently verified",
           "presence_against": "authorised functional observation finding no change",
           "relationship": "authorised assessment linking the functional change to the observed change"
         },
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "spaces": [
           "kitchen"
         ],
@@ -92,7 +93,7 @@
         "applicability": "applicable",
         "applicability_reason": "activity_constructs_reflect_daily_routine",
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.416571Z",
+        "computed_at": "2026-12-10T21:47:56.235695Z",
         "conflict": false,
         "contributions": [],
         "current_freshness": "superseded",
@@ -150,7 +151,8 @@
           "independence_claimed": false,
           "known_distinct_groups": 0,
           "non_fact_inputs": [],
-          "pairs": []
+          "pairs": [],
+          "verified_pairs": []
         },
         "input_ids": [
           "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
@@ -167,7 +169,7 @@
           "presence_against": "authorised report that the routine did not change",
           "relationship": "authorised report that the routine change accounts for the observed change (timing and spaces)"
         },
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "spaces": [
           "kitchen"
         ],
@@ -177,7 +179,7 @@
         "applicability": "undetermined",
         "applicability_reason": "visitors_cannot_be_observed_by_ambient_sensing",
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.416939Z",
+        "computed_at": "2026-12-10T21:47:56.236100Z",
         "conflict": false,
         "contributions": [],
         "current_freshness": "superseded",
@@ -235,7 +237,8 @@
           "independence_claimed": false,
           "known_distinct_groups": 0,
           "non_fact_inputs": [],
-          "pairs": []
+          "pairs": [],
+          "verified_pairs": []
         },
         "input_ids": [
           "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
@@ -252,7 +255,7 @@
           "presence_against": "authorised report of no visitors and no composition change",
           "relationship": "authorised report that the visitors or new occupants account for the observed activity"
         },
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "spaces": [
           "kitchen"
         ],
@@ -262,7 +265,7 @@
         "applicability": "undetermined",
         "applicability_reason": "no_environmental_information",
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.417293Z",
+        "computed_at": "2026-12-10T21:47:56.236494Z",
         "conflict": false,
         "contributions": [],
         "current_freshness": "superseded",
@@ -320,7 +323,8 @@
           "independence_claimed": false,
           "known_distinct_groups": 0,
           "non_fact_inputs": [],
-          "pairs": []
+          "pairs": [],
+          "verified_pairs": []
         },
         "input_ids": [
           "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
@@ -337,7 +341,7 @@
           "presence_against": "authorised report of no environmental change",
           "relationship": "authorised report linking the environmental change to the observed change"
         },
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "spaces": [
           "kitchen"
         ],
@@ -347,7 +351,7 @@
         "applicability": "applicable",
         "applicability_reason": "change_is_derived_from_sensors",
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.417642Z",
+        "computed_at": "2026-12-10T21:47:56.236885Z",
         "conflict": false,
         "contributions": [],
         "current_freshness": "current",
@@ -380,6 +384,13 @@
             "addressable": true,
             "applicability": "applicable",
             "contradicting": [],
+            "departure_days": [
+              "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1",
+              "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1",
+              "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+              "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+              "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1"
+            ],
             "family": "H5",
             "gap_id": "H5:relationship",
             "interval": [
@@ -389,7 +400,7 @@
             "kind": "missing_sensing_verification",
             "part": "relationship",
             "reason": "no_evidence_links_factor_to_change",
-            "requirement": "verification that the limitation affected the compared days",
+            "requirement": "coverage verification of the days on which the change was observed",
             "spaces": [
               "kitchen"
             ],
@@ -405,7 +416,8 @@
           "independence_claimed": false,
           "known_distinct_groups": 0,
           "non_fact_inputs": [],
-          "pairs": []
+          "pairs": [],
+          "verified_pairs": []
         },
         "input_ids": [
           "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
@@ -420,10 +432,10 @@
         "relationship_status": "unresolved",
         "requirements": {
           "presence": "coverage or device records showing a sensing limitation in the interval",
-          "presence_against": "independently verified placement of every channel and verified coverage",
-          "relationship": "verification that the limitation affected the compared days"
+          "presence_against": "independently verified placement of every channel and an authorised coverage verification (coverage_confirmed) of every channel over the whole interval",
+          "relationship": "coverage verification of the days on which the change was observed"
         },
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "spaces": [
           "kitchen"
         ],
@@ -433,7 +445,7 @@
         "applicability": "applicable",
         "applicability_reason": "explanations_outside_the_model_cannot_be_excluded",
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:29:09.417993Z",
+        "computed_at": "2026-12-10T21:47:56.237274Z",
         "conflict": false,
         "contributions": [],
         "current_freshness": "current",
@@ -491,7 +503,8 @@
           "independence_claimed": false,
           "known_distinct_groups": 0,
           "non_fact_inputs": [],
-          "pairs": []
+          "pairs": [],
+          "verified_pairs": []
         },
         "input_ids": [
           "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
@@ -508,7 +521,7 @@
           "presence_against": "none: an explanation outside the model cannot be excluded",
           "relationship": "none"
         },
-        "rule_version": "hyp/0.1-unvalidated",
+        "rule_version": "hyp/0.2-unvalidated",
         "spaces": [
           "kitchen"
         ],
@@ -850,7 +863,7 @@
       ],
       "care_case_ids": [],
       "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-      "computed_at": "2026-12-10T21:29:09.782567Z",
+      "computed_at": "2026-12-10T21:47:56.635966Z",
       "current_freshness": "superseded",
       "cutoff": "2026-03-17T00:00:00.000000Z",
       "family": null,
