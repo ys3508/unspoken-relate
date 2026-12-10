@@ -1,0 +1,41 @@
+{
+ "label": "Development data \u00b7 Activities with observer-recorded errors, per task (Study A, tasks 1-8)",
+ "source": "data/phase2/results.json per_task (positives, persons); docs/phase2-report.md \u00a73.2",
+ "highest_task": [
+  "7"
+ ],
+ "tasks": {
+  "1": {
+   "with_error": 49,
+   "n": 148
+  },
+  "2": {
+   "with_error": 35,
+   "n": 135
+  },
+  "3": {
+   "with_error": 33,
+   "n": 138
+  },
+  "4": {
+   "with_error": 50,
+   "n": 140
+  },
+  "5": {
+   "with_error": 8,
+   "n": 172
+  },
+  "6": {
+   "with_error": 26,
+   "n": 125
+  },
+  "7": {
+   "with_error": 64,
+   "n": 100
+  },
+  "8": {
+   "with_error": 58,
+   "n": 135
+  }
+ }
+}

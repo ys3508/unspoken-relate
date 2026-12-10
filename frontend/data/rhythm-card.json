@@ -1,0 +1,125 @@
+{
+ "_comment": "Approved subset of rhythm-health-v1 (branch long-stay-analysis, db6c684); written by web/scripts/export_rhythm.py. Do not edit by hand.",
+ "version": "rhythm-health-v1",
+ "prereg_commit": "dd8bbe0",
+ "source": "CASAS raw sensor events, Zenodo 10.5281/zenodo.16343844 (rawdata.zip, CC BY 4.0); no annotations",
+ "not_claimed": [
+  "notification",
+  "change detection",
+  "medical meaning",
+  "fall detection"
+ ],
+ "first_activity": {
+  "definition": "Time of the first motion outside the bedroom and bathroom each day, from raw sensor events.",
+  "evaluation": "Later records of the household study that no earlier analysis had used (time hold-out); prespecified.",
+  "hh": {
+   "homes": 11,
+   "evaluated_days": 12620,
+   "interval_score_hours": {
+    "personal": {
+     "mean": 4.865812971822629,
+     "ci": [
+      4.168638186418556,
+      5.576339037274445
+     ]
+    },
+    "group": {
+     "mean": 6.13195930082928,
+     "ci": [
+      5.096502019981003,
+      7.6634836475334644
+     ]
+    },
+    "fixed": {
+     "mean": 6.259867348056534,
+     "ci": [
+      5.2422097978914115,
+      7.523256023801773
+     ]
+    }
+   },
+   "personal_minus_group": {
+    "mean": -1.2661463290066515,
+    "ci": [
+     -2.307087738626956,
+     -0.4525954240443496
+    ],
+    "homes_personal_better": 8
+   },
+   "personal_minus_fixed": {
+    "mean": -1.394054376233906,
+    "ci": [
+     -2.3897276746861906,
+     -0.5751736082890129
+    ],
+    "homes_personal_better": 9
+   },
+   "personal_range_width_median_hours": 4.153122170832422
+  },
+  "rw_transfer": {
+   "homes": 3,
+   "evaluated_days": 3275,
+   "interval_score_hours": {
+    "personal": {
+     "mean": 4.403775646928785,
+     "ci": [
+      3.544647553927559,
+      5.115000182113982
+     ]
+    },
+    "group": {
+     "mean": 5.0580648210690216,
+     "ci": [
+      4.895068449903653,
+      5.23886896066566
+     ]
+    },
+    "fixed": {
+     "mean": 5.679476032868084,
+     "ci": [
+      5.336139114921772,
+      6.007832103653932
+     ]
+    }
+   },
+   "personal_minus_group": {
+    "mean": -0.654289174140238,
+    "ci": [
+     -1.3504208959760948,
+     0.07474312947622863
+    ],
+    "homes_personal_better": 2
+   },
+   "personal_minus_fixed": {
+    "mean": -1.2757003859392995,
+    "ci": [
+     -2.1498093261009883,
+     -0.22113893280778996
+    ],
+    "homes_personal_better": 3
+   },
+   "personal_range_width_median_hours": 3.2511588752932017
+  }
+ },
+ "traceability": {
+  "days": 16390,
+  "agree": 16390
+ },
+ "range_stop": true,
+ "card": {
+  "selection": "evaluated days with all three values inside her usual range; first such day at or after the median evaluated day",
+  "household": "the included household with the most evaluated days; identifier, date and weekday removed; times rounded to 15 minutes",
+  "first_activity": "08:00",
+  "quiet_between_front_door_events": [
+   [
+    "08:30",
+    "09:30"
+   ],
+   [
+    "09:45",
+    "11:45"
+   ]
+  ],
+  "quiet_minutes": 165
+ }
+}

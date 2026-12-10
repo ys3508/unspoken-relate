@@ -1,0 +1,40 @@
+{
+ "_comment": "English transcription of the observability matrix, docs/observability-audit.md section 4 (branch long-stay-analysis, commit 5860be3). Classes are copied from the audit, never reassigned here. Owner approved display on 2026-12-06. 'replay' marks the rows shown in the short Replay summary; the Evidence Lab shows every row.",
+ "source": "Sensor observability and product feasibility audit v1, section 4 (2026-12-06)",
+ "classes": {
+  "A": {"label": "Directly observable", "meaning": "Read straight from the raw sensor events."},
+  "B": {"label": "Inferred and checked", "meaning": "Inferred, and can be checked against data the inference did not see."},
+  "C": {"label": "Descriptive only", "meaning": "A pattern can be described, but nothing independent confirms what it means."},
+  "D": {"label": "Not observable with this data", "meaning": "The available sensors cannot tell these situations apart."}
+ },
+ "note": "Observable does not mean medically meaningful.",
+ "rows": [
+  {"item": "Movement in a room or area at a given moment", "class": "A", "why": "A motion sensor turning on means exactly this. It does not see a person who is still.", "replay": true},
+  {"item": "A door or cupboard opening or closing", "class": "A", "why": "Door contact sensors.", "replay": true},
+  {"item": "How long since a sensor last reported", "class": "A", "why": "Raw events.", "replay": true},
+  {"item": "How long since the system received any data", "class": "A", "why": "Raw events."},
+  {"item": "Light dimming and wall buttons pressed", "class": "A", "why": "Only in some homes."},
+  {"item": "Time of the first movement outside the bedroom and bathroom (as defined)", "class": "A", "why": "Computed directly from raw events. Reading it as \"got up\" is an interpretation, which is class C."},
+  {"item": "Number of events outside the bedroom at night (as defined)", "class": "A", "why": "As above. Reading it as \"awake and out of bed\" is class C."},
+  {"item": "Quiet periods between front-door events (as defined)", "class": "A", "why": "As above. Reading it as \"out of the home\" is class C."},
+  {"item": "Whether a personal range holds on days it has not seen", "class": "B", "why": "The target is directly observable and can be checked on unseen periods. It has no health meaning.", "replay": true},
+  {"item": "A single sensor failing, as opposed to a room nobody used", "class": "B", "qualifier": "simulated", "why": "True cases need missing data injected into real records. The natural false-flag rate can be measured on real data."},
+  {"item": "Laboratory: scripted error \"water never used\"", "class": "B", "qualifier": "data already used", "why": "Detected in 20 of 20; all of that data has been used, and duration alone nearly separates it too."},
+  {"item": "Laboratory: errors during a task (observer on camera)", "class": "B", "qualifier": "data already used; result negative", "why": "Study A: the sensor model was no better than a timer; the held-out set has been used."},
+  {"item": "Laboratory: the experimenter's first prompt", "class": "B", "qualifier": "data already used; result weak", "why": "Study B: every hit came from task 9."},
+  {"item": "At home or out", "class": "C", "why": "Only patterns consistent with being out; the labels were made by annotators looking at the door sensor, so they are not independent.", "replay": true},
+  {"item": "Sleep, getting up, going to bed", "class": "C", "why": "No movement in the bedroom is not the same as sleep; sleep labels are not independent.", "replay": true},
+  {"item": "Cooking or eating", "class": "C", "why": "Movement in the kitchen is not the same as eating.", "replay": true},
+  {"item": "Time spent in the bathroom", "class": "C", "why": "Long \"stays\" were mostly a quiet home.", "replay": true},
+  {"item": "Change in routine from week to week", "class": "C", "why": "Could not be told apart from ordinary variation with eight weeks of history.", "replay": true},
+  {"item": "Long-term trend in activity", "class": "C", "why": "Mixed up with sensor and setup changes."},
+  {"item": "A visitor in the home", "class": "C", "qualifier": "close to D at room level", "why": "Telling visitors apart failed at room level; finer positions were not tried."},
+  {"item": "System offline, as opposed to nobody moving (these homes)", "class": "D", "why": "No heartbeat signal in these homes.", "replay": true},
+  {"item": "A fall, fainting or needing help", "class": "D", "why": "No labels, and the signals cannot tell these apart.", "replay": true},
+  {"item": "Whether a meal was eaten or medicine taken", "class": "D", "why": "No object or appliance sensors in the free-living homes.", "replay": true},
+  {"item": "Whether an appliance is still on", "class": "D", "why": "Appliances report only when something changes (confirmed in the laboratory).", "replay": true},
+  {"item": "An activity left unfinished (at home)", "class": "D", "why": "No task structure and no completion signal."},
+  {"item": "Repeated attempts or difficulty with a task (at home)", "class": "D", "why": "Repeated motion is sensor behaviour; no task structure."},
+  {"item": "Cognitive state or diagnosis", "class": "D", "qualifier": "for an individual", "why": "Only group-level associations in the laboratory; never to be applied to one person."}
+ ]
+}

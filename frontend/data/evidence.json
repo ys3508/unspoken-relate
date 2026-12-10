@@ -1,0 +1,458 @@
+{
+ "label": "Frozen held-out study results (one-time evaluation at tag evaluation-v1). Aggregates only.",
+ "generated_from": [
+  "data/interface/results.json",
+  "data/final/holdout/results_studyA.json",
+  "docs/final-results.md (transcribed values, checked by web/tests/test_site.py)"
+ ],
+ "studyA": {
+  "headline_M0": {
+   "value": 0.24812030075187969,
+   "ci95": [
+    0.17475728155339806,
+    0.32167832167832167
+   ],
+   "source": "docs/final-results.md"
+  },
+  "headline_M0_alerts": {
+   "value": 7.951070336391437,
+   "ci95": [
+    5.015673981191223,
+    11.28048780487805
+   ],
+   "source": "docs/final-results.md"
+  },
+  "M1": {
+   "value": 0.2932330827067669,
+   "ci95": [
+    0.22962962962962963,
+    0.352112676056338
+   ],
+   "source": "docs/final-results.md"
+  },
+  "S1_M3_minus_M1_F60": {
+   "value": 0.022556390977443608,
+   "ci95": [
+    -0.021743097429387494,
+    0.06666666666666667
+   ],
+   "source": "docs/final-results.md"
+  },
+  "S2_M2_minus_task_prior": {
+   "value": 0.008656963509691584,
+   "ci95": [
+    -0.04334624219421121,
+    0.05799844974160368
+   ],
+   "source": "docs/final-results.md"
+  },
+  "S2_M2_minus_task_duration": {
+   "value": -0.018084201329010674,
+   "ci95": [
+    -0.06827070556411503,
+    0.03371498539095078
+   ],
+   "source": "docs/final-results.md"
+  },
+  "review_auroc_task_duration": {
+   "value": 0.759628428870341,
+   "ci95": [
+    0.7229774986620687,
+    0.7940319057728422
+   ],
+   "source": "docs/final-results.md"
+  },
+  "methods_at_10": {
+   "source": "docs/final-results.md §1.2 (holdout, budget 10 unmatched alerts per 100)",
+   "rows": [
+    [
+     "M0",
+     "timer",
+     "Per-task elapsed-time threshold. Reads no sensor event.",
+     0.248,
+     [
+      0.175,
+      0.322
+     ],
+     8.0,
+     0.722
+    ],
+    [
+     "M1",
+     "time model",
+     "Task and elapsed time only. Reads no sensor event.",
+     0.293,
+     [
+      0.23,
+      0.352
+     ],
+     7.3,
+     0.639
+    ],
+    [
+     "M2",
+     "sensor ML",
+     "Gradient-boosted trees with sensor-event features.",
+     0.218,
+     [
+      0.13,
+      0.314
+     ],
+     10.7,
+     0.662
+    ],
+    [
+     "M3",
+     "sensor ML",
+     "Sensor-event features with novelty features.",
+     0.195,
+     [
+      0.134,
+      0.257
+     ],
+     8.9,
+     0.639
+    ],
+    [
+     "M4",
+     "sensor ML",
+     "Sensor-event features, variant M4.",
+     0.18,
+     [
+      0.12,
+      0.248
+     ],
+     8.0,
+     0.639
+    ],
+    [
+     "M5",
+     "sensor ML",
+     "Sensor-event features with expected-event features.",
+     0.256,
+     [
+      0.184,
+      0.331
+     ],
+     12.5,
+     0.632
+    ],
+    [
+     "M5-no-time",
+     "sensor ML",
+     "M5 without its time features.",
+     0.203,
+     [
+      0.14,
+      0.272
+     ],
+     9.8,
+     0.624
+    ],
+    [
+     "OC",
+     "sensor ML",
+     "One-class model of error-free activity.",
+     0.165,
+     [
+      0.097,
+      0.237
+     ],
+     8.3,
+     0.789
+    ]
+   ]
+  },
+  "counts": {
+   "source": "docs/final-results.md §1.1",
+   "positives": 133,
+   "error_free": 327,
+   "persons": 74,
+   "median_detection_delay_s": 396
+  },
+  "review_bands": {
+   "review_first": {
+    "label": "Top 10%",
+    "n": 46,
+    "n_error": 30,
+    "rate": 0.6521739130434783,
+    "ci95": [
+     0.5,
+     0.782608695652174
+    ],
+    "source": "docs/final-results.md §1.7"
+   },
+   "review_next": {
+    "label": "Next 20%",
+    "n": 92,
+    "n_error": 40,
+    "rate": 0.43478260869565216,
+    "ci95": [
+     0.32967032967032966,
+     0.534895466290815
+    ],
+    "source": "docs/final-results.md §1.7"
+   },
+   "routine": {
+    "label": "Bottom 70%",
+    "n": 322,
+    "n_error": 63,
+    "rate": 0.1956521739130435,
+    "ci95": [
+     0.14733071629623354,
+     0.24272525179203336
+    ],
+    "source": "docs/final-results.md §1.7"
+   }
+  },
+  "review_population": {
+   "activities": 460,
+   "with_error": 133
+  }
+ },
+ "studyB": {
+  "headline_P1": {
+   "value": 0.16666666666666666,
+   "ci95": [
+    0.07462686567164178,
+    0.2727272727272727
+   ],
+   "source": "docs/final-results.md"
+  },
+  "P2_minus_P1_full": {
+   "value": 0.07407407407407407,
+   "ci95": [
+    -0.00036231884057968906,
+    0.16666666666666669
+   ],
+   "source": "docs/final-results.md"
+  },
+  "P3_minus_P1_full": {
+   "value": 0.018518518518518517,
+   "ci95": [
+    -0.0961890243902439,
+    0.13731190150478767
+   ],
+   "source": "docs/final-results.md"
+  },
+  "methods_at_10": {
+   "source": "docs/final-results.md §2.1 (holdout, budget 10 unmatched alerts per 100)",
+   "rows": [
+    [
+     "P0",
+     "timer",
+     "A fixed alert time per task. Reads no sensor event.",
+     0.167,
+     [
+      0.075,
+      0.273
+     ],
+     9.0
+    ],
+    [
+     "P1",
+     "time model",
+     "Task and elapsed time only. Reads no sensor event.",
+     0.167,
+     [
+      0.075,
+      0.273
+     ],
+     9.0
+    ],
+    [
+     "P2",
+     "sensor ML",
+     "Adds sensor-event features.",
+     0.241,
+     [
+      0.136,
+      0.359
+     ],
+     12.3
+    ],
+    [
+     "P3",
+     "sensor ML",
+     "Adds sensor-event and expected-event features.",
+     0.185,
+     [
+      0.088,
+      0.3
+     ],
+     11.3
+    ]
+   ]
+  },
+  "counts": {
+   "source": "docs/final-results.md §2 and §2.1",
+   "prompted": 54,
+   "unprompted": 212,
+   "persons": 49,
+   "hits": 9,
+   "task9_hits": 9,
+   "task9_prompted": 20
+  }
+ },
+ "llm": {
+  "source": "docs/final-results.md §5.1",
+  "model": "claude-opus-5-5",
+  "inputs_source": "scripts/run_llm_baseline.py (frozen prompts, prompt hash in data/final/frozen_config.json)",
+  "primary_302": {
+   "n_activities": 302,
+   "n_error_positive": 88,
+   "auroc": {
+    "LLM_A": {
+     "value": 0.644142948173322,
+     "ci95": [
+      0.580403420758662,
+      0.6955962458750535
+     ]
+    },
+    "LLM_B": {
+     "value": 0.6437977909940527,
+     "ci95": [
+      0.5714076246334311,
+      0.7061322130332047
+     ]
+    },
+    "LLM_C": {
+     "value": 0.5917056074766356,
+     "ci95": [
+      0.5258637275688525,
+      0.6519050146120376
+     ]
+    },
+    "task_plus_duration": {
+     "value": 0.7751964740866609,
+     "ci95": [
+      0.7196692138991462,
+      0.824994816517509
+     ]
+    }
+   },
+   "paired_auroc": {
+    "LLM_C - LLM_B": {
+     "diff": -0.05209218351741707,
+     "ci95": [
+      -0.1059965519141139,
+      0.0012501303871237854
+     ]
+    },
+    "LLM_B - LLM_A": {
+     "diff": -0.00034515717926930645,
+     "ci95": [
+      -0.0803600505338046,
+      0.07853818146977082
+     ]
+    },
+    "LLM_A - task_plus_duration": {
+     "diff": -0.13105352591333896,
+     "ci95": [
+      -0.1953685184820326,
+      -0.07184780011655023
+     ]
+    },
+    "LLM_B - task_plus_duration": {
+     "diff": -0.13139868309260827,
+     "ci95": [
+      -0.20887573207798954,
+      -0.060663533374360604
+     ]
+    },
+    "LLM_C - task_plus_duration": {
+     "diff": -0.18349086661002534,
+     "ci95": [
+      -0.26509473741142053,
+      -0.10932595052647948
+     ]
+    }
+   }
+  },
+  "extension_460": {
+   "n_activities": 460,
+   "n_error_positive": 133,
+   "auroc": {
+    "LLM_A": {
+     "value": 0.6443172150559886,
+     "ci95": [
+      0.5920101107100676,
+      0.6905128110693807
+     ]
+    },
+    "LLM_B": {
+     "value": 0.6293141109654871,
+     "ci95": [
+      0.579551086785878,
+      0.6768940363280895
+     ]
+    },
+    "LLM_C": {
+     "value": 0.5759007610770045,
+     "ci95": [
+      0.5322560653469995,
+      0.6167036791012539
+     ]
+    },
+    "task_plus_duration": {
+     "value": 0.759628428870341,
+     "ci95": [
+      0.7229774986620687,
+      0.7940319057728422
+     ]
+    }
+   },
+   "paired_auroc": {
+    "LLM_C - LLM_B": {
+     "diff": -0.053413349888482564,
+     "ci95": [
+      -0.09639025198451973,
+      -0.01416971392474758
+     ]
+    },
+    "LLM_B - LLM_A": {
+     "diff": -0.01500310409050154,
+     "ci95": [
+      -0.07730193289610608,
+      0.05206737661519185
+     ]
+    },
+    "LLM_A - task_plus_duration": {
+     "diff": -0.11531121381435239,
+     "ci95": [
+      -0.1666173872409026,
+      -0.06382732858498338
+     ]
+    },
+    "LLM_B - task_plus_duration": {
+     "diff": -0.13031431790485393,
+     "ci95": [
+      -0.18745110869157158,
+      -0.0757952495521314
+     ]
+    },
+    "LLM_C - task_plus_duration": {
+     "diff": -0.1837276677933365,
+     "ci95": [
+      -0.24074667886146364,
+      -0.1294870953630797
+     ]
+    }
+   },
+   "note": "logged extension (docs/protocol-amendment-5.md); the 302-activity result is primary"
+  },
+  "spend_usd": {
+   "source": "docs/final-results.md §5 (total project LLM spend)",
+   "total": 7.55
+  }
+ },
+ "limitations": {
+  "documented_steps_with_documented_sensor": "7 of 53 documented task steps (tasks 1-8) have a documented sensor",
+  "unflagged_is_not_error_free": "An activity that is not flagged is not confirmed error-free.",
+  "observer_had_video": "In Study B the experimenter who issued prompts watched on video; the sensors do not see what the experimenter saw.",
+  "prompt_is_not_need": "A prompt is a recorded experimenter action, not clinical need; no prompt means no recorded assistance.",
+  "development_only": "All records and scores here are development data, out-of-fold; no holdout record is included.",
+  "sensor_locations": "Locations are given only for sensors documented on the floor plan; A001-A003 = burner/hot/cold water is inferred from naming.",
+  "holdout_inconclusive": "Holdout differences between sensor methods and time/task baselines are inconclusive: insufficient evidence of incremental benefit, not equivalence and not a fundamental limit of sensing."
+ }
+}

@@ -1,0 +1,1467 @@
+{
+ "note": "Values are read from the aggregate files at src/path; public_verify/verify_public.py re-reads and compares them.",
+ "claims": [
+  {
+   "id": "A1",
+   "section": "Study A",
+   "claim": "Per-task timer M0 detects errors after onset while the task is under way",
+   "class": "Primary",
+   "denominator": "133 error-positive holdout activities, 74 persons",
+   "comparator": "nominal budget: 10 unmatched alerts per 100 error-free activities",
+   "limitations": "Scripted apartment; errors are observer annotations; detection is a computed alert relative to an annotated onset",
+   "fmt": "pct1",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "headline",
+     "sensitivity"
+    ],
+    "value": 0.24812030075187969
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "headline",
+     "ci",
+     "sensitivity"
+    ],
+    "value": [
+     0.17475728155339806,
+     0.32167832167832167
+    ]
+   },
+   "extra": {
+    "n_detected": {
+     "src": "data/final/holdout/results_studyA.json",
+     "path": [
+      "studyA",
+      "headline",
+      "n_detected"
+     ],
+     "value": 33
+    }
+   },
+   "display": "24.8%",
+   "ci_display": "[17.5%, 32.2%]"
+  },
+  {
+   "id": "A1b",
+   "section": "Study A",
+   "claim": "Not detected after onset (early alert + no alert), same endpoint",
+   "class": "Primary (complement)",
+   "denominator": "133",
+   "comparator": "—",
+   "limitations": "100/133. Of these, 96/133 (72.2%) had no alert at all (protocol 'missed' share) and 4/133 (3.0%) an early alert only; see errata E7",
+   "fmt": "pct1",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "headline",
+     "sensitivity"
+    ],
+    "value": 0.7518796992481203,
+    "op": "1-x"
+   },
+   "ci": null,
+   "extra": {
+    "missed_share": {
+     "src": "data/final/holdout/results_studyA.json",
+     "path": [
+      "studyA",
+      "headline",
+      "missed_error_rate"
+     ],
+     "value": 0.7218045112781954
+    },
+    "early_share": {
+     "src": "data/final/holdout/results_studyA.json",
+     "path": [
+      "studyA",
+      "headline",
+      "early_alert_rate"
+     ],
+     "value": 0.03007518796992481
+    }
+   },
+   "display": "75.2%",
+   "ci_display": "—"
+  },
+  {
+   "id": "A1c",
+   "section": "Study A",
+   "claim": "Achieved unmatched alerts per 100 error-free activities (M0)",
+   "class": "Primary (shown with)",
+   "denominator": "327 error-free activities",
+   "comparator": "nominal 10",
+   "limitations": "",
+   "fmt": "f1",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "headline",
+     "unmatched_alerts_per_100"
+    ],
+    "value": 7.951070336391437
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "headline",
+     "ci",
+     "unmatched_alerts_per_100"
+    ],
+    "value": [
+     5.015673981191223,
+     11.28048780487805
+    ]
+   },
+   "extra": {},
+   "display": "8.0",
+   "ci_display": "[5.0, 11.3]"
+  },
+  {
+   "id": "A2",
+   "section": "Study A",
+   "claim": "Time-only model M1 sensitivity at budget 10 (nominally highest)",
+   "class": "Primary population, method comparison",
+   "denominator": "133",
+   "comparator": "M0 0.248",
+   "limitations": "Intervals of all methods overlap M0; not an equivalence finding",
+   "fmt": "pct1",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "primary",
+     "M1",
+     "10",
+     "sensitivity"
+    ],
+    "value": 0.2932330827067669
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "primary",
+     "M1",
+     "10",
+     "ci",
+     "sensitivity"
+    ],
+    "value": [
+     0.22962962962962963,
+     0.352112676056338
+    ]
+   },
+   "extra": {},
+   "display": "29.3%",
+   "ci_display": "[23.0%, 35.2%]"
+  },
+  {
+   "id": "A3",
+   "section": "Study A",
+   "claim": "S1 timeliness: F(60) M3 − M1",
+   "class": "Secondary (not supported)",
+   "denominator": "133 positives",
+   "comparator": "M1",
+   "limitations": "M3 also misses more errors overall",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "S1",
+     "F60_M3_minus_M1",
+     "diff"
+    ],
+    "value": 0.022556390977443608
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "S1",
+     "F60_M3_minus_M1",
+     "ci"
+    ],
+    "value": [
+     -0.021743097429387494,
+     0.06666666666666667
+    ]
+   },
+   "extra": {},
+   "display": "0.023",
+   "ci_display": "[-0.022, 0.067]"
+  },
+  {
+   "id": "A4",
+   "section": "Study A",
+   "claim": "S2 retrospective: task + full duration AUROC (reference ranking)",
+   "class": "Secondary (baseline)",
+   "denominator": "460 completed activities, 133 positive, 74 persons",
+   "comparator": "pairs of positive vs negative activities",
+   "limitations": "AUROC is discrimination, not a hit rate",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "S2_retrospective",
+     "pooled",
+     "task_plus_duration",
+     "auroc"
+    ],
+    "value": 0.759628428870341
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "S2_retrospective",
+     "pooled",
+     "task_plus_duration",
+     "ci",
+     "auroc"
+    ],
+    "value": [
+     0.7229774986620687,
+     0.7940319057728422
+    ]
+   },
+   "extra": {},
+   "display": "0.760",
+   "ci_display": "[0.723, 0.794]"
+  },
+  {
+   "id": "A4b",
+   "section": "Study A",
+   "claim": "S2: sensor model M2 − task + full duration, AUROC",
+   "class": "Secondary (not supported)",
+   "denominator": "460",
+   "comparator": "task + full duration",
+   "limitations": "No conclusive evidence of benefit beyond simple task-and-time baselines; not equivalence",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "S2_retrospective",
+     "paired",
+     "M2_final - task_plus_duration",
+     "auroc",
+     "diff"
+    ],
+    "value": -0.018084201329010674
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "S2_retrospective",
+     "paired",
+     "M2_final - task_plus_duration",
+     "auroc",
+     "ci"
+    ],
+    "value": [
+     -0.06827070556411503,
+     0.03371498539095078
+    ]
+   },
+   "extra": {},
+   "display": "-0.018",
+   "ci_display": "[-0.068, 0.034]"
+  },
+  {
+   "id": "A4c",
+   "section": "Study A",
+   "claim": "S2: M2 − task prior, AUROC",
+   "class": "Secondary (not supported)",
+   "denominator": "460",
+   "comparator": "task prior",
+   "limitations": "",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "S2_retrospective",
+     "paired",
+     "M2_final - task_prior",
+     "auroc",
+     "diff"
+    ],
+    "value": 0.008656963509691584
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "S2_retrospective",
+     "paired",
+     "M2_final - task_prior",
+     "auroc",
+     "ci"
+    ],
+    "value": [
+     -0.04334624219421121,
+     0.05799844974160368
+    ]
+   },
+   "extra": {},
+   "display": "0.009",
+   "ci_display": "[-0.043, 0.058]"
+  },
+  {
+   "id": "A5-review_first",
+   "section": "Study A",
+   "claim": "Review band top 10% by task + full duration: share with an annotated error",
+   "class": "Descriptive (bands frozen before holdout)",
+   "denominator": 46,
+   "comparator": "holdout base rate 133/460 = 28.9%",
+   "limitations": "Not evidence of better decisions or saved work; §1.6 reports 31/46 for the top 10% under a different tie rule (errata E1)",
+   "fmt": "pct1",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "review_bands",
+     "review_first",
+     "error_rate"
+    ],
+    "value": 0.6521739130434783
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "review_bands",
+     "review_first",
+     "ci"
+    ],
+    "value": [
+     0.5,
+     0.782608695652174
+    ]
+   },
+   "extra": {
+    "n_error": {
+     "src": "data/final/holdout/results_studyA.json",
+     "path": [
+      "studyA",
+      "review_bands",
+      "review_first",
+      "n_error"
+     ],
+     "value": 30
+    }
+   },
+   "display": "65.2%",
+   "ci_display": "[50.0%, 78.3%]"
+  },
+  {
+   "id": "A5-review_next",
+   "section": "Study A",
+   "claim": "Review band next 20% by task + full duration: share with an annotated error",
+   "class": "Descriptive (bands frozen before holdout)",
+   "denominator": 92,
+   "comparator": "holdout base rate 133/460 = 28.9%",
+   "limitations": "Not evidence of better decisions or saved work; §1.6 reports 31/46 for the top 10% under a different tie rule (errata E1)",
+   "fmt": "pct1",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "review_bands",
+     "review_next",
+     "error_rate"
+    ],
+    "value": 0.43478260869565216
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "review_bands",
+     "review_next",
+     "ci"
+    ],
+    "value": [
+     0.32967032967032966,
+     0.534895466290815
+    ]
+   },
+   "extra": {
+    "n_error": {
+     "src": "data/final/holdout/results_studyA.json",
+     "path": [
+      "studyA",
+      "review_bands",
+      "review_next",
+      "n_error"
+     ],
+     "value": 40
+    }
+   },
+   "display": "43.5%",
+   "ci_display": "[33.0%, 53.5%]"
+  },
+  {
+   "id": "A5-routine",
+   "section": "Study A",
+   "claim": "Review band bottom 70% by task + full duration: share with an annotated error",
+   "class": "Descriptive (bands frozen before holdout)",
+   "denominator": 322,
+   "comparator": "holdout base rate 133/460 = 28.9%",
+   "limitations": "Not evidence of better decisions or saved work; §1.6 reports 31/46 for the top 10% under a different tie rule (errata E1)",
+   "fmt": "pct1",
+   "estimate": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "review_bands",
+     "routine",
+     "error_rate"
+    ],
+    "value": 0.1956521739130435
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyA.json",
+    "path": [
+     "studyA",
+     "review_bands",
+     "routine",
+     "ci"
+    ],
+    "value": [
+     0.14733071629623354,
+     0.24272525179203336
+    ]
+   },
+   "extra": {
+    "n_error": {
+     "src": "data/final/holdout/results_studyA.json",
+     "path": [
+      "studyA",
+      "review_bands",
+      "routine",
+      "n_error"
+     ],
+     "value": 63
+    }
+   },
+   "display": "19.6%",
+   "ci_display": "[14.7%, 24.3%]"
+  },
+  {
+   "id": "B1",
+   "section": "Study B",
+   "claim": "P1 anticipates the first experimenter prompt",
+   "class": "Primary",
+   "denominator": "54 prompted / 212 unprompted activities, 49 persons",
+   "comparator": "budget 10 per 100",
+   "limitations": "All 9 hits are in task 9 (9/20); other tasks 0/34",
+   "fmt": "pct1",
+   "estimate": {
+    "src": "data/final/holdout/results_studyB.json",
+    "path": [
+     "studyB",
+     "headline",
+     "sensitivity"
+    ],
+    "value": 0.16666666666666666
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyB.json",
+    "path": [
+     "studyB",
+     "headline",
+     "ci",
+     "sensitivity"
+    ],
+    "value": [
+     0.07462686567164178,
+     0.2727272727272727
+    ]
+   },
+   "extra": {
+    "n_hits": {
+     "src": "data/final/holdout/results_studyB.json",
+     "path": [
+      "studyB",
+      "headline",
+      "n_hits"
+     ],
+     "value": 9
+    }
+   },
+   "display": "16.7%",
+   "ci_display": "[7.5%, 27.3%]"
+  },
+  {
+   "id": "B2",
+   "section": "Study B",
+   "claim": "P2 − P1 sensitivity, full analysis",
+   "class": "Secondary (claim rule not met)",
+   "denominator": "266 activities",
+   "comparator": "P1",
+   "limitations": "Rule required both full and restricted CIs to exclude 0",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/results_studyB.json",
+    "path": [
+     "studyB",
+     "paired_vs_P1",
+     "P2",
+     "10",
+     "sensitivity",
+     "diff"
+    ],
+    "value": 0.07407407407407407
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyB.json",
+    "path": [
+     "studyB",
+     "paired_vs_P1",
+     "P2",
+     "10",
+     "sensitivity",
+     "ci"
+    ],
+    "value": [
+     -0.00036231884057968906,
+     0.16666666666666669
+    ]
+   },
+   "extra": {},
+   "display": "0.074",
+   "ci_display": "[-0.000, 0.167]"
+  },
+  {
+   "id": "B2r",
+   "section": "Study B",
+   "claim": "P2 − P1 sensitivity, restricted analysis",
+   "class": "Secondary (claim rule not met)",
+   "denominator": "222 activities, 41 persons",
+   "comparator": "P1",
+   "limitations": "",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/results_studyB.json",
+    "path": [
+     "studyB",
+     "restricted_analysis",
+     "paired_vs_P1",
+     "P2",
+     "10",
+     "sensitivity",
+     "diff"
+    ],
+    "value": 0.04166666666666666
+   },
+   "ci": {
+    "src": "data/final/holdout/results_studyB.json",
+    "path": [
+     "studyB",
+     "restricted_analysis",
+     "paired_vs_P1",
+     "P2",
+     "10",
+     "sensitivity",
+     "ci"
+    ],
+    "value": [
+     -0.030326704545454573,
+     0.13046338672768865
+    ]
+   },
+   "extra": {},
+   "display": "0.042",
+   "ci_display": "[-0.030, 0.130]"
+  },
+  {
+   "id": "L0",
+   "section": "LLM comparison",
+   "claim": "Task + full duration AUROC on the prespecified LLM subset",
+   "class": "Prespecified LLM comparison (primary for this comparison)",
+   "denominator": "302 holdout activities, 88 positive, 74 persons",
+   "comparator": "—",
+   "limitations": "",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/internal/llm_merge.json",
+    "path": [
+     "pooled",
+     "task_plus_duration",
+     "auroc"
+    ],
+    "value": 0.7751964740866609
+   },
+   "ci": {
+    "src": "data/final/holdout/internal/llm_merge.json",
+    "path": [
+     "pooled",
+     "task_plus_duration",
+     "ci",
+     "auroc"
+    ],
+    "value": [
+     0.7196692138991462,
+     0.824994816517509
+    ]
+   },
+   "extra": {},
+   "display": "0.775",
+   "ci_display": "[0.720, 0.825]"
+  },
+  {
+   "id": "L1-A",
+   "section": "LLM comparison",
+   "claim": "Untrained LLM condition A − task + full duration, AUROC",
+   "class": "Prespecified LLM comparison",
+   "denominator": "302",
+   "comparator": "task + full duration",
+   "limitations": "One model (claude-opus-5-5), frozen prompts, no training; the 460 extension agrees",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/internal/llm_merge.json",
+    "path": [
+     "paired",
+     "LLM_A - task_plus_duration",
+     "auroc",
+     "diff"
+    ],
+    "value": -0.13105352591333896
+   },
+   "ci": {
+    "src": "data/final/holdout/internal/llm_merge.json",
+    "path": [
+     "paired",
+     "LLM_A - task_plus_duration",
+     "auroc",
+     "ci"
+    ],
+    "value": [
+     -0.1953685184820326,
+     -0.07184780011655023
+    ]
+   },
+   "extra": {
+    "auroc": {
+     "src": "data/final/holdout/internal/llm_merge.json",
+     "path": [
+      "pooled",
+      "LLM_A",
+      "auroc"
+     ],
+     "value": 0.644142948173322
+    }
+   },
+   "display": "-0.131",
+   "ci_display": "[-0.195, -0.072]"
+  },
+  {
+   "id": "L1-B",
+   "section": "LLM comparison",
+   "claim": "Untrained LLM condition B − task + full duration, AUROC",
+   "class": "Prespecified LLM comparison",
+   "denominator": "302",
+   "comparator": "task + full duration",
+   "limitations": "One model (claude-opus-5-5), frozen prompts, no training; the 460 extension agrees",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/internal/llm_merge.json",
+    "path": [
+     "paired",
+     "LLM_B - task_plus_duration",
+     "auroc",
+     "diff"
+    ],
+    "value": -0.13139868309260827
+   },
+   "ci": {
+    "src": "data/final/holdout/internal/llm_merge.json",
+    "path": [
+     "paired",
+     "LLM_B - task_plus_duration",
+     "auroc",
+     "ci"
+    ],
+    "value": [
+     -0.20887573207798954,
+     -0.060663533374360604
+    ]
+   },
+   "extra": {
+    "auroc": {
+     "src": "data/final/holdout/internal/llm_merge.json",
+     "path": [
+      "pooled",
+      "LLM_B",
+      "auroc"
+     ],
+     "value": 0.6437977909940527
+    }
+   },
+   "display": "-0.131",
+   "ci_display": "[-0.209, -0.061]"
+  },
+  {
+   "id": "L1-C",
+   "section": "LLM comparison",
+   "claim": "Untrained LLM condition C − task + full duration, AUROC",
+   "class": "Prespecified LLM comparison",
+   "denominator": "302",
+   "comparator": "task + full duration",
+   "limitations": "One model (claude-opus-5-5), frozen prompts, no training; the 460 extension agrees",
+   "fmt": "f3",
+   "estimate": {
+    "src": "data/final/holdout/internal/llm_merge.json",
+    "path": [
+     "paired",
+     "LLM_C - task_plus_duration",
+     "auroc",
+     "diff"
+    ],
+    "value": -0.18349086661002534
+   },
+   "ci": {
+    "src": "data/final/holdout/internal/llm_merge.json",
+    "path": [
+     "paired",
+     "LLM_C - task_plus_duration",
+     "auroc",
+     "ci"
+    ],
+    "value": [
+     -0.26509473741142053,
+     -0.10932595052647948
+    ]
+   },
+   "extra": {
+    "auroc": {
+     "src": "data/final/holdout/internal/llm_merge.json",
+     "path": [
+      "pooled",
+      "LLM_C",
+      "auroc"
+     ],
+     "value": 0.5917056074766356
+    }
+   },
+   "display": "-0.183",
+   "ci_display": "[-0.265, -0.109]"
+  },
+  {
+   "id": "P-H_T",
+   "section": "Prioritize (one activity per person)",
+   "claim": "Task-only top-one hit rate",
+   "class": "Point prespecified (frozen §1.6 0.76); CI post hoc",
+   "denominator": "46 persons with both labels (of 74); not the 46 top-decile activities",
+   "comparator": "paired participant bootstrap, 2,000 draws, seed 20261202",
+   "limitations": "Fixed predictions; marginal intervals, not multiplicity adjusted; no new ranker selected; not superiority, equivalence or non-inferiority",
+   "fmt": "pctv2",
+   "estimate": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_T",
+     "estimate"
+    ],
+    "value": 76.08695652173913
+   },
+   "ci": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_T",
+     "posthoc_percentile_95"
+    ],
+    "value": [
+     63.04347826086957,
+     86.95652173913044
+    ]
+   },
+   "extra": {
+    "exact_mean": {
+     "src": "results/prioritize/posthoc/results.json",
+     "path": [
+      "results",
+      "H_T",
+      "exact_mean"
+     ],
+     "value": "35/46"
+    }
+   },
+   "display": "76.09%",
+   "ci_display": "[63.04%, 86.96%]"
+  },
+  {
+   "id": "P-H_TD",
+   "section": "Prioritize (one activity per person)",
+   "claim": "Task + duration top-one hit rate",
+   "class": "Point prespecified (frozen §1.6 0.74); CI post hoc",
+   "denominator": "46 persons with both labels (of 74); not the 46 top-decile activities",
+   "comparator": "paired participant bootstrap, 2,000 draws, seed 20261202",
+   "limitations": "Fixed predictions; marginal intervals, not multiplicity adjusted; no new ranker selected; not superiority, equivalence or non-inferiority",
+   "fmt": "pctv2",
+   "estimate": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_TD",
+     "estimate"
+    ],
+    "value": 73.91304347826087
+   },
+   "ci": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_TD",
+     "posthoc_percentile_95"
+    ],
+    "value": [
+     60.86956521739131,
+     86.95652173913044
+    ]
+   },
+   "extra": {
+    "exact_mean": {
+     "src": "results/prioritize/posthoc/results.json",
+     "path": [
+      "results",
+      "H_TD",
+      "exact_mean"
+     ],
+     "value": "17/23"
+    }
+   },
+   "display": "73.91%",
+   "ci_display": "[60.87%, 86.96%]"
+  },
+  {
+   "id": "P-C",
+   "section": "Prioritize (one activity per person)",
+   "claim": "Random-selection expectation",
+   "class": "Point prespecified (chance 0.40); CI post hoc",
+   "denominator": "46 persons with both labels (of 74); not the 46 top-decile activities",
+   "comparator": "paired participant bootstrap, 2,000 draws, seed 20261202",
+   "limitations": "Fixed predictions; marginal intervals, not multiplicity adjusted; no new ranker selected; not superiority, equivalence or non-inferiority",
+   "fmt": "pctv2",
+   "estimate": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "C",
+     "estimate"
+    ],
+    "value": 39.93271221532091
+   },
+   "ci": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "C",
+     "posthoc_percentile_95"
+    ],
+    "value": [
+     34.559847308488614,
+     45.52031573498964
+    ]
+   },
+   "extra": {
+    "exact_mean": {
+     "src": "results/prioritize/posthoc/results.json",
+     "path": [
+      "results",
+      "C",
+      "exact_mean"
+     ],
+     "value": "1543/3864"
+    }
+   },
+   "display": "39.93%",
+   "ci_display": "[34.56%, 45.52%]"
+  },
+  {
+   "id": "P-H_T_minus_C",
+   "section": "Prioritize (one activity per person)",
+   "claim": "Task-only − Random",
+   "class": "Post hoc exploratory",
+   "denominator": "46 persons with both labels (of 74); not the 46 top-decile activities",
+   "comparator": "paired participant bootstrap, 2,000 draws, seed 20261202",
+   "limitations": "Fixed predictions; marginal intervals, not multiplicity adjusted; no new ranker selected; not superiority, equivalence or non-inferiority",
+   "fmt": "pp2",
+   "estimate": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_T_minus_C",
+     "estimate"
+    ],
+    "value": 36.15424430641822
+   },
+   "ci": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_T_minus_C",
+     "posthoc_percentile_95"
+    ],
+    "value": [
+     26.618077122153213,
+     45.52309782608697
+    ]
+   },
+   "extra": {
+    "exact_mean": {
+     "src": "results/prioritize/posthoc/results.json",
+     "path": [
+      "results",
+      "H_T_minus_C",
+      "exact_mean"
+     ],
+     "value": "1397/3864"
+    }
+   },
+   "display": "+36.15 pp",
+   "ci_display": "[+26.62, +45.52] pp"
+  },
+  {
+   "id": "P-H_TD_minus_C",
+   "section": "Prioritize (one activity per person)",
+   "claim": "Task + duration − Random",
+   "class": "Post hoc exploratory",
+   "denominator": "46 persons with both labels (of 74); not the 46 top-decile activities",
+   "comparator": "paired participant bootstrap, 2,000 draws, seed 20261202",
+   "limitations": "Fixed predictions; marginal intervals, not multiplicity adjusted; no new ranker selected; not superiority, equivalence or non-inferiority",
+   "fmt": "pp2",
+   "estimate": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_TD_minus_C",
+     "estimate"
+    ],
+    "value": 33.980331262939956
+   },
+   "ci": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_TD_minus_C",
+     "posthoc_percentile_95"
+    ],
+    "value": [
+     23.107919254658384,
+     44.40747929606625
+    ]
+   },
+   "extra": {
+    "exact_mean": {
+     "src": "results/prioritize/posthoc/results.json",
+     "path": [
+      "results",
+      "H_TD_minus_C",
+      "exact_mean"
+     ],
+     "value": "1313/3864"
+    }
+   },
+   "display": "+33.98 pp",
+   "ci_display": "[+23.11, +44.41] pp"
+  },
+  {
+   "id": "P-H_TD_minus_H_T",
+   "section": "Prioritize (one activity per person)",
+   "claim": "Task + duration − Task-only (direct incremental contrast)",
+   "class": "Post hoc exploratory",
+   "denominator": "46 persons with both labels (of 74); not the 46 top-decile activities",
+   "comparator": "paired participant bootstrap, 2,000 draws, seed 20261202",
+   "limitations": "Fixed predictions; marginal intervals, not multiplicity adjusted; no new ranker selected; not superiority, equivalence or non-inferiority",
+   "fmt": "pp2",
+   "estimate": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_TD_minus_H_T",
+     "estimate"
+    ],
+    "value": -2.1739130434782608
+   },
+   "ci": {
+    "src": "results/prioritize/posthoc/results.json",
+    "path": [
+     "results",
+     "H_TD_minus_H_T",
+     "posthoc_percentile_95"
+    ],
+    "value": [
+     -10.869565217391305,
+     4.3478260869565215
+    ]
+   },
+   "extra": {
+    "exact_mean": {
+     "src": "results/prioritize/posthoc/results.json",
+     "path": [
+      "results",
+      "H_TD_minus_H_T",
+      "exact_mean"
+     ],
+     "value": "-1/46"
+    }
+   },
+   "display": "-2.17 pp",
+   "ci_display": "[-10.87, +4.35] pp"
+  },
+  {
+   "id": "T-false_accept_boundary",
+   "section": "TRACE S2",
+   "claim": "Boundary-crossing claims accepted",
+   "class": "Secondary engineering endpoint (S2), single locked run; post-holdout amendment 6",
+   "denominator": 80,
+   "comparator": "prespecified thresholds (<2% boundary, <5% perturbed, <5% false reject, all outputs correct)",
+   "limitations": "Internally authored cases on development-derived evidence (24 activities, 14 participants); boundary precision does not exclude 2%",
+   "fmt": "count_wilson",
+   "estimate": {
+    "src": "results/trace/s2_aggregate.json",
+    "path": [
+     "groups",
+     "false_accept_boundary",
+     "errors"
+    ],
+    "value": 0
+   },
+   "ci": {
+    "src": "results/trace/s2_aggregate.json",
+    "path": [
+     "groups",
+     "false_accept_boundary",
+     "wilson95"
+    ],
+    "value": [
+     0.0,
+     0.0458181295355271
+    ]
+   },
+   "extra": {},
+   "display": "0/80",
+   "ci_display": "Wilson 95% [0.0%, 4.6%]"
+  },
+  {
+   "id": "T-false_accept_perturbed",
+   "section": "TRACE S2",
+   "claim": "Perturbed claims accepted",
+   "class": "Secondary engineering endpoint (S2), single locked run; post-holdout amendment 6",
+   "denominator": 268,
+   "comparator": "prespecified thresholds (<2% boundary, <5% perturbed, <5% false reject, all outputs correct)",
+   "limitations": "Internally authored cases on development-derived evidence (24 activities, 14 participants); boundary precision does not exclude 2%",
+   "fmt": "count_wilson",
+   "estimate": {
+    "src": "results/trace/s2_aggregate.json",
+    "path": [
+     "groups",
+     "false_accept_perturbed",
+     "errors"
+    ],
+    "value": 0
+   },
+   "ci": {
+    "src": "results/trace/s2_aggregate.json",
+    "path": [
+     "groups",
+     "false_accept_perturbed",
+     "wilson95"
+    ],
+    "value": [
+     0.0,
+     0.01413124707820208
+    ]
+   },
+   "extra": {},
+   "display": "0/268",
+   "ci_display": "Wilson 95% [0.0%, 1.4%]"
+  },
+  {
+   "id": "T-false_reject",
+   "section": "TRACE S2",
+   "claim": "True claims rejected",
+   "class": "Secondary engineering endpoint (S2), single locked run; post-holdout amendment 6",
+   "denominator": 372,
+   "comparator": "prespecified thresholds (<2% boundary, <5% perturbed, <5% false reject, all outputs correct)",
+   "limitations": "Internally authored cases on development-derived evidence (24 activities, 14 participants); boundary precision does not exclude 2%",
+   "fmt": "count_wilson",
+   "estimate": {
+    "src": "results/trace/s2_aggregate.json",
+    "path": [
+     "groups",
+     "false_reject",
+     "errors"
+    ],
+    "value": 0
+   },
+   "ci": {
+    "src": "results/trace/s2_aggregate.json",
+    "path": [
+     "groups",
+     "false_reject",
+     "wilson95"
+    ],
+    "value": [
+     0.0,
+     0.010220955486783598
+    ]
+   },
+   "extra": {},
+   "display": "0/372",
+   "ci_display": "Wilson 95% [0.0%, 1.0%]"
+  },
+  {
+   "id": "T-output",
+   "section": "TRACE S2",
+   "claim": "Output-level misclassifications",
+   "class": "Secondary engineering endpoint (S2), single locked run; post-holdout amendment 6",
+   "denominator": 26,
+   "comparator": "prespecified thresholds (<2% boundary, <5% perturbed, <5% false reject, all outputs correct)",
+   "limitations": "Internally authored cases on development-derived evidence (24 activities, 14 participants); boundary precision does not exclude 2%",
+   "fmt": "count_wilson",
+   "estimate": {
+    "src": "results/trace/s2_aggregate.json",
+    "path": [
+     "groups",
+     "output",
+     "errors"
+    ],
+    "value": 0
+   },
+   "ci": {
+    "src": "results/trace/s2_aggregate.json",
+    "path": [
+     "groups",
+     "output",
+     "wilson95"
+    ],
+    "value": [
+     0.0,
+     0.1287289218592153
+    ]
+   },
+   "extra": {},
+   "display": "0/26",
+   "ci_display": "Wilson 95% [0.0%, 12.9%]"
+  },
+  {
+   "id": "N1",
+   "section": "Longitudinal Notice",
+   "claim": "Interval score difference M1 (personal) − M0 (other homes)",
+   "class": "Primary (longitudinal-protocol-v1, one formal run)",
+   "denominator": "28 homes, equal weight",
+   "comparator": "M0 other-homes norm",
+   "limitations": "Duration intervals only; outside the range does not mean error or need for help",
+   "fmt": "f3",
+   "estimate": {
+    "src": "longitudinal/results_aggregate.json",
+    "path": [
+     "primary_delta",
+     "mean"
+    ],
+    "value": -0.5132124511425254
+   },
+   "ci": {
+    "src": "longitudinal/results_aggregate.json",
+    "path": [
+     "primary_delta",
+     "ci95"
+    ],
+    "value": [
+     -0.6719417388244184,
+     -0.3730500495660832
+    ]
+   },
+   "extra": {
+    "M1_better_homes": {
+     "src": "longitudinal/results_aggregate.json",
+     "path": [
+      "M1_better_homes"
+     ],
+     "value": 28
+    }
+   },
+   "display": "-0.513",
+   "ci_display": "[-0.672, -0.373]"
+  },
+  {
+   "id": "N2",
+   "section": "Longitudinal Notice",
+   "claim": "M1 abstention rate over valid episodes",
+   "class": "Descriptive secondary",
+   "denominator": "92,316 valid episodes",
+   "comparator": "M0 0 abstentions",
+   "limitations": "",
+   "fmt": "pct1",
+   "estimate": {
+    "src": "longitudinal/results_aggregate.json",
+    "path": [
+     "abstentions",
+     "m1",
+     "rate"
+    ],
+    "value": 0.06827635512803848
+   },
+   "ci": null,
+   "extra": {},
+   "display": "6.8%",
+   "ci_display": "—"
+  },
+  {
+   "id": "S1",
+   "section": "TRACE-Synthetic first pilot",
+   "claim": "Requests succeeded (E3 all failed: provider grammar too large)",
+   "class": "Synthetic engineering pilot",
+   "denominator": "36 requests, 12 invented scenarios",
+   "comparator": "—",
+   "limitations": "Not a formal evaluation; not pooled with the corrective pilot",
+   "fmt": "int",
+   "estimate": {
+    "src": "trace-synthetic/results/pilot_report.json",
+    "path": [
+     "feasibility",
+     "result_types",
+     "succeeded"
+    ],
+    "value": 24
+   },
+   "ci": null,
+   "extra": {},
+   "display": "24",
+   "ci_display": "—"
+  },
+  {
+   "id": "S2c",
+   "section": "TRACE-Synthetic corrective pilot",
+   "claim": "Requests succeeded (amended E3 transport)",
+   "class": "Synthetic engineering pilot",
+   "denominator": "36 requests, same 12 invented scenarios",
+   "comparator": "—",
+   "limitations": "Different E3 condition from the first pilot",
+   "fmt": "int",
+   "estimate": {
+    "src": "trace-synthetic/results/corrective/pilot_report.json",
+    "path": [
+     "feasibility",
+     "requests_returned"
+    ],
+    "value": 36
+   },
+   "ci": null,
+   "extra": {},
+   "display": "36",
+   "ci_display": "—"
+  },
+  {
+   "id": "S-E3-proposed",
+   "section": "TRACE-Synthetic corrective pilot",
+   "claim": "E3 candidate claims proposed",
+   "class": "Synthetic engineering pilot",
+   "denominator": "80 candidate claims, 12 scenarios",
+   "comparator": "—",
+   "limitations": "The model produced no invalid claim, so rejection of naturally generated invalid claims was not exercised",
+   "fmt": "int",
+   "estimate": {
+    "src": "trace-synthetic/results/corrective/pilot_report.json",
+    "path": [
+     "verification",
+     "E3_totals",
+     "proposed"
+    ],
+    "value": 80
+   },
+   "ci": null,
+   "extra": {},
+   "display": "80",
+   "ci_display": "—"
+  },
+  {
+   "id": "S-E3-accepted",
+   "section": "TRACE-Synthetic corrective pilot",
+   "claim": "E3 claims accepted by the deterministic verifier",
+   "class": "Synthetic engineering pilot",
+   "denominator": "80 candidate claims, 12 scenarios",
+   "comparator": "—",
+   "limitations": "The model produced no invalid claim, so rejection of naturally generated invalid claims was not exercised",
+   "fmt": "int",
+   "estimate": {
+    "src": "trace-synthetic/results/corrective/pilot_report.json",
+    "path": [
+     "verification",
+     "E3_totals",
+     "accepted"
+    ],
+    "value": 80
+   },
+   "ci": null,
+   "extra": {},
+   "display": "80",
+   "ci_display": "—"
+  },
+  {
+   "id": "S-E3-rejected",
+   "section": "TRACE-Synthetic corrective pilot",
+   "claim": "E3 claims rejected",
+   "class": "Synthetic engineering pilot",
+   "denominator": "80 candidate claims, 12 scenarios",
+   "comparator": "—",
+   "limitations": "The model produced no invalid claim, so rejection of naturally generated invalid claims was not exercised",
+   "fmt": "int",
+   "estimate": {
+    "src": "trace-synthetic/results/corrective/pilot_report.json",
+    "path": [
+     "verification",
+     "E3_totals",
+     "rejected"
+    ],
+    "value": 0
+   },
+   "ci": null,
+   "extra": {},
+   "display": "0",
+   "ci_display": "—"
+  },
+  {
+   "id": "S-E3-caveat_attached",
+   "section": "TRACE-Synthetic corrective pilot",
+   "claim": "E3 claims qualified (caveat attached)",
+   "class": "Synthetic engineering pilot",
+   "denominator": "80 candidate claims, 12 scenarios",
+   "comparator": "—",
+   "limitations": "The model produced no invalid claim, so rejection of naturally generated invalid claims was not exercised",
+   "fmt": "int",
+   "estimate": {
+    "src": "trace-synthetic/results/corrective/pilot_report.json",
+    "path": [
+     "verification",
+     "E3_totals",
+     "caveat_attached"
+    ],
+    "value": 5
+   },
+   "ci": null,
+   "extra": {},
+   "display": "5",
+   "ci_display": "—"
+  },
+  {
+   "id": "S-key-E0",
+   "section": "TRACE-Synthetic corrective pilot",
+   "claim": "E0 key facts covered (automatic same-author reference check)",
+   "class": "Synthetic; automatic check, not independent semantic evaluation",
+   "denominator": "36 key facts",
+   "comparator": "author's reference key",
+   "limitations": "E0 missed p09 K-PART-JW103; E2.5 and E3 missed p12 K-STEP-2",
+   "fmt": "frac",
+   "estimate": {
+    "src": "trace-synthetic/results/corrective/pilot_report.json",
+    "path": [
+     "reference_comparison",
+     "E0",
+     "key_facts_covered"
+    ],
+    "value": [
+     35,
+     36
+    ]
+   },
+   "ci": null,
+   "extra": {},
+   "display": "35/36",
+   "ci_display": "—"
+  },
+  {
+   "id": "S-key-E2.5",
+   "section": "TRACE-Synthetic corrective pilot",
+   "claim": "E2.5 key facts covered (automatic same-author reference check)",
+   "class": "Synthetic; automatic check, not independent semantic evaluation",
+   "denominator": "36 key facts",
+   "comparator": "author's reference key",
+   "limitations": "E0 missed p09 K-PART-JW103; E2.5 and E3 missed p12 K-STEP-2",
+   "fmt": "frac",
+   "estimate": {
+    "src": "trace-synthetic/results/corrective/pilot_report.json",
+    "path": [
+     "reference_comparison",
+     "E2.5",
+     "key_facts_covered"
+    ],
+    "value": [
+     35,
+     36
+    ]
+   },
+   "ci": null,
+   "extra": {},
+   "display": "35/36",
+   "ci_display": "—"
+  },
+  {
+   "id": "S-key-E3",
+   "section": "TRACE-Synthetic corrective pilot",
+   "claim": "E3 key facts covered (automatic same-author reference check)",
+   "class": "Synthetic; automatic check, not independent semantic evaluation",
+   "denominator": "36 key facts",
+   "comparator": "author's reference key",
+   "limitations": "E0 missed p09 K-PART-JW103; E2.5 and E3 missed p12 K-STEP-2",
+   "fmt": "frac",
+   "estimate": {
+    "src": "trace-synthetic/results/corrective/pilot_report.json",
+    "path": [
+     "reference_comparison",
+     "E3",
+     "key_facts_covered"
+    ],
+    "value": [
+     35,
+     36
+    ]
+   },
+   "ci": null,
+   "extra": {},
+   "display": "35/36",
+   "ci_display": "—"
+  },
+  {
+   "id": "COST",
+   "section": "Cost",
+   "claim": "Estimated research API spend (computed from returned usage; not verified billing)",
+   "class": "Estimate",
+   "denominator": "historical 7.55 + first pilot + corrective pilot",
+   "comparator": "—",
+   "limitations": "Console billing not reconciled",
+   "fmt": "usd2",
+   "estimate": {
+    "src": [
+     "trace-synthetic/results/pilot_report.json",
+     "trace-synthetic/results/corrective/pilot_report.json"
+    ],
+    "path": [
+     "feasibility",
+     "computed_cost_usd_batch_list_price"
+    ],
+    "value": 8.272,
+    "op": "7.55+a+b"
+   },
+   "ci": null,
+   "extra": {},
+   "display": "$8.27",
+   "ci_display": "—"
+  }
+ ]
+}

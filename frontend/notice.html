@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unspoken — How was the day? (Notice)</title>
+<meta name="description" content="Notice compares one person's day with their own activity history. Each activity of the day next to a personal or population reference range.">
+<link rel="icon" href="assets/logo-icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/logo-icon-180.png" sizes="180x180" type="image/png">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/theme-linea.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <p class="wordmark"><a href="index.html"><img src="assets/logo-unspoken.png" alt="Unspoken, home" width="360" height="96"></a></p>
+    <p class="masthead__line">Help, even when you cannot ask.</p>
+    <nav class="nav" aria-label="Site">
+      <a href="notice.html" aria-current="page">Demo</a>
+      <a href="limits.html">Limits</a>
+      <a href="evidence.html">Evidence Lab</a>
+      <a data-repo="" href="https://github.com/ys3508/Unspoken" class="nav__code">Code</a>
+    </nav>
+  </div>
+</header>
+<div class="ws" role="region" aria-label="Demo">
+  <div class="wrap ws__inner">
+    <nav class="ws__tabs" aria-label="Demo views"><ul><li><a href="notice.html" aria-current="page"><span class="ws__name">Notice</span><span class="ws__q">How was the day?</span></a></li><li><a href="prioritize.html"><span class="ws__name">Prioritize</span><span class="ws__q">What should I look at first?</span></a></li><li><a href="explain.html"><span class="ws__name">Explain</span><span class="ws__q">Why this one?</span></a></li><li><a href="replay.html"><span class="ws__name">Replay</span><span class="ws__q">Behind the scenes</span></a></li></ul></nav>
+    <p class="ws__source"><span class="ws__tag">Research demo</span> <span class="ws__k">Data:</span> One rounded day from a real household study.</p>
+  </div>
+</div>
+
+<main id="main">
+  <section class="pg wrap" id="today" aria-labelledby="intro-title">
+    <div class="pg__head">
+      <h1 id="intro-title">How was the day?</h1>
+      <p class="pg__lede">One real day from a household study, laid out the way a family member might read it. Each activity is compared with this person's own history or with other households: switch below to see the difference. Rounded; nothing here is live.</p>
+      <details class="textalt nsum__more">
+        <summary>How the usual range works</summary>
+        <p class="nsum__note">Reference ranges are designed to cover about <span data-fig="lg.target" data-baked>80%</span> of recorded durations. An activity outside the range does not establish an error.</p>
+      </details>
+    </div>
+    <div id="notice-data"><p class="state state--loading" role="status">Loading…</p></div>
+  </section>
+
+  <section class="section wrap nrh" id="sensor-day" aria-labelledby="nrh-title" hidden>
+    <p class="nrh__k">Another home, another day</p>
+    <h2 id="nrh-title">What the sensors can describe on their own</h2>
+    <p class="nrh__lede">A different household and a different day from the one above, taken from raw sensor events with no human labels. Times are rounded to 15 minutes. It is not part of the day above.</p>
+    <div id="nrh-card"></div>
+    <p class="nrh__foot">When a home stays quiet for a long time, these sensors cannot tell nobody moving from a sensor that has gone offline, so sensor status is not shown. No usual range is shown either: for this measure, personal ranges were too wide to be useful (median <span data-fig="rh.width" data-baked>4.15</span> hours).</p>
+  </section>
+
+  <section class="section wrap ntalk" id="talk" aria-labelledby="talk-title">
+    <h2 id="talk-title">Ideas for a conversation</h2>
+    <p class="ntalk__lede">Everyday questions, so a call can start somewhere other than “How are you?”. They are general suggestions, not drawn from the data above, and they say nothing about health.</p>
+    <ul class="ntalk__list">
+      <li>“How was your evening?”</li>
+      <li>“How have you been feeling lately?”</li>
+      <li>“What have you been cooking this week?”</li>
+    </ul>
+    <p class="ntalk__note">Intended use. Not yet studied with families.</p>
+  </section>
+
+  <section class="section wrap nev" id="evidence" aria-labelledby="nev-title">
+    <h2 id="nev-title">Evidence behind this feature</h2>
+    <div class="nev__grid">
+      <article class="nev__card">
+        <p class="nev__k">Study 1 · Activity durations · frozen protocol</p>
+        <p class="nev__big">The estimate favoured their own history in <span data-fig="lg.favouring" data-baked>28</span> of <span data-fig="lg.households" data-baked>28</span> households</p>
+        <p>Across <span data-fig="lg.activities" data-baked>85,801</span> activity comparisons, ranges built from a person's own history fit their activity durations better than ranges from other households. Interval score difference, personal minus other households: <strong><span data-fig="lg.is_diff" data-baked>−0.513</span></strong> <span data-fig="lg.is_diff_ci" data-baked>[−0.672, −0.373]</span> (lower is better). Household-level point estimates; not every household differs significantly on its own.</p>
+      </article>
+      <article class="nev__card" id="nev-p2" hidden>
+        <p class="nev__k">Study 2 · Time of first activity · pre-registered, unseen records</p>
+        <p class="nev__big">Their own history scored better in <span data-fig="rh.better" data-baked>8</span> of <span data-fig="rh.homes" data-baked>11</span> households</p>
+        <p>Tested on later records from the household study that no earlier analysis had used. Interval score difference, personal minus other households: <strong><span data-fig="rh.diff" data-baked>−1.27</span> hours</strong> <span data-fig="rh.diff_ci" data-baked>[−2.31, −0.45]</span>. In <span data-fig="rh.rw_homes" data-baked>3</span> homes from a separate set, the difference was <span data-fig="rh.rw_diff" data-baked>−0.65</span> hours <span data-fig="rh.rw_diff_ci" data-baked>[−1.35, +0.07]</span>; that interval includes zero. Two independent implementations agree on <span data-fig="rh.trace_agree" data-baked>16,390</span> of <span data-fig="rh.trace_days" data-baked>16,390</span> days.</p>
+      </article>
+    </div>
+    <p class="nev__note">Both come from the same CASAS household study, with different measures and periods. They are not combined, and their household counts should not be added. A better-fitting range is a statistical result: it does not show a benefit to care.</p>
+    <details class="textalt">
+      <summary>Methods, denominators and limits</summary>
+      <p><strong>Study 1.</strong> Interval score on log seconds, households weighted equally; the personal range needs at least <span data-fig="lg.min_history" data-baked>20</span> earlier activities of the same kind. Activity names and durations were marked by annotators, not detected by the sensors. Full analysis in the <a href="evidence.html#q1">Evidence Lab</a>.</p>
+      <p id="nev-p2-method" hidden><strong>Study 2.</strong> Rules written down and committed before any number was computed. Raw sensor events only, no annotations; <span data-fig="rh.days" data-baked>12,620</span> evaluated days in <span data-fig="rh.homes" data-baked>11</span> households. Interval score in hours, comparing personal ranges with ranges from other households and with fixed clock times. A prespecified stop rule fired because personal ranges were wider than 4 hours, so the site shows the timeline without a usual range. Two other measures were not shown: night-time exits from the bedroom, because sensors triggering back and forth inflate the count, and sensor status, because a quiet room and a failed sensor could not be told apart. Not claimed: notifications, change detection, medical meaning or fall detection.</p>
+    </details>
+  </section>
+
+  <section class="section wrap pg__about" id="about-data" aria-labelledby="about-data-title">
+    <h2 id="about-data-title">About this data</h2>
+    <details class="textalt" id="notice-about-wrap">
+      <summary>Rounding, disclosure, credits and how Notice works</summary>
+      <div id="notice-about"></div>
+      <div class="nnotes">
+        <p><strong>What a reference is.</strong> A range designed to cover about <span data-fig="lg.target" data-baked>80%</span> of durations of that kind of activity. The personal reference comes from this person's own earlier activities and needs at least <span data-fig="lg.min_history" data-baked>20</span> of them. The reference from other households is fixed in advance.</p>
+        <p><strong>Not evaluated end to end.</strong> Showing the personal reference where available and the reference from other households otherwise is a product rule. The study compared the two only where both were available; this combined rule has not been evaluated as a whole.</p>
+        <p><strong>Context, not an alert queue.</strong> Notice is a daily view. It ranks nothing, and its comparisons do not feed the Prioritize review list.</p>
+        <p><strong>Sleep is the focus here.</strong> In the household data, sleep was annotated as episodes, and one night can be split into several. A short sleep entry is not necessarily a short night.</p>
+        <p class="notice"><strong>A difference from usual is a reason to check in.</strong> It does not establish an error, an emergency, a diagnosis or a need for help.</p>
+      </div>
+      <h3>How Notice works</h3>
+      <div class="about__grid">
+        <div>
+          <h4>Personal reference first</h4>
+          <p>When a person has at least <span data-fig="lg.min_history" data-baked>20</span> earlier activities of the same kind, Notice uses their own history to set the usual duration range. Until then it shows the reference from other households and says that the personal one is not yet available.</p>
+        </div>
+        <div>
+          <h4>Why personal</h4>
+          <p>In the longitudinal study, personal reference ranges fit households' daily activity durations better on average than a range from other households (<a href="evidence.html#q1">evidence</a>). You can compare the two for every activity.</p>
+        </div>
+        <div>
+          <h4>Not an alert queue</h4>
+          <p>Notice gives context for the day. It does not rank or flag anything for action, and its comparisons are not fed into the review list.</p>
+        </div>
+        <div>
+          <h4>Real households, kept apart</h4>
+          <p>The day above is one real day from the longitudinal household study, rounded, shown with the owner's approval. Prioritize, Explain and Replay use scripted tasks in a research apartment. They come from different people and are never combined into one person's day.</p>
+        </div>
+      </div>
+      <p class="source" id="notice-source"></p>
+      <p class="source">The combined rule (personal where available, other households otherwise) has not been evaluated end to end. The study compared the two references only where both were available. See <a href="limits.html">Limits</a>.</p>
+      <dl class="nstatus">
+        <div><dt>Household day</dt><dd><span class="status-tag" id="st-day">…</span></dd></div>
+        <div><dt>Illustrative synthetic day (fallback)</dt><dd><span class="status-tag" id="st-synth">…</span></dd></div>
+        <div><dt>Personal-or-other-households rule</dt><dd><span class="status-tag" id="st-switch">…</span></dd></div>
+        <div><dt>Study results</dt><dd><span class="status-tag" id="st-results">…</span></dd></div>
+      </dl>
+    </details>
+  </section>
+  <nav class="tour wrap" aria-label="Next step">
+    <p class="tour__links"><a class="btn btn--ghost" href="evidence.html#q1">Evidence Lab</a> <a class="btn btn--ghost" href="limits.html">Limits</a></p>
+  </nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__top">
+    <p class="foot__tag">Help, even when you cannot ask.</p>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="index.html">Home</a><a href="replay.html">Replay</a><a href="notice.html">How was the day?</a><a href="prioritize.html">What should I look at first?</a><a href="explain.html">Why this one?</a><a href="limits.html">Limits</a><a href="evidence.html">Evidence Lab</a><a href="evidence.html#reproduce">Reproduce the results</a><a data-repo="" href="https://github.com/ys3508/Unspoken">Code on GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap">
+    <p>A privacy-conscious research prototype. Not a medical device, not clinically validated, not an emergency service. The household day and the research behind Notice use CASAS smart-home datasets by Diane Cook and the CASAS team, Washington State University (<a href="https://doi.org/10.5281/zenodo.15708568">doi:10.5281/zenodo.15708568</a>, <a href="https://doi.org/10.5281/zenodo.17180309">doi:10.5281/zenodo.17180309</a>; the sensor-only timeline: <a href="https://doi.org/10.5281/zenodo.16343844">doi:10.5281/zenodo.16343844</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; full credits in the <a href="evidence.html#longitudinal">Evidence Lab</a>.</p>
+  </div>
+</footer>
+
+<script type="module" src="assets/figures.js"></script>
+<script type="module" src="assets/notice.js"></script>
+</body>
+</html>

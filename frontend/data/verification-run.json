@@ -1,0 +1,8 @@
+{
+ "label": "One clean-clone run of the public Level 1 check (setup and verification); see web/docs/verification-run.md",
+ "seconds": 32.4,
+ "date": "2026-12-06",
+ "commit": "9687971f29df8d094d762ad4bd117e3ee7550bee",
+ "result": "RESULT: PUBLIC LEVEL-1 CHECKS PASSED; LEVEL 2/3 CHECKS LISTED ABOVE WERE NOT EXECUTED",
+ "pip_cache": "warm"
+}
