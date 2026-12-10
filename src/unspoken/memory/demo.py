@@ -128,7 +128,16 @@ def main() -> int:
                 "state": "active", "rule_version": "mem/0.1-unvalidated", "target_key": cand["id"].split("@")[0],
                 "target_version": cand["version"], "approver_role": "clinician",
                 "available_at": "2026-03-17T12:00:00Z", "availability_basis": "fixture"}
-        print("  ", ing.offer(appr).outcome)
+        # Since Phase 5 an approval needs a named synthetic approver holding `approve_baseline` for
+        # the household (never an authenticated person); the grant is journalled first.
+        grant = {"contract": "unspoken.ingest/1", "origin": "SYNTHETIC_LAB", "dataset_id": "synthetic",
+                 "release": "mem1", "entity_type": "authority_grant", "source_key": "grant-clin-1",
+                 "subject_scope": {"kind": "household", "key": "home-a"}, "actor_id": "clin-1",
+                 "actor_role": "clinician", "operations": ["approve_baseline"],
+                 "effective_from": "2026-03-17T00:00:00Z", "available_at": "2026-03-17T00:00:00Z",
+                 "availability_basis": "fixture", "authentication": "synthetic_unauthenticated", "state": "active"}
+        appr["approver_id"] = "clin-1"
+        print("  ", ing.offer(grant).outcome, ing.offer(appr).outcome, "(synthetic approver clin-1)")
         rev.run(limit=10_000)
         k = mem.objects(read, REQ + "kitchen-count", A)
         app = [o for o in k.values() if o.get("stage") == "approved"][0]

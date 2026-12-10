@@ -299,7 +299,9 @@ M = [
  ("CARE new evidence does not revise decisions", "src/unspoken/care/engine.py",
   "            if not keys & touched:", "            if True:"),
  ("CARE closed case never reopens", "src/unspoken/care/engine.py",
-  '                    if new and dec["known_by_utc"] > cur["known_by_utc"]:', "                    if False:"),
+  # Gate 2 closure: re-anchored to the journal-position reopening rule (same mutation: never reopen).
+  '                    new = LC.reopen_evidence(cur, self._nodes(basis, req["scope_id"], pending))\n                    if new:',
+  '                    new = LC.reopen_evidence(cur, self._nodes(basis, req["scope_id"], pending))\n                    if False:'),
  ("CARE baseline approval ignores authority", "src/unspoken/memory/engine.py",
   '        if grant is None:\n            return [], [], {"refused": "approver_not_authorised:" + why}',
   '        if False:\n            return [], [], {"refused": "approver_not_authorised:" + why}'),
