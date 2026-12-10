@@ -38,10 +38,15 @@ HOME_A_IDS = [S.HOME_A, KM, "synthetic:v1:channel:kitchen-temp", S.OBS + "km-070
 
 
 def code(fn, *a, **kw) -> str:
+    """The outcome of a call: the refusal code of an intended rejection, "allowed" for an
+    acceptance, or "unexpected:<type>" for any other exception. A crash is therefore a failed
+    assertion against the expected refusal, never mistaken for one (Gate 1 closure)."""
     try:
         fn(*a, **kw)
     except (AccessDenied, ContractError, SchemaViolation, StoreError, holdout.HoldoutGuardError) as e:
         return getattr(e, "code", type(e).__name__)
+    except Exception as e:                                   # noqa: BLE001 - classified, not hidden
+        return f"unexpected:{type(e).__name__}"
     return "allowed"
 
 
@@ -194,8 +199,11 @@ class StoreAndJournalMustBelongTogether(Loaded):
         self.env.store.close()
         path = self.env.tmp / "main.journal"
         path.write_bytes(b"".join(path.read_bytes().splitlines(keepends=True)[:10]))
-        with self.assertRaises(StoreError):
+        self.assertEqual(code(S.Env, tmp=self.env.tmp), "StoreError")
+        try:
             S.Env(tmp=self.env.tmp)
+        except StoreError as e:
+            self.assertIn("do not belong together", str(e))
         self.env.store = Store.open("relate", self.env.path, gateway=self.env.gw, mode="SYNTHETIC_LAB", store_id="main")
         self.env.journal = Journal(path, clock=S.JournalClock(10))
 
@@ -439,7 +447,10 @@ class ContractsRefuseWhatAStoreCannotHold(Loaded):
                            S.obs("b4", "12:00:00Z", "13:00:00Z", "13:00:00Z", value_text=text))
         for reason, record in bad.items():
             n = len(self.env.journal)
-            out = self.env.ingestor.offer(record)
+            try:
+                out = self.env.ingestor.offer(record)
+            except Exception as e:                           # noqa: BLE001
+                self.fail(f"{reason}: ingest crashed with {type(e).__name__} instead of rejecting the record")
             self.assertEqual((out.outcome, out.reason), ("rejected", reason.split(" ")[0]), reason)
             self.assertEqual(len(self.env.journal), n + 1, reason)
         self.assertEqual(self.env.ingestor.offer(S.obs("ok", "12:00:00Z", "13:00:00Z", "13:00:00Z")).outcome, "accepted")
