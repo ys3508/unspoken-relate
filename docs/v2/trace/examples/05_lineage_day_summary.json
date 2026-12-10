@@ -242,7 +242,7 @@
         "version": 1
       },
       "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1": {
-        "computed_at": "2026-12-10T19:54:11.414670Z",
+        "computed_at": "2026-12-10T21:05:50.738902Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "depth": 0,
         "knowledge_seq": 297,
@@ -254,7 +254,7 @@
         "version": 1
       },
       "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1": {
-        "computed_at": "2026-12-10T19:54:11.413608Z",
+        "computed_at": "2026-12-10T21:05:50.738531Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "depth": 1,
         "knowledge_seq": 297,

@@ -99,8 +99,8 @@
     "configuration": {
       "params": null,
       "rule_version": "hyp/0.1-unvalidated",
-      "schema": "unspoken-graph/4",
-      "schema_version": 4
+      "schema": "unspoken-graph/5",
+      "schema_version": 5
     },
     "contract": "unspoken.trace.receipt/0.1-provisional",
     "current_standing": {
@@ -1538,7 +1538,7 @@
       "version": 4
     },
     "times": {
-      "computed_at": "2026-12-10T19:54:32.942547Z",
+      "computed_at": "2026-12-10T21:06:01.925540Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:context:synthetic:mem1:context:r3@1"
