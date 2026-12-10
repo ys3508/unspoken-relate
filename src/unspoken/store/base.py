@@ -258,6 +258,21 @@ class Store:
         self._auth(grant, "read", {S.record_kind(n["label"]) for n in found.values()}, scope_ids)
         return {n["id"]: n for n in self._released(grant, list(found.values()), scope_ids)}
 
+    def edges_from(self, grant: Grant, ids: list[str], types: tuple[str, ...], *,
+                   scope_ids: Iterable[str] | None) -> list[tuple[str, str]]:
+        """Outgoing edges of the given nodes, for lineage. The source nodes are read under the
+        same checks as `get`, so a caller sees the edges of nodes it may read and no others."""
+        found = self.get(grant, ids, scope_ids=scope_ids)
+        return self._b.out_edges(sorted(found), tuple(types))
+
+    def mark_stale_ids(self, grant: Grant, node_ids: list[str], reason: str) -> list[str]:
+        """Mark these derived nodes (not their dependents) stale: a revision that should have
+        recomputed them failed, so their stored answer must not be served as current."""
+        self._auth(grant, "write", {"derived"})
+        found = [i for i, n in self._b.get_nodes(node_ids).items() if S.has_label(n["label"], "Derived")]
+        self._b.write(stale=[(i, reason) for i in sorted(found)])
+        return sorted(found)
+
     def _row_scopes(self, rows: list[dict]) -> dict[str, str | None]:
         """node id -> the data subject it belongs to, or None when it names none or is unknown."""
         channels = sorted({r["channel_id"] for r in rows if "scope_id" not in r and r.get("channel_id")})

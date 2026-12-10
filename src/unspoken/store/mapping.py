@@ -11,15 +11,19 @@ from .ops import Batch, ChangeSpec, EdgeOp, NodeOp
 
 LABEL_OF = {"release": "DatasetRelease", "platform": "Platform", "household": "Household",
             "participant": "StudyParticipant", "channel": "Channel", "observation": "Observation",
-            "coverage": "CoverageWindow", "context_fact": "ContextFact", "label": "LabelRecord"}
-CHANGE_OF = {"observation": "observation", "coverage": "coverage", "context_fact": "context"}
+            "coverage": "CoverageWindow", "context_fact": "ContextFact", "label": "LabelRecord",
+            "placement": "Placement", "device_status": "DeviceStatus"}
+CHANGE_OF = {"observation": "observation", "coverage": "coverage", "context_fact": "context",
+             "placement": "coverage", "device_status": "coverage"}
 _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_setting", "source_uri", "manifest_sha256"),
          "platform": ("description",), "household": ("composition_status",), "participant": ("linkage_basis",),
          "channel": ("modality", "detectable_property", "unit", "value_min", "value_max"),
          "observation": ("precision", "result", "quality", "value_num", "value_text", "unit", "availability_basis"),
          "coverage": ("status", "basis", "reason", "availability_basis"),
          "context_fact": ("predicate", "value_text", "verification_state", "source_role", "availability_basis"),
-         "label": ("original_type", "time_semantic", "selection_mechanism", "independence", "outcome_eligible")}
+         "label": ("original_type", "time_semantic", "selection_mechanism", "independence", "outcome_eligible"),
+         "placement": ("spatial_scope", "extent", "verification_state", "source_role", "reason", "availability_basis"),
+         "device_status": ("dimension", "state", "basis", "reason", "availability_basis")}
 
 
 def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime, notes: dict[str, Any],
@@ -70,6 +74,19 @@ def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime
         edges.append(EdgeOp("HAS_COVERAGE", props["channel_id"], nid))
     elif et == "context_fact":
         edges.append(EdgeOp("APPLIES_TO", nid, props["scope_id"]))
+    elif et == "placement":
+        # The room is a node of the channel's household, created the first time it is named.
+        channel = lookup(props["channel_id"])
+        home = channel["scope_id"]
+        room = ids.make(ns, rel, "room", ids.parse(home).key + "." + p["spatial_scope"])
+        if lookup(room) is None:
+            nodes.append(NodeOp("Room", room, {"id": room, **_aux_core(core, lookup), "scope_id": home,
+                                               "name": p["spatial_scope"]}))
+            edges.append(EdgeOp("CONTAINS", home, room))
+        props["room_id"] = room
+        edges += [EdgeOp("PLACED", props["channel_id"], nid), EdgeOp("IN_ROOM", nid, room)]
+    elif et == "device_status":
+        edges.append(EdgeOp("HAS_STATUS", props["channel_id"], nid))
     elif et == "label":
         edges.append(EdgeOp("LABEL_FOR", nid, props["scope_id"]))
         if "process_key" in p:

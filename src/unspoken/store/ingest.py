@@ -210,6 +210,11 @@ class Ingestor:
         if rec.entity_type == "coverage" and p["status"] in ("verified_available", "partial") \
                 and t["available_at"] < t["event_end"]:
             raise _Refuse("available_before_event")      # observed coverage cannot be known in advance
+        if rec.entity_type == "device_status" and p["state"] == "ok" and t["available_at"] < t["event_end"]:
+            raise _Refuse("available_before_event")      # a link or a complete record set is observed, not planned
+        if rec.entity_type == "placement" and t["available_at"] < t["valid_from"] \
+                and p["verification_state"] != "unverified":
+            raise _Refuse("available_before_event")      # a placement can be planned, but not verified in advance
         if rec.entity_type == "label" and p["outcome_eligible"] and p["independence"] != "independent":
             raise _Refuse("label_not_independent")
 

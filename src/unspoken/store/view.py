@@ -21,6 +21,13 @@ from ..governance.gateway import Grant
 from .base import Store
 
 
+def _overlaps(start, end, lo) -> bool:
+    """Windows are half-open, [from, to). An interval overlaps when it ends after `from`; an
+    instant (start == end) belongs to the window when it is at or after `from`. Without the
+    second case an instant exactly at the start of a window would be lost."""
+    return end > lo or (start == end and start >= lo)
+
+
 class View:
     def __init__(self, store: Store, grant: Grant, *, log_path: str | Path | None = None) -> None:
         self._s, self._g = store, grant
@@ -41,11 +48,15 @@ class View:
         basis = self._basis(scope_id)
         sfx = timebase.suffix(basis)
         where = where + [("available_at" + sfx, "<=", timebase.parse(basis, as_of, "as_of"))]
-        if event_from is not None:
-            where.append((end + sfx, ">", timebase.parse(basis, event_from, "event_from")))
-        if event_to is not None:
-            where.append((start + sfx, "<", timebase.parse(basis, event_to, "event_to")))
+        lo = timebase.parse(basis, event_from, "event_from") if event_from is not None else None
+        hi = timebase.parse(basis, event_to, "event_to") if event_to is not None else None
+        if lo is not None:
+            where.append((end + sfx, ">=", lo))          # narrowed below: see `_overlaps`
+        if hi is not None:
+            where.append((start + sfx, "<", hi))
         rows = self._s.select(self._g, label, where, scope_ids=[scope_id])
+        if lo is not None:
+            rows = [r for r in rows if _overlaps(r[start + sfx], r[end + sfx], lo)]
         latest: dict[str, dict] = {}
         for r in rows:                                       # the newest version known by then
             if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
@@ -80,6 +91,42 @@ class View:
                            event_to=event_to)
         return self._log("coverage", {"channel_id": channel_id, "as_of": as_of, "event_from": event_from,
                                       "event_to": event_to}, rows)
+
+    def device_status(self, channel_id: str, *, as_of: Any, event_from: Any = None,
+                      event_to: Any = None) -> list[dict]:
+        channel = self._channel(channel_id)
+        rows = self._as_of("DeviceStatus", [("channel_id", "=", channel_id)], scope_id=channel["scope_id"],
+                           as_of=as_of, start="event_start", end="event_end", event_from=event_from,
+                           event_to=event_to)
+        return self._log("device_status", {"channel_id": channel_id, "as_of": as_of, "event_from": event_from,
+                                           "event_to": event_to}, rows)
+
+    def placements(self, channel_id: str, *, as_of: Any, event_from: Any = None, event_to: Any = None) -> list[dict]:
+        """Placements known by `as_of` whose validity overlaps the window; an open end runs on."""
+        channel = self._channel(channel_id)
+        basis = self._basis(channel["scope_id"])
+        sfx = timebase.suffix(basis)
+        where = [("channel_id", "=", channel_id),
+                 ("available_at" + sfx, "<=", timebase.parse(basis, as_of, "as_of"))]
+        if event_to is not None:
+            where.append(("valid_from" + sfx, "<", timebase.parse(basis, event_to, "event_to")))
+        rows = self._s.select(self._g, "Placement", where, scope_ids=[channel["scope_id"]])
+        if event_from is not None:
+            lo = timebase.parse(basis, event_from, "event_from")
+            rows = [r for r in rows if r.get("valid_to" + sfx) is None or r["valid_to" + sfx] > lo]
+        latest: dict[str, dict] = {}
+        for r in rows:
+            if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
+                latest[r["logical_id"]] = r
+        rows = sorted(latest.values(), key=lambda r: (canon_value(r["valid_from" + sfx]), r["id"]))
+        return self._log("placements", {"channel_id": channel_id, "as_of": as_of, "event_from": event_from,
+                                        "event_to": event_to}, rows)
+
+    def _channel(self, channel_id: str) -> dict:
+        channel = self._s._b.get_nodes([channel_id]).get(channel_id)
+        if channel is None or channel["label"] != "Channel":
+            raise ContractError("unknown_reference:channel", channel_id)
+        return channel
 
     def context(self, scope_id: str, *, as_of: Any) -> list[dict]:
         rows = self._as_of("ContextFact", [("scope_id", "=", scope_id)], scope_id=scope_id, as_of=as_of,

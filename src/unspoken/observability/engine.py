@@ -1,0 +1,285 @@
+"""The observability engine: authorised reads in, versioned assessments out.
+
+Every read goes through a `View` built on the caller's grant, so authorisation is checked at
+query time, historical reads included, and a refusal surfaces as `AccessDenied`, never as an
+empty window. Assessments are written as `ObservationAssessment` nodes with `DEPENDS_ON` edges
+to every evidence item used, through `Store.apply`: the write layer then refuses any
+dependency known only after the assessment's cut-off.
+
+Only releases with a `utc` time basis are assessed in this phase. Local wall-clock, relative
+and day-level releases are refused with `unsupported_time_basis` rather than given invented
+precision.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+from dataclasses import dataclass
+from typing import Any
+
+from ..contracts import enums as E
+from ..contracts import ids, timebase
+from ..contracts.errors import ContractError
+from ..contracts.jsonio import canon_value, content_hash
+from ..governance.gateway import Grant
+from ..store.base import Store
+from ..store.ops import Batch, EdgeOp, NodeOp
+from ..store.view import View
+from . import logic as L
+
+U = "_utc"
+# Fields that make two versions of one assessment the same answer. The cut-off and the trigger
+# are not among them: re-evaluating later with the same evidence is not a new answer.
+SEMANTIC = ("result", "capability", "communication_status", "aggregate_completeness", "status",
+            "uncertainty_reasons", "missing_requirements", "supporting_ids", "contradicting_ids",
+            "coverage_basis_ids", "context_ids", "segments", "counts")
+
+
+@dataclass(frozen=True)
+class WindowRequest:
+    """A scoped question: what does the evidence known by `cutoff` say about `property` in
+    `spatial_scope` of household `scope_id` over [start, end)?"""
+    scope_id: str
+    property: str
+    spatial_scope: str
+    start: str
+    end: str
+    cutoff: str
+    predicate: str = "detected_in_scope"
+    combine: str = "union"
+    rule_version: str = L.RULE_VERSION
+
+    def times(self) -> tuple[dt.datetime, dt.datetime, dt.datetime]:
+        s = timebase.parse("utc", self.start, "start")
+        e = timebase.parse("utc", self.end, "end")
+        c = timebase.parse("utc", self.cutoff, "cutoff")
+        if not s < e:
+            raise ContractError("bad_window", "a window is [start, end) with start < end")
+        return s, e, c
+
+    def check(self) -> None:
+        if ids.parse(self.scope_id).type != "household":
+            raise ContractError("bad_scope", "assessments are made for a household scope in this phase")
+        if self.predicate not in L.PREDICATES:
+            raise ContractError("bad_enum:predicate", self.predicate)
+        if self.combine not in E.COMBINE_MODES:
+            raise ContractError("bad_enum:combine", self.combine)
+        if self.rule_version != L.RULE_VERSION:
+            raise ContractError("unknown_rule_version", self.rule_version)
+        self.times()
+
+    @property
+    def key(self) -> str:
+        """Identity of the question, without the cut-off: versions of one assessment share it."""
+        s, e, _ = self.times()
+        return content_hash({"scope": self.scope_id, "property": self.property, "space": self.spatial_scope,
+                             "predicate": self.predicate, "combine": self.combine, "start": canon_value(s),
+                             "end": canon_value(e), "rule": self.rule_version})
+
+    @property
+    def logical_id(self) -> str:
+        ns, rel = ids.release_of(self.scope_id)
+        return ids.make(ns, rel, "obs_assessment", self.key[:32])
+
+    def at(self, cutoff: Any) -> "WindowRequest":
+        return WindowRequest(self.scope_id, self.property, self.spatial_scope, self.start, self.end,
+                             canon_value(cutoff) if isinstance(cutoff, dt.datetime) else cutoff,
+                             self.predicate, self.combine, self.rule_version)
+
+    @classmethod
+    def of(cls, node: dict) -> "WindowRequest":
+        """The question a stored assessment answered (its cut-off included)."""
+        return cls(node["scope_id"], node["property"], node["spatial_scope"], canon_value(node["event_start" + U]),
+                   canon_value(node["event_end" + U]), canon_value(node["cutoff" + U]), node["predicate"],
+                   node["combine"], node["rule_version"])
+
+
+class Engine:
+    def __init__(self, store: Store, read_grant: Grant, write_grant: Grant) -> None:
+        """`read_grant` and `write_grant` are the engine's own (role `system_engine`); callers'
+        questions are read with the caller's grant."""
+        self.store, self._r, self._w = store, read_grant, write_grant
+
+    # ------------------------------------------------------------------ evaluation
+    def _require_utc(self, view: View, scope_id: str) -> None:
+        if view._basis(scope_id) != "utc":
+            raise ContractError("unsupported_time_basis", "this phase assesses utc releases only")
+
+    def gather(self, req: WindowRequest, grant: Grant) -> tuple[View, dict]:
+        """Read every eligible input for the request through one View (and so one read log)."""
+        req.check()
+        view = View(self.store, grant)
+        self._require_utc(view, req.scope_id)
+        _, _, _ = req.times()
+        window = dict(event_from=req.start, event_to=req.end)
+        channels = view.channels(req.scope_id)
+        rel = [c for c in channels if c["detectable_property"] == req.property]
+        data = {"channels": channels, "placements": {}, "coverages": {}, "statuses": {}}
+        for c in rel:
+            data["placements"][c["id"]] = view.placements(c["id"], as_of=req.cutoff, **window)
+            data["coverages"][c["id"]] = view.coverage(c["id"], as_of=req.cutoff, **window)
+            data["statuses"][c["id"]] = view.device_status(c["id"], as_of=req.cutoff, **window)
+        data["observations"] = [o for o in view.observations(req.scope_id, as_of=req.cutoff, **window)
+                                if o["channel_id"] in {c["id"] for c in rel}]
+        data["context"] = view.context(req.scope_id, as_of=req.cutoff)
+        return view, data
+
+    def evaluate(self, req: WindowRequest, grant: Grant) -> dict:
+        """The assessment for this request, computed now from what was known by its cut-off.
+        Nothing is written: this is also the historical as-known-at answer."""
+        view, d = self.gather(req, grant)
+        start, end, cutoff = req.times()
+        cov = L.resolve_coverage(channels=d["channels"], prop=req.property, scope=req.spatial_scope, start=start,
+                                 end=end, placements=d["placements"], coverages=d["coverages"],
+                                 statuses=d["statuses"], mode=req.combine)
+        red = L.reduce_observations(d["observations"], cov, start, end)
+        context = [c for c in d["context"] if c["valid_from" + U] >= start and c["valid_from" + U] < end]
+        prop = L.evaluate(req.predicate, cov, red, context, req.spatial_scope)
+        return {
+            "logical_id": req.logical_id, "request_key": req.key, "scope_id": req.scope_id,
+            "property": req.property, "spatial_scope": req.spatial_scope, "predicate": req.predicate,
+            "combine": req.combine, "window": [canon_value(start), canon_value(end)], "cutoff": canon_value(cutoff),
+            "result": red["result"], "capability": cov["capability"],
+            "communication_status": cov["communication_status"],
+            "aggregate_completeness": cov["aggregate_completeness"], "status": prop["status"],
+            "uncertainty_reasons": prop["uncertainty_reasons"], "missing_requirements": prop["missing_requirements"],
+            "supporting_ids": prop["supporting_ids"], "contradicting_ids": prop["contradicting_ids"],
+            "coverage_basis_ids": cov["basis_ids"], "context_ids": prop["context_ids"],
+            "segments": [{**s, "start": canon_value(s["start"]), "end": canon_value(s["end"])} for s in cov["segments"]],
+            "counts": {**red["counts"], "durations_s": cov["durations_s"],
+                       "verified_subwindows": [[canon_value(a), canon_value(b)] for a, b in red["verified_subwindows"]],
+                       "conflicts": red["conflicts"]},
+            "rule_version": req.rule_version, "read_basis": view.receipt_basis(),
+        }
+
+    # ------------------------------------------------------------------ persistence
+    def latest(self, logical_id: str, scope_id: str) -> dict | None:
+        rows = self.store.select(self._r, "ObservationAssessment", [("logical_id", "=", logical_id)],
+                                 scope_ids=[scope_id])
+        return max(rows, key=lambda r: r["version"]) if rows else None
+
+    def assess(self, req: WindowRequest, grant: Grant, *, trigger: str = "request",
+               done_change: str | None = None) -> dict:
+        """Evaluate and persist. A new version is written only when the answer differs from the
+        latest stored one, or when that one is stale."""
+        a = self.evaluate(req, grant)
+        batch, node = self.batch_for(a, trigger=trigger)
+        if batch is not None:
+            self.store.apply(self._w, batch, done_change=done_change)
+        elif done_change:
+            self.store.queue_complete(self._w, done_change)
+        return {**a, "version": node["version"], "id": node["id"], "written": batch is not None}
+
+    def batch_for(self, a: dict, *, trigger: str) -> tuple[Batch | None, dict]:
+        prev = self.latest(a["logical_id"], a["scope_id"])
+        stored = self._props(a, trigger)
+        if prev is not None:
+            if canon_value(prev["cutoff" + U]) > a["cutoff"]:
+                raise ContractError("older_cutoff", "a later version cannot know less than an earlier one")
+            if all(canon_value(prev[k]) == canon_value(stored[k]) for k in SEMANTIC) and not prev.get("stale"):
+                return None, prev
+        version = 1 if prev is None else prev["version"] + 1
+        nid = ids.node_id(a["logical_id"], version)
+        props = {"id": nid, "logical_id": a["logical_id"], "version": version, **stored}
+        deps = sorted(set(a["supporting_ids"] + a["contradicting_ids"] + a["coverage_basis_ids"] + a["context_ids"]))
+        edges = [EdgeOp("DEPENDS_ON", nid, d) for d in deps] + [EdgeOp("ASSESSES", nid, a["scope_id"])]
+        if prev is not None:
+            edges.append(EdgeOp("SUPERSEDES", nid, prev["id"]))
+        return Batch(seq=0, nodes=(NodeOp("ObservationAssessment", nid, props),), edges=tuple(edges)), props
+
+    def _props(self, a: dict, trigger: str) -> dict:
+        ns, rel = ids.release_of(a["scope_id"])
+        cutoff = timebase.parse("utc", a["cutoff"], "cutoff")
+        return {"origin": self.store.mode, "dataset_id": ns, "release": rel,
+                # Derived nodes record their knowledge cut-off as `recorded_at`: processing wall
+                # time would differ between the Relate and SQLite runs and between rebuilds.
+                "recorded_at_utc": cutoff, "scope_id": a["scope_id"], "scope_kind": "household",
+                "request_key": a["request_key"], "property": a["property"], "spatial_scope": a["spatial_scope"],
+                "combine": a["combine"], "predicate": a["predicate"], "result": a["result"],
+                "capability": a["capability"], "communication_status": a["communication_status"],
+                "aggregate_completeness": a["aggregate_completeness"], "status": a["status"],
+                "uncertainty_reasons": list(a["uncertainty_reasons"]),
+                "missing_requirements": list(a["missing_requirements"]),
+                "supporting_ids": list(a["supporting_ids"]), "contradicting_ids": list(a["contradicting_ids"]),
+                "coverage_basis_ids": list(a["coverage_basis_ids"]), "context_ids": list(a["context_ids"]),
+                "segments": json.dumps(a["segments"], sort_keys=True),
+                "counts": json.dumps(a["counts"], sort_keys=True), "rule_version": a["rule_version"],
+                "trigger": trigger,
+                "event_start_utc": timebase.parse("utc", a["window"][0], "start"),
+                "event_end_utc": timebase.parse("utc", a["window"][1], "end"), "cutoff_utc": cutoff}
+
+    # ------------------------------------------------------------------ reading stored answers
+    def stored(self, req: WindowRequest, grant: Grant, *, as_of: str | None = None) -> dict | None:
+        """The stored answer to `req` as it stood at `as_of` (default: newest). A version that a
+        later one replaced by then is reported as `superseded`; a stale one never carries its
+        old values at top level, so it cannot be read as a current verified result."""
+        rows = self.store.select(grant, "ObservationAssessment", [("request_key", "=", req.key)],
+                                 scope_ids=[req.scope_id])
+        if as_of is not None:
+            t = timebase.parse("utc", as_of, "as_of")
+            rows = [r for r in rows if r["cutoff" + U] <= t]
+        if not rows:
+            return None
+        newest = max(rows, key=lambda r: r["version"])
+        return self._present(newest, newest=newest["version"])
+
+    def history(self, req: WindowRequest, grant: Grant) -> list[dict]:
+        rows = sorted(self.store.select(grant, "ObservationAssessment", [("request_key", "=", req.key)],
+                                        scope_ids=[req.scope_id]), key=lambda r: r["version"])
+        return [self._present(r, newest=rows[-1]["version"]) for r in rows]
+
+    @staticmethod
+    def _present(r: dict, *, newest: int) -> dict:
+        out = {"id": r["id"], "logical_id": r["logical_id"], "version": r["version"],
+               "cutoff": canon_value(r["cutoff" + U]), "window": [canon_value(r["event_start" + U]),
+                                                                canon_value(r["event_end" + U])],
+               "predicate": r["predicate"], "spatial_scope": r["spatial_scope"], "property": r["property"],
+               "rule_version": r["rule_version"], "trigger": r["trigger"]}
+        values = {k: (json.loads(r[k]) if k in ("segments", "counts") else r[k]) for k in SEMANTIC}
+        if r.get("stale"):
+            return {**out, "freshness": "stale", "stale_reason": r.get("stale_reason"), "stale_values": values,
+                    **{k: None for k in ("result", "capability", "status")}}
+        if r["version"] < newest:
+            return {**out, "freshness": "current", **values, "status": "superseded", "original_status": r["status"]}
+        return {**out, "freshness": "current", **values}
+
+    def explain(self, version_id: str, grant: Grant, scope_id: str) -> dict:
+        """The exact evidence an assessment version used, by role, and nothing else."""
+        node = self.store.get(grant, [version_id], scope_ids=[scope_id]).get(version_id)
+        if node is None or node["label"] != "ObservationAssessment":
+            raise ContractError("unknown_reference:assessment", version_id)
+        deps = sorted(d for _, d in self.store.edges_from(grant, [version_id], ("DEPENDS_ON",), scope_ids=[scope_id]))
+        used = self.store.get(grant, deps, scope_ids=[scope_id])
+        roles = {k: node[k] for k in ("supporting_ids", "contradicting_ids", "coverage_basis_ids", "context_ids")}
+        return {"id": version_id, "rule_version": node["rule_version"], "cutoff": canon_value(node["cutoff" + U]),
+                "predicate": node["predicate"], "status": node["status"], "roles": roles,
+                "evidence": {i: {"label": used[i]["label"], "available_at": canon_value(used[i].get("available_at" + U))}
+                             for i in sorted(used)},
+                "limitations": json.loads(node["counts"]) | {"uncertainty_reasons": node["uncertainty_reasons"],
+                                                            "missing_requirements": node["missing_requirements"]}}
+
+    # ------------------------------------------------------------------ technical views
+    def coverage(self, req: WindowRequest, grant: Grant) -> dict:
+        a = self.evaluate(req, grant)
+        return {k: a[k] for k in ("capability", "communication_status", "aggregate_completeness", "segments",
+                                  "coverage_basis_ids")} | {"durations_s": a["counts"]["durations_s"],
+                                                             "note": "technical coverage only; says nothing about a resident's safety"}
+
+    def monitoring_summary(self, scope_id: str, start: str, end: str, cutoff: str, grant: Grant) -> list[dict]:
+        """Per channel and property: what the system could observe, wherever the channel was.
+        A technical self-audit (C10); it never states resident risk."""
+        view = View(self.store, grant)
+        self._require_utc(view, scope_id)
+        out = []
+        for c in view.channels(scope_id):
+            places = sorted({p["spatial_scope"] for p in view.placements(c["id"], as_of=cutoff, event_from=start,
+                                                                         event_to=end)}) or ["unplaced"]
+            for space in places:
+                req = WindowRequest(scope_id, c["detectable_property"], space, start, end, cutoff)
+                cov = self.coverage(req, grant)
+                ch = [{"capability": seg_c["capability"], "start": s["start"], "end": s["end"]}
+                      for s in cov["segments"] for seg_c in s["channels"] if seg_c["channel_id"] == c["id"]]
+                out.append({"channel_id": c["id"], "property": c["detectable_property"], "spatial_scope": space,
+                            "segments": ch, "communication_status": cov["communication_status"],
+                            "aggregate_completeness": cov["aggregate_completeness"]})
+        return out

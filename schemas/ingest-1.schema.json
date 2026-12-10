@@ -895,6 +895,247 @@
       ],
       "title": "label",
       "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "availability_basis": {
+          "enum": [
+            "measured",
+            "replay_assumption",
+            "fixture"
+          ]
+        },
+        "available_at": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "channel_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "placement"
+        },
+        "extent": {
+          "enum": [
+            "full",
+            "partial",
+            "unknown"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "reason": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
+          "type": "string"
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_role": {
+          "enum": [
+            "resident",
+            "caregiver",
+            "clinician",
+            "operator",
+            "system",
+            "fixture"
+          ]
+        },
+        "spatial_scope": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "supersedes_version": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "valid_from": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "valid_to": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "verification_state": {
+          "enum": [
+            "unverified",
+            "source_reported",
+            "independently_verified"
+          ]
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key",
+        "channel_key",
+        "spatial_scope",
+        "extent",
+        "valid_from",
+        "available_at",
+        "availability_basis",
+        "verification_state",
+        "source_role"
+      ],
+      "title": "placement",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "availability_basis": {
+          "enum": [
+            "measured",
+            "replay_assumption",
+            "fixture"
+          ]
+        },
+        "available_at": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "device_report",
+            "operator_record",
+            "inferred_from_gap",
+            "fixture_declared",
+            "none"
+          ]
+        },
+        "channel_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "dimension": {
+          "enum": [
+            "communication",
+            "completeness"
+          ]
+        },
+        "entity_type": {
+          "const": "device_status"
+        },
+        "event_end": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "event_start": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "reason": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
+          "type": "string"
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "failed",
+            "unknown"
+          ]
+        },
+        "supersedes_version": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key",
+        "channel_key",
+        "dimension",
+        "state",
+        "basis",
+        "event_start",
+        "event_end",
+        "available_at",
+        "availability_basis"
+      ],
+      "title": "device_status",
+      "type": "object"
     }
   ],
   "title": "Unspoken ingest record"

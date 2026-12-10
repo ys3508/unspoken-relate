@@ -12,7 +12,7 @@ PRECISIONS = ("instant", "second", "minute", "hour_window", "day", "period")
 AVAILABILITY_BASES = ("measured", "replay_assumption", "fixture")
 
 ENTITY_TYPES = ("release", "platform", "household", "participant", "channel",
-                "observation", "coverage", "context_fact", "label")
+                "observation", "coverage", "context_fact", "label", "placement", "device_status")
 SCOPE_KINDS = ("household", "participant", "platform")
 
 OBSERVATION_RESULTS = ("detected", "not_detected", "no_record", "invalid")
@@ -35,3 +35,16 @@ QUEUE_STATUSES = ("pending", "in_flight", "done", "failed")
 
 # Privacy operations are distinct and must not be conflated (owner decision 2, 2026-12-09).
 PRIVACY_ACTIONS = ("revoke_access", "withdraw_consent", "erasure", "correct_record")
+
+# Observability (Phase 2). A placement says where a channel was and what part of that space it
+# covers; a device status reports one technical dimension and nothing else.
+PLACEMENT_EXTENTS = ("full", "partial", "unknown")
+STATUS_DIMENSIONS = ("communication", "completeness")
+STATUS_STATES = ("ok", "failed", "unknown")
+COMMUNICATION_STATUSES = ("connected", "disconnected", "mixed", "unknown")
+COMPLETENESS_STATUSES = ("complete", "incomplete", "unknown")
+COMBINE_MODES = ("union", "all")
+UNCERTAINTY_REASONS = ("coverage_gap", "insufficient_evidence", "conflicting_evidence", "timing_uncertain",
+                       "attribution_unknown", "indistinguishable", "property_not_measurable", "stale",
+                       "source_not_collected")
+FRESHNESS = ("current", "stale")

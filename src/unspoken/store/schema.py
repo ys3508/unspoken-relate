@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from ..contracts import enums as E
 from ..contracts.timebase import SUFFIX
 
-SCHEMA_ID = "unspoken-graph/1"
+SCHEMA_ID = "unspoken-graph/2"
 
 # Property kinds: str, int, float, bool, strlist, utc (always-UTC datetime), time (basis-dependent).
 CORE = {"id": ("str", True, None), "origin": ("str", True, E.MODES), "dataset_id": ("str", True, None),
@@ -123,9 +123,37 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
                                     "reason": (_S, True, ("erasure",))}),
     # Declared: vocabulary complete, property contracts arrive with their modules.
     _L("Resident", ("Scope",), status="declared"),
-    _L("Room", status="declared"),
+    # Observability (Phase 2, `unspoken-graph/2`).
+    _L("Room", (), {"scope_id": (_S, True, None), "name": (_S, True, None)}, indexed=("scope_id",)),
     _L("Sensor", status="declared"),
-    _L("Placement", times={"valid_from": False, "valid_to": False}, status="declared"),
+    _L("Placement", ("Evidence", "Versioned"),
+       {"channel_id": (_S, True, None), "room_id": (_S, True, None), "spatial_scope": (_S, True, None),
+        "extent": (_S, True, E.PLACEMENT_EXTENTS), "verification_state": (_S, True, E.VERIFICATION_STATES),
+        "source_role": (_S, True, E.SOURCE_ROLES), "reason": (_S, False, None), **_AVAIL},
+       {"valid_from": True, "valid_to": False, "available_at": True},
+       indexed=("logical_id", "channel_id", "valid_from", "available_at")),
+    _L("DeviceStatus", ("Evidence", "Versioned"),
+       {"channel_id": (_S, True, None), "dimension": (_S, True, E.STATUS_DIMENSIONS),
+        "state": (_S, True, E.STATUS_STATES), "basis": (_S, True, E.COVERAGE_BASES),
+        "reason": (_S, False, None), **_AVAIL},
+       {"event_start": True, "event_end": True, "available_at": True},
+       indexed=("logical_id", "channel_id", "event_start", "available_at")),
+    # One deterministic answer of the observability engine: an observation result, a capability
+    # and one scoped proposition, for one subject, property, space, window and knowledge cut-off.
+    # The *_ids lists keep each evidence item's role; DEPENDS_ON edges carry the same set.
+    _L("ObservationAssessment", ("Evidence", "Derived", "Versioned"),
+       {"scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS), "request_key": (_S, True, None),
+        "property": (_S, True, None), "spatial_scope": (_S, True, None), "combine": (_S, True, E.COMBINE_MODES),
+        "predicate": (_S, True, None), "result": (_S, True, E.OBSERVATION_RESULTS),
+        "capability": (_S, True, E.COVERAGE_STATUSES), "communication_status": (_S, True, E.COMMUNICATION_STATUSES),
+        "aggregate_completeness": (_S, True, E.COMPLETENESS_STATUSES),
+        "status": (_S, True, E.PROPOSITION_STATUSES), "uncertainty_reasons": ("strlist", True, None),
+        "missing_requirements": ("strlist", True, None), "supporting_ids": ("strlist", True, None),
+        "contradicting_ids": ("strlist", True, None), "coverage_basis_ids": ("strlist", True, None),
+        "context_ids": ("strlist", True, None), "segments": (_S, True, None), "counts": (_S, True, None),
+        "rule_version": (_S, True, None), "trigger": (_S, True, None)},
+       {"event_start": True, "event_end": True, "cutoff": True},
+       indexed=("logical_id", "scope_id", "request_key", "event_start", "cutoff")),
     _L("Capability", status="declared"),
     _L("OccupancyAssertion", ("Evidence", "Versioned"), status="declared"),
     _L("Feature", ("Evidence", "Derived", "Versioned"), status="declared"),
@@ -167,6 +195,9 @@ RELS: dict[str, RelSpec] = {r.name: r for r in [
     RelSpec("CONFIRMED_BY", "LabelRecord", "VerificationRecord"),
     RelSpec("CONTAINS", "Household", "Room"),
     RelSpec("HAS_PLACEMENT", "Sensor", "Placement"),
+    RelSpec("PLACED", "Channel", "Placement"),
+    RelSpec("HAS_STATUS", "Channel", "DeviceStatus"),
+    RelSpec("ASSESSES", "ObservationAssessment", "Scope"),
     RelSpec("IN_ROOM", "Placement", "Room"),
     RelSpec("HAS_CHANNEL", "Sensor", "Channel"),
     RelSpec("HAS_EPISODE", "Household", "Episode"),
@@ -193,7 +224,8 @@ SCOPE_LABEL = {"household": "Household", "participant": "StudyParticipant", "pla
 SCOPE_EDGE = {"household": "OBSERVED_IN", "participant": "RECORDED_FOR", "platform": "OBSERVED_ON"}
 
 
-RECORD_KIND = {"Observation": "observation", "CoverageWindow": "coverage", "ContextFact": "context_fact"}
+RECORD_KIND = {"Observation": "observation", "CoverageWindow": "coverage", "ContextFact": "context_fact",
+               "Placement": "coverage", "DeviceStatus": "coverage"}
 RELATE_TYPE = {"str": "STRING", "int": "INTEGER", "float": "FLOAT", "bool": "BOOLEAN", "utc": "ZONED DATETIME",
                "time_utc": "ZONED DATETIME", "time_local": "LOCAL DATETIME", "time_day": "DATE",
                "time_rel_s": "FLOAT"}

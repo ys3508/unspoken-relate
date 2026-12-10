@@ -10,6 +10,7 @@ Date: 2026-12-09. These files respond to the design documents in `docs/main/`. T
 | [protocol-conflicts.md](protocol-conflicts.md) | 24 conflicts between the earlier protocols (V1, longitudinal, the audit's draft, the Biomni experiments) and the V2 documents. A register; nothing is resolved by it |
 | [implementation-plan.md](implementation-plan.md) | Code layout, data contracts, graph schema, modules, order of work and the test plan |
 | [foundation-implementation-report.md](foundation-implementation-report.md) | What steps 0–1 implement, with status per capability |
+| [observability-implementation-report.md](observability-implementation-report.md) | Phase 2: what the observability engine does, contract and schema changes, decisions for review, test traceability, mutants, limitations |
 | [review/](review/) | Independent audit, remediation, test results, care lifecycle transition review and readiness gate for the foundation |
 | [holdout-exposure-disclosure-2026-12-09.md](holdout-exposure-disclosure-2026-12-09.md) | Dated disclosure that an external tool parsed scripted-CASAS session files including holdout persons. Original results unchanged |
 

@@ -67,10 +67,11 @@ def _subject_nodes(store: Store, scope_id: str) -> list[str]:
     found = {scope_id} if scope_id in b.get_nodes([scope_id]) else set()
     channels = [n["id"] for n in b.select("Channel", [("scope_id", "=", scope_id)])]
     found.update(channels)
-    for label in ("Observation", "ContextFact", "LabelRecord"):
+    for label in ("Observation", "ContextFact", "LabelRecord", "Room", "ObservationAssessment"):
         found.update(n["id"] for n in b.select(label, [("scope_id", "=", scope_id)]))
     if channels:
-        found.update(n["id"] for n in b.select("CoverageWindow", [("channel_id", "in", channels)]))
+        for label in ("CoverageWindow", "Placement", "DeviceStatus"):
+            found.update(n["id"] for n in b.select(label, [("channel_id", "in", channels)]))
     # A source or label-process node that only this subject's records point to goes with them.
     aux = {d for _, d in b.out_edges(sorted(found), ("FROM_SOURCE", "GENERATED_BY"))}
     for node_id in sorted(aux):

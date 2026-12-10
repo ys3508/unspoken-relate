@@ -1,0 +1,21 @@
+ingested day.jsonl: 16 accepted of 16
+
+1. Scoped questions, knowledge cut-off 12:00
+   observed motion                  v1  result=detected     capability=verified_available communication=unknown      proposition=supported
+   verified, nothing received       v1  result=not_detected capability=verified_available communication=unknown      proposition=contradicted
+   known outage                     v1  result=no_record    capability=unavailable        communication=unknown      proposition=unresolved
+   heartbeat only                   v1  result=no_record    capability=unknown            communication=connected    proposition=unresolved
+   hall, same hour as the outage    v1  result=not_detected capability=verified_available communication=unknown      proposition=contradicted
+   resident inactive? (silence)     v1  result=no_record    capability=unknown            communication=connected    proposition=unresolved
+
+2. Late evidence arrives (kitchen detection at 08:40, known at 12:30): ['accepted']
+   change chg:0000000017:0: affected 1 assessment(s), wrote ['synthetic:obs1:obs_assessment:a34c11098aba03c0d55a4123debf8874@2']
+   unaffected assessments kept their single version: True
+
+3. Current answer and history for kitchen 08:00-09:00
+   current                 v2  result=detected     capability=verified_available communication=unknown      proposition=supported
+   stored, as known 12:00  v1  result=not_detected capability=verified_available communication=unknown      proposition=contradicted
+   recomputed as of 12:00  v-  result=not_detected capability=verified_available communication=unknown      proposition=contradicted
+
+4. SQLite control rebuilt from the same journal, same engine
+   identical answers on Relate and SQLite at cut-offs 12:00 and 12:30: True
