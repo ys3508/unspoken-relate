@@ -67,7 +67,8 @@ def _subject_nodes(store: Store, scope_id: str) -> list[str]:
     found = {scope_id} if scope_id in b.get_nodes([scope_id]) else set()
     channels = [n["id"] for n in b.select("Channel", [("scope_id", "=", scope_id)])]
     found.update(channels)
-    for label in ("Observation", "ContextFact", "LabelRecord", "Room", "ObservationAssessment", "MonitorRequest"):
+    for label in ("Observation", "ContextFact", "LabelRecord", "Room", "ObservationAssessment", "MonitorRequest",
+                  "Feature", "RoutineVersion", "ChangeRecord"):
         found.update(n["id"] for n in b.select(label, [("scope_id", "=", scope_id)]))
     if channels:
         for label in ("CoverageWindow", "Placement", "DeviceStatus"):

@@ -26,10 +26,12 @@ TARGETED = "--targeted" in sys.argv
 # Area of a mutant (first word of its name) -> the test modules that pin that area. Areas
 # without an entry always use the full suite.
 TARGETS = {"CLOSURE": ["test_closure", "test_observability"], "OBS": ["test_observability", "test_closure"],
-           "MEM": ["test_memory", "test_closure"]}
+           "MEM": ["test_memory"]}
 PY = sys.executable
 COPY = ("src", "tests/v2", "fixtures", "schemas", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
-        "requirements-v2.txt")
+        "requirements-v2.txt",
+        "longitudinal/analysis.py", "longitudinal/fetch.py", "longitudinal/inventory.py")
+# (read-only copies: the V1 interval parity test, V2-12, imports analysis.py and its two siblings)
 M = [
  ("as-of filters on event time instead of known-at time", "src/unspoken/store/view.py",
   'where = where + [("available_at" + sfx, "<=",', 'where = where + [("event_start" + sfx, "<=",'),
@@ -151,11 +153,37 @@ M = [
   '"historical": True, "as_of": canon_value(t), **values,',
   '"historical": True, "as_of": canon_value(t), **{k: (v if today == "current" else None) for k, v in values.items()},'),
  ("CLOSURE retired request still revised", "src/unspoken/observability/revision.py",
-  'and (r.get("request_id") or "").split("@")[0] not in retired]', 'and True]'),
+  'and (r.get("request_id") or "").split("@")[0] not in retired\n', 'and True\n'),
  ("CLOSURE request change dropped (rebuild restores nothing)", "src/unspoken/observability/revision.py",
   '            return self._request(change)', '            return self.store.queue_complete(self._w, change["id"])'),
  ("CLOSURE request question may be edited", "src/unspoken/store/ingest.py",
   'rec.payload["state"] != "retired" or not same:', 'rec.payload["state"] != "retired":'),
+ # Phase 3 temporal memory
+ ("MEM uncovered day counted as zero activity", "src/unspoken/memory/logic.py",
+  'completeness, values = "none", None', 'completeness, values = "none", _values(construct, spaces, dets)'),
+ ("MEM partially covered day used as a normal day", "src/unspoken/memory/logic.py",
+  'eligible = completeness == "complete"', 'eligible = completeness != "none"'),
+ ("MEM household activity used as a personal baseline", "src/unspoken/memory/engine.py",
+  'if req.attribution != "household":', 'if False:'),
+ ("MEM candidate overwrites the reference baseline", "src/unspoken/memory/engine.py",
+  'cand = keep("RoutineVersion", req.oid("mem_baseline", "candidate"),', 'cand = keep("RoutineVersion", req.oid("mem_baseline", "reference"),'),
+ ("MEM approval accepted for a non-candidate", "src/unspoken/memory/engine.py",
+  'if node is None or node.get("stage") != "candidate" or', 'if node is None or'),
+ ("MEM one unusual day treated as a sustained change", "src/unspoken/memory/logic.py",
+  '"sustained_min_outside": 4,', '"sustained_min_outside": 1,'),
+ ("MEM device failure not told apart", "src/unspoken/memory/logic.py",
+  'elif why & {"unavailable", "device_failure"}:', 'elif False:'),
+ ("MEM historical baseline reads later evidence", "src/unspoken/memory/engine.py",
+  'q = WindowRequest(req.scope_id, req.property, space, canon_value(start), canon_value(end),\n                              canon_value(cutoff),',
+  'q = WindowRequest(req.scope_id, req.property, space, canon_value(start), canon_value(end),\n                              canon_value(cutoff + 7 * DAY),'),
+ ("MEM late evidence does not reach the summary", "src/unspoken/memory/revision.py",
+  'if m.hits(r, spaces_of=lambda r: set(r["spaces"])):', 'if False:'),
+ ("MEM unchanged memory object gets a new version", "src/unspoken/memory/engine.py",
+  'if prev is not None and not prev.get("stale") and all(', 'if False and all('),
+ ("MEM change record loses its supporting summaries", "src/unspoken/memory/engine.py",
+  'deps=[ref["id"]] + [s["id"] for s in mon_s] + [c["id"] for c in context])', 'deps=[ref["id"]])'),
+ ("MEM pending memory served as current", "src/unspoken/memory/engine.py",
+  'elif today == "current":', 'elif True:'),
  ("OBS conflicting measurement resolved by order", "src/unspoken/observability/logic.py",
   '    if "unavailable" in states and states & {"verified_available", "partial"}:\n        return "conflict", ids',
   '    if False:\n        return "conflict", ids'),

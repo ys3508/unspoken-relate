@@ -25,7 +25,8 @@ _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_sett
          "placement": ("spatial_scope", "extent", "verification_state", "source_role", "reason", "availability_basis"),
          "device_status": ("dimension", "state", "basis", "reason", "availability_basis"),
          "request": ("request_kind", "state", "rule_version", "property", "spatial_scope", "predicate",
-                     "combine", "reason", "availability_basis")}
+                     "combine", "reason", "availability_basis", "spaces", "construct", "attribution", "target_key",
+                     "target_version", "approver_role")}
 
 
 def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime, notes: dict[str, Any],

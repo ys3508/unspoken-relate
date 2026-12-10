@@ -2,8 +2,8 @@
 
 Entry in preparation for the [Relate by Neo4j Hackathon](https://relate.devpost.com/): a connected-context layer, built with Relate, for Unspoken, a research prototype that studies whether camera-free home sensors can show when an older adult is struggling with an everyday task.
 
-> **Status on 2026-12-09: storage and governance foundation implemented and independently audited, on synthetic data only. No intelligence module (observability, memory, reasoning, decisions, care lifecycle) exists yet.**
-> This repository was created from the Unspoken public research release at commit `3a57d4d` (tag `unspoken-baseline`). Everything in it at that commit is prior work. The work since then is research documentation (`docs/research/`), design proposals (`docs/main/`), an assessment and implementation plan (`docs/v2/`), a Relate capability spike (`spikes/relate/`), and the V2 foundation in `src/unspoken/` with its tests in `tests/v2/`: data contracts, governance gates, an event journal, a Relate store and a SQLite comparison store ([implementation report](docs/v2/foundation-implementation-report.md), [independent audit](docs/v2/review/foundation-independent-audit.md), [readiness gate](docs/v2/review/foundation-readiness-gate.md)). On branch `v2/observability`, Phase 2 adds the observability engine (`src/unspoken/observability/`): scoped coverage, observation results and propositions on synthetic data, with versioned assessments and selective revision in the Relate graph ([implementation report](docs/v2/observability-implementation-report.md)). It makes no health, safety or care-effectiveness claim. The sections below follow the hackathon's README template and say plainly which parts are still empty.
+> **Status on 2026-12-10: storage and governance foundation implemented and independently audited; observability (Phase 2) and household-level temporal memory (Phase 3) implemented on development branches. Synthetic data only. No reasoning, decision or care-lifecycle module exists yet.**
+> This repository was created from the Unspoken public research release at commit `3a57d4d` (tag `unspoken-baseline`). Everything in it at that commit is prior work. The work since then is research documentation (`docs/research/`), design proposals (`docs/main/`), an assessment and implementation plan (`docs/v2/`), a Relate capability spike (`spikes/relate/`), and the V2 foundation in `src/unspoken/` with its tests in `tests/v2/`: data contracts, governance gates, an event journal, a Relate store and a SQLite comparison store ([implementation report](docs/v2/foundation-implementation-report.md), [independent audit](docs/v2/review/foundation-independent-audit.md), [readiness gate](docs/v2/review/foundation-readiness-gate.md)). On branch `v2/observability`, Phase 2 adds the observability engine (`src/unspoken/observability/`): scoped coverage, observation results and propositions on synthetic data, with versioned assessments and selective revision in the Relate graph ([implementation report](docs/v2/observability-implementation-report.md)). Branch `v2/observability-closure` adds durable monitoring requests, fail-closed reads before revision, historical freshness and runtime-versus-knowledge time (report section 9). On branch `v2/temporal-memory`, Phase 3 adds household-level temporal memory (`src/unspoken/memory/`): coverage-aware day summaries, reference and candidate baselines, descriptive change records and journalled approvals, all versioned graph objects with dependency-based revision ([implementation report](docs/v2/temporal-memory-implementation-report.md)). Its parameters are development values, marked unvalidated; it names no cause and computes no risk. It makes no health, safety or care-effectiveness claim. The sections below follow the hackathon's README template and say plainly which parts are still empty.
 
 ## Use case
 
@@ -34,9 +34,11 @@ One constraint is already fixed. Participant-level and household-level records w
 
 ```bash
 python3 -m venv .venv && .venv/bin/python -m pip install -e .     # installs relate-db==1.6.0
-.venv/bin/python -m unittest discover -s tests/v2                 # 177 tests (126 foundation, 51 observability)
-.venv/bin/python tests/v2/mutation_check.py . --jobs 4            # 48 mutants, run on private copies
+.venv/bin/python -m unittest discover -s tests/v2                 # 218 tests (126 foundation, 52 observability, 20 closure, 20 memory)
+.venv/bin/python tests/v2/mutation_check.py . --jobs 4            # 68 mutants, full suite per mutant (integration gates)
+.venv/bin/python tests/v2/mutation_check.py . --targeted --only MEM   # mapped tests first, full suite on a miss
 .venv/bin/python -m unspoken.observability.demo                   # synthetic observability walkthrough
+.venv/bin/python -m unspoken.memory.demo                          # synthetic multi-day memory walkthrough
 ```
 
 Verified on macOS (arm64) with Python 3.11, 3.12, 3.13 and 3.14 on 2026-12-09 ([test results](docs/v2/review/foundation-test-results.md)); the observability additions were run on Python 3.14 only. Linux has not been tried; Windows is not supported (POSIX file locks).
@@ -56,7 +58,7 @@ No API key is needed for anything in this repository at present. The historical 
 
 ## Where the data lives
 
-**No store is committed, and none should be.** Stores and journals are created at run time under `var/` (git-ignored as a whole) or in temporary directories by the tests, as `<name>.rl`, `<name>.journal` and lock files, plus `<name>.db` for a SQLite comparison store. A test fails if any store file is ever tracked. The only committed V2 data is hand-written synthetic fixtures: `fixtures/synthetic/kitchen-morning/` (17 records) and `fixtures/synthetic/observability-day/` (17 records).
+**No store is committed, and none should be.** Stores and journals are created at run time under `var/` (git-ignored as a whole) or in temporary directories by the tests, as `<name>.rl`, `<name>.journal` and lock files, plus `<name>.db` for a SQLite comparison store. A test fails if any store file is ever tracked. The only committed V2 data is hand-written synthetic fixtures: `fixtures/synthetic/kitchen-morning/` (17 records) `fixtures/synthetic/observability-day/` (17 records) and `fixtures/synthetic/memory-days/` (239 records).
 
 Prior-work data already in the repository: aggregate result files under `data/` and `results/`, the rounded public demo and aggregates under `longitudinal/public/`, and invented scenarios under `trace-synthetic/`. Raw CASAS data is not redistributed.
 

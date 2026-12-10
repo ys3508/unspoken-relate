@@ -11,6 +11,8 @@ Date: 2026-12-09. These files respond to the design documents in `docs/main/`. T
 | [implementation-plan.md](implementation-plan.md) | Code layout, data contracts, graph schema, modules, order of work and the test plan |
 | [foundation-implementation-report.md](foundation-implementation-report.md) | What steps 0–1 implement, with status per capability |
 | [observability-implementation-report.md](observability-implementation-report.md) | Phase 2: what the observability engine does, contract and schema changes, decisions for review, test traceability, mutants, limitations |
+| [temporal-memory-scenarios.md](temporal-memory-scenarios.md) | Phase 3: expected behaviour of the synthetic memory scenarios, written before the code |
+| [temporal-memory-implementation-report.md](temporal-memory-implementation-report.md) | Phase 3: temporal memory objects, graph chain, revision, tests and traceability, mutants, limitations, Phase 4 readiness |
 | [review/](review/) | Independent audit, remediation, test results, care lifecycle transition review and readiness gate for the foundation |
 | [holdout-exposure-disclosure-2026-12-09.md](holdout-exposure-disclosure-2026-12-09.md) | Dated disclosure that an external tool parsed scripted-CASAS session files including holdout persons. Original results unchanged |
 

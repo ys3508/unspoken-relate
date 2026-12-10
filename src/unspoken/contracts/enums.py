@@ -52,6 +52,12 @@ UNCERTAINTY_REASONS = ("coverage_gap", "insufficient_evidence", "conflicting_evi
 # reconstruct what it obliged the system to compute; a one-off historical query is not.
 OBS_PREDICATES = ("detected_in_scope", "resident_inactive", "resident_location_now", "resident_safe",
                   "fall_occurred", "health_concern")
-REQUEST_KINDS = ("observation_assessment",)
+REQUEST_KINDS = ("observation_assessment", "memory", "baseline_approval")
+# Temporal memory (Phase 3). Household sensors give household-level memory only.
+ATTRIBUTIONS = ("household", "resident")
+MEMORY_CONSTRUCTS = ("detection_count", "room_transitions", "time_of_day", "room_share")
+BASELINE_STAGES = ("reference", "candidate", "approved")
+BASELINE_STATUSES = ("established", "insufficient_history", "attribution_unavailable")
+CHANGE_STATUSES = ("observed_pattern_change", "no_sustained_change", "not_assessable")
 REQUEST_STATES = ("active", "retired")
 FRESHNESS = ("current", "stale", "pending_revision")

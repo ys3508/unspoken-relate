@@ -79,6 +79,10 @@ REQUIRED: dict[str, dict[str, Any]] = {
 REQUEST_FIELDS = {
     "observation_assessment": ("property", "spatial_scope", "predicate", "combine", "window_start", "window_end",
                                "first_cutoff"),
+    # window_* is the reference period, monitor_* the monitoring period; whole UTC days.
+    "memory": ("property", "spaces", "construct", "attribution", "window_start", "window_end", "monitor_start",
+               "monitor_end", "first_cutoff"),
+    "baseline_approval": ("target_key", "target_version", "approver_role"),
 }
 OPTIONAL: dict[str, dict[str, Any]] = {
     "release": {"source_uri": "text", "manifest_sha256": "sha256"},
@@ -94,7 +98,9 @@ OPTIONAL: dict[str, dict[str, Any]] = {
     "device_status": {"reason": "text"},
     "request": {"property": "part", "spatial_scope": "part", "predicate": E.OBS_PREDICATES,
                 "combine": E.COMBINE_MODES, "window_start": "time", "window_end": "time", "first_cutoff": "time",
-                "reason": "text"},
+                "spaces": "partlist", "construct": E.MEMORY_CONSTRUCTS, "attribution": E.ATTRIBUTIONS,
+                "monitor_start": "time", "monitor_end": "time", "target_key": "text", "target_version": "int",
+                "approver_role": E.SOURCE_ROLES, "reason": "text"},
 }
 
 
@@ -135,6 +141,10 @@ def _check(kind: Any, name: str, v: Any) -> Any:
         if not isinstance(v, str) or not _PART.fullmatch(v) or len(v) > 96:
             raise ContractError(f"bad_type:{name}", "expected an identifier part")
         return v
+    if kind == "partlist":
+        if not isinstance(v, list) or not 1 <= len(v) <= 32 or len(set(map(str, v))) != len(v):
+            raise ContractError(f"bad_type:{name}", "expected 1 to 32 distinct identifier parts")
+        return sorted(_check("part", name, x) for x in v)
     if kind == "sha256":
         if not isinstance(v, str) or not _SHA256.fullmatch(v):
             raise ContractError(f"bad_type:{name}", "expected a lower-case SHA-256")

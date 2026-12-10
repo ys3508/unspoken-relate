@@ -81,6 +81,12 @@ def _L(name, supers=(), props=None, times=None, indexed=(), status="active"):
 
 _S, _I, _F, _B = "str", "int", "float", "bool"
 _AVAIL = {"availability_basis": (_S, True, E.AVAILABILITY_BASES)}
+# Common to the memory objects: scope, the request they answer, the construct, runtime metadata.
+_MEM = {"scope_id": (_S, True, None), "scope_kind": (_S, True, None), "request_id": (_S, True, None),
+        "request_key": (_S, True, None), "construct": (_S, True, None), "property": (_S, True, None),
+        "spaces": ("strlist", True, None), "spatial_scope": (_S, True, None), "rule_version": (_S, True, None),
+        "trigger": (_S, True, None), "computed_at_utc": ("utc", True, None), "known_by_utc": ("utc", True, None)}
+_MEM_T = {"event_start": True, "event_end": True, "cutoff": True}
 
 LABELS: dict[str, LabelSpec] = {s.name: s for s in [
     _L("DatasetRelease", (), {"time_basis": (_S, True, E.TIME_BASES), "licence_status": (_S, True, None),
@@ -164,14 +170,37 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
         "request_kind": (_S, True, E.REQUEST_KINDS), "state": (_S, True, E.REQUEST_STATES),
         "rule_version": (_S, True, None), "property": (_S, False, None), "spatial_scope": (_S, False, None),
         "predicate": (_S, False, E.OBS_PREDICATES), "combine": (_S, False, E.COMBINE_MODES),
+        "spaces": ("strlist", False, None), "construct": (_S, False, E.MEMORY_CONSTRUCTS),
+        "attribution": (_S, False, E.ATTRIBUTIONS), "target_key": (_S, False, None),
+        "target_version": (_I, False, None), "approver_role": (_S, False, E.SOURCE_ROLES),
         "reason": (_S, False, None), **_AVAIL},
-       {"window_start": False, "window_end": False, "first_cutoff": False, "available_at": True},
+       {"window_start": False, "window_end": False, "first_cutoff": False, "monitor_start": False,
+        "monitor_end": False, "available_at": True},
        indexed=("logical_id", "scope_id", "available_at")),
     _L("Capability", status="declared"),
     _L("OccupancyAssertion", ("Evidence", "Versioned"), status="declared"),
-    _L("Feature", ("Evidence", "Derived", "Versioned"), status="declared"),
+    # Temporal memory (Phase 3). A period summary is the ontology's Feature; a baseline its
+    # RoutineVersion (stage reference / candidate / approved); a ChangeRecord is new.
+    _L("Feature", ("Evidence", "Derived", "Versioned"), {**_MEM,
+       "completeness": (_S, True, ("complete", "partial", "none")), "eligible": (_B, True, None),
+       "values": (_S, True, None), "verified_seconds": (_F, True, None), "period_seconds": (_F, True, None),
+       "missing": (_S, True, None), "unusable": (_S, True, None), "reasons": ("strlist", True, None),
+       "supporting_ids": ("strlist", True, None), "assessment_ids": ("strlist", True, None)},
+       _MEM_T, indexed=("logical_id", "scope_id", "request_key", "event_start", "cutoff")),
     _L("Episode", ("Evidence", "Derived", "Versioned"), status="declared"),
-    _L("RoutineVersion", ("Evidence", "Derived", "Versioned"), status="declared"),
+    _L("RoutineVersion", ("Evidence", "Derived", "Versioned"), {**_MEM,
+       "stage": (_S, True, E.BASELINE_STAGES), "status": (_S, True, E.BASELINE_STATUSES),
+       "attribution": (_S, True, E.ATTRIBUTIONS), "method": (_S, True, None), "intervals": (_S, True, None),
+       "support_days": (_I, True, None), "params": (_S, True, None), "source_ids": ("strlist", True, None),
+       "eligible_ids": ("strlist", True, None), "excluded": (_S, True, None), "approved_from": (_S, False, None),
+       "approval_id": (_S, False, None)},
+       _MEM_T, indexed=("logical_id", "scope_id", "request_key", "cutoff")),
+    _L("ChangeRecord", ("Evidence", "Derived", "Versioned"), {**_MEM,
+       "status": (_S, True, E.CHANGE_STATUSES), "reasons": ("strlist", True, None), "days": (_S, True, None),
+       "sustained": (_S, True, None), "alternative_explanations": ("strlist", True, None),
+       "cause": (_S, True, ("not_assessed",)), "baseline_id": (_S, True, None), "summary_ids": ("strlist", True, None),
+       "candidate_id": (_S, False, None), "context_ids": ("strlist", True, None)},
+       _MEM_T, indexed=("logical_id", "scope_id", "request_key", "cutoff")),
     _L("Hypothesis", status="declared"),
     _L("AssessmentVersion", ("Evidence", "Derived", "Versioned"), {"rule_version": (_S, False, None)},
        {"cutoff": False}, status="declared"),
@@ -213,6 +242,7 @@ RELS: dict[str, RelSpec] = {r.name: r for r in [
     RelSpec("ASSESSES", "ObservationAssessment", "Scope"),
     RelSpec("REQUESTED_FOR", "MonitorRequest", "Scope"),
     RelSpec("ANSWERS", "Derived", "MonitorRequest"),
+    RelSpec("MEMORY_OF", "Derived", "Scope"),            # a memory object -> the household it describes
     RelSpec("IN_ROOM", "Placement", "Room"),
     RelSpec("HAS_CHANNEL", "Sensor", "Channel"),
     RelSpec("HAS_EPISODE", "Household", "Episode"),

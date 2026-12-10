@@ -218,6 +218,8 @@ class Ingestor:
         if rec.entity_type == "request":
             if "window_start" in t and not t["window_start"] < t["window_end"]:
                 raise _Refuse("ambiguous_time:window_end")
+            if "monitor_start" in t and not t["window_end"] <= t["monitor_start"] < t["monitor_end"]:
+                raise _Refuse("ambiguous_time:monitor_start")
             if "first_cutoff" in t and t["first_cutoff"] > t["available_at"]:
                 # A request may ask about the past, never about knowledge it could not yet have:
                 # otherwise a rebuild would see facts the original run had not received.
@@ -237,7 +239,7 @@ class Ingestor:
             sfx = timebase.suffix(rec.basis)
             same = prev is not None and all(prev.get(k) == rec.payload.get(k) for k in mapping._COPY["request"]
                        if k not in ("state", "reason", "availability_basis")) and \
-                all(prev.get(b + sfx) == rec.times.get(b) for b in ("window_start", "window_end", "first_cutoff"))
+                all(prev.get(b + sfx) == rec.times.get(b) for b in ("window_start", "window_end", "first_cutoff", "monitor_start", "monitor_end"))
             if not prev or prev.get("state") != "active" or rec.payload["state"] != "retired" or not same:
                 raise _Refuse("request_change_not_retirement")
         known = prev and prev.get("available_at" + timebase.suffix(rec.basis))

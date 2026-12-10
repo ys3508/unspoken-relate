@@ -19,6 +19,7 @@ _KINDS = {
     "text": {"type": "string", "minLength": 1, "maxLength": 200,
              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"},
     "part": _PART,
+    "partlist": {"type": "array", "items": _PART, "minItems": 1, "maxItems": 32, "uniqueItems": True},
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "num": {"type": "number"},
     "int": {"type": "integer", **_INT64},

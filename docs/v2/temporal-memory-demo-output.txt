@@ -1,0 +1,40 @@
+ingested days.jsonl: 238 accepted of 238
+
+1. Kitchen day summaries, household level (count only inside verified time)
+   2026-03-01  complete eligible=True  count=6.0  verified_h=24
+   2026-03-02  complete eligible=True  count=7.0  verified_h=24
+   2026-03-03  complete eligible=True  count=6.0  verified_h=24
+   2026-03-04  complete eligible=True  count=8.0  verified_h=24
+   2026-03-05  complete eligible=True  count=7.0  verified_h=24
+   2026-03-06  complete eligible=True  count=6.0  verified_h=24
+   2026-03-07  complete eligible=True  count=7.0  verified_h=24
+   2026-03-08  complete eligible=True  count=8.0  verified_h=24
+   2026-03-09  complete eligible=True  count=6.0  verified_h=24
+   2026-03-10  complete eligible=True  count=7.0  verified_h=24
+   2026-03-11  complete eligible=True  count=7.0  verified_h=24
+   2026-03-12  partial  eligible=False count=5.0  verified_h=20  unusable=['unavailable']
+   2026-03-13  complete eligible=True  count=2.0  verified_h=24
+   2026-03-14  complete eligible=True  count=2.0  verified_h=24
+   2026-03-15  complete eligible=True  count=2.0  verified_h=24
+   2026-03-16  complete eligible=True  count=2.0  verified_h=24
+   door 2026-03-14: complete count=0.0 (a verified zero)
+
+2. Reference baseline, change record, candidate
+   reference v1 established support=10 days interval=6-8 attribution=household method=v1_personal_order_statistic
+   change v1 observed_pattern_change sustained=[('count', 'lower', 4)] cause=not_assessed
+   day classes: ['within_reference', 'device_failure', 'departure', 'departure', 'departure', 'departure']
+   candidate v1 established method=observed_range interval=2-2 (not approved)
+   resident-level request: attribution_unavailable
+
+3. A late kitchen detection for 2026-03-05 (known 2026-03-17 09:00)
+   ['accepted']
+   new versions: [('ChangeRecord', '2026-03-11', 1, 2), ('Feature', '2026-03-05', 1, 2), ('RoutineVersion', 'reference', 1, 2)]
+   other memory objects unchanged: 34 of 37; home-b unchanged: True
+   as known at 2026-03-17 00:00: reference v1 support=10 (today: superseded)
+
+4. Approval of the exact candidate version (journalled)
+   accepted
+   approved from 499c5ef31207c04c8a365c81641d7e89@1; reference still v2
+
+5. SQLite control rebuilt from the same journal, same engines
+   identical memory on Relate and SQLite: True

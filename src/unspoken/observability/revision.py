@@ -33,8 +33,12 @@ U = "_utc"
 
 class Reviser:
     def __init__(self, store: Store, engine: Engine, read_grant: Grant, write_grant: Grant, *,
-                 worker: str = "obs-reviser") -> None:
+                 worker: str = "obs-reviser", extensions: tuple | list = ()) -> None:
+        """`extensions` revise further derived state (temporal memory) in the same transaction
+        that completes the change: each has `owns(assessment, requests)`, `revise(change,
+        match)` and `request(change, node)` (see `memory.revision.MemoryHandler`)."""
         self.store, self.engine, self._r, self._w, self.worker = store, engine, read_grant, write_grant, worker
+        self.extensions = list(extensions)
         self.log: list[dict] = []
 
     # ------------------------------------------------------------------ matching
@@ -51,7 +55,18 @@ class Reviser:
         rows = latest(self.store.select(self._r, "ObservationAssessment", [("scope_id", "=", m.scope)],
                                         scope_ids=[m.scope]))
         retired = self._retired(m.scope, m.known_by)
-        return [r for r in rows if m.hits(r) and (r.get("request_id") or "").split("@")[0] not in retired]
+        owned = self._owned(m.scope, m.known_by, rows)
+        return [r for r in rows if m.hits(r) and (r.get("request_id") or "").split("@")[0] not in retired
+                and r["logical_id"] not in owned]
+
+    def _owned(self, scope: str, known_by, rows: list[dict]) -> set[str]:
+        """Assessments an extension revises itself (with the memory object resting on them)."""
+        if not self.extensions:
+            return set()
+        where = [("scope_id", "=", scope)] + ([("recorded_at_utc", "<=", known_by)] if known_by else [])
+        reqs = {r["logical_id"]: r for r in latest(self.store.select(self._r, "MonitorRequest", where,
+                                                                      scope_ids=[scope]))}
+        return {r["logical_id"] for r in rows for x in self.extensions if x.owns(r, reqs)}
 
     # ------------------------------------------------------------------ the worker
     def run(self, limit: int = 100) -> int:
@@ -91,12 +106,19 @@ class Reviser:
                     nodes += batch.nodes
                     edges += batch.edges
                     written.append(props["id"])
+            extra = {}
+            for x in self.extensions:
+                n, e, acc = x.revise(change, m)
+                nodes += n
+                edges += e
+                extra.update(acc)
+                written += [op.id for op in n]
             if nodes:
                 self.store.apply(self._w, Batch(seq=0, nodes=tuple(nodes), edges=tuple(edges)), done_change=cid)
             else:
                 self.store.queue_complete(self._w, cid)
             self.log.append({"change": cid, "subject": subject, "affected": [t["id"] for t in targets],
-                             "written": written})
+                             "written": written, **({"memory": extra} if extra else {})})
         except Exception as e:                           # noqa: BLE001 - every failure must surface as stale
             status = self.store.queue_fail(self._w, cid, type(e).__name__)
             if targets:
@@ -109,6 +131,16 @@ class Reviser:
         cid, subject = change["id"], change["subject_id"]
         try:
             node = self.store.get(self._r, [subject], scope_ids=None).get(subject)
+            for x in self.extensions:
+                got = x.request(change, node) if node is not None else None
+                if got is not None:
+                    n, e, acc = got
+                    if n:
+                        self.store.apply(self._w, Batch(seq=0, nodes=tuple(n), edges=tuple(e)), done_change=cid)
+                    else:
+                        self.store.queue_complete(self._w, cid)
+                    self.log.append({"change": cid, "subject": subject, **acc})
+                    return
             if node is None or node["state"] != "active" or node["version"] != 1:
                 # Retired (or erased since): nothing new to compute; its answers stop being revised.
                 self.store.queue_complete(self._w, cid)
