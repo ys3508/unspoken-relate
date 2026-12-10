@@ -25,6 +25,14 @@ from unspoken.observability import recovery
 from unspoken.store.base import Store
 from unspoken.trace.lineage import lineage, shared_ancestry
 
+
+def requeue(test, *a, **kw):
+    """`recovery.requeue` answers with a record; raising instead is a failed assertion."""
+    try:
+        return recovery.requeue(*a, **kw)
+    except Exception as e:                      # noqa: BLE001 - any raise breaks the contract
+        test.fail(f"requeue raised {type(e).__name__} instead of answering: {e}")
+
 UTC = dt.timezone.utc
 URG = C.case_key("URGENT_VERIFY")
 P02 = ("synthetic-care", "0.2")
@@ -73,14 +81,14 @@ class ParkedWorkRecovery(unittest.TestCase):
         self.assertEqual(recovery.parked(st, w.read)[0]["retry_class"], "handler_unavailable")
         now = dt.datetime(2026, 3, 18, tzinfo=UTC)
         # A caregiver without `requeue_change` is refused, and the refusal is logged.
-        got = recovery.requeue(st, w.read, w.write, row["id"], operator_id="carer-1", reason="restored", now=now)
+        got = requeue(self, st, w.read, w.write, row["id"], operator_id="carer-1", reason="restored", now=now)
         self.assertEqual(got, {"requeued": False, "reason": "not_authorised:operation_not_granted"})
         # A failure that is not retryable is never requeued.
         st._b.update_change(row["id"], last_error="ContractError")
-        got = recovery.requeue(st, w.read, w.write, row["id"], operator_id="ops-1", reason="restored", now=now)
+        got = requeue(self, st, w.read, w.write, row["id"], operator_id="ops-1", reason="restored", now=now)
         self.assertEqual(got, {"requeued": False, "reason": "not_retryable:ContractError"})
         st._b.update_change(row["id"], last_error="HandlerUnavailable")
-        got = recovery.requeue(st, w.read, w.write, row["id"], operator_id="ops-1", reason="care handler restored",
+        got = requeue(self, st, w.read, w.write, row["id"], operator_id="ops-1", reason="care handler restored",
                                now=now)
         self.assertEqual(got, {"requeued": True, "reason": "handler_unavailable"})
         after = next(c for c in st.queue(w.read) if c["id"] == row["id"])
@@ -92,7 +100,7 @@ class ParkedWorkRecovery(unittest.TestCase):
                           "requeued:handler_unavailable"])
         self.assertEqual((log[-1]["operator_id"], log[-1]["reason"]), ("ops-1", "care handler restored"))
         # Idempotent: a second requeue of the same change does nothing.
-        again = recovery.requeue(st, w.read, w.write, row["id"], operator_id="ops-1", reason="again", now=now)
+        again = requeue(self, st, w.read, w.write, row["id"], operator_id="ops-1", reason="again", now=now)
         self.assertEqual(again, {"requeued": False, "reason": "not_parked:pending"})
         self.assertEqual(len(json.loads(next(c for c in st.queue(w.read) if c["id"] == row["id"])["requeue_log"])), 3)
         # A restored worker with the handler now processes it.
@@ -143,7 +151,7 @@ class Reopening(unittest.TestCase):
         w = self.resolved()
         offer(self, w, C.help_signal(hhmm="16:00", i=1, avail=M.ts(17, "17:30")))   # available before 18:00
         c = case(w)
-        self.assertEqual((c["state"], c["event"], c["reopen_rule"]), ("REOPENED", "new_material_evidence", LC.REOPEN_RULE))
+        self.assertEqual((c["state"], c["event"], c.get("reopen_rule")), ("REOPENED", "new_material_evidence", LC.REOPEN_RULE))
         self.assertTrue(c["reopen_evidence_ids"])
         self.assertTrue(set(c["reopen_evidence_ids"]) <= set(c["basis_ids"]))
 
@@ -157,34 +165,34 @@ class UnresolvedUrgentVerification(unittest.TestCase):
         self.addCleanup(w.close)
         unresolve(self, w)
         c = case(w)
-        self.assertEqual((c["state"], c["unresolved_reason"], c["obligations"]),
+        self.assertEqual((c["state"], c.get("unresolved_reason"), c.get("obligations")),
                          ("UNRESOLVED", "verification_scope_narrower_than_case", ["urgent_verification_outstanding"]))
         offer(self, w, C.event("e0", URG, "escalate", "carer-1", at="18:10"))          # carer-1 may not escalate
-        self.assertEqual((case(w)["applied"], case(w)["refusal"]), (False, "not_authorised:operation_not_granted"))
+        self.assertEqual((case(w)["applied"], case(w).get("refusal")), (False, "not_authorised:operation_not_granted"))
         offer(self, w, C.event("e1", URG, "escalate", "esc-1", at="18:20"))
         c = case(w)
-        self.assertEqual((c["state"], c["applied"], c["unresolved_reason"]), ("UNRESOLVED", True,
+        self.assertEqual((c["state"], c["applied"], c.get("unresolved_reason")), ("UNRESOLVED", True,
                                                                              "verification_scope_narrower_than_case"))
         esc = [n for n in C.view(w)["notifications"].values() if n["case_key"] == URG and n["recipient_role"] == "operator"]
         self.assertEqual([(n["channel"], n["state"]) for n in esc], [("sandbox", "QUEUED")])
         offer(self, w, C.event("f1", URG, "follow_up_verification", "carer-1", at="18:30"),
               C.event("o2", URG, "verified_outcome", "carer-1", at="19:00", verification_scope=["bathroom"],
                       source_kind="direct_observation", outcome="safe_verified"))
-        self.assertEqual((case(w)["state"], case(w)["obligations"]), ("RESOLVED", []))
+        self.assertEqual((case(w)["state"], case(w).get("obligations")), ("RESOLVED", []))
 
     def test_an_inconclusive_full_scope_outcome_is_unresolved(self):
         w = world(policy=P02)
         self.addCleanup(w.close)
         unresolve(self, w, verification_scope=["bathroom"], outcome="inconclusive")
-        self.assertEqual((case(w)["state"], case(w)["unresolved_reason"]), ("UNRESOLVED", "verification_inconclusive"))
+        self.assertEqual((case(w)["state"], case(w).get("unresolved_reason")), ("UNRESOLVED", "verification_inconclusive"))
 
     def test_without_an_escalation_rule_escalation_is_refused_and_named_pending(self):
         w = world(extra=OPS)                                       # synthetic-care 0.1
         self.addCleanup(w.close)
         unresolve(self, w)
-        self.assertEqual(case(w)["obligations"], ["urgent_verification_outstanding", "escalation_rule_pending"])
+        self.assertEqual(case(w).get("obligations"), ["urgent_verification_outstanding", "escalation_rule_pending"])
         offer(self, w, C.event("e1", URG, "escalate", "esc-1", at="18:20"))
-        self.assertEqual((case(w)["applied"], case(w)["refusal"]), (False, "no_escalation_rule_in_policy"))
+        self.assertEqual((case(w)["applied"], case(w).get("refusal")), (False, "no_escalation_rule_in_policy"))
         self.assertFalse([n for n in C.view(w)["notifications"].values() if n["recipient_role"] == "operator"])
 
     def test_follow_up_is_only_for_an_unresolved_urgent_case(self):
@@ -205,25 +213,25 @@ class AdministrativeCancellation(unittest.TestCase):
         self.addCleanup(w.close)
         sig = next(n for n in w.nodes("Observation") if "help-btn-16-00" in n["id"])["id"]
         offer(self, w, C.event("x1", URG, "administrative_cancel", "adm-1", reason="looked_fine", evidence_ids=[sig]))
-        self.assertEqual(case(w)["refusal"], "no_admin_cancel_reason_in_policy")
+        self.assertEqual(case(w).get("refusal"), "no_admin_cancel_reason_in_policy")
         other = next(n for n in w.nodes("ConsentGrant") if n["scope_id"] == M.B)["id"]     # another household's
         offer(self, w, C.event("x2", URG, "administrative_cancel", "adm-1", at="17:10", reason="test_case",
                                evidence_ids=[other]))
-        self.assertEqual(case(w)["refusal"], "cancel_evidence_not_found")
+        self.assertEqual(case(w).get("refusal"), "cancel_evidence_not_found")
         offer(self, w, C.event("x3", URG, "administrative_cancel", "carer-1", at="17:20", reason="test_case",
                                evidence_ids=[sig]))
-        self.assertEqual(case(w)["refusal"], "not_authorised:operation_not_granted")
+        self.assertEqual(case(w).get("refusal"), "not_authorised:operation_not_granted")
         offer(self, w, C.event("x4", URG, "policy_cancel", "clin-1", at="17:30", reason="synthetic-cancel/superseded-review"))
-        self.assertEqual(case(w)["refusal"], "urgent_verify_cannot_be_cancelled_by_policy")
+        self.assertEqual(case(w).get("refusal"), "urgent_verify_cannot_be_cancelled_by_policy")
         offer(self, w, C.event("x5", URG, "administrative_cancel", "adm-1", at="17:40", reason="test_case",
                                evidence_ids=[sig]))
         c = case(w)
-        self.assertEqual((c["state"], c["applied"], c["cancel_reason"], c["cancel_evidence_ids"], c["obligations"]),
+        self.assertEqual((c["state"], c["applied"], c.get("cancel_reason"), c.get("cancel_evidence_ids"), c.get("obligations")),
                          ("CANCELLED_ADMINISTRATIVELY", True, "test_case", [sig], []))
         self.assertNotEqual(c["state"], "RESOLVED")
         offer(self, w, C.event("x6", URG, "verified_outcome", "carer-1", at="18:00", verification_scope=["bathroom"],
                                source_kind="direct_observation", outcome="safe_verified"))
-        self.assertEqual((case(w)["state"], case(w)["refusal"]), ("CANCELLED_ADMINISTRATIVELY", "case_closed_permanently"))
+        self.assertEqual((case(w)["state"], case(w).get("refusal")), ("CANCELLED_ADMINISTRATIVELY", "case_closed_permanently"))
 
     def test_policy_0_1_admits_no_administrative_cancellation(self):
         pol = POLICIES["synthetic-care@0.1"]
