@@ -87,7 +87,9 @@ def summarise_day(construct: str, spaces: list[str], start: dt.datetime, end: dt
             "missing": [[a, b, s, why] for a, b, s, why in missing],
             "unusable": [[a, b, s, why] for a, b, s, why in unusable],
             "reasons": reasons if not eligible else [],
-            "supporting_ids": sorted(i for *_, i in dets)}
+            "supporting_ids": sorted(i for *_, i in dets),
+            # Detections contradicted by an explicit negative at the same moment: cited, not counted.
+            "disputed_ids": sorted({i for s in spaces for i in per_space[s].get("disputed", [])})}
 
 
 def _intersect(lists: list[list]) -> list[tuple]:
@@ -166,6 +168,8 @@ def classify_day(summary: dict, ref: dict, context: dict) -> dict:
             kind = "device_relocation"
         elif why & {"unavailable", "device_failure"}:
             kind = "device_failure"
+        elif "conflicting_evidence" in why:
+            kind = "conflicting_evidence"          # G1-R11: the records disagree; not a sensing gap
         elif summary["completeness"] == "none" and not why:
             kind = "insufficient_evidence"
         else:

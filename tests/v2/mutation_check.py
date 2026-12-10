@@ -238,6 +238,11 @@ M = [
   'if spec.status != "active" or label == "Channel":',
   'if spec.status != "active" or label not in ("Observation", "ContextFact", "LabelRecord", "Room", "ObservationAssessment", "CoverageWindow", "Placement", "DeviceStatus"):'),
  # --- added by the independent Phase 3 / Gate 1 audit (docs/v2/review/temporal-memory/) -----------
+ ("G1-R11 disputed detection kept as an eligible activity value", "src/unspoken/memory/engine.py",
+  "            if disputed:\n                unusable.append((start, end, \"conflicting_evidence\"))",
+  "            if False:\n                unusable.append((start, end, \"conflicting_evidence\"))"),
+ ("G1-R05 explicit journal time may repeat or go back", "src/unspoken/journal/journal.py",
+  "        if last is not None and now <= last:\n", "        if False:\n"),
  ("G1-R01 unusable records left the day eligible", "src/unspoken/memory/logic.py",
   'eligible = completeness == "complete" and not unusable', 'eligible = completeness == "complete"'),
  ("G1-R01 unusable record counts not carried into memory", "src/unspoken/memory/engine.py",

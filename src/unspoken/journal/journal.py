@@ -183,7 +183,13 @@ class Journal:
                notes: dict[str, Any] | None = None, recorded_at: dt.datetime | None = None) -> Entry:
         if outcome not in OUTCOMES:
             raise ContractError("bad_enum:outcome", repr(outcome))
-        now = recorded_at or self.now()
+        now = (recorded_at or self.now()).astimezone(dt.timezone.utc)
+        last = self._entries[-1].recorded_at if self._entries else None
+        if last is not None and now <= last:
+            # Gate 1 (G1-R05 closure): the invariant is kept where entries are written, not only
+            # in `now()`. A caller-supplied time (the erasure marker reuses its intent's time) is
+            # moved just after the last entry, so `recorded_at <= T` always selects a prefix.
+            now = last + dt.timedelta(microseconds=1)
         e = Entry(seq=len(self._entries) + 1, prev=self.head, hash="", recorded_at=now.astimezone(dt.timezone.utc),
                   outcome=outcome, reason=reason, logical_id=logical_id, version=version,
                   payload_hash=payload_hash, notes=notes or {}, body=body)

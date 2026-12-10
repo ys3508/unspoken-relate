@@ -196,6 +196,11 @@ class KnowledgeHorizon(unittest.TestCase):
             for e in j.entries():                                    # bound by time == bound by position
                 self.assertEqual([x.seq for x in j.entries() if x.recorded_at <= e.recorded_at],
                                  list(range(1, e.seq + 1)))
+            # Gate 1 closure: a caller-supplied earlier or equal time (as the erasure marker passes
+            # its intent's time) cannot break the order either.
+            j.append(outcome="rejected", reason="explicit", recorded_at=rec[0])
+            rec = [e.recorded_at for e in j.entries()]
+            self.assertEqual(rec, sorted(set(rec)))
             j.close()
         finally:
             env.close()
@@ -251,3 +256,62 @@ class ApprovalAndActivation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConflictingDetectionInMemory(unittest.TestCase):
+    """G1-R11 (gate 1 closure). A detection that meets an explicit negative at the same moment
+    is `unresolved` in Phase 2, but memory still counted it and kept the day eligible, so it
+    entered the reference baseline. Reproduced on Relate and SQLite before the fix."""
+
+    def test_a_disputed_detection_is_cited_not_counted_and_its_day_is_not_a_baseline_value(self):
+        t = M.times(M.REF_KITCHEN[2])[0]                       # the first D03 detection
+        disputed = M.ID + "observation:kitchen-pir-03-00@1"
+        neg = bad_record(3, "neg-03")
+        neg["event_start"] = neg["event_end"] = M.ts(3, t)
+        w = M.World(M.base() + [neg, M.memory_request("kc")])
+        try:
+            for objs in objs_both(w, "kc"):
+                f = features(objs)
+                d3 = f["2026-03-03"]
+                self.assertEqual((d3["completeness"], d3["eligible"]), ("complete", False))
+                self.assertIn("conflicting_evidence", d3["reasons"])
+                self.assertEqual(d3["disputed_ids"], [disputed])
+                self.assertNotIn(disputed, d3["supporting_ids"])
+                self.assertEqual(d3["values"], {"count": float(M.REF_KITCHEN[2] - 1)})   # not zero, not 6
+                # Both records keep their provenance in the assessment the summary rests on.
+                a = w.env.store.get(w.read, d3["assessment_ids"], scope_ids=[M.A])
+                a = next(iter(a.values()))
+                self.assertEqual(a["status"], "unresolved")
+                self.assertIn(disputed, a["supporting_ids"])
+                self.assertIn(M.ID + "observation:neg-03@1", a["contradicting_ids"])
+                # Unaffected days and the baseline: D03 is excluded, nothing else.
+                self.assertTrue(f["2026-03-04"]["eligible"])
+                self.assertEqual(f["2026-03-04"]["disputed_ids"], [])
+                ref = one(objs, "RoutineVersion", stage="reference")
+                self.assertEqual(ref["support_days"], 9)
+                self.assertNotIn(d3["id"], ref["eligible_ids"])
+        finally:
+            w.close()
+
+    def test_a_correction_of_the_negative_revises_only_the_affected_summary(self):
+        t = M.times(M.REF_KITCHEN[2])[0]
+        neg = bad_record(3, "neg-03")
+        neg["event_start"] = neg["event_end"] = M.ts(3, t)
+        w = M.World(M.base() + [neg, M.memory_request("kc")])
+        try:
+            before = {lid: o["version"] for lid, o in w.memory_of("kc").items()}
+            fixed = {**neg, "event_start": M.ts(3, "23:00"), "event_end": M.ts(3, "23:00"),
+                     "supersedes_version": 1, "available_at": M.ts(17, "08:00")}
+            self.assertEqual(w.offer(fixed)[0].outcome, "corrected")
+            w.run()
+            objs = w.memory_of("kc")
+            changed = {lid for lid, o in objs.items() if o["version"] != before[lid]}
+            d3 = features(objs)["2026-03-03"]
+            self.assertEqual(changed, {d3["id"].split("@")[0],
+                                       one(objs, "RoutineVersion", stage="reference")["id"].split("@")[0],
+                                       one(objs, "ChangeRecord")["id"].split("@")[0]})
+            self.assertEqual((d3["eligible"], d3["disputed_ids"], d3["values"]),
+                             (True, [], {"count": float(M.REF_KITCHEN[2])}))
+            self.assertEqual(one(objs, "RoutineVersion", stage="reference")["support_days"], 10)
+        finally:
+            w.close()

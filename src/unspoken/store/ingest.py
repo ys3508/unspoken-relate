@@ -105,8 +105,11 @@ def _replay(store: Store, journal: Journal, grant: Grant, *, until: int | None =
                                              notes=e.notes, lookup=_lookup(store)), replay=True)
             n += 1
         elif e.outcome == "erasure":
+            # The tombstone records when the erasure was decided: its intent's time (the intent is
+            # redacted to a stub that keeps it). The marker itself is written strictly later.
+            when = journal.entry(e.notes["intent_seq"]).recorded_at if e.notes.get("intent_seq") else e.recorded_at
             store.apply(grant, mapping.tombstone(seq=e.seq, notes=e.notes, origin=store.mode,
-                                                 recorded_at=e.recorded_at), replay=True)
+                                                 recorded_at=when), replay=True)
             n += 1
         elif e.outcome == "withdrawal":
             apply_withdrawal(store, e)

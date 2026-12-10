@@ -43,7 +43,7 @@ DAY = dt.timedelta(days=1)
 # version id, so an object whose inputs were revised is itself revised: its chain stays exact.
 SEMANTIC = {
     "Feature": ("completeness", "eligible", "values", "verified_seconds", "missing", "unusable", "reasons",
-                "supporting_ids", "assessment_ids"),
+                "supporting_ids", "disputed_ids", "assessment_ids"),
     "RoutineVersion": ("status", "stage", "method", "intervals", "support_days", "source_ids", "eligible_ids",
                        "excluded", "attribution", "approved_from", "activation", "inactive_reason"),
     "ChangeRecord": ("status", "reasons", "days", "sustained", "alternative_explanations", "baseline_id",
@@ -137,8 +137,16 @@ class MemoryEngine:
             for kind in ("invalid", "declared_missing", "unusable"):
                 if n.get(kind):                      # records that say the data here is not clean (G-01)
                     unusable.append((start, end, "records_" + kind))
-            per_space[space] = {"verified": verified, "unusable": unusable, "missing": missing}
-            obs = self.store.get(self._r, a["supporting_ids"], scope_ids=[req.scope_id]) if a["supporting_ids"] else {}
+            # G1-R11: a detection that meets an explicit negative at the same moment is disputed
+            # (Phase 2 answers `unresolved`). Both records stay cited through the assessment; the
+            # disputed detection is not an activity fact, and the day cannot be a baseline value.
+            disputed = sorted({d for d, _ in n.get("conflicts", [])})
+            if disputed:
+                unusable.append((start, end, "conflicting_evidence"))
+            per_space[space] = {"verified": verified, "unusable": unusable, "missing": missing,
+                                "disputed": disputed}
+            undisputed = [i for i in a["supporting_ids"] if i not in disputed]
+            obs = self.store.get(self._r, undisputed, scope_ids=[req.scope_id]) if undisputed else {}
             detections[space] = [{"id": i, "at": o["event_start" + U]} for i, o in sorted(obs.items())]
         s = L.summarise_day(req.construct, list(req.spaces), start, end, per_space, detections)
         return s, answers
@@ -249,7 +257,7 @@ class MemoryEngine:
                     written.extend(n.id for n in batch.nodes)
                 a_ids.append(node["id"])
             content = {**{k: s[k] for k in ("completeness", "eligible", "values", "verified_seconds", "missing",
-                                            "unusable", "reasons", "supporting_ids")},
+                                            "unusable", "reasons", "supporting_ids", "disputed_ids")},
                        "assessment_ids": sorted(a_ids), "period_seconds": s["period_seconds"]}
             summaries[d] = keep("Feature", lid, content, window=(d, d + DAY), cutoff=cutoff, known_by=known_by,
                                 deps=a_ids)

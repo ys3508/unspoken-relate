@@ -103,3 +103,71 @@ Suggested focus:
 4. Activation and deactivation.
 5. `knowledge_seq` on memory versions.
 6. Erasure of memory objects and their requests.
+
+---
+
+# Gate 1 closure (after Devin's review `4589c55`)
+
+`v2/gate1-review` (`4589c55`, based on `b49062e`) was fast-forwarded into this branch with no conflicts. The source changes were then checked semantically against the owner's rulings and `docs/v2_update/observability-engine-spec.md`. Every Devin fix, test and mutant is kept.
+
+## 9. G1-R01 to R13 reconciliation
+
+| ID | Devin's status | Closure |
+|---|---|---|
+| R01 unusable records left a day eligible | Fixed | Kept. Same mechanism extended by R11 |
+| R02 empty baseline "established" | Fixed | Kept |
+| R03 `source_reported` placement verified | Fixed (owner ruling) | Kept. Supersedes the narrower I-17 change in section 5: only `independently_verified` places a channel or verifies coverage |
+| R04 runtime channel without known-at | Fixed (owner ruling) | Kept |
+| R05 decorative knowledge horizon | Fixed in `Journal.now()` | **Extended** (section 11): `append()` still accepted a caller-supplied time, and the erasure marker reused its intent's time |
+| R06 approval of a pending candidate | Fixed | Kept |
+| R07 cross-household approval parked | Fixed | Kept |
+| R08 producer approves itself | `system` refused; authentication open | Kept. Owner decision in section 12 |
+| R09 mutant caught by an error | Semantic assertion added | Kept |
+| R10 memory role edges | Open (class 2) | Owner decision recorded (section 12); for Phase 4 |
+| R11 disputed detection counted by memory | Open, not reproduced | **Reproduced and fixed** (section 10) |
+| R12 recomputation cost | Open (class 3) | Deferred with the limitation stated |
+| R13 relocation and composition heuristics | Documented | Unchanged |
+
+## 10. G1-R11: disputed detection in memory
+
+**Reproduction.** The world: the 16-day synthetic world, plus one `not_detected` kitchen record at D03 06:00, the same moment as the first D03 detection. Before the fix, on Relate and on the SQLite control replayed from the same journal:
+- The day was `complete` and `eligible`, with `values {count: 6}` and no reasons.
+- The reference baseline counted 10 support days, so the disputed day was in it.
+- Phase 2 itself answered `unresolved` (`conflicting_evidence`), with the detection in `supporting_ids` and the negative in `contradicting_ids`. Memory took every supporting id as a detection and read nothing about the conflict.
+
+**Fix** (`memory/engine.py` `day()`, `memory/logic.py`):
+- Detections named in the assessment's `counts.conflicts` are *disputed*.
+- A disputed detection is not counted as activity. It is listed in the summary's new `disputed_ids`, and the day gets the unusable reason `conflicting_evidence`, so it is not eligible.
+- Values are still reported descriptively from the undisputed detections (`count 5`). The day is neither zero nor dropped.
+- Both records keep their provenance through the assessment the summary depends on (`DEPENDS_ON`; supporting and contradicting ids, typed role edges).
+- Change detection classifies such a day as `conflicting_evidence`, not as a sensing gap and never as a departure.
+- Other days and spaces are unaffected, because the conflict is read per space and per day.
+- Schema: `Feature.disputed_ids` (optional strlist), and `disputed_ids` is a semantic field.
+
+**Correction.** A correction that moves the negative to 23:00, where it no longer meets a detection, revises exactly the D03 summary, the reference baseline and the change record. D03 becomes eligible again with `count 6` and 10 support days.
+
+**Tests:** `test_gate1_review.ConflictingDetectionInMemory` (2 tests, Relate and SQLite). On the pre-fix source, the first fails on `('complete', True) != ('complete', False)`. The second errors there, because `disputed_ids` did not exist yet. **Mutant:** "G1-R11 disputed detection kept as an eligible activity value".
+
+## 11. Knowledge horizon (G1-R05 check)
+
+What was inspected, and what it showed:
+- **Ordering time vs physical receipt time.** The journal's `recorded_at` is the **ordering time**. It equals the clock reading unless the clock repeats or steps back; then it is the previous entry's time plus 1 µs. The physical receipt time is not stored separately, so after a clock step back `recorded_at` is not wall-clock time. This is a stated limitation: a journal format change is out of scope. Derived versions keep their actual runtime computation time apart, in `computed_at`.
+- **Gap closed.** `Journal.append(recorded_at=…)` bypassed `now()`. The erasure marker passes its intent's time, which gave two entries one time. The invariant now holds in `append()` itself: a supplied time not after the last entry is moved to 1 µs after it. A replayed erasure tombstone takes its time from the intent's stub, which keeps `recorded_at`. A rebuild therefore still matches the live store (`test_governance…rebuilt_from_the_journal_after_erasure_matches`). Test: `KnowledgeHorizon` (an explicit earlier time added). Mutant: "G1-R05 explicit journal time may repeat or go back".
+- **Same-timestamp records** (two entries in one clock tick) get distinct, increasing times. `recorded_at <= known_by` therefore selects exactly the journal prefix up to `knowledge_seq`.
+- **Worker revisions** cite the change's own position, and read up to that change's recorded time. Both are taken as the maximum with the previous version's horizon, so they move together.
+- **Ad hoc answers** read `applied_seq` *before* gathering. An entry applied during the gather is read but not cited. The citation then understates the horizon, and the pending rule withholds the answer (fail-closed), never the reverse.
+- **Rebuild.** Positions and recorded times are replayed unchanged, so a rebuilt version cites the same positions.
+- **Erasure.** Redaction keeps every position (an `erased` stub with its time), so `knowledge_seq` values stay comparable. Derived objects of the erased subject are deleted, and dependents elsewhere are marked stale (`evidence_erased`).
+- **Receipts.** A receipt may cite `(version id, knowledge_seq)` within one journal, identified by its store and release. It must not claim reproducibility once any entry up to that position is redacted. No hash or copy of erased evidence is kept (no `knowledge_head`).
+
+## 12. Owner decisions recorded (for Phase 4 and later)
+
+- **Memory evidence-role edges (Phase 4).**
+  - Typed role edges are extended to memory objects. `DEPENDS_ON` stays the dependency and revision backbone; role edges never drive revision.
+  - Proposed roles: `SUMMARISES` (Feature → ObservationAssessment); `BASELINE_FROM` (RoutineVersion → Feature, eligible days); `EXCLUDED` (RoutineVersion → Feature, ineligible days); `COMPARED_AGAINST` (ChangeRecord → RoutineVersion); `APPROVED_FROM` (approved RoutineVersion → candidate RoutineVersion).
+  - Direction, valid source and target types, and semantics are to be fixed in the Phase 4 receipt contract before receipts rely on them.
+  - Every receipt cites exact evidence versions and knowledge horizons.
+- **Replay.** Actual historical assessments (stored versions) and replay outputs (`evaluate` at an old cut-off, never stored) stay distinct.
+- **Placement verification.** Independent placement verification needs scoped provenance, authority, verification method and time. Until that contract exists, the synthetic fixtures' `independently_verified` placements are **fixture assumptions**, not verified facts.
+- **Approver authority.** Before activation drives Phase 5 care decisions, approver authority needs identity, subject scope, authorisation and revocation semantics. Synthetic approvals are unauthenticated and do not establish human authority. No production authentication is built now.
+- **Deferred, with limitations stated:** performance (R12, the journal scan in `_has_evidence`), registry decommissioning (`valid_to`), and production deployment.
