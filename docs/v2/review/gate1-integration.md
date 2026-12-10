@@ -171,3 +171,37 @@ What was inspected, and what it showed:
 - **Placement verification.** Independent placement verification needs scoped provenance, authority, verification method and time. Until that contract exists, the synthetic fixtures' `independently_verified` placements are **fixture assumptions**, not verified facts.
 - **Approver authority.** Before activation drives Phase 5 care decisions, approver authority needs identity, subject scope, authorisation and revocation semantics. Synthetic approvals are unauthenticated and do not establish human authority. No production authentication is built now.
 - **Deferred, with limitations stated:** performance (R12, the journal scan in `_has_evidence`), registry decommissioning (`valid_to`), and production deployment.
+
+## 13. Gate 1 verification campaign (frozen commit `8609493`) and closure
+
+### 13.1 Campaign on the frozen commit
+
+Command: `mutation_check.py --jobs 4 --targeted --timeout 1500`, with the full suite run only when the targeted tests did not catch a mutant. 95 mutants; wall-clock about 3 h 10 min (I/O-bound on file-backed Relate).
+
+**Result: 88 caught, 2 missed, 5 error-only, 0 invalid.**
+
+| Mutant | Outcome on `8609493` | Cause | Closure |
+|---|---|---|---|
+| AUD-09 store ahead of its journal accepted | error only (`IndexError`) | The test used `assertRaises(StoreError)`: under the mutant, the crash escaped as a test error | The test asserts the intended `StoreError` and its message ("do not belong together") through `code()` |
+| AUD-16 derived node without a cut-off accepted | error only (`KeyError '_utc'`) | `code()` caught only intended refusals, so a crash in the next check escaped | `code()` now returns `unexpected:<type>` for any other exception, so a crash fails the `assertEqual` against the expected refusal |
+| AUD-21 control characters accepted in text | error only (`UnicodeEncodeError`) | Ingest crashed on a surrogate instead of rejecting it, and the crash escaped | An ingest crash is now `self.fail(...)` naming the record |
+| AUD-24 directory-store erasure not refused | error only (`OSError`) | As AUD-16 | `code()` as above |
+| OBS-R07 schema version mismatch reported as missing constraints | error only (`RuntimeError`) | `assertRaises(StoreError)`: the constraint self-check fired first with another exception | The test requires a `StoreError` naming the schema version; any other exception is a named failure |
+| MEM partially covered day used as a normal day | **missed** (full suite OK) | After G1-R01 made eligibility also require no `unusable` intervals, every test with a partial day also had a declared outage, so the completeness check was never needed on its own | New `test_m01b`: a day with 4 h of no coverage record at all (unknown, not declared unavailable) stays `partial`, ineligible, class `incomplete_sensing` |
+| G1-R05 explicit journal time may repeat or step back | **missed** (full suite OK) | The existing test supplied an earlier time explicitly; no test checked that the store and the journal agree when the clock itself repeats or steps back | New `IngestTimesUnderAClockStepBack`: with clock ticks 10, 10, 5, 12, 12, 3 s, journal times strictly increase and every stored node's `recorded_at_utc` equals its journal entry's time |
+
+No product code was changed in the closure. Only tests were strengthened, and no accepted exception was broadened: each test now distinguishes an intended refusal, a wrong acceptance and a crash.
+
+### 13.2 Verification boundary
+
+- **On `8609493`:** the 88 caught mutants, the full unmutated suite (267 OK), both demos, the release screen, V1 PASS 21 and the 236 locked hashes.
+- **On the closure commit** (tests only): the four affected modules unmutated (`test_foundation_review`, `test_memory`, `test_observability_review`, `test_gate1_review`: 105 tests OK, 167 s) and the 7 affected mutants rerun targeted (result below).
+- Product code is identical between the two commits, so the other results carry over.
+
+### 13.3 Closure rerun result
+
+Command: `mutation_check.py --jobs 4 --targeted --timeout 1500 --only <the 7>`. Wall-clock 649 s. The baseline (the union of the targeted modules, 246 tests) passed unmutated.
+
+**Result: 7 caught, 0 missed, 0 invalid, 0 error-only.** Each was caught by a failed assertion in the test named in 13.1.
+
+**Gate 1 mutation total: all 95 mutants are accounted for and caught.** 88 were caught on `8609493`, and 7 on the closure commit, where only tests changed.

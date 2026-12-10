@@ -83,6 +83,20 @@ class Scenarios:
         ch = one(w.memory_of("kitchen-count"), "ChangeRecord")
         self.assertEqual([d["class"] for d in ch["days"] if d["id"] == s["id"]], ["device_failure"])
 
+    def test_m01b_time_without_any_coverage_record_keeps_the_day_partial_and_out_of_comparison(self):
+        """Gate 1 closure: the gap is unknown (no record at all), not a declared outage, so no
+        `unusable` entry protects the day; only completeness does."""
+        recs = M.base(skip={"kitchen-pir": {12}}) + [
+            M.cov("kitchen-pir", 12, b="10:00", tag="a"), M.complete("kitchen-pir", 12, b="10:00", tag="a"),
+            M.cov("kitchen-pir", 12, a="14:00", tag="c"), M.complete("kitchen-pir", 12, a="14:00", tag="c")]
+        w = self.world(recs, [KITCHEN])
+        s = summary(w.memory_of("kitchen-count"), 12)
+        self.assertEqual((s["completeness"], s["eligible"], s["unusable"]), ("partial", False, []))
+        self.assertEqual(s["verified_seconds"], 20 * 3600)
+        self.assertTrue(s["missing"] and all(m[3] != "unavailable" for m in s["missing"]))
+        ch = one(w.memory_of("kitchen-count"), "ChangeRecord")
+        self.assertEqual([d["class"] for d in ch["days"] if d["id"] == s["id"]], ["incomplete_sensing"])
+
     def test_m02_heartbeat_only_is_no_value_not_zero(self):
         recs = M.base(skip={"kitchen-pir": {13}}) + [
             M.complete("kitchen-pir", 13, dimension="communication")]
@@ -365,3 +379,34 @@ class Parity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MemoryRoleEdges(unittest.TestCase):
+    """Phase 4 (provisional): memory objects carry typed role edges that parallel DEPENDS_ON."""
+
+    def test_role_edges_name_exact_versions_and_are_dependencies_or_named_versions(self):
+        cand = M.base(kitchen={n: 12 for n in range(12, 17)}, skip={"kitchen-pir": {4}}) + [M.memory_request("kc")]
+        # Real graph edges, on Relate. (The SQLite control is replayed and recomputed by the same
+        # code; receipt parity in test_trace compares the roles read back from both.)
+        for kind in ("relate",):
+            w = M.World(cand)
+            try:
+                objs = w.memory_of("kc")
+                dump = w.env.store.dump(w.read, include_labels=False)
+                edges = {(e[0], e[1], e[2]) for e in dump["edges"]}
+                dep = {(s, d) for t, s, d in edges if t == "DEPENDS_ON"}
+                role = lambda name, src: sorted(d for t, s, d in edges if t == name and s == src)
+                ref = next(o for o in objs.values() if o["label"] == "RoutineVersion" and o["stage"] == "reference")
+                self.assertEqual(role("BASELINE_FROM", ref["id"]), sorted(ref["eligible_ids"]), kind)
+                self.assertEqual(role("EXCLUDED", ref["id"]), sorted(x[0] for x in ref["excluded"]), kind)
+                self.assertTrue(role("EXCLUDED", ref["id"]), kind)            # D04 has no coverage
+                ch = next(o for o in objs.values() if o["label"] == "ChangeRecord")
+                self.assertEqual(role("COMPARED_AGAINST", ch["id"]), [ref["id"]], kind)
+                self.assertEqual(role("MONITORED", ch["id"]), sorted(ch["summary_ids"]), kind)
+                for f in (o for o in objs.values() if o["label"] == "Feature"):
+                    self.assertEqual(role("SUMMARISES", f["id"]), sorted(f["assessment_ids"]), kind)
+                for t, s, d in edges:
+                    if t in ("SUMMARISES", "BASELINE_FROM", "EXCLUDED", "COMPARED_AGAINST", "MONITORED"):
+                        self.assertIn((s, d), dep, (kind, t))                 # a role never adds a dependency
+            finally:
+                w.close()

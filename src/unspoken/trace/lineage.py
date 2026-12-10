@@ -1,0 +1,207 @@
+"""Exact evidence lineage (Phase 4 TRACE, provisional until Gate 1 passes).
+
+A derived version (ObservationAssessment, Feature, RoutineVersion, ChangeRecord) is traced
+over the stored graph:
+
+- `DEPENDS_ON` is the backbone, as for revision. Typed role edges, which parallel it, say what
+  each input did. No traversal here writes anything, and nothing here revises anything.
+- Every node is an exact version id. Nothing is resolved by logical id, so a newer version of
+  an input never appears in an older version's lineage.
+- Reads use the caller's grant, limited to the subject's household. A node of another
+  household is never read or named; it is counted as withheld. A node that no longer exists is
+  `unavailable`. A tombstone (the trace of an erasure) is `erased`, and its content is not shown.
+- The knowledge horizon is checked. Each evidence node's journal ordering time must lie
+  within the subject's `known_by`, which G1-R05 makes equivalent to the journal position
+  `knowledge_seq`. Evidence that contributed must also be available by the subject's cut-off.
+  Any breach is reported, never hidden.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from ..contracts.jsonio import canon_value
+from ..governance.gateway import AccessDenied, Grant
+
+U = "_utc"
+DERIVED = ("ObservationAssessment", "Feature", "RoutineVersion", "ChangeRecord")
+
+# role edge -> how the input contributed (the receipt groups by this)
+ROLE = {
+    "SUPPORTED_BY": "direct_support", "CONTRADICTED_BY": "direct_contradiction",
+    "COVERAGE_BASIS": "coverage", "CONTEXT_FOR": "context", "READ_REGISTRY": "registry",
+    "SUMMARISES": "derived_input", "BASELINE_FROM": "derived_input", "APPROVED_FROM": "derived_input",
+    "COMPARED_AGAINST": "derived_input", "MONITORED": "derived_input", "EXCLUDED": "excluded",
+}
+# Inputs that did not contribute to the conclusion: cited, never followed further.
+# Context, registry and excluded inputs are cited but never traced into: only CONTRIBUTING
+# roles (or a plain dependency) are followed, see _followed().
+CONTRIBUTING = {"direct_support", "direct_contradiction", "coverage", "derived_input"}
+EDGE_TYPES = ("DEPENDS_ON",) + tuple(ROLE)
+
+
+def _read(store, grant: Grant, ids: list[str], scope_id: str) -> tuple[dict[str, dict], set[str]]:
+    """(readable nodes, ids withheld as another household's). Withheld ids are only counted
+    by callers, never shown."""
+    if not ids:
+        return {}, set()
+    try:
+        return store.get(grant, ids, scope_ids=[scope_id]), set()
+    except AccessDenied:
+        pass
+    found, withheld = {}, set()
+    for i in ids:
+        try:
+            found.update(store.get(grant, [i], scope_ids=[scope_id]))
+        except AccessDenied:
+            withheld.add(i)
+    return found, withheld
+
+
+def lineage(store, grant: Grant, subject_id: str, scope_id: str, *, max_nodes: int = 20_000) -> dict[str, Any]:
+    """The exact lineage of one derived version.
+
+    Returns `subject`, `nodes` (id -> {label, version, roles, depth, state, ...}), `edges`
+    ([parent, child, [edge types]]), `withheld_outside_scope` (a count), `unavailable` (ids an
+    edge names that no longer exist) and `horizon_breaches`."""
+    # The subject itself is read directly: a caller without access gets the refusal
+    # (AccessDenied), not a silent "not found". Only inputs are classified as withheld.
+    top = store.get(grant, [subject_id], scope_ids=[scope_id])
+    if subject_id not in top or top[subject_id]["label"] not in DERIVED:
+        raise LookupError(f"no derived version {subject_id} in this household")
+    subject = top[subject_id]
+    raw: dict[str, dict] = {subject_id: subject}
+    depth_of: dict[str, int] = {subject_id: 0}
+    edges: dict[tuple[str, str], set[str]] = {}
+    withheld: set[str] = set()
+    unavailable: set[str] = set()
+    expanded: set[str] = set()
+    frontier = [subject_id]
+    depth = 0
+
+    def roles_of(c: str) -> list[str]:
+        ts = {t for (s, d), tt in edges.items() if d == c and s in raw for t in tt if t != "DEPENDS_ON"}
+        return sorted({ROLE[t] for t in ts}) or ["dependency"]
+
+    while frontier:
+        depth += 1
+        expanded |= set(frontier)
+        for t in EDGE_TYPES:
+            for src, dst in store.edges_from(grant, frontier, (t,), scope_ids=[scope_id]):
+                edges.setdefault((src, dst), set()).add(t)
+        named = sorted({d for (s, d) in edges if s in frontier})
+        new = [c for c in named if c not in raw and c not in withheld and c not in unavailable]
+        got, outside = _read(store, grant, new, scope_id)
+        withheld |= outside
+        unavailable |= {c for c in new if c not in got and c not in outside}
+        for c, n in got.items():
+            raw[c] = n
+            depth_of[c] = depth
+        if len(raw) > max_nodes:
+            raise RuntimeError(f"lineage of {subject_id} exceeds {max_nodes} nodes")
+        # Follow a derived input once, and only if some parent used it as a contributing input
+        # (an excluded day or a cited context fact did not shape the conclusion).
+        frontier = [c for c in named if c in raw and c not in expanded and raw[c]["label"] in DERIVED
+                    and _followed(roles_of(c))]
+    nodes = {i: _entry(n, depth=depth_of[i], roles=[] if i == subject_id else roles_of(i)) for i, n in raw.items()}
+    return {"subject": subject_id, "label": subject["label"], "nodes": nodes,
+            "edges": sorted([s, d, sorted(ts)] for (s, d), ts in edges.items()
+                            if s in raw and d in raw),
+            "withheld_outside_scope": len(withheld), "unavailable": sorted(unavailable),
+            "horizon_breaches": _breaches(subject, raw, nodes)}
+
+
+def _followed(roles: list[str]) -> bool:
+    """A derived input is traced further if it contributed, or if it is a plain dependency
+    with no role edge (it is then on the revision backbone and cannot be assumed inert)."""
+    return bool(set(roles) & CONTRIBUTING) or roles == ["dependency"]
+
+
+def _entry(n: dict, *, depth: int, roles: list[str]) -> dict:
+    state = "erased" if n["label"] == "Tombstone" else "stale" if n.get("stale") else "present"
+    e = {"label": n["label"], "version": n.get("version"), "logical_id": n.get("logical_id"), "depth": depth,
+         "roles": roles, "state": state}
+    if state == "erased":
+        return {"label": "Tombstone", "depth": depth, "roles": roles, "state": "erased"}   # no content
+    for k in ("channel_id", "result", "quality", "status", "stage", "predicate"):
+        if n.get(k) is not None:
+            e[k] = n[k]
+    # `recorded_at` is the journal ordering time only for evidence. A derived node's is the time
+    # it was written (runtime), so it is reported as `computed_at` and never as recorded time.
+    times = ("cutoff", "known_by", "computed_at") if n["label"] in DERIVED else ("recorded_at", "available_at",
+                                                                                 "event_start", "event_end")
+    for k in times:
+        if n.get(k + U) is not None:
+            e[k] = canon_value(n[k + U])
+    if n.get("knowledge_seq") is not None:
+        e["knowledge_seq"] = n["knowledge_seq"]
+    if n.get("stale"):
+        e["stale_reason"] = n.get("stale_reason")
+    return e
+
+
+def _breaches(subject: dict, raw: dict[str, dict], nodes: dict[str, dict]) -> list[dict]:
+    """Evidence the subject could not have known. Only evidence nodes are checked: derived
+    inputs are checked at their own level, and their own horizon is no later than this one."""
+    kb, cut = subject.get("known_by" + U), subject.get("cutoff" + U)
+    out = []
+    for i, n in raw.items():
+        if i == subject["id"] or n["label"] in DERIVED or n["label"] == "Tombstone":
+            continue
+        rec = n.get("recorded_at" + U)
+        if kb is not None and rec is not None and rec > kb:
+            out.append({"id": i, "reason": "recorded_after_known_by"})
+        avail = n.get("available_at" + U)
+        if cut is not None and avail is not None and avail > cut and set(nodes[i]["roles"]) & CONTRIBUTING:
+            out.append({"id": i, "reason": "available_after_cutoff"})
+    return out
+
+
+# --------------------------------------------------------------------------- shared ancestry
+def sources(lin: dict) -> dict[str, Any]:
+    """The contributing evidence leaves of a lineage, by role, and the channels behind them."""
+    by_role: dict[str, list[str]] = {}
+    for i, n in sorted(lin["nodes"].items()):
+        if n["label"] in DERIVED or n["state"] == "erased":
+            continue
+        for r in set(n["roles"]) & CONTRIBUTING:
+            by_role.setdefault(r, []).append(i)
+    leaves = sorted({i for v in by_role.values() for i in v})
+    chan = lambda ids_: sorted({lin["nodes"][i]["channel_id"] for i in ids_ if lin["nodes"][i].get("channel_id")})
+    channels = chan(leaves)
+    direct = chan(by_role.get("direct_support", []) + by_role.get("direct_contradiction", []))
+    derived = sorted(i for i, n in lin["nodes"].items() if n["label"] in DERIVED and i != lin["subject"])
+    return {"evidence": leaves, "by_role": by_role, "channels": channels, "direct_channels": direct,
+            "derived": derived}
+
+
+def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) -> dict[str, Any]:
+    """For Phase 6 corroboration checks: which pairs of conclusions rest on the same evidence
+    (by role), the same derived objects, or the same producing channel.
+
+    `independent_direct_sources` is true only if both lineages are complete and the pair shares
+    no direct evidence, no derived object and no channel that produced direct evidence.
+    Different observation ids from one channel are one source, not two. A shared coverage basis
+    (the same placement or device status deciding what could be observed) is reported
+    separately (`shares_coverage_basis`): it correlates the two, and Phase 6 must weigh it."""
+    lins = {s: lineage(store, grant, s, scope_id) for s in subject_ids}
+    src = {s: sources(lin) for s, lin in lins.items()}
+    pairs = []
+    for i, a in enumerate(subject_ids):
+        for b in subject_ids[i + 1:]:
+            ev = sorted(set(src[a]["evidence"]) & set(src[b]["evidence"]))
+            roles = {r: sorted(set(src[a]["by_role"].get(r, [])) & set(src[b]["by_role"].get(r, [])))
+                     for r in sorted(set(src[a]["by_role"]) | set(src[b]["by_role"]))}
+            dv = sorted((set(src[a]["derived"]) | {a}) & (set(src[b]["derived"]) | {b}))
+            ch = sorted(set(src[a]["channels"]) & set(src[b]["channels"]))
+            dch = sorted(set(src[a]["direct_channels"]) & set(src[b]["direct_channels"]))
+            direct_ev = [e for r in ("direct_support", "direct_contradiction") for e in roles.get(r, [])]
+            complete = all(not lins[s]["unavailable"] and not lins[s]["withheld_outside_scope"] for s in (a, b))
+            pairs.append({"a": a, "b": b, "shared_evidence": ev,
+                          "shared_by_role": {r: v for r, v in roles.items() if v},
+                          "shared_derived": dv, "shared_channels": ch,
+                          "shared_direct_channels": dch,
+                          # Never claimed from an incomplete lineage.
+                          "independent_direct_sources": complete and not (direct_ev or dv or dch),
+                          "shares_coverage_basis": bool(roles.get("coverage")),
+                          "lineage_complete": complete})
+    return {"sources": src, "pairs": pairs}

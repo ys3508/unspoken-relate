@@ -1,0 +1,91 @@
+"""Read-only interface for the product UI (contract `unspoken.read/0.1-provisional`).
+
+A thin facade over the engines' existing reads. It adds no reasoning and writes nothing.
+Every response is an envelope:
+
+    {"contract": "unspoken.read/0.1-provisional", "kind": <endpoint>, "synthetic": bool,
+     "data": <payload>}
+
+`synthetic` is true only for a SYNTHETIC_LAB store; the UI must show that label. Every read uses
+the caller's grant and one household scope. A refusal raises `AccessDenied` (no grant, another
+household, consent withdrawn) or `LookupError` (no such version, or it no longer exists, for
+example after erasure); the UI shows these states and never fills them in.
+
+Future modules (care decisions, competing hypotheses, next best evidence, scientific
+evidence, what-if) are not served. `capabilities()` lists them as `not_implemented`.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from ..governance.gateway import Grant
+from ..observability.engine import WindowRequest
+from .lineage import lineage, shared_ancestry
+from .receipt import receipt
+
+CONTRACT = "unspoken.read/0.1-provisional"
+FRESHNESS = ("current", "pending_revision", "stale", "superseded", "not_fit_for_current_use")
+FUTURE = ("care_decision", "competing_hypotheses", "next_best_evidence", "scientific_evidence", "what_if")
+
+
+class ReadAPI:
+    def __init__(self, store, obs, mem, journal=None, *, clock=None) -> None:
+        self.store, self.obs, self.mem, self.journal, self.clock = store, obs, mem, journal, clock
+
+    def _env(self, kind: str, data: Any) -> dict:
+        return {"contract": CONTRACT, "kind": kind, "synthetic": self.store.mode == "SYNTHETIC_LAB", "data": data}
+
+    @staticmethod
+    def _req(scope_id, prop, space, start, end, cutoff) -> WindowRequest:
+        return WindowRequest(scope_id, prop, space, start, end, cutoff)
+
+    # ---------------------------------------------------------------- what is implemented
+    def capabilities(self) -> dict:
+        return self._env("capabilities", {
+            "implemented": ["observation_assessment", "assessment_history", "coverage", "monitoring_summary",
+                            "memory_objects", "lineage", "shared_ancestry", "receipt"],
+            "not_implemented": list(FUTURE), "freshness_states": list(FRESHNESS)})
+
+    # ---------------------------------------------------------------- observations and coverage
+    def observation_assessment(self, grant: Grant, scope_id, prop, space, start, end, cutoff, *, as_of=None) -> dict:
+        """The stored answer to one scoped question (Phase 2). None if it was never asked."""
+        return self._env("observation_assessment",
+                         self.obs.stored(self._req(scope_id, prop, space, start, end, cutoff), grant, as_of=as_of))
+
+    def assessment_history(self, grant: Grant, scope_id, prop, space, start, end, cutoff) -> dict:
+        return self._env("assessment_history",
+                         self.obs.history(self._req(scope_id, prop, space, start, end, cutoff), grant))
+
+    def explain(self, grant: Grant, version_id: str, scope_id: str) -> dict:
+        return self._env("explain", self.obs.explain(version_id, grant, scope_id))
+
+    def coverage(self, grant: Grant, scope_id, prop, space, start, end, cutoff) -> dict:
+        """Technical coverage only: what could be observed. Never a statement about safety."""
+        return self._env("coverage", self.obs.coverage(self._req(scope_id, prop, space, start, end, cutoff), grant))
+
+    def monitoring_summary(self, grant: Grant, scope_id, start, end, cutoff) -> dict:
+        return self._env("monitoring_summary", self.obs.monitoring_summary(scope_id, start, end, cutoff, grant))
+
+    # ---------------------------------------------------------------- memory
+    def memory_objects(self, grant: Grant, request_logical_id: str, scope_id: str, *, as_of=None) -> dict:
+        """Day summaries (Feature), baselines (RoutineVersion) and change records of one memory
+        request. Current read: non-current objects carry `freshness` and `withheld_values` only.
+        Historical read (`as_of`): values as stored, with today's `current_freshness`."""
+        return self._env("memory_objects", self.mem.objects(grant, request_logical_id, scope_id, as_of=as_of))
+
+    # ---------------------------------------------------------------- TRACE
+    def lineage(self, grant: Grant, version_id: str, scope_id: str) -> dict:
+        return self._env("lineage", lineage(self.store, grant, version_id, scope_id))
+
+    def shared_ancestry(self, grant: Grant, version_ids: list[str], scope_id: str) -> dict:
+        return self._env("shared_ancestry", shared_ancestry(self.store, grant, version_ids, scope_id))
+
+    def receipt(self, grant: Grant, version_id: str, scope_id: str) -> dict:
+        return self._env("receipt", receipt(self.store, grant, version_id, scope_id, obs=self.obs, mem=self.mem,
+                                            journal=self.journal, clock=self.clock))
+
+    @staticmethod
+    def error(exc: Exception) -> dict:
+        """The envelope for a refused or impossible read. No content of the refused object."""
+        kind = {"AccessDenied": "access_denied", "LookupError": "not_found"}.get(type(exc).__name__, "error")
+        return {"contract": CONTRACT, "kind": "error", "error": {"type": kind, "code": getattr(exc, "code", None)}}

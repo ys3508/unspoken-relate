@@ -257,6 +257,14 @@ RELS: dict[str, RelSpec] = {r.name: r for r in [
     RelSpec("COVERAGE_BASIS", "ObservationAssessment", "Evidence"),
     RelSpec("CONTEXT_FOR", "ObservationAssessment", "Evidence"),
     RelSpec("READ_REGISTRY", "Derived", "Channel"),      # registry inputs that decided the answer
+    # Phase 4 (provisional, owner decision at gate 1): the role of each input of a memory object.
+    # Like the roles above they parallel DEPENDS_ON and never drive revision.
+    RelSpec("SUMMARISES", "Feature", "ObservationAssessment"),   # a day summary -> the answers it reads
+    RelSpec("BASELINE_FROM", "RoutineVersion", "Feature"),       # a baseline -> its eligible days
+    RelSpec("EXCLUDED", "RoutineVersion", "Feature"),            # a baseline -> the days it left out
+    RelSpec("APPROVED_FROM", "RoutineVersion", "RoutineVersion"),  # an activation -> the candidate version
+    RelSpec("COMPARED_AGAINST", "ChangeRecord", "RoutineVersion"),  # a change record -> its baseline
+    RelSpec("MONITORED", "ChangeRecord", "Feature"),             # a change record -> the days it compares
     RelSpec("IN_ROOM", "Placement", "Room"),
     RelSpec("HAS_CHANNEL", "Sensor", "Channel"),
     RelSpec("HAS_EPISODE", "Household", "Episode"),

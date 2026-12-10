@@ -1,0 +1,816 @@
+{
+  "contract": "unspoken.read/0.1-provisional",
+  "data": {
+    "synthetic:mem1:mem_baseline:41a23a23895d064264b3e3195bd9a87e": {
+      "attribution": "household",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "eligible_ids": [
+        "synthetic:mem1:mem_summary:03e672c5a36c6b81b60bdebae18e4f74@1",
+        "synthetic:mem1:mem_summary:1fb61f40a4ca5f923b24e71486a8d083@1",
+        "synthetic:mem1:mem_summary:24e87580912806cedc4408b4f296c58b@1",
+        "synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b@1",
+        "synthetic:mem1:mem_summary:302bad5614bab2a7b59343b948c3abab@1",
+        "synthetic:mem1:mem_summary:8a0645a1dd88e73da334194d74d11955@1",
+        "synthetic:mem1:mem_summary:b798d016e3012fc0ec3741aba91b2ab0@1",
+        "synthetic:mem1:mem_summary:d1a06cbcd56eaa2347e363edc67ae056@1",
+        "synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd@1",
+        "synthetic:mem1:mem_summary:fcef5eb797d8c7096334e8b2b0170985@1"
+      ],
+      "excluded": [],
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_baseline:41a23a23895d064264b3e3195bd9a87e@1",
+      "intervals": {
+        "count": {
+          "high": 8.0,
+          "low": 6.0,
+          "median": 7.0,
+          "n": 10
+        }
+      },
+      "label": "RoutineVersion",
+      "method": "v1_personal_order_statistic",
+      "params": {
+        "interval_method": "v1_personal_order_statistic",
+        "min_candidate_days": 4,
+        "min_monitoring_days": 5,
+        "min_reference_days": 10,
+        "rule_version": "mem/0.1-unvalidated",
+        "sustained_min_outside": 4,
+        "sustained_window": 5,
+        "time_blocks_h": [
+          0,
+          6,
+          12,
+          18,
+          24
+        ],
+        "validated": false
+      },
+      "rule_version": "mem/0.1-unvalidated",
+      "source_ids": [
+        "synthetic:mem1:mem_summary:03e672c5a36c6b81b60bdebae18e4f74@1",
+        "synthetic:mem1:mem_summary:1fb61f40a4ca5f923b24e71486a8d083@1",
+        "synthetic:mem1:mem_summary:24e87580912806cedc4408b4f296c58b@1",
+        "synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b@1",
+        "synthetic:mem1:mem_summary:302bad5614bab2a7b59343b948c3abab@1",
+        "synthetic:mem1:mem_summary:8a0645a1dd88e73da334194d74d11955@1",
+        "synthetic:mem1:mem_summary:b798d016e3012fc0ec3741aba91b2ab0@1",
+        "synthetic:mem1:mem_summary:d1a06cbcd56eaa2347e363edc67ae056@1",
+        "synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd@1",
+        "synthetic:mem1:mem_summary:fcef5eb797d8c7096334e8b2b0170985@1"
+      ],
+      "stage": "reference",
+      "status": "established",
+      "support_days": 10,
+      "version": 1,
+      "window": [
+        "2026-03-01T00:00:00.000000Z",
+        "2026-03-11T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0": {
+      "attribution": "household",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "eligible_ids": [
+        "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1",
+        "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1",
+        "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+        "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+        "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1"
+      ],
+      "excluded": [],
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0@1",
+      "intervals": {
+        "count": {
+          "high": 12.0,
+          "low": 12.0,
+          "median": 12.0,
+          "n": 5
+        }
+      },
+      "label": "RoutineVersion",
+      "method": "observed_range",
+      "params": {
+        "interval_method": "v1_personal_order_statistic",
+        "min_candidate_days": 4,
+        "min_monitoring_days": 5,
+        "min_reference_days": 10,
+        "rule_version": "mem/0.1-unvalidated",
+        "sustained_min_outside": 4,
+        "sustained_window": 5,
+        "time_blocks_h": [
+          0,
+          6,
+          12,
+          18,
+          24
+        ],
+        "validated": false
+      },
+      "rule_version": "mem/0.1-unvalidated",
+      "source_ids": [
+        "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1",
+        "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1",
+        "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+        "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+        "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1"
+      ],
+      "stage": "candidate",
+      "status": "established",
+      "support_days": 5,
+      "version": 1,
+      "window": [
+        "2026-03-11T00:00:00.000000Z",
+        "2026-03-17T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9": {
+      "alternative_explanations": [],
+      "baseline_id": "synthetic:mem1:mem_baseline:41a23a23895d064264b3e3195bd9a87e@1",
+      "candidate_id": "synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0@1",
+      "cause": "not_assessed",
+      "comparison": "reference",
+      "context_ids": [],
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "days": [
+        {
+          "class": "within_reference",
+          "id": "synthetic:mem1:mem_summary:6da073347cb542d050844c0f081e74b1@1",
+          "keys": {
+            "count": "within"
+          }
+        },
+        {
+          "class": "departure",
+          "id": "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1",
+          "keys": {
+            "count": "higher"
+          }
+        },
+        {
+          "class": "departure",
+          "id": "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1",
+          "keys": {
+            "count": "higher"
+          }
+        },
+        {
+          "class": "departure",
+          "id": "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+          "keys": {
+            "count": "higher"
+          }
+        },
+        {
+          "class": "departure",
+          "id": "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+          "keys": {
+            "count": "higher"
+          }
+        },
+        {
+          "class": "departure",
+          "id": "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1",
+          "keys": {
+            "count": "higher"
+          }
+        }
+      ],
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+      "label": "ChangeRecord",
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "status": "observed_pattern_change",
+      "summary_ids": [
+        "synthetic:mem1:mem_summary:6da073347cb542d050844c0f081e74b1@1",
+        "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1",
+        "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1",
+        "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+        "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+        "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1"
+      ],
+      "sustained": [
+        {
+          "days": [
+            "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1",
+            "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1",
+            "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+            "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+            "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1"
+          ],
+          "direction": "higher",
+          "key": "count"
+        }
+      ],
+      "version": 1,
+      "window": [
+        "2026-03-11T00:00:00.000000Z",
+        "2026-03-17T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:03e672c5a36c6b81b60bdebae18e4f74": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:4f4c5fdb5ef9f43d43e4a047625b622f@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:03e672c5a36c6b81b60bdebae18e4f74@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-09-00@1",
+        "synthetic:mem1:observation:kitchen-pir-09-01@1",
+        "synthetic:mem1:observation:kitchen-pir-09-02@1",
+        "synthetic:mem1:observation:kitchen-pir-09-03@1",
+        "synthetic:mem1:observation:kitchen-pir-09-04@1",
+        "synthetic:mem1:observation:kitchen-pir-09-05@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 6.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-09T00:00:00.000000Z",
+        "2026-03-10T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:1fb61f40a4ca5f923b24e71486a8d083": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:bee727dcbd32171595d1770c3c340c14@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:1fb61f40a4ca5f923b24e71486a8d083@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-04-00@1",
+        "synthetic:mem1:observation:kitchen-pir-04-01@1",
+        "synthetic:mem1:observation:kitchen-pir-04-02@1",
+        "synthetic:mem1:observation:kitchen-pir-04-03@1",
+        "synthetic:mem1:observation:kitchen-pir-04-04@1",
+        "synthetic:mem1:observation:kitchen-pir-04-05@1",
+        "synthetic:mem1:observation:kitchen-pir-04-06@1",
+        "synthetic:mem1:observation:kitchen-pir-04-07@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 8.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-04T00:00:00.000000Z",
+        "2026-03-05T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:24e87580912806cedc4408b4f296c58b": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:eee8310b1807878496267777ceba0e48@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:24e87580912806cedc4408b4f296c58b@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-06-00@1",
+        "synthetic:mem1:observation:kitchen-pir-06-01@1",
+        "synthetic:mem1:observation:kitchen-pir-06-02@1",
+        "synthetic:mem1:observation:kitchen-pir-06-03@1",
+        "synthetic:mem1:observation:kitchen-pir-06-04@1",
+        "synthetic:mem1:observation:kitchen-pir-06-05@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 6.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-06T00:00:00.000000Z",
+        "2026-03-07T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:0642c9f88c983da0fe9388bf7cb82a34@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-03-00@1",
+        "synthetic:mem1:observation:kitchen-pir-03-01@1",
+        "synthetic:mem1:observation:kitchen-pir-03-02@1",
+        "synthetic:mem1:observation:kitchen-pir-03-03@1",
+        "synthetic:mem1:observation:kitchen-pir-03-04@1",
+        "synthetic:mem1:observation:kitchen-pir-03-05@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 6.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-03T00:00:00.000000Z",
+        "2026-03-04T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:302bad5614bab2a7b59343b948c3abab": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:264e723827d4ef120dd381a1aab6ea97@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:302bad5614bab2a7b59343b948c3abab@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-10-00@1",
+        "synthetic:mem1:observation:kitchen-pir-10-01@1",
+        "synthetic:mem1:observation:kitchen-pir-10-02@1",
+        "synthetic:mem1:observation:kitchen-pir-10-03@1",
+        "synthetic:mem1:observation:kitchen-pir-10-04@1",
+        "synthetic:mem1:observation:kitchen-pir-10-05@1",
+        "synthetic:mem1:observation:kitchen-pir-10-06@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 7.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-10T00:00:00.000000Z",
+        "2026-03-11T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:3ff2869852811488a4830b4fcb78ce8a@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-16-00@1",
+        "synthetic:mem1:observation:kitchen-pir-16-01@1",
+        "synthetic:mem1:observation:kitchen-pir-16-02@1",
+        "synthetic:mem1:observation:kitchen-pir-16-03@1",
+        "synthetic:mem1:observation:kitchen-pir-16-04@1",
+        "synthetic:mem1:observation:kitchen-pir-16-05@1",
+        "synthetic:mem1:observation:kitchen-pir-16-06@1",
+        "synthetic:mem1:observation:kitchen-pir-16-07@1",
+        "synthetic:mem1:observation:kitchen-pir-16-08@1",
+        "synthetic:mem1:observation:kitchen-pir-16-09@1",
+        "synthetic:mem1:observation:kitchen-pir-16-10@1",
+        "synthetic:mem1:observation:kitchen-pir-16-11@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 12.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-16T00:00:00.000000Z",
+        "2026-03-17T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:6da073347cb542d050844c0f081e74b1": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:65546c0773f7c8e2323dd409ca50597d@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:6da073347cb542d050844c0f081e74b1@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-11-00@1",
+        "synthetic:mem1:observation:kitchen-pir-11-01@1",
+        "synthetic:mem1:observation:kitchen-pir-11-02@1",
+        "synthetic:mem1:observation:kitchen-pir-11-03@1",
+        "synthetic:mem1:observation:kitchen-pir-11-04@1",
+        "synthetic:mem1:observation:kitchen-pir-11-05@1",
+        "synthetic:mem1:observation:kitchen-pir-11-06@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 7.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-11T00:00:00.000000Z",
+        "2026-03-12T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:a747307d1ce573ad1d113fe4b9e50d21@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-13-00@1",
+        "synthetic:mem1:observation:kitchen-pir-13-01@1",
+        "synthetic:mem1:observation:kitchen-pir-13-02@1",
+        "synthetic:mem1:observation:kitchen-pir-13-03@1",
+        "synthetic:mem1:observation:kitchen-pir-13-04@1",
+        "synthetic:mem1:observation:kitchen-pir-13-05@1",
+        "synthetic:mem1:observation:kitchen-pir-13-06@1",
+        "synthetic:mem1:observation:kitchen-pir-13-07@1",
+        "synthetic:mem1:observation:kitchen-pir-13-08@1",
+        "synthetic:mem1:observation:kitchen-pir-13-09@1",
+        "synthetic:mem1:observation:kitchen-pir-13-10@1",
+        "synthetic:mem1:observation:kitchen-pir-13-11@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 12.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-13T00:00:00.000000Z",
+        "2026-03-14T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:0db8e8d4868d91e56f0d04bc4931765c@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-14-00@1",
+        "synthetic:mem1:observation:kitchen-pir-14-01@1",
+        "synthetic:mem1:observation:kitchen-pir-14-02@1",
+        "synthetic:mem1:observation:kitchen-pir-14-03@1",
+        "synthetic:mem1:observation:kitchen-pir-14-04@1",
+        "synthetic:mem1:observation:kitchen-pir-14-05@1",
+        "synthetic:mem1:observation:kitchen-pir-14-06@1",
+        "synthetic:mem1:observation:kitchen-pir-14-07@1",
+        "synthetic:mem1:observation:kitchen-pir-14-08@1",
+        "synthetic:mem1:observation:kitchen-pir-14-09@1",
+        "synthetic:mem1:observation:kitchen-pir-14-10@1",
+        "synthetic:mem1:observation:kitchen-pir-14-11@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 12.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-14T00:00:00.000000Z",
+        "2026-03-15T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:8a0645a1dd88e73da334194d74d11955": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:46d2e6a561f141f9d604d555c33910ba@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:8a0645a1dd88e73da334194d74d11955@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-07-00@1",
+        "synthetic:mem1:observation:kitchen-pir-07-01@1",
+        "synthetic:mem1:observation:kitchen-pir-07-02@1",
+        "synthetic:mem1:observation:kitchen-pir-07-03@1",
+        "synthetic:mem1:observation:kitchen-pir-07-04@1",
+        "synthetic:mem1:observation:kitchen-pir-07-05@1",
+        "synthetic:mem1:observation:kitchen-pir-07-06@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 7.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-07T00:00:00.000000Z",
+        "2026-03-08T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:382d47bfa87a8aba5bc59dc20539719b@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-15-00@1",
+        "synthetic:mem1:observation:kitchen-pir-15-01@1",
+        "synthetic:mem1:observation:kitchen-pir-15-02@1",
+        "synthetic:mem1:observation:kitchen-pir-15-03@1",
+        "synthetic:mem1:observation:kitchen-pir-15-04@1",
+        "synthetic:mem1:observation:kitchen-pir-15-05@1",
+        "synthetic:mem1:observation:kitchen-pir-15-06@1",
+        "synthetic:mem1:observation:kitchen-pir-15-07@1",
+        "synthetic:mem1:observation:kitchen-pir-15-08@1",
+        "synthetic:mem1:observation:kitchen-pir-15-09@1",
+        "synthetic:mem1:observation:kitchen-pir-15-10@1",
+        "synthetic:mem1:observation:kitchen-pir-15-11@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 12.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-15T00:00:00.000000Z",
+        "2026-03-16T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:b798d016e3012fc0ec3741aba91b2ab0": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:2e91086ae0b98e426e43963de506bf3b@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:b798d016e3012fc0ec3741aba91b2ab0@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-08-00@1",
+        "synthetic:mem1:observation:kitchen-pir-08-01@1",
+        "synthetic:mem1:observation:kitchen-pir-08-02@1",
+        "synthetic:mem1:observation:kitchen-pir-08-03@1",
+        "synthetic:mem1:observation:kitchen-pir-08-04@1",
+        "synthetic:mem1:observation:kitchen-pir-08-05@1",
+        "synthetic:mem1:observation:kitchen-pir-08-06@1",
+        "synthetic:mem1:observation:kitchen-pir-08-07@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 8.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-08T00:00:00.000000Z",
+        "2026-03-09T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-12-00@1",
+        "synthetic:mem1:observation:kitchen-pir-12-01@1",
+        "synthetic:mem1:observation:kitchen-pir-12-02@1",
+        "synthetic:mem1:observation:kitchen-pir-12-03@1",
+        "synthetic:mem1:observation:kitchen-pir-12-04@1",
+        "synthetic:mem1:observation:kitchen-pir-12-05@1",
+        "synthetic:mem1:observation:kitchen-pir-12-06@1",
+        "synthetic:mem1:observation:kitchen-pir-12-07@1",
+        "synthetic:mem1:observation:kitchen-pir-12-08@1",
+        "synthetic:mem1:observation:kitchen-pir-12-09@1",
+        "synthetic:mem1:observation:kitchen-pir-12-10@1",
+        "synthetic:mem1:observation:kitchen-pir-12-11@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 12.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-12T00:00:00.000000Z",
+        "2026-03-13T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:d1a06cbcd56eaa2347e363edc67ae056": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:a04dc12d60b097d0de6ea478fab75f16@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:d1a06cbcd56eaa2347e363edc67ae056@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-02-00@1",
+        "synthetic:mem1:observation:kitchen-pir-02-01@1",
+        "synthetic:mem1:observation:kitchen-pir-02-02@1",
+        "synthetic:mem1:observation:kitchen-pir-02-03@1",
+        "synthetic:mem1:observation:kitchen-pir-02-04@1",
+        "synthetic:mem1:observation:kitchen-pir-02-05@1",
+        "synthetic:mem1:observation:kitchen-pir-02-06@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 7.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-02T00:00:00.000000Z",
+        "2026-03-03T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:e7b295e41398f55dbe21a66f0e8808a6@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-05-00@1",
+        "synthetic:mem1:observation:kitchen-pir-05-01@1",
+        "synthetic:mem1:observation:kitchen-pir-05-02@1",
+        "synthetic:mem1:observation:kitchen-pir-05-03@1",
+        "synthetic:mem1:observation:kitchen-pir-05-04@1",
+        "synthetic:mem1:observation:kitchen-pir-05-05@1",
+        "synthetic:mem1:observation:kitchen-pir-05-06@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 7.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-05T00:00:00.000000Z",
+        "2026-03-06T00:00:00.000000Z"
+      ]
+    },
+    "synthetic:mem1:mem_summary:fcef5eb797d8c7096334e8b2b0170985": {
+      "assessment_ids": [
+        "synthetic:mem1:obs_assessment:6fa826a2f0897be86054bd7deef57bfb@1"
+      ],
+      "completeness": "complete",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "disputed_ids": [],
+      "eligible": true,
+      "freshness": "current",
+      "id": "synthetic:mem1:mem_summary:fcef5eb797d8c7096334e8b2b0170985@1",
+      "label": "Feature",
+      "missing": [],
+      "period_seconds": 86400.0,
+      "reasons": [],
+      "rule_version": "mem/0.1-unvalidated",
+      "stage": null,
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-01-00@1",
+        "synthetic:mem1:observation:kitchen-pir-01-01@1",
+        "synthetic:mem1:observation:kitchen-pir-01-02@1",
+        "synthetic:mem1:observation:kitchen-pir-01-03@1",
+        "synthetic:mem1:observation:kitchen-pir-01-04@1",
+        "synthetic:mem1:observation:kitchen-pir-01-05@1"
+      ],
+      "unusable": [],
+      "values": {
+        "count": 6.0
+      },
+      "verified_seconds": 86400.0,
+      "version": 1,
+      "window": [
+        "2026-03-01T00:00:00.000000Z",
+        "2026-03-02T00:00:00.000000Z"
+      ]
+    }
+  },
+  "kind": "memory_objects",
+  "synthetic": true
+}

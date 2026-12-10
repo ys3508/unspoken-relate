@@ -34,6 +34,7 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
            "OBS-R": ["test_observability_review", "test_observability"],
            "MEM": ["test_memory"],
            "G1": ["test_gate1_review", "test_memory"],
+           "TRACE": ["test_trace", "test_memory"],
            # Every other mutant breaks a Phase 0-1 rule (journal, store, governance, contracts).
            "FOUNDATION": ["test_contracts", "test_governance", "test_journal", "test_store",
                           "test_foundation_review", "test_repository"]}
@@ -45,7 +46,7 @@ def _area(name: str) -> str:
     a = "OBS-R" if w.startswith("OBS-R") else "G1" if w.startswith("G1-R") else w
     return a if a in TARGETS else "FOUNDATION"
 PY = sys.executable
-COPY = ("src", "tests/v2", "fixtures", "schemas", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
+COPY = ("src", "tests/v2", "fixtures", "schemas", "docs/v2/trace/examples", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
         "requirements-v2.txt",
         "longitudinal/analysis.py", "longitudinal/fetch.py", "longitudinal/inventory.py")
 # (read-only copies: the V1 interval parity test, V2-12, imports analysis.py and its two siblings)
@@ -246,6 +247,28 @@ M = [
   'if spec.status != "active" or label == "Channel":',
   'if spec.status != "active" or label not in ("Observation", "ContextFact", "LabelRecord", "Room", "ObservationAssessment", "CoverageWindow", "Placement", "DeviceStatus"):'),
  # --- added by the independent Phase 3 / Gate 1 audit (docs/v2/review/temporal-memory/) -----------
+ ("TRACE excluded input traced into", "src/unspoken/trace/lineage.py",
+  "    return bool(set(roles) & CONTRIBUTING) or", '    return bool(set(roles) & (CONTRIBUTING | {"excluded"})) or'),
+ ("TRACE scope not enforced on lineage reads", "src/unspoken/trace/lineage.py",
+  "    top = store.get(grant, [subject_id], scope_ids=[scope_id])", "    top = store.get(grant, [subject_id], scope_ids=None)"),
+ ("TRACE horizon breach not reported", "src/unspoken/trace/lineage.py",
+  "        if kb is not None and rec is not None and rec > kb:", "        if False:"),
+ ("TRACE receipt identity follows today's standing", "src/unspoken/trace/receipt.py",
+  'nodes": {i: [n.get("version"), n["roles"]]', 'nodes": {i: [n.get("version"), n["roles"], n["state"]]'),
+ ("TRACE pending change ignored by fitness", "src/unspoken/trace/receipt.py",
+  "    if pending:\n        return", "    if False:\n        return"),
+ ("TRACE stale input ignored", "src/unspoken/trace/receipt.py",
+  'if i != version_id and n["state"] == "stale")', 'if False)'),
+ ("TRACE one channel counted as independent sources", "src/unspoken/trace/lineage.py",
+  '"independent_direct_sources": complete and not (direct_ev or dv or dch),',
+  '"independent_direct_sources": complete and not (direct_ev or dv),'),
+ ("TRACE reproducibility claimed after redaction", "src/unspoken/trace/receipt.py",
+  '    return any(e.outcome == "erased" for e in journal.entries() if e.seq <= seq)', "    return False"),
+ ("TRACE derived runtime time shown as journal time", "src/unspoken/trace/lineage.py",
+  '    times = ("cutoff", "known_by", "computed_at") if n["label"] in DERIVED else',
+  '    times = ("cutoff", "known_by", "computed_at", "recorded_at") if n["label"] in DERIVED else'),
+ ("TRACE memory role edge EXCLUDED not written", "src/unspoken/memory/engine.py",
+  '"EXCLUDED": [x[0] for x in (content.get("excluded") or [])]}', '"EXCLUDED": []}'),
  ("G1-R11 disputed detection kept as an eligible activity value", "src/unspoken/memory/engine.py",
   "            if disputed:\n                unusable.append((start, end, \"conflicting_evidence\"))",
   "            if False:\n                unusable.append((start, end, \"conflicting_evidence\"))"),

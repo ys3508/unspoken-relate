@@ -1,0 +1,196 @@
+"""TRACE evidence receipts (Phase 4, provisional until Gate 1 passes).
+
+A receipt is computed on request from one stored derived version and its graph lineage. It is
+not stored: the stored versions and edges are the record, and a receipt is a deterministic
+reading of them. Its `receipt_id` is a content hash of what it explains (the subject version
+and every lineage node version, with roles). A new version of anything in the lineage gives a
+new receipt id. This module revises nothing. It reports today's standing (`fitness`) through
+the engines' own stale and pending rules, so there is no second revision mechanism.
+
+Times are kept apart:
+- `computed_at`: when the version was actually computed (runtime clock).
+- `knowledge_horizon`: what it had read (`knowledge_seq`, `known_by`) and the release cut-off.
+- Evidence `recorded_at`: journal ordering time, strictly increasing (G1-R05). It is not the
+  physical receipt time, which is not recorded (`physical_receipt_time: not_recorded`).
+- `generated_at`: when this receipt was produced. It is not part of `receipt_id`.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+from typing import Any
+
+from .. import SCHEMA_VERSION
+from ..contracts.jsonio import canon_value, content_hash
+from ..governance.gateway import Grant
+from ..store import schema as S
+from .lineage import CONTRIBUTING, U, lineage
+
+RECEIPT_CONTRACT = "unspoken.trace.receipt/0.1-provisional"
+
+# What a version concluded, by label. Memory values are JSON strings in the store.
+CONCLUSION = {
+    "ObservationAssessment": ("predicate", "spatial_scope", "status", "result", "capability",
+                              "uncertainty_reasons", "missing_requirements"),
+    "Feature": ("construct", "spatial_scope", "completeness", "eligible", "values", "reasons"),
+    "RoutineVersion": ("stage", "status", "attribution", "method", "intervals", "support_days", "activation",
+                       "inactive_reason"),
+    "ChangeRecord": ("comparison", "status", "reasons", "sustained", "alternative_explanations", "cause"),
+}
+JSON_FIELDS = ("values", "intervals", "sustained", "missing", "unusable", "counts", "excluded", "days", "params")
+
+
+def _val(n: dict, k: str):
+    v = n.get(k)
+    return json.loads(v) if k in JSON_FIELDS and isinstance(v, str) else v
+
+
+def fitness(store, grant: Grant, node: dict, scope_id: str, *, obs=None, mem=None) -> dict[str, Any]:
+    """Today's standing of one stored version: current, superseded, stale or pending_revision.
+    The stale and pending rules are the engines' own; nothing is recomputed."""
+    versions = store.select(grant, node["label"], [("logical_id", "=", node["logical_id"])], scope_ids=[scope_id])
+    newer = sorted((v for v in versions if v["version"] > node["version"]), key=lambda v: v["version"])
+    if newer:
+        return {"fitness": "superseded", "superseded_by": newer[-1]["id"]}
+    if node.get("stale"):
+        return {"fitness": "stale", "stale_reason": node.get("stale_reason")}
+    if node["label"] == "ObservationAssessment":
+        if obs is None:
+            return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
+        pending = obs._pending([node]).get(node["logical_id"])
+    else:
+        if mem is None:
+            return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
+        pending = node["logical_id"] if node["logical_id"] in mem._pending(scope_id) else None
+    if pending:
+        return {"fitness": "pending_revision"} | ({"pending_change": pending} if pending.startswith("chg:") else {})
+    return {"fitness": "current"}
+
+
+def receipt(store, grant: Grant, version_id: str, scope_id: str, *, obs=None, mem=None, journal=None,
+            clock=None) -> dict[str, Any]:
+    """The receipt of one stored derived version, read with the caller's grant."""
+    lin = lineage(store, grant, version_id, scope_id)
+    node = store.get(grant, [version_id], scope_ids=[scope_id])[version_id]
+    fit = fitness(store, grant, node, scope_id, obs=obs, mem=mem)
+    stale_inputs = sorted(i for i, n in lin["nodes"].items() if i != version_id and n["state"] == "stale")
+    erased = sorted(i for i, n in lin["nodes"].items() if n["state"] == "erased")
+
+    conclusion = {k: _val(node, k) for k in CONCLUSION[node["label"]] if k in node}
+    # A version that is not current today is explained as history: its conclusion is shown
+    # under `historical_conclusion`, never as the current answer.
+    current = fit["fitness"] == "current" and not stale_inputs and not erased and not lin["horizon_breaches"]
+
+    contributions: dict[str, list] = {}
+    for i, n in sorted(lin["nodes"].items()):
+        if i == version_id:
+            continue
+        for r in n["roles"]:
+            contributions.setdefault(r, []).append(_cite(i, n))
+    ex_ids = sorted(i for i, n in lin["nodes"].items() if "excluded" in n["roles"])
+    ex_nodes = store.get(grant, ex_ids, scope_ids=[scope_id]) if ex_ids else {}
+    # An excluded day says why it was left out (not eligible, and its own reasons).
+    excluded = [dict(_cite(i, lin["nodes"][i]), reasons=ex_nodes.get(i, {}).get("reasons") or [],
+                     completeness=ex_nodes.get(i, {}).get("completeness")) for i in ex_ids]
+
+    gaps = _gaps(node)
+    redacted = _redacted_through(journal, node.get("knowledge_seq")) if journal is not None else None
+    body = {
+        "contract": RECEIPT_CONTRACT,
+        "kind": "historical_assessment",
+        "subject": {"id": version_id, "label": node["label"], "logical_id": node["logical_id"],
+                    "version": node["version"], "scope_id": scope_id},
+        "conclusion" if current else "historical_conclusion": conclusion,
+        "evidence": {"lineage_nodes": len(lin["nodes"]) - 1, "contributions": contributions,
+                     "excluded": excluded},
+        "missing_disputed_unavailable": gaps | {"unavailable_inputs": lin["unavailable"],
+                                                 "withheld_outside_scope": lin["withheld_outside_scope"],
+                                                 "erased_inputs": len(erased)},
+        "knowledge_horizon": {"knowledge_seq": node.get("knowledge_seq"),
+                              "known_by": canon_value(node.get("known_by" + U)),
+                              "cutoff": canon_value(node.get("cutoff" + U)),
+                              "journal": {"store_id": store.store_id, "dataset": node.get("dataset_id"),
+                                          "release": node.get("release")},
+                              "breaches": lin["horizon_breaches"]},
+        "configuration": {"rule_version": node.get("rule_version"), "params": _val(node, "params"),
+                          "schema": S.SCHEMA_ID, "schema_version": SCHEMA_VERSION},
+        "times": {"computed_at": canon_value(node.get("computed_at" + U)),
+                  "trigger": node.get("trigger"),
+                  "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
+                  "physical_receipt_time": "not_recorded"},
+    }
+    # What is explained: exact versions and their roles. Today's standing (stale, superseded,
+    # pending) is reported in `current_standing` and does not change the receipt's identity.
+    rid = content_hash(json.dumps({"subject": version_id, "nodes": {i: [n.get("version"), n["roles"]]
+                                                                    for i, n in lin["nodes"].items()}},
+                                  sort_keys=True))[:32]
+    standing = fit | ({"inputs_stale": stale_inputs} if stale_inputs else {})
+    if not current and fit["fitness"] == "current":
+        # The version itself stands, but something it rests on does not.
+        standing = {**standing, "fitness": "not_fit_for_current_use",
+                    "reasons": sorted(({"stale_inputs"} if stale_inputs else set())
+                                      | ({"erased_inputs"} if erased else set())
+                                      | ({"horizon_breach"} if lin["horizon_breaches"] else set()))}
+    reproducible = ("not_reproducible:evidence_erased" if erased or lin["unavailable"]
+                    else "not_verified:journal_entries_redacted" if redacted
+                    else "unchecked:no_journal" if journal is None
+                    else "reproducible_from_journal_prefix")
+    clock = clock or (lambda: dt.datetime.now(dt.timezone.utc))
+    return {"receipt_id": rid, **body, "current_standing": standing, "reproducibility": reproducible,
+            "lineage_access": "complete" if not (lin["withheld_outside_scope"] or lin["unavailable"] or erased)
+            else "incomplete", "generated_at": canon_value(clock())}
+
+
+def _cite(i: str, n: dict) -> dict:
+    out = {"id": i, "label": n["label"]}
+    for k in ("version", "channel_id", "result", "quality", "status", "recorded_at", "available_at", "event_start",
+              "cutoff", "knowledge_seq", "state", "stale_reason"):
+        if n.get(k) is not None:
+            out[k] = n[k]
+    return out
+
+
+def _gaps(node: dict) -> dict[str, Any]:
+    """What the version itself recorded as missing, unusable, disputed or unresolved."""
+    out: dict[str, Any] = {}
+    if node["label"] == "ObservationAssessment":
+        counts = _val(node, "counts") or {}
+        out["uncertainty_reasons"] = node.get("uncertainty_reasons") or []
+        out["missing_requirements"] = node.get("missing_requirements") or []
+        out["record_counts"] = {k: counts.get(k) for k in ("invalid", "declared_missing", "unusable",
+                                                           "outside_scope_or_unplaced") if k in counts}
+        out["conflicts"] = counts.get("conflicts", [])
+    elif node["label"] == "Feature":
+        out["missing_intervals"] = _val(node, "missing") or []
+        out["unusable_intervals"] = _val(node, "unusable") or []
+        out["disputed_ids"] = node.get("disputed_ids") or []
+    else:
+        out["reasons"] = node.get("reasons") or []
+    return out
+
+
+def _redacted_through(journal, seq: int | None) -> bool:
+    """Has any journal entry up to this position been redacted? Then the version can no longer
+    be recomputed from the journal and the receipt must not claim it can. (Conservative: the
+    erased stub does not say whose entry it was.)"""
+    if seq is None:
+        return True
+    return any(e.outcome == "erased" for e in journal.entries() if e.seq <= seq)
+
+
+def replay_receipt(answer: dict) -> dict[str, Any]:
+    """A receipt for an answer computed now at some cut-off (`Engine.evaluate`), never stored.
+    It cites the evidence ids the computation used, by role, and says plainly that it is a
+    replay, not an assessment that was made at that time."""
+    roles = {"direct_support": answer.get("supporting_ids", []),
+             "direct_contradiction": answer.get("contradicting_ids", []),
+             "coverage": answer.get("coverage_basis_ids", []), "context": answer.get("context_ids", []),
+             "registry": answer.get("registry_ids", [])}
+    body = {"contract": RECEIPT_CONTRACT, "kind": "replay",
+            "note": "computed now at the stated cut-off; not a record of an assessment made at that time",
+            "conclusion": {k: answer.get(k) for k in CONCLUSION["ObservationAssessment"]},
+            "evidence": {"contributions": {k: sorted(v) for k, v in roles.items() if v}},
+            "knowledge_horizon": {"knowledge_seq": answer.get("knowledge_seq"), "cutoff": answer.get("cutoff"),
+                                  "known_by": answer.get("known_by")},
+            "configuration": {"rule_version": answer.get("rule_version")}}
+    return {"receipt_id": content_hash(json.dumps(body, sort_keys=True, default=str))[:32], **body}

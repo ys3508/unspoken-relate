@@ -1,0 +1,35 @@
+{
+  "contract": "unspoken.read/0.1-provisional",
+  "data": [
+    {
+      "aggregate_completeness": "complete",
+      "channel_id": "synthetic:mem1:channel:hall-pir",
+      "communication_status": "unknown",
+      "property": "presence",
+      "segments": [
+        {
+          "capability": "verified_available",
+          "end": "2026-03-13T00:00:00.000000Z",
+          "start": "2026-03-12T00:00:00.000000Z"
+        }
+      ],
+      "spatial_scope": "hall"
+    },
+    {
+      "aggregate_completeness": "complete",
+      "channel_id": "synthetic:mem1:channel:kitchen-pir",
+      "communication_status": "unknown",
+      "property": "presence",
+      "segments": [
+        {
+          "capability": "verified_available",
+          "end": "2026-03-13T00:00:00.000000Z",
+          "start": "2026-03-12T00:00:00.000000Z"
+        }
+      ],
+      "spatial_scope": "kitchen"
+    }
+  ],
+  "kind": "monitoring_summary",
+  "synthetic": true
+}

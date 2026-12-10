@@ -52,6 +52,23 @@ SEMANTIC = {
 JSON_PROPS = ("values", "missing", "unusable", "intervals", "excluded", "days", "sustained", "params")
 
 
+def _roles(label: str, content: dict) -> dict[str, list[str]]:
+    """Typed evidence roles of a memory object (Phase 4, provisional). Every target is also a
+    DEPENDS_ON target or a version the object names; roles add meaning, not dependencies."""
+    if label == "Feature":
+        return {"SUMMARISES": content.get("assessment_ids") or []}
+    if label == "RoutineVersion":
+        out = {"BASELINE_FROM": content.get("eligible_ids") or [],
+               "EXCLUDED": [x[0] for x in (content.get("excluded") or [])]}
+        if content.get("approved_from"):
+            out["APPROVED_FROM"] = [content["approved_from"]]
+        return out
+    if label == "ChangeRecord":
+        return {"COMPARED_AGAINST": [content["baseline_id"]] if content.get("baseline_id") else [],
+                "MONITORED": content.get("summary_ids") or []}
+    return {}
+
+
 def _utc(v) -> dt.datetime:
     return v if isinstance(v, dt.datetime) else timebase.parse("utc", v, "time")
 
@@ -195,6 +212,7 @@ class MemoryEngine:
                 "known_by_utc": known_by, "knowledge_seq": seq, **props}
         edges = [EdgeOp("DEPENDS_ON", nid, d) for d in sorted(set(deps))] + [EdgeOp("MEMORY_OF", nid, req.scope_id),
                                                                             EdgeOp("ANSWERS", nid, req.id)]
+        edges += [EdgeOp(role, nid, t) for role, ts in _roles(label, content).items() for t in sorted(set(ts))]
         if prev is not None:
             edges.append(EdgeOp("SUPERSEDES", nid, prev["id"]))
         pending[logical_id] = node

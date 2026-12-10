@@ -1,0 +1,51 @@
+{
+  "contract": "unspoken.read/0.1-provisional",
+  "data": {
+    "aggregate_completeness": "complete",
+    "capability": "verified_available",
+    "communication_status": "unknown",
+    "coverage_basis_ids": [
+      "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1",
+      "synthetic:mem1:device_status:kitchen-pir-completeness-01-16@1",
+      "synthetic:mem1:placement:hall-pir-p@1",
+      "synthetic:mem1:placement:kitchen-pir-p@1"
+    ],
+    "durations_s": {
+      "verified_available": 86400.0
+    },
+    "note": "technical coverage only; says nothing about a resident's safety",
+    "segments": [
+      {
+        "applicable_channels": [
+          "synthetic:mem1:channel:kitchen-pir"
+        ],
+        "capability": "verified_available",
+        "channels": [
+          {
+            "capability": "not_applicable",
+            "channel_id": "synthetic:mem1:channel:hall-pir",
+            "reasons": [
+              "outside_spatial_scope"
+            ]
+          },
+          {
+            "capability": "verified_available",
+            "channel_id": "synthetic:mem1:channel:kitchen-pir",
+            "reasons": []
+          }
+        ],
+        "communication": "unknown",
+        "completeness": "complete",
+        "end": "2026-03-05T00:00:00.000000Z",
+        "missing": [],
+        "placed_channels": [
+          "synthetic:mem1:channel:kitchen-pir"
+        ],
+        "reasons": [],
+        "start": "2026-03-04T00:00:00.000000Z"
+      }
+    ]
+  },
+  "kind": "coverage",
+  "synthetic": true
+}
