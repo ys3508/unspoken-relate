@@ -1,0 +1,33 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": {
+    "freshness_states": [
+      "current",
+      "pending_revision",
+      "stale",
+      "superseded",
+      "not_fit_for_current_use"
+    ],
+    "implemented": [
+      "observation_assessment",
+      "assessment_history",
+      "coverage",
+      "monitoring_summary",
+      "memory_objects",
+      "lineage",
+      "shared_ancestry",
+      "receipt",
+      "care",
+      "care_case_history",
+      "care_policy",
+      "hypotheses",
+      "hypothesis_history"
+    ],
+    "not_implemented": [
+      "scientific_evidence",
+      "what_if"
+    ]
+  },
+  "kind": "capabilities",
+  "synthetic": true
+}

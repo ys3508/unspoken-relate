@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from ..contracts import enums as E
 from ..contracts.timebase import SUFFIX
 
-SCHEMA_ID = "unspoken-graph/3"   # /3: Phase 5 care labels (synthetic stores rebuild from the journal)
+SCHEMA_ID = "unspoken-graph/4"   # /4: Phase 6 hypothesis labels (synthetic stores rebuild from the journal)
 
 # Property kinds: str, int, float, bool, strlist, utc (always-UTC datetime), time (basis-dependent).
 CORE = {"id": ("str", True, None), "origin": ("str", True, E.MODES), "dataset_id": ("str", True, None),
@@ -88,6 +88,10 @@ _MEM = {"scope_id": (_S, True, None), "scope_kind": (_S, True, None), "request_i
         "trigger": (_S, True, None), "computed_at_utc": ("utc", True, None), "known_by_utc": ("utc", True, None),
         "knowledge_seq": (_I, True, None)}       # journal position read up to (OBS-R14, I-03)
 _MEM_T = {"event_start": True, "event_end": True, "cutoff": True}
+# Common to the Phase 6 objects: scope, rule version, runtime metadata, knowledge horizon.
+_HYP = {"scope_id": (_S, True, None), "scope_kind": (_S, True, None), "rule_version": (_S, True, None),
+        "trigger": (_S, True, None), "computed_at_utc": ("utc", True, None), "known_by_utc": ("utc", True, None),
+        "knowledge_seq": (_I, True, None)}
 # Common to the care objects (Phase 5): scope, the care request, the policy, runtime metadata.
 _CARE = {"scope_id": (_S, True, None), "scope_kind": (_S, True, None), "request_id": (_S, True, None),
          "request_key": (_S, True, None), "episode_key": (_S, True, None), "policy_id": (_S, True, None),
@@ -128,7 +132,7 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
     _L("ContextFact", ("Evidence", "Versioned"),
        {"scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS), "predicate": (_S, True, None),
         "value_text": (_S, False, None), "verification_state": (_S, True, E.VERIFICATION_STATES),
-        "source_role": (_S, True, E.SOURCE_ROLES), **_AVAIL},
+        "source_role": (_S, True, E.SOURCE_ROLES), "reported_by": (_S, False, None), **_AVAIL},
        {"valid_from": True, "valid_to": False, "available_at": True},
        indexed=("logical_id", "scope_id", "valid_from", "available_at")),
     _L("LabelRecord", ("Label", "Versioned"),
@@ -220,7 +224,31 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        "candidate_id": (_S, False, None), "context_ids": ("strlist", True, None),
        "comparison": (_S, True, E.CHANGE_COMPARISONS)},
        _MEM_T, indexed=("logical_id", "scope_id", "request_key", "cutoff")),
-    _L("Hypothesis", status="declared"),
+    # Phase 6. One competing hypothesis family for one observed change (ChangeRecord), as a
+    # concrete scoped proposition in two parts: the factor was present (`presence_*`), and it
+    # explains the change (`relationship_*`). Applicability, epistemic state and version status
+    # are separate fields. No probabilities. JSON fields: requirements, gaps, contributions,
+    # independence.
+    _L("Hypothesis", ("Evidence", "Derived", "Versioned"), {**_HYP,
+       "change_id": (_S, True, None), "change_key": (_S, True, None), "family": (_S, True, E.HYPOTHESIS_FAMILIES),
+       "family_key": (_S, True, None), "applicability": (_S, True, E.HYPOTHESIS_APPLICABILITY),
+       "applicability_reason": (_S, True, None), "factor": (_S, False, None),
+       "presence_status": (_S, False, E.HYPOTHESIS_STATES), "presence_reason": (_S, False, None),
+       "relationship_status": (_S, False, E.HYPOTHESIS_STATES), "relationship_reason": (_S, False, None),
+       "conflict": (_B, True, None), "spaces": ("strlist", True, None), "requirements": (_S, False, None),
+       "gaps": (_S, True, None), "contributions": (_S, True, None), "independence": (_S, True, None),
+       "input_ids": ("strlist", True, None)},
+       {"event_start": True, "event_end": True, "cutoff": True},
+       indexed=("logical_id", "scope_id", "change_key", "cutoff")),
+    # Phase 6. The next best evidence for one observed change: candidates, hard-constraint
+    # eligibility, discrimination contract, priority class, selection or abstention. JSON fields:
+    # candidates, selection. A recommendation is never evidence for a hypothesis.
+    _L("EvidenceRecommendation", ("Evidence", "Derived", "Versioned"), {**_HYP,
+       "change_id": (_S, True, None), "change_key": (_S, True, None), "status": (_S, True, E.NBE_STATUSES),
+       "recommended": (_S, True, None), "candidates": (_S, True, None), "selection": (_S, True, None),
+       "hypothesis_ids": ("strlist", True, None), "care_case_ids": ("strlist", True, None),
+       "abstain_reason": (_S, False, None)},
+       {"cutoff": True}, indexed=("logical_id", "scope_id", "change_key", "cutoff")),
     _L("AssessmentVersion", ("Evidence", "Derived", "Versioned"), {"rule_version": (_S, False, None)},
        {"cutoff": False}, status="declared"),
     # Phase 5. One decision version: the action classes a policy recommends for one care
@@ -343,6 +371,17 @@ RELS: dict[str, RelSpec] = {r.name: r for r in [
     RelSpec("DECIDED_BY", "CareCase", "DecisionVersion"),     # the decision version a case answers
     RelSpec("APPLIED_EVENT", "CareCase", "CareRecord"),        # the care event a case version applied/refused
     RelSpec("AUTHORISED_BY", "Derived", "ConsentGrant"),       # the grant that authorised an act
+    # Phase 6 roles (parallel DEPENDS_ON; never drive revision). The part of the proposition is
+    # in the name: FACTOR_* (the factor was present), LINK_* (it explains the change).
+    RelSpec("ABOUT_CHANGE", "Hypothesis", "ChangeRecord"),           # the observed change to explain
+    RelSpec("FACTOR_SUPPORTED_BY", "Hypothesis", "Evidence"),
+    RelSpec("FACTOR_CONTRADICTED_BY", "Hypothesis", "Evidence"),
+    RelSpec("LINK_SUPPORTED_BY", "Hypothesis", "Evidence"),
+    RelSpec("LINK_CONTRADICTED_BY", "Hypothesis", "Evidence"),
+    RelSpec("SENSING_BASIS", "Hypothesis", "Evidence"),     # establishes a sensing limitation only
+    RelSpec("EXCLUDED_CONTEXT", "Hypothesis", "Evidence"),  # consulted, not counted (see `contributions`)
+    RelSpec("TESTS", "EvidenceRecommendation", "Hypothesis"),   # a candidate could test it
+    RelSpec("CONSTRAINED_BY", "EvidenceRecommendation", "CareCase"),  # an open obligation it must respect
     RelSpec("GRANTED_FOR", "ConsentGrant", "Scope"),
     RelSpec("VERIFIES", "PlacementVerification", "Placement"),
     RelSpec("ADDRESSES", "CareRecord", "Evidence"),

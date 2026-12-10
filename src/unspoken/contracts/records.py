@@ -115,7 +115,7 @@ OPTIONAL: dict[str, dict[str, Any]] = {
                 "available_at": "time", "availability_basis": E.AVAILABILITY_BASES},
     "observation": {"value_num": "num", "value_text": "text", "unit": "part"},
     "coverage": {"reason": "text"},
-    "context_fact": {"value_text": "text", "valid_to": "time"},
+    "context_fact": {"value_text": "text", "valid_to": "time", "reported_by": "part"},
     "label": {"event_start": "time", "process_key": "part"},
     "placement": {"valid_to": "time", "reason": "text"},
     "device_status": {"reason": "text"},

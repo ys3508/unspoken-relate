@@ -1,5 +1,5 @@
 {
-  "contract": "unspoken.read/0.2-provisional",
+  "contract": "unspoken.read/0.3-provisional",
   "data": {
     "cases": {
       "home-a-ep1:REVIEW#1": {
@@ -12,7 +12,7 @@
         "case_scope": [
           "kitchen"
         ],
-        "computed_at": "2026-12-10T18:30:23.916812Z",
+        "computed_at": "2026-12-10T19:54:24.042443Z",
         "cutoff": "2026-03-17T09:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
         "event": "decision_revised",
@@ -40,7 +40,7 @@
         "case_scope": [
           "bathroom"
         ],
-        "computed_at": "2026-12-10T18:30:23.915809Z",
+        "computed_at": "2026-12-10T19:54:24.040480Z",
         "cutoff": "2026-03-17T09:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
         "event": "open",
@@ -88,7 +88,7 @@
           ]
         }
       },
-      "computed_at": "2026-12-10T18:30:23.915415Z",
+      "computed_at": "2026-12-10T19:54:24.039517Z",
       "context_ids": [],
       "cutoff": "2026-03-17T09:00:00.000000Z",
       "episode_key": "home-a-ep1",
@@ -109,7 +109,7 @@
       "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1": {
         "case_key": "home-a-ep1:REVIEW#1",
         "channel": "sandbox",
-        "computed_at": "2026-12-10T18:30:23.836567Z",
+        "computed_at": "2026-12-10T19:54:23.873647Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
         "freshness": "current",
@@ -125,7 +125,7 @@
       "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2|sandbox|caregiver|home-a-ep1:URGENT_VERIFY#1": {
         "case_key": "home-a-ep1:URGENT_VERIFY#1",
         "channel": "sandbox",
-        "computed_at": "2026-12-10T18:30:23.916172Z",
+        "computed_at": "2026-12-10T19:54:24.041201Z",
         "cutoff": "2026-03-17T09:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
         "freshness": "current",

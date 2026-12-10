@@ -288,7 +288,7 @@ class ReadContractExamples(unittest.TestCase):
         import json
         import pathlib
         root = pathlib.Path(__file__).parents[2]
-        schema = json.loads((root / "schemas/read-0.2-provisional.schema.json").read_text())["$defs"]
+        schema = json.loads((root / "schemas/read-0.3-provisional.schema.json").read_text())["$defs"]
         files = sorted((root / "docs/v2/trace/examples").glob("*.json"))
         self.assertGreaterEqual(len(files), 18)
         kinds = schema["envelope"]["properties"]["kind"]["enum"]
@@ -296,7 +296,7 @@ class ReadContractExamples(unittest.TestCase):
         fresh = schema["freshness"]["enum"]
         for f in files:
             d = json.loads(f.read_text())
-            self.assertEqual(d["contract"], "unspoken.read/0.2-provisional", f.name)
+            self.assertEqual(d["contract"], "unspoken.read/0.3-provisional", f.name)
             if d["kind"] == "error":
                 self.assertIn(d["error"]["type"], schema["error"]["properties"]["error"]["properties"]["type"]["enum"])
                 continue

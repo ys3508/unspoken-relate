@@ -1,5 +1,5 @@
 {
-  "contract": "unspoken.read/0.2-provisional",
+  "contract": "unspoken.read/0.3-provisional",
   "data": [
     {
       "action_class": "URGENT_VERIFY",

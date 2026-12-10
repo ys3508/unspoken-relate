@@ -41,8 +41,13 @@ CONCLUSION = {
     "CareCase": ("case_key", "action_class", "state", "from_state", "event", "applied", "refusal", "actor_id",
                  "actor_role", "case_scope", "obligations", "policy_id", "policy_version"),
     "Notification": ("notification_key", "case_key", "channel", "recipient_role", "state"),
+    "Hypothesis": ("family", "family_key", "applicability", "applicability_reason", "factor", "presence_status",
+                   "presence_reason", "relationship_status", "relationship_reason", "conflict", "gaps",
+                   "independence", "rule_version"),
+    "EvidenceRecommendation": ("status", "recommended", "selection", "abstain_reason", "rule_version"),
 }
-JSON_FIELDS = ("actions", "values", "intervals", "sustained", "missing", "unusable", "counts", "excluded", "days", "params")
+JSON_FIELDS = ("actions", "values", "intervals", "sustained", "missing", "unusable", "counts", "excluded", "days", "params",
+               "gaps", "contributions", "independence", "recommended", "candidates", "selection", "requirements")
 
 
 def _val(n: dict, k: str):
@@ -72,6 +77,11 @@ def fitness(store, grant: Grant, node: dict, scope_id: str, *, obs=None, mem=Non
                 view["cases"].get(node.get("case_key")) if node["label"] == "CareCase" else
                 view["notifications"].get(node.get("notification_key")))
         pending = "care" if part and part.get("freshness") == "pending_revision" else None
+    elif node["label"] in ("Hypothesis", "EvidenceRecommendation"):
+        hyp = getattr(mem, "hypothesis", None) if mem is not None else None
+        if hyp is None:
+            return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
+        pending = hyp.pending(scope_id).get(node["logical_id"])
     else:
         if mem is None:
             return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}

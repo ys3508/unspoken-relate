@@ -1,0 +1,261 @@
+"""Next best evidence. Pure, deterministic, no probabilities.
+
+Candidates come from the current hypothesis assessment (its unresolved, addressable gaps), the open
+care obligations and the household's grants. Each candidate is one evidence kind, asked of one
+actor who could provide it (or of nobody yet, when no actor holds the operation).
+
+1. Hard constraints, before any ranking:
+     modality    the kind can establish at least one unresolved part   else `unsupported_by_modality`
+     useful      that part is not already independently verified       else `already_verified`
+     authorised  an actor holds the operation, effective now           else `requires_authorization`
+     available   the kind is not declared unavailable                  else `requires_external_availability`
+   Eligibility is one of: executable_now, requires_authorization, requires_external_availability,
+   not_currently_executable, unsupported_or_prohibited.
+2. Discrimination contract (rule table DISCRIMINATION): which (family, part) the kind can test,
+   which families it distinguishes, what counts as support, contradiction or no answer, whether it
+   establishes context only or tests the explanatory relationship, and whether the actor is a new
+   source for that family (an actor who already reported on it is a known shared source).
+3. Priority classes, in order:
+     0 urgent_care_obligation   an open URGENT_VERIFY case: authorised verification, always first
+     1 executable_discriminating
+     2 informational            discriminating but needs authorisation or availability
+     3 excluded
+   Routine candidates never displace class 0; while one is open they are listed as deferred.
+4. Proportionality: while a low/medium-burden, low/medium-privacy executable candidate exists, the
+   high-burden or high-privacy ones are deferred (listed, with the reason), never dropped.
+   Within class 1, Pareto dominance: A dominates B when A tests a superset of B's parts and is no
+   worse on reliability, source novelty, burden, privacy and cost, and strictly better on one.
+   The non-dominated candidates are all recommended: ties are kept. `operational_order` lists them
+   by kind and actor id and says so: it is not a claim that one is better.
+5. Nothing in class 0 or 1: abstain with `no_useful_authorized_evidence_available` and the reasons.
+
+Ordinal levels (burden, privacy, cost, reliability) are declared, unvalidated development values.
+"""
+from __future__ import annotations
+
+import datetime as dt
+
+from ..care import authority as A
+from . import rules as R
+
+RULE_VERSION = "nbe/0.1-unvalidated"
+LEVEL = {"low": 0, "medium": 1, "high": 2}
+
+# kind -> contract. `tests`: (family, part) it can establish. `operation`: what the actor must hold.
+DISCRIMINATION = {
+    "verify_device_placement": {
+        "tests": [("H5", "presence")], "operation": "verify_placement", "establishes": "context_only",
+        "source": "technical_check", "burden": "low", "privacy": "low", "cost": "medium", "reliability": "high",
+        "support": "a channel behind the change was not where it was recorded",
+        "contradict": "every channel behind the change was verified in place for the interval",
+        "unresolved": "verification not possible for one or more channels",
+        "cannot_establish": "what happened in the household; any resident's activity"},
+    "verify_device_coverage": {
+        "tests": [("H5", "presence"), ("H5", "relationship")], "operation": "verify_coverage",
+        "establishes": "tests_relationship", "source": "technical_check", "burden": "low", "privacy": "low",
+        "cost": "medium", "reliability": "high",
+        "support": "coverage was degraded on the compared days",
+        "contradict": "coverage was verified complete on the compared days",
+        "unresolved": "coverage records for the days cannot be checked",
+        "cannot_establish": "whether the household's routine changed"},
+    "clarify_routine_change": {
+        "tests": [("H2", "presence"), ("H2", "relationship")], "operation": "report_context",
+        "establishes": "tests_relationship", "source": "human_report", "burden": "low", "privacy": "medium",
+        "cost": "low", "reliability": "medium",
+        "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+        "contradict": "an authorised report that the routine did not change",
+        "unresolved": "no answer, or an answer without timing",
+        "cannot_establish": "a health or functional change; who produced the sensor activity"},
+    "clarify_household_composition": {
+        "tests": [("H3", "presence"), ("H3", "relationship")], "operation": "report_context",
+        "establishes": "tests_relationship", "source": "human_report", "burden": "low", "privacy": "medium",
+        "cost": "low", "reliability": "medium",
+        "support": "an authorised report of visitors or new occupants during the interval",
+        "contradict": "an authorised report of no visitors and no composition change",
+        "unresolved": "no answer, or visitors at other times only",
+        "cannot_establish": "which person produced any given sensor event"},
+    "clarify_environment": {
+        "tests": [("H4", "presence"), ("H4", "relationship")], "operation": "report_context",
+        "establishes": "tests_relationship", "source": "human_report", "burden": "low", "privacy": "low",
+        "cost": "low", "reliability": "medium",
+        "support": "an authorised report of an environmental change in the interval",
+        "contradict": "an authorised report of no environmental change",
+        "unresolved": "no answer",
+        "cannot_establish": "a resident's health; a routine change"},
+    "authorised_functional_observation": {
+        "tests": [("H1", "presence")], "operation": "record_functional_observation",
+        "establishes": "context_only", "source": "clinical_observation", "burden": "high", "privacy": "high",
+        "cost": "high", "reliability": "high",
+        "support": "an independently verified functional change within the observation's own scope",
+        "contradict": "an independently verified observation finding no functional change",
+        "unresolved": "observation not possible, or outside the interval",
+        "cannot_establish": "that a functional change explains the household sensor change; a diagnosis"},
+    "clarify_report_provenance": {
+        "tests": [], "operation": "report_context", "establishes": "context_only", "source": "human_report",
+        "burden": "low", "privacy": "low", "cost": "low", "reliability": "medium", "for_gap": "unverified_context",
+        "support": "an authorised reporter confirms the unverified report",
+        "contradict": "an authorised reporter disputes the unverified report",
+        "unresolved": "no authorised reporter can confirm it",
+        "cannot_establish": "more than the confirmed report says"},
+    "additional_ambient_observation": {
+        "tests": [], "operation": None, "establishes": "context_only", "source": "same_sensors",
+        "burden": "low", "privacy": "medium", "cost": "low", "reliability": "medium",
+        "support": "-", "contradict": "-", "unresolved": "-",
+        "cannot_establish": "any explanation: more data from the same sensors repeats the same source and "
+                            "cannot observe routine, visitors, environment, health or device placement"},
+}
+URGENT_KIND = "urgent_verification"
+
+
+def _actors(grants: list[dict], op: str, scope_id: str, now: dt.datetime) -> list[str]:
+    known = A._known(grants, now).values()
+    out = []
+    for g in known:
+        if g["scope_id"] == scope_id and op in g["operations"]:
+            got, _ = A.authorise(grants, actor_id=g["actor_id"], operation=op, scope_id=scope_id, at=now,
+                                 known_at=now)
+            if got is not None:
+                out.append(g["actor_id"])
+    return sorted(set(out))
+
+
+def _reporters(contributions: list[dict], facts: dict[str, dict]) -> dict[str, set[str]]:
+    """family -> actors who already reported evidence on it."""
+    out: dict[str, set[str]] = {}
+    for c in contributions:
+        f = facts.get(c["evidence_id"])
+        if f and f.get("reported_by") and c["family"]:
+            out.setdefault(c["family"], set()).add(f["reported_by"])
+    return out
+
+
+def _parts(assessment: dict) -> dict[tuple[str, str], dict]:
+    out = {}
+    for fam in assessment["families"]:
+        p = fam.get("proposition")
+        if p:
+            for part in R.PARTS:
+                out[(fam["family"], part)] = p[part]
+    return out
+
+
+def candidates(assessment: dict, *, grants: list[dict], scope_id: str, now: dt.datetime, facts: dict[str, dict],
+               urgent_cases: list[dict], unavailable: frozenset = frozenset()) -> list[dict]:
+    parts = _parts(assessment)
+    open_gaps = {(g["family"], g["part"]): g for g in assessment["gaps"] if g["addressable"]}
+    gap_kinds = {g["kind"] for g in assessment["gaps"]}
+    reporters = _reporters(assessment["contributions"], facts)
+    out = []
+    for case in urgent_cases:
+        actors = _actors(grants, "verify", scope_id, now)
+        out.append({"kind": URGENT_KIND, "actor": actors[0] if actors else None, "case_key": case["case_key"],
+                    "case_scope": case.get("case_scope"),
+                    "eligibility": "executable_now" if actors else "requires_authorization",
+                    "operation": "verify", "tests": [], "distinguishes": [], "new_source": None,
+                    "reason": "open URGENT_VERIFY case: authorised verification under the care policy",
+                    "priority_class": 0})
+    if assessment["status"] != "assessed":
+        return out
+    for kind, c in DISCRIMINATION.items():
+        if kind == "clarify_report_provenance" and "unverified_context" not in gap_kinds:
+            continue
+        if kind == "additional_ambient_observation" and not open_gaps:
+            continue
+        tests = sorted(t for t in c["tests"] if t in open_gaps)
+        if kind == "clarify_report_provenance":
+            tests = sorted(k for k, g in open_gaps.items() if g["kind"] == "unverified_context")
+        base = {"kind": kind, "operation": c["operation"], "establishes": c["establishes"],
+                "tests": [list(t) for t in tests],
+                "distinguishes": sorted({t[0] for t in tests}), "outcomes": {
+                    "support": c["support"], "contradict": c["contradict"], "unresolved": c["unresolved"]},
+                "cannot_establish": c["cannot_establish"],
+                **{k: c[k] for k in ("burden", "privacy", "cost", "reliability", "source")}}
+        if not tests:
+            verified = [t for t in c["tests"] if parts.get(t, {}).get("status") == "independently_verified"]
+            why = "already_verified" if verified else "unsupported_by_modality" if not c["tests"] \
+                else "no_open_question_it_can_test"
+            out.append({**base, "actor": None, "eligibility": "unsupported_or_prohibited", "new_source": None,
+                        "reason": why, "priority_class": 3})
+            continue
+        if kind in unavailable:
+            out.append({**base, "actor": None, "eligibility": "requires_external_availability", "new_source": None,
+                        "reason": "declared_unavailable", "priority_class": 2})
+            continue
+        actors = _actors(grants, c["operation"], scope_id, now)
+        if not actors:
+            out.append({**base, "actor": None, "eligibility": "requires_authorization", "new_source": None,
+                        "reason": f"no_actor_holds:{c['operation']}", "priority_class": 2})
+            continue
+        for a in actors:
+            fams = {t[0] for t in tests}
+            new = not any(a in reporters.get(f, set()) for f in fams)
+            out.append({**base, "actor": a, "eligibility": "executable_now", "new_source": new,
+                        "source_overlap": None if new else "known_shared_source",
+                        "reason": "tests_open_parts", "priority_class": 1})
+    return out
+
+
+def _criteria(c: dict) -> tuple:
+    return (-LEVEL[c["reliability"]], 0 if c["new_source"] else 1, LEVEL[c["burden"]], LEVEL[c["privacy"]],
+            LEVEL[c["cost"]])
+
+
+def _dominates(a: dict, b: dict) -> list[str] | None:
+    """Criteria on which a is strictly better, if a dominates b; else None."""
+    ta, tb = {tuple(t) for t in a["tests"]}, {tuple(t) for t in b["tests"]}
+    if not ta >= tb:
+        return None
+    ca, cb = _criteria(a), _criteria(b)
+    if any(x > y for x, y in zip(ca, cb)):
+        return None
+    names = ("reliability", "source_novelty", "burden", "privacy", "cost")
+    better = [n for n, x, y in zip(names, ca, cb) if x < y]
+    if ta > tb:
+        better.insert(0, "discrimination")
+    return better or None
+
+
+def select(cands: list[dict]) -> dict:
+    urgent = [c for c in cands if c["priority_class"] == 0]
+    ranked = [c for c in cands if c["priority_class"] == 1]
+    front, deferred = [], []
+    # Proportionality (declared rule): a high-burden or high-privacy candidate waits while any
+    # lower-burden executable candidate can still test something. It stays visible, with the reason.
+    light = [c for c in ranked if LEVEL[c["burden"]] < 2 and LEVEL[c["privacy"]] < 2]
+    if light:
+        heavy = [c for c in ranked if c not in light]
+        deferred += [{**_ref(c), "reason": "proportionality_lower_burden_candidates_first"} for c in heavy]
+        ranked = light
+    for c in ranked:
+        dom = [(o, why) for o in ranked if o is not c for why in [_dominates(o, c)] if why]
+        if dom:
+            o, why = sorted(dom, key=lambda d: (d[0]["kind"], d[0]["actor"] or ""))[0]
+            deferred.append({**_ref(c), "reason": "dominated", "by": _ref(o), "on": why})
+        else:
+            front.append(c)
+    front.sort(key=lambda c: (c["kind"], c["actor"] or ""))
+    if urgent:
+        status = "urgent_obligation_first"
+        recommended = [_ref(c) for c in urgent]
+        deferred = [{**_ref(c), "reason": "deferred_behind_urgent_obligation"} for c in front] + deferred
+    elif front:
+        status = "recommend"
+        recommended = [_ref(c) for c in front]
+    else:
+        status = "abstain"
+        recommended = []
+    excluded = [{**_ref(c), "reason": c["reason"], "eligibility": c["eligibility"]}
+                for c in cands if c["priority_class"] in (2, 3)]
+    out = {"rule_version": RULE_VERSION, "status": status, "recommended": recommended,
+           "tied": len(recommended) > 1 and status == "recommend",
+           "operational_order": {"order": [_ref(c) for c in front], "basis": "operational_tiebreak_not_scientific"}
+           if len(front) > 1 else None,
+           "deferred": deferred, "excluded": excluded, "candidates": cands}
+    if status == "abstain":
+        out["abstain_reason"] = "no_useful_authorized_evidence_available"
+        out["abstain_detail"] = sorted({c["reason"] for c in cands}) or ["no_open_addressable_gap"]
+    return out
+
+
+def _ref(c: dict) -> dict:
+    return {"kind": c["kind"], "actor": c.get("actor"), **({"case_key": c["case_key"]} if "case_key" in c else {})}

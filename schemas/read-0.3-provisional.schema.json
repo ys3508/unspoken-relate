@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "unspoken.read/0.2-provisional",
+  "$id": "unspoken.read/0.3-provisional",
   "title": "Unspoken read-only UI contract (provisional, synthetic development)",
   "description": "Envelope and the stable parts of each payload. Payload fields not listed are informative and may grow; listed fields and enums are the contract. Generated examples: docs/v2/trace/examples/.",
   "oneOf": [
@@ -36,7 +36,7 @@
       ],
       "properties": {
         "contract": {
-          "const": "unspoken.read/0.2-provisional"
+          "const": "unspoken.read/0.3-provisional"
         },
         "kind": {
           "enum": [
@@ -52,7 +52,9 @@
             "receipt",
             "care",
             "care_case_history",
-            "care_policy"
+            "care_policy",
+            "hypotheses",
+            "hypothesis_history"
           ]
         },
         "synthetic": {
@@ -128,6 +130,22 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "hypotheses"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/hypotheses"
+              }
+            }
+          }
         }
       ]
     },
@@ -140,7 +158,7 @@
       ],
       "properties": {
         "contract": {
-          "const": "unspoken.read/0.2-provisional"
+          "const": "unspoken.read/0.3-provisional"
         },
         "kind": {
           "const": "error"
@@ -639,6 +657,422 @@
           "additionalProperties": {
             "$ref": "#/$defs/notification"
           }
+        }
+      }
+    },
+    "hypothesisState": {
+      "enum": [
+        "supported",
+        "contradicted",
+        "unresolved",
+        "independently_verified"
+      ],
+      "description": "Epistemic state of one part of a proposition. Not a probability. 'superseded' is a version status, never a state."
+    },
+    "applicability": {
+      "enum": [
+        "applicable",
+        "not_applicable",
+        "undetermined"
+      ],
+      "description": "Whether the family applies to this change. not_applicable is not contradicted; undetermined is not excluded."
+    },
+    "independenceCategory": {
+      "enum": [
+        "known_shared_evidence",
+        "known_shared_source",
+        "shared_coverage_basis",
+        "no_known_overlap",
+        "independence_unknown",
+        "verified_independent"
+      ],
+      "description": "no_known_overlap is NOT independence; independence_claimed is always false in rule version hyp/0.1."
+    },
+    "eligibility": {
+      "enum": [
+        "executable_now",
+        "requires_authorization",
+        "requires_external_availability",
+        "not_currently_executable",
+        "unsupported_or_prohibited"
+      ]
+    },
+    "hypothesis": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "family",
+        "cutoff",
+        "known_by",
+        "rule_version",
+        "change_id"
+      ],
+      "description": "One competing hypothesis family for one observed change, as a two-part proposition: the factor was present (presence_*), and it explains the change (relationship_*). Values appear only when freshness is current, or on a historical read.",
+      "properties": {
+        "label": {
+          "const": "Hypothesis"
+        },
+        "id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "family": {
+          "enum": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+            "H6"
+          ]
+        },
+        "family_key": {
+          "type": "string"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "known_by": {
+          "type": "string"
+        },
+        "knowledge_seq": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "computed_at": {
+          "type": "string"
+        },
+        "rule_version": {
+          "type": "string"
+        },
+        "change_id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "current_freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "historical": {
+          "const": true
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "pending_reason": {
+          "type": "string"
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicability"
+        },
+        "applicability_reason": {
+          "type": "string"
+        },
+        "factor": {
+          "type": "string"
+        },
+        "presence_status": {
+          "$ref": "#/$defs/hypothesisState"
+        },
+        "presence_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relationship_status": {
+          "$ref": "#/$defs/hypothesisState"
+        },
+        "relationship_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conflict": {
+          "type": "boolean"
+        },
+        "requirements": {
+          "type": "object",
+          "description": "what would support / contradict each part"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "gap_id",
+              "family",
+              "part",
+              "kind",
+              "addressable"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "missing_information",
+                  "missing_sensing_verification",
+                  "unverified_context",
+                  "conflicting_evidence",
+                  "not_establishable_by_modality",
+                  "outside_model"
+                ]
+              },
+              "addressable": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "contributions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "evidence_id",
+              "family",
+              "role"
+            ],
+            "properties": {
+              "evidence_id": {
+                "$ref": "#/$defs/versionId"
+              },
+              "part": {
+                "enum": [
+                  "presence",
+                  "relationship",
+                  null
+                ]
+              },
+              "role": {
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "coverage_basis",
+                  "unverified",
+                  "excluded"
+                ]
+              }
+            }
+          }
+        },
+        "independence": {
+          "type": "object",
+          "required": [
+            "pairs",
+            "groups",
+            "known_distinct_groups",
+            "independence_claimed"
+          ],
+          "properties": {
+            "known_distinct_groups": {
+              "type": "integer"
+            },
+            "independence_claimed": {
+              "const": false
+            },
+            "pairs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "$ref": "#/$defs/independenceCategory"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "input_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "spaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidenceRecommendation": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "cutoff",
+        "known_by",
+        "rule_version",
+        "change_id"
+      ],
+      "description": "Next best evidence for one observed change. A recommendation is never evidence. No scores: priority classes, hard constraints and Pareto dominance; ties are kept.",
+      "properties": {
+        "label": {
+          "const": "EvidenceRecommendation"
+        },
+        "id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "known_by": {
+          "type": "string"
+        },
+        "rule_version": {
+          "type": "string"
+        },
+        "change_id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "current_freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "historical": {
+          "const": true
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "status": {
+          "enum": [
+            "recommend",
+            "urgent_obligation_first",
+            "abstain"
+          ]
+        },
+        "recommended": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "actor"
+            ]
+          }
+        },
+        "abstain_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "eligibility",
+              "priority_class",
+              "reason"
+            ],
+            "properties": {
+              "eligibility": {
+                "$ref": "#/$defs/eligibility"
+              },
+              "priority_class": {
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "tests": {
+                "type": "array"
+              },
+              "new_source": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "selection": {
+          "type": "object",
+          "properties": {
+            "tied": {
+              "type": "boolean"
+            },
+            "deferred": {
+              "type": "array"
+            },
+            "excluded": {
+              "type": "array"
+            },
+            "operational_order": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "basis": {
+                  "const": "operational_tiebreak_not_scientific"
+                }
+              }
+            }
+          }
+        },
+        "hypothesis_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "care_case_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "object",
+      "required": [
+        "change_key",
+        "hypotheses",
+        "recommendation"
+      ],
+      "properties": {
+        "change_key": {
+          "type": "string"
+        },
+        "hypotheses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hypothesis"
+          }
+        },
+        "recommendation": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/evidenceRecommendation"
+            }
+          ]
         }
       }
     }

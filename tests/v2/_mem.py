@@ -157,7 +157,8 @@ def revoke(g: dict, at: str) -> dict:
 
 
 class World:
-    def __init__(self, records: list[dict], kind: str = "relate", *, care: bool = False, **env_kw) -> None:
+    def __init__(self, records: list[dict], kind: str = "relate", *, care: bool = False, hypothesis: bool = False,
+                 **env_kw) -> None:
         self.env = S.Env(kind, **env_kw)
         out = self.env.load(S.registry_first(records))
         bad = [(o.outcome, o.reason) for o in out if o.outcome not in ("accepted", "corrected")]
@@ -173,6 +174,13 @@ class World:
             self.care = CareEngine(self.env.store, self.obs, self.read, self.write, memory=self.memory)
             ext.append(CareHandler(self.env.store, self.care, self.read))
             self.memory.care = self.care          # lets TRACE fitness reach the care read rules
+        self.hyp = None
+        if hypothesis:
+            from unspoken.hypothesis.engine import HypothesisEngine
+            from unspoken.hypothesis.revision import HypothesisHandler
+            self.hyp = HypothesisEngine(self.env.store, self.obs, self.read, self.write, memory=self.memory)
+            ext.append(HypothesisHandler(self.env.store, self.hyp, self.read))
+            self.memory.hypothesis = self.hyp     # lets TRACE fitness reach the hypothesis read rules
         self.reviser = Reviser(self.env.store, self.obs, self.read, self.write, extensions=ext)
         self.reviser.run(limit=10_000)
 

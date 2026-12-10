@@ -1,0 +1,8 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "error": {
+    "code": "scope_not_granted",
+    "type": "access_denied"
+  },
+  "kind": "error"
+}

@@ -96,4 +96,48 @@ dec = cw.care.read(cw.read, req, C.A)["decision"]
 dump("25_receipt_care_decision", capi.receipt(cw.read, dec["id"], C.A))
 dump("26_care_policy", capi.care_policy("synthetic-care", "0.1"))
 cw.close()
+
+# ---- Phase 6 hypotheses and next best evidence (rules hyp/0.1 and nbe/0.1, unvalidated) ----------
+import _hyp as H  # noqa: E402
+
+hw = H.world()
+hapi = ReadAPI(hw.env.store, hw.obs, hw.memory, hw.env.journal, clock=CLOCK, care=hw.care, hypothesis=hw.hyp)
+ck = sorted({n["change_key"] for n in hw.nodes("Hypothesis")})[0]
+dump("27_capabilities_with_hypotheses", hapi.capabilities())
+dump("28_hypotheses_ambiguous_change", hapi.hypotheses(hw.read, ck, H.A))
+hw.offer(H.fact("r1", "routine_change", by="carer-1"))
+dump("29_hypotheses_pending_revision", hapi.hypotheses(hw.read, ck, H.A))
+hw.run()
+hw.offer(H.fact("r2", "routine_change", by="carer-1", frm=12), H.fact("r3", "routine_change", "absent", by="carer-2"),
+         H.fact("v1", "visitor_present", by="carer-1"), H.fact("x1", "environment_change", by="neighbour-9"))
+hw.run()
+dump("30_hypotheses_conflict_shared_source_unverified", hapi.hypotheses(hw.read, ck, H.A))
+dump("31_hypotheses_historical_as_of", hapi.hypotheses(hw.read, ck, H.A, as_of=M.ts(17, "06:00")))
+h2 = next(h for h in hw.hyp.read(hw.read, ck, H.A)["hypotheses"] if h["family"] == "H2")
+dump("32_hypothesis_history", hapi.hypothesis_history(hw.read, h2["id"].split("@")[0], H.A))
+dump("33_receipt_hypothesis", hapi.receipt(hw.read, h2["id"], H.A))
+rec = hw.hyp.read(hw.read, ck, H.A)["recommendation"]
+dump("34_receipt_evidence_recommendation", hapi.receipt(hw.read, rec["id"], H.A))
+try:
+    hapi.hypotheses(hw.caregiver(M.B, actor="carer-b"), ck, H.A)
+except AccessDenied as e:
+    dump("35_error_hypotheses_other_household", ReadAPI.error(e))
+hw.close()
+
+uw = H.world(signal=True)
+uapi = ReadAPI(uw.env.store, uw.obs, uw.memory, uw.env.journal, clock=CLOCK, care=uw.care, hypothesis=uw.hyp)
+dump("36_hypotheses_urgent_obligation_first", uapi.hypotheses(uw.read, ck, H.A))
+uw.close()
+
+nw = H.world(extra=[M.grant("carer-1", ("report_context",), role="caregiver"),
+                    H.fact("u1", "household_unoccupied", "true", by="carer-1", state="independently_verified",
+                           frm=10, to=17, at=16)], actors=False)
+napi = ReadAPI(nw.env.store, nw.obs, nw.memory, nw.env.journal, clock=CLOCK, care=nw.care, hypothesis=nw.hyp)
+dump("37_hypotheses_not_applicable_and_unauthorised_candidates", napi.hypotheses(nw.read, ck, H.A))
+nw.close()
+
+aw = H.world(actors=False)
+aapi = ReadAPI(aw.env.store, aw.obs, aw.memory, aw.env.journal, clock=CLOCK, care=aw.care, hypothesis=aw.hyp)
+dump("38_hypotheses_abstain", aapi.hypotheses(aw.read, ck, H.A))
+aw.close()
 print("wrote", len(list(OUT.glob("*.json"))), "examples to", OUT)

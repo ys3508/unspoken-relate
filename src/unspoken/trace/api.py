@@ -1,9 +1,9 @@
-"""Read-only interface for the product UI (contract `unspoken.read/0.2-provisional`).
+"""Read-only interface for the product UI (contract `unspoken.read/0.3-provisional`).
 
 A thin facade over the engines' existing reads. It adds no reasoning and writes nothing.
 Every response is an envelope:
 
-    {"contract": "unspoken.read/0.2-provisional", "kind": <endpoint>, "synthetic": bool,
+    {"contract": "unspoken.read/0.3-provisional", "kind": <endpoint>, "synthetic": bool,
      "data": <payload>}
 
 `synthetic` is true only for a SYNTHETIC_LAB store; the UI must show that label. Every read uses
@@ -15,8 +15,12 @@ example after erasure); the UI shows these states and never fills them in.
 `care_case_history` and `care_policy`. Writes are never made here: the UI's synthetic commands
 are journalled ingest records (see docs/v2/care/command-interface.md).
 
-Future modules (competing hypotheses, next best evidence, scientific evidence, what-if) are not
-served. `capabilities()` lists them as `not_implemented`.
+0.3 adds Phase 6 reads (provisional): `hypotheses` (the competing hypotheses and the next best
+evidence for one observed change) and `hypothesis_history`. Every earlier endpoint is unchanged
+apart from the contract string. Hypothesis and recommendation receipts come from `receipt`.
+
+Future modules (scientific evidence, what-if) are not served. `capabilities()` lists them as
+`not_implemented`.
 """
 from __future__ import annotations
 
@@ -27,15 +31,18 @@ from ..observability.engine import WindowRequest
 from .lineage import lineage, shared_ancestry
 from .receipt import receipt
 
-CONTRACT = "unspoken.read/0.2-provisional"
+CONTRACT = "unspoken.read/0.3-provisional"
 FRESHNESS = ("current", "pending_revision", "stale", "superseded", "not_fit_for_current_use")
-FUTURE = ("competing_hypotheses", "next_best_evidence", "scientific_evidence", "what_if")
+FUTURE = ("scientific_evidence", "what_if")
 
 
 class ReadAPI:
-    def __init__(self, store, obs, mem, journal=None, *, clock=None, care=None) -> None:
+    def __init__(self, store, obs, mem, journal=None, *, clock=None, care=None, hypothesis=None) -> None:
         self.store, self.obs, self.mem, self.journal, self.clock = store, obs, mem, journal, clock
         self.care = care
+        self.hypothesis = hypothesis
+        if hypothesis is not None and mem is not None:
+            mem.hypothesis = hypothesis         # receipt fitness reads the hypothesis pending rules
 
     def _env(self, kind: str, data: Any) -> dict:
         return {"contract": CONTRACT, "kind": kind, "synthetic": self.store.mode == "SYNTHETIC_LAB", "data": data}
@@ -49,7 +56,8 @@ class ReadAPI:
         return self._env("capabilities", {
             "implemented": ["observation_assessment", "assessment_history", "coverage", "monitoring_summary",
                             "memory_objects", "lineage", "shared_ancestry", "receipt"]
-                           + (["care", "care_case_history", "care_policy"] if self.care is not None else []),
+                           + (["care", "care_case_history", "care_policy"] if self.care is not None else [])
+                           + (["hypotheses", "hypothesis_history"] if self.hypothesis is not None else []),
             "not_implemented": list(FUTURE), "freshness_states": list(FRESHNESS)})
 
     # ---------------------------------------------------------------- observations and coverage
@@ -109,6 +117,19 @@ class ReadAPI:
         if p is None:
             raise LookupError(f"no policy {policy_id}@{version}")
         return self._env("care_policy", {**p.table(), "policy_hash": p.hash})
+
+    # ---------------------------------------------------------------- hypotheses (Phase 6)
+    def hypotheses(self, grant: Grant, change_key: str, scope_id: str, *, as_of=None) -> dict:
+        """Competing hypotheses (H1-H6) and the next best evidence for one observed change
+        (`change_key`: the ChangeRecord's logical id). Current read: values only for current
+        versions; others carry freshness and no values. Historical read (`as_of`): as stored,
+        labelled `historical`, with today's `current_freshness`. Rules are synthetic development
+        rules; nothing here is a diagnosis, a probability or a care decision."""
+        return self._env("hypotheses", self.hypothesis.read(grant, change_key, scope_id, as_of=as_of))
+
+    def hypothesis_history(self, grant: Grant, logical_id: str, scope_id: str) -> dict:
+        """Every version of one hypothesis or recommendation, oldest first, with its trigger."""
+        return self._env("hypothesis_history", self.hypothesis.history(grant, logical_id, scope_id))
 
     @staticmethod
     def error(exc: Exception) -> dict:

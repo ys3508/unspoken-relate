@@ -1,5 +1,5 @@
 {
-  "contract": "unspoken.read/0.2-provisional",
+  "contract": "unspoken.read/0.3-provisional",
   "data": {
     "allow_fixture_placement": true,
     "cancel_rules": {

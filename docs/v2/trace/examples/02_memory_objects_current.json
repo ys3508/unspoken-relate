@@ -1,5 +1,5 @@
 {
-  "contract": "unspoken.read/0.2-provisional",
+  "contract": "unspoken.read/0.3-provisional",
   "data": {
     "synthetic:mem1:mem_baseline:41a23a23895d064264b3e3195bd9a87e": {
       "attribution": "household",

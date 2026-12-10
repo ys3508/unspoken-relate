@@ -18,6 +18,7 @@ unmutated copy must pass first, otherwise every mutant would count as caught."""
 import concurrent.futures as cf
 import pathlib
 import shutil
+import os
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,9 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
            "G1": ["test_gate1_review", "test_memory"],
            "TRACE": ["test_trace", "test_memory"],
            "CARE": ["test_care"],
+           # Phase 6: HYP mutants break a pure rule (seconds); HYPG mutants break graph wiring.
+           "HYP": ["test_hypothesis_rules"],
+           "HYPG": ["test_hypothesis"],
            # Every other mutant breaks a Phase 0-1 rule (journal, store, governance, contracts).
            "FOUNDATION": ["test_contracts", "test_governance", "test_journal", "test_store",
                           "test_foundation_review", "test_repository"]}
@@ -326,6 +330,41 @@ M = [
   'if any(o["scope_id"] != node["scope_id"] for o in owner):', "if False:"),
  ("G1-R08 system approves its own candidate", "src/unspoken/memory/engine.py",
   'if approval.get("approver_role") == "system":', "if False:"),
+ # ---- Phase 6 (provisional): hypotheses, independence, next best evidence -------------------------
+ ("HYP conflicting evidence resolved as support", "src/unspoken/hypothesis/rules.py",
+  "    if support and against:", "    if False and support and against:"),
+ ("HYP no known overlap claimed as verified independence", "src/unspoken/hypothesis/independence.py",
+  '        return "verified_independent"\n    return "no_known_overlap"',
+  '        return "verified_independent"\n    return "verified_independent"'),
+ ("HYP missing reporter treated as a separate source", "src/unspoken/hypothesis/independence.py",
+  '                cat = "independence_unknown"', '                cat = "no_known_overlap"'),
+ ("HYP unauthorised reporter counted as evidence", "src/unspoken/hypothesis/rules.py",
+  "        if not ok:\n", "        if False:\n"),
+ ("HYP factor presence taken as explanation of the change", "src/unspoken/hypothesis/rules.py",
+  '                (pres_for if f["value_text"] == "present" else pres_against).append(f["id"])',
+  '                (pres_for if f["value_text"] == "present" else pres_against).append(f["id"]); rel_for.append(f["id"])'),
+ ("HYP unverified functional report supports health", "src/unspoken/hypothesis/rules.py",
+  '        if f["predicate"] == "functional_observation" and (', '        if False and ('),
+ ("HYP urgent obligation not put first", "src/unspoken/hypothesis/nbe.py",
+  "    if urgent:\n", "    if False:\n"),
+ ("HYP unauthorised candidate made executable", "src/unspoken/hypothesis/nbe.py",
+  '        actors = _actors(grants, c["operation"], scope_id, now)\n',
+  '        actors = _actors(grants, c["operation"], scope_id, now) or ["anyone"]\n'),
+ ("HYP same reporter counted as a new source", "src/unspoken/hypothesis/nbe.py",
+  "            new = not any(a in reporters.get(f, set()) for f in fams)", "            new = True"),
+ ("HYP more ambient data offered as discriminating", "src/unspoken/hypothesis/nbe.py",
+  '"tests": [], "operation": None,', '"tests": [("H2", "presence")], "operation": None,'),
+ ("HYP high-burden candidate not held back", "src/unspoken/hypothesis/nbe.py",
+  "    if light:\n", "    if False:\n"),
+ ("HYPG every hypothesis reads every family's context", "src/unspoken/hypothesis/engine.py",
+  "if fam in R.families_of(f)) for fam in R.FAMILIES}", "if True) for fam in R.FAMILIES}"),
+ ("HYPG pending context served as current", "src/unspoken/hypothesis/engine.py",
+  "            if not relevant:\n                continue", "            if True:\n                continue"),
+ ("HYPG later version served for an earlier as-of", "src/unspoken/hypothesis/engine.py",
+  '                chosen = vs if cut is None else [r for r in vs if r["cutoff" + U] <= cut]',
+  "                chosen = vs"),
+ ("HYPG care case change does not reach the recommendation", "src/unspoken/hypothesis/engine.py",
+  '        if any(p["_label"] == "CareCase"', '        if False and any(p["_label"] == "CareCase"'),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either
@@ -374,7 +413,11 @@ def _suite(dst, modules) -> tuple[str, str]:
     try:
         r = subprocess.run(cmd, cwd=dst / "tests/v2" if modules else dst, capture_output=True, text=True,
                            timeout=TIMEOUT, env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin",
-                                                 "PYTHONPATH": str(dst / "src") + ":" + str(dst / "tests/v2")})
+                                                 "PYTHONPATH": str(dst / "src") + ":" + str(dst / "tests/v2"),
+                                                 # pass the test store mode through (memory by default
+                                                 # for new modules; file-pinned classes still use files)
+                                                 **({"UNSPOKEN_TEST_STORE": os.environ["UNSPOKEN_TEST_STORE"]}
+                                                    if "UNSPOKEN_TEST_STORE" in os.environ else {})})
     except subprocess.TimeoutExpired:
         return "invalid", f"timeout after {TIMEOUT} s"
     out = r.stderr.strip().splitlines() or ["(no output)"]

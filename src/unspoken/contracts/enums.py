@@ -72,8 +72,16 @@ FRESHNESS = ("current", "stale", "pending_revision")
 # from when, until revoked. Nothing here is an authenticated real-world identity.
 ACTOR_ROLES = ("caregiver", "clinician", "operator", "resident", "installer")
 OPERATIONS = ("approve_baseline", "acknowledge", "verify", "record_outcome", "cancel_by_policy",
-              "verify_placement", "record_notification")
+              "verify_placement", "record_notification",
+              # Phase 6: who may report household context, record a functional observation, or
+              # verify sensing coverage (distinct from verifying physical placement).
+              "report_context", "record_functional_observation", "verify_coverage")
 AUTHENTICATION = ("synthetic_unauthenticated",)
+# Phase 6: competing hypotheses and next best evidence (synthetic development rules).
+HYPOTHESIS_FAMILIES = ("H1", "H2", "H3", "H4", "H5", "H6")
+HYPOTHESIS_APPLICABILITY = ("applicable", "not_applicable", "undetermined")
+HYPOTHESIS_STATES = ("supported", "contradicted", "unresolved", "independently_verified")
+NBE_STATUSES = ("recommend", "urgent_obligation_first", "abstain")
 GRANT_STATES = ("active", "revoked")
 # Placement verification provenance. A fixture assumption is labelled as such and never counts
 # as an independently verified fact.

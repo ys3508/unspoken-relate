@@ -24,7 +24,7 @@ from ..governance.gateway import AccessDenied, Grant
 
 U = "_utc"
 DERIVED = ("ObservationAssessment", "Feature", "RoutineVersion", "ChangeRecord", "DecisionVersion", "CareCase",
-           "Notification")
+           "Notification", "Hypothesis", "EvidenceRecommendation")
 
 # role edge -> how the input contributed (the receipt groups by this)
 ROLE = {
@@ -37,6 +37,13 @@ ROLE = {
     # observed) and the grant that authorised the act (cited, never followed).
     "ACTION_BASIS": "derived_input", "DECIDED_BY": "derived_input", "FOR_DECISION": "derived_input",
     "APPLIED_EVENT": "reported_event", "AUTHORISED_BY": "authority",
+    # Phase 6: a hypothesis rests on the change it explains and on the evidence for each part of
+    # its proposition; a recommendation tests hypotheses and is constrained (never supported) by
+    # open care obligations, which are cited and not followed.
+    "ABOUT_CHANGE": "derived_input", "FACTOR_SUPPORTED_BY": "direct_support",
+    "FACTOR_CONTRADICTED_BY": "direct_contradiction", "LINK_SUPPORTED_BY": "direct_support",
+    "LINK_CONTRADICTED_BY": "direct_contradiction", "SENSING_BASIS": "coverage", "EXCLUDED_CONTEXT": "excluded",
+    "TESTS": "derived_input", "CONSTRAINED_BY": "constraint",
 }
 # Inputs that did not contribute to the conclusion: cited, never followed further.
 # Context, registry and excluded inputs are cited but never traced into: only CONTRIBUTING

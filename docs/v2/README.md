@@ -15,6 +15,7 @@ Date: 2026-12-09. These files respond to the design documents in `docs/main/`. T
 | [temporal-memory-implementation-report.md](temporal-memory-implementation-report.md) | Phase 3: temporal memory objects, graph chain, revision, tests and traceability, mutants, limitations, Phase 4 readiness |
 | [trace/phase4-status.md](trace/phase4-status.md) | Phase 4 TRACE: lineage, receipts, read contract (provisional) |
 | [care/phase5-implementation-report.md](care/phase5-implementation-report.md) | Phase 5: care decisions, lifecycle, authority, placement provenance, revision, tests, mutants, limitations |
+| [hypothesis/phase6-implementation-report.md](hypothesis/phase6-implementation-report.md) | Phase 6 (provisional): competing hypotheses, evidence independence, knowledge gaps, next best evidence, verification, Gate 2 dependencies |
 | [care/command-interface.md](care/command-interface.md) | Synthetic commands for the UI (ingest records) |
 | [review/](review/) | Independent audit, remediation, test results, care lifecycle transition review and readiness gate for the foundation |
 | [holdout-exposure-disclosure-2026-12-09.md](holdout-exposure-disclosure-2026-12-09.md) | Dated disclosure that an external tool parsed scripted-CASAS session files including holdout persons. Original results unchanged |
