@@ -338,8 +338,10 @@ class Store:
             if owner.get(n["id"]) is not None and self._gw.is_withdrawn(owner[n["id"]]):
                 continue                                 # Withdraw Consent: no further reading
             kept.add(n["id"])
+            runtime = S.RUNTIME_PROPS if S.has_label(n["label"], "Derived") else ()
             props = {k: canon_value(v) for k, v in n.items()
-                     if k not in ("label", "labels") and k not in S.OPERATIONAL_PROPS and v is not None}
+                     if k not in ("label", "labels") and k not in S.OPERATIONAL_PROPS and k not in runtime
+                     and v is not None}
             nodes.append({"labels": sorted(n["labels"]), "props": props})
         edges = [list(e) for e in self._b.all_edges() if e[1] in kept and e[2] in kept]
         return {"schema": S.SCHEMA_ID, "nodes": nodes, "edges": edges}

@@ -34,8 +34,8 @@ def _clean_text(v: str) -> bool:
 ID_TYPE = {"release": "release", "platform": "platform", "household": "household",
            "participant": "participant", "channel": "channel", "observation": "observation",
            "coverage": "coverage", "context_fact": "context", "label": "label",
-           "placement": "placement", "device_status": "device_status"}
-VERSIONED = ("observation", "coverage", "context_fact", "label", "placement", "device_status")
+           "placement": "placement", "device_status": "device_status", "request": "request"}
+VERSIONED = ("observation", "coverage", "context_fact", "label", "placement", "device_status", "request")
 
 COMMON_REQUIRED = ("contract", "origin", "dataset_id", "release", "entity_type", "source_key")
 COMMON_OPTIONAL = ("supersedes_version",)
@@ -70,6 +70,15 @@ REQUIRED: dict[str, dict[str, Any]] = {
     "device_status": {"channel_key": "part", "dimension": E.STATUS_DIMENSIONS, "state": E.STATUS_STATES,
                       "basis": E.COVERAGE_BASES, "event_start": "time", "event_end": "time",
                       "available_at": "time", "availability_basis": E.AVAILABILITY_BASES},
+    # A durable request: what the system is obliged to compute and keep current for a subject.
+    # `available_at` is when it was registered (activation); retirement is a correction with
+    # `state=retired`. Kind-specific fields: REQUEST_FIELDS below.
+    "request": {"subject_scope": "scope", "request_kind": E.REQUEST_KINDS, "state": E.REQUEST_STATES,
+                "available_at": "time", "availability_basis": E.AVAILABILITY_BASES, "rule_version": "text"},
+}
+REQUEST_FIELDS = {
+    "observation_assessment": ("property", "spatial_scope", "predicate", "combine", "window_start", "window_end",
+                               "first_cutoff"),
 }
 OPTIONAL: dict[str, dict[str, Any]] = {
     "release": {"source_uri": "text", "manifest_sha256": "sha256"},
@@ -83,6 +92,9 @@ OPTIONAL: dict[str, dict[str, Any]] = {
     "label": {"event_start": "time", "process_key": "part"},
     "placement": {"valid_to": "time", "reason": "text"},
     "device_status": {"reason": "text"},
+    "request": {"property": "part", "spatial_scope": "part", "predicate": E.OBS_PREDICATES,
+                "combine": E.COMBINE_MODES, "window_start": "time", "window_end": "time", "first_cutoff": "time",
+                "reason": "text"},
 }
 
 
@@ -234,6 +246,13 @@ def validate(obj: Any, basis_lookup: Callable[[str, str], str | None]) -> Ingest
         raise ContractError("value_conflict", "give value_num or value_text, not both")
     if "value_min" in payload and "value_max" in payload and payload["value_min"] > payload["value_max"]:
         raise ContractError("bad_type:value_min", "value_min exceeds value_max")
+    if et == "request":
+        want = set(REQUEST_FIELDS[payload["request_kind"]])
+        have = set(payload) & set(OPTIONAL["request"])
+        if want - have:
+            raise ContractError("missing_key:" + sorted(want - have)[0])
+        if have - want - {"reason"}:
+            raise ContractError("unknown_key", str(sorted(have - want - {"reason"})))
     if et == "coverage" and payload["status"] == "verified_available":
         ok = ("device_report", "operator_record") + (("fixture_declared",) if origin == "SYNTHETIC_LAB" else ())
         if payload["basis"] not in ok:

@@ -19,9 +19,9 @@ from . import mapping
 from .base import Store, StoreError
 from .writer import SchemaViolation
 
-QUARANTINE = ("ambiguous_time", "value_conflict", "impossible_unit", "value_out_of_range", "conflicting_mapping",
+QUARANTINE = ("cutoff_after_registration", "ambiguous_time", "value_conflict", "impossible_unit", "value_out_of_range", "conflicting_mapping",
               "available_before_event", "conflicting_duplicate", "stale_correction", "supersedes_unknown_version",
-              "registry_conflict", "correction_known_before_original")
+              "registry_conflict", "correction_known_before_original", "request_change_not_retirement")
 BASIS_FOR_MODE = {"SYNTHETIC_LAB": "fixture", "RESEARCH_REPLAY": "replay_assumption"}
 
 
@@ -215,6 +215,13 @@ class Ingestor:
         if rec.entity_type == "placement" and t["available_at"] < t["valid_from"] \
                 and p["verification_state"] != "unverified":
             raise _Refuse("available_before_event")      # a placement can be planned, but not verified in advance
+        if rec.entity_type == "request":
+            if "window_start" in t and not t["window_start"] < t["window_end"]:
+                raise _Refuse("ambiguous_time:window_end")
+            if "first_cutoff" in t and t["first_cutoff"] > t["available_at"]:
+                # A request may ask about the past, never about knowledge it could not yet have:
+                # otherwise a rebuild would see facts the original run had not received.
+                raise _Refuse("cutoff_after_registration")
         if rec.entity_type == "label" and p["outcome_eligible"] and p["independence"] != "independent":
             raise _Refuse("label_not_independent")
 
@@ -225,6 +232,14 @@ class Ingestor:
             return
         prev_id = ids.node_id(rec.logical_id, version - 1)
         prev = self.store._b.get_nodes([prev_id]).get(prev_id)
+        if rec.entity_type == "request":
+            # The only change a request admits is its retirement: the question itself is fixed.
+            sfx = timebase.suffix(rec.basis)
+            same = prev is not None and all(prev.get(k) == rec.payload.get(k) for k in mapping._COPY["request"]
+                       if k not in ("state", "reason", "availability_basis")) and \
+                all(prev.get(b + sfx) == rec.times.get(b) for b in ("window_start", "window_end", "first_cutoff"))
+            if not prev or prev.get("state") != "active" or rec.payload["state"] != "retired" or not same:
+                raise _Refuse("request_change_not_retirement")
         known = prev and prev.get("available_at" + timebase.suffix(rec.basis))
         if known is not None and rec.times["available_at"] < known:
             raise _Refuse("correction_known_before_original")

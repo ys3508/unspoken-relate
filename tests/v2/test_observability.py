@@ -350,7 +350,7 @@ class Revision(unittest.TestCase):
         self.assertEqual(shown["freshness"], "stale")
         self.assertIsNone(shown["result"])
         self.assertIsNone(shown["capability"])
-        self.assertEqual(shown["stale_values"]["result"], "not_detected")
+        self.assertEqual(shown["withheld_values"]["result"], "not_detected")
         self.w.engine.evaluate = real
         self.w.reviser.run()
         fixed = self.w.engine.stored(req, self.w.read)
@@ -379,7 +379,9 @@ class Revision(unittest.TestCase):
             for n in sorted(orig.values(), key=lambda n: (n["logical_id"], n["version"])):
                 eng.assess(WindowRequest.of(n), env2.engine())
             again = {n["id"]: n for n in env2.store.select(env2.engine(), "ObservationAssessment", [], scope_ids=None)}
-            strip = lambda n: {k: v for k, v in n.items() if k not in ("trigger", "stale", "stale_reason")}
+            # Runtime metadata (when this process computed and wrote it) is excluded: closure A4.
+            strip = lambda n: {k: v for k, v in n.items()
+                               if k not in ("trigger", "stale", "stale_reason", "recorded_at_utc", "computed_at_utc")}
             self.assertEqual(sorted(again), sorted(orig))
             self.assertEqual({i: strip(n) for i, n in again.items()}, {i: strip(n) for i, n in orig.items()})
         finally:
@@ -410,6 +412,7 @@ class Authorization(unittest.TestCase):
 
     def test_revocation_is_a_denial_not_an_empty_window(self):
         g = self.w.caregiver(O.A)
+        self.w.reviser.run()                     # no change left open: the stored answer is current
         self.w.engine.assess(O.req("07:00", "08:00", LATE), self.w.read)
         self.assertEqual(self.w.engine.stored(O.req("07:00", "08:00", LATE), g)["result"], "detected")
         self.w.env.gw.revoke_access(O.A, actor_id="carer-1")
@@ -476,7 +479,8 @@ class Parity(unittest.TestCase):
                 r.run()
             self.assertEqual([x["written"] for x in revisers[0].log], [x["written"] for x in revisers[1].log])
             self.assertEqual(src.env.hash(), ctl_env.hash())        # facts and derived assessments alike
-            hist = [[e.history(q, g) for q in reqs] for e, g in zip(sides, (src.read, ctl_env.engine()))]
+            hist = [[[{k: v for k, v in h.items() if k != "computed_at"} for h in e.history(q, g)] for q in reqs]
+                    for e, g in zip(sides, (src.read, ctl_env.engine()))]
             self.assertEqual(hist[0], hist[1])
             ctl_env.store.close()
         finally:

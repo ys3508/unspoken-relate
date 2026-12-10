@@ -1136,6 +1136,166 @@
       ],
       "title": "device_status",
       "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "availability_basis": {
+          "enum": [
+            "measured",
+            "replay_assumption",
+            "fixture"
+          ]
+        },
+        "available_at": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "combine": {
+          "enum": [
+            "union",
+            "all"
+          ]
+        },
+        "contract": {
+          "const": "unspoken.ingest/1"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "request"
+        },
+        "first_cutoff": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "SYNTHETIC_LAB",
+            "RESEARCH_REPLAY",
+            "PROSPECTIVE_PILOT",
+            "LIVE_CARE"
+          ]
+        },
+        "predicate": {
+          "enum": [
+            "detected_in_scope",
+            "resident_inactive",
+            "resident_location_now",
+            "resident_safe",
+            "fall_occurred",
+            "health_concern"
+          ]
+        },
+        "property": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
+          "type": "string"
+        },
+        "release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "request_kind": {
+          "enum": [
+            "observation_assessment"
+          ]
+        },
+        "rule_version": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
+          "type": "string"
+        },
+        "source_key": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "spatial_scope": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "retired"
+          ]
+        },
+        "subject_scope": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "maxLength": 96,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "household",
+                "participant",
+                "platform"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "key"
+          ],
+          "type": "object"
+        },
+        "supersedes_version": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "window_end": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "window_start": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        }
+      },
+      "required": [
+        "contract",
+        "origin",
+        "dataset_id",
+        "release",
+        "entity_type",
+        "source_key",
+        "subject_scope",
+        "request_kind",
+        "state",
+        "available_at",
+        "availability_basis",
+        "rule_version"
+      ],
+      "title": "request",
+      "type": "object"
     }
   ],
   "title": "Unspoken ingest record"

@@ -12,9 +12,9 @@ from .ops import Batch, ChangeSpec, EdgeOp, NodeOp
 LABEL_OF = {"release": "DatasetRelease", "platform": "Platform", "household": "Household",
             "participant": "StudyParticipant", "channel": "Channel", "observation": "Observation",
             "coverage": "CoverageWindow", "context_fact": "ContextFact", "label": "LabelRecord",
-            "placement": "Placement", "device_status": "DeviceStatus"}
+            "placement": "Placement", "device_status": "DeviceStatus", "request": "MonitorRequest"}
 CHANGE_OF = {"observation": "observation", "coverage": "coverage", "context_fact": "context",
-             "placement": "coverage", "device_status": "coverage"}
+             "placement": "coverage", "device_status": "coverage", "request": "request"}
 _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_setting", "source_uri", "manifest_sha256"),
          "platform": ("description",), "household": ("composition_status",), "participant": ("linkage_basis",),
          "channel": ("modality", "detectable_property", "unit", "value_min", "value_max"),
@@ -23,7 +23,9 @@ _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_sett
          "context_fact": ("predicate", "value_text", "verification_state", "source_role", "availability_basis"),
          "label": ("original_type", "time_semantic", "selection_mechanism", "independence", "outcome_eligible"),
          "placement": ("spatial_scope", "extent", "verification_state", "source_role", "reason", "availability_basis"),
-         "device_status": ("dimension", "state", "basis", "reason", "availability_basis")}
+         "device_status": ("dimension", "state", "basis", "reason", "availability_basis"),
+         "request": ("request_kind", "state", "rule_version", "property", "spatial_scope", "predicate",
+                     "combine", "reason", "availability_basis")}
 
 
 def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime, notes: dict[str, Any],
@@ -85,6 +87,8 @@ def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime
             edges.append(EdgeOp("CONTAINS", home, room))
         props["room_id"] = room
         edges += [EdgeOp("PLACED", props["channel_id"], nid), EdgeOp("IN_ROOM", nid, room)]
+    elif et == "request":
+        edges.append(EdgeOp("REQUESTED_FOR", nid, props["scope_id"]))
     elif et == "device_status":
         edges.append(EdgeOp("HAS_STATUS", props["channel_id"], nid))
     elif et == "label":
@@ -103,7 +107,9 @@ def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime
     # A label never raises a change event: reference labels must not drive revision.
     changes = ()
     if et in CHANGE_OF:
-        changes = (ChangeSpec("correction" if version > 1 else CHANGE_OF[et], nid),)
+        # A request keeps its own kind when corrected (retired): the worker must know it is a request.
+        kind = CHANGE_OF[et] if et == "request" or version == 1 else "correction"
+        changes = (ChangeSpec(kind, nid),)
     return Batch(seq=seq, nodes=tuple(nodes), edges=tuple(edges), changes=changes)
 
 

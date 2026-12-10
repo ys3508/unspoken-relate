@@ -1,6 +1,12 @@
 """Mutation check: break one rule at a time and confirm the development tests notice.
 
-    python tests/v2/mutation_check.py <repo-root> [--jobs N] [--only TEXT]
+    python tests/v2/mutation_check.py <repo-root> [--jobs N] [--only TEXT] [--targeted]
+
+Full mode (default) runs the whole suite per mutant: the gate for phase integration and
+release. `--targeted` runs first the tests mapped to the mutant's area (TARGETS); a mutant they
+do not catch is re-run against the full suite before it is reported MISSED. A run that did not
+execute tests (injection failed, import or syntax error, nothing ran) is INVALID, never CAUGHT.
+Results are printed as each mutant finishes.
 
 Not a test module (unittest discovery skips it). Each mutant is applied to a private copy of
 the files the tests need (src, tests/v2, fixtures, schemas, the ignore files and .git), never to
@@ -16,6 +22,11 @@ import tempfile
 ROOT = pathlib.Path(sys.argv[1]).resolve()
 JOBS = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 4
 ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
+TARGETED = "--targeted" in sys.argv
+# Area of a mutant (first word of its name) -> the test modules that pin that area. Areas
+# without an entry always use the full suite.
+TARGETS = {"CLOSURE": ["test_closure", "test_observability"], "OBS": ["test_observability", "test_closure"],
+           "MEM": ["test_memory", "test_closure"]}
 PY = sys.executable
 COPY = ("src", "tests/v2", "fixtures", "schemas", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
         "requirements-v2.txt")
@@ -110,15 +121,14 @@ M = [
   '    elif coverage["capability"] == "verified_available":\n        result = "not_detected"',
   '    elif coverage["capability"] in ("verified_available", "unavailable"):\n        result = "not_detected"'),
  ("OBS historical read uses later versions", "src/unspoken/observability/engine.py",
-  '            rows = [r for r in rows if r["cutoff" + U] <= t]', '            rows = rows'),
+  '        then = [r for r in rows if r["cutoff" + U] <= t]', '        then = rows'),
  ("OBS one device's status applied to every device", "src/unspoken/observability/logic.py",
   'placements.get(c["id"], []), coverages.get(c["id"], []),', 'placements.get(c["id"], []), sum(coverages.values(), []),'),
- ("OBS watch ignores the time window (unrelated assessments revised)", "src/unspoken/observability/revision.py",
-  '            if not L._overlap(a0, a1, r["event_start" + U], r["event_end" + U]):\n                continue',
-  '            if False:\n                continue'),
- ("OBS new evidence does not trigger the watch", "src/unspoken/observability/revision.py",
-  '            if spaces is not None and r["spatial_scope"] not in spaces:\n                continue\n            hit.append(r)',
-  '            if spaces is not None and r["spatial_scope"] not in spaces:\n                continue'),
+ ("OBS watch ignores the time window (unrelated assessments revised)", "src/unspoken/observability/watch.py",
+  '        if not L._overlap(self.a0, self.a1, row["event_start" + U], row["event_end" + U]):\n            return False',
+  '        if False:\n            return False'),
+ ("OBS new evidence does not trigger the watch", "src/unspoken/observability/watch.py",
+  '            return False\n        return True', '            return False\n        return False'),
  ("OBS dependency edges lose supporting evidence", "src/unspoken/observability/engine.py",
   'deps = sorted(set(a["supporting_ids"] + a["contradicting_ids"] + a["coverage_basis_ids"] + a["context_ids"]))',
   'deps = sorted(set(a["coverage_basis_ids"]))'),
@@ -127,16 +137,31 @@ M = [
  ("OBS instant at the window start dropped", "src/unspoken/store/view.py",
   "    return end > lo or (start == end and start >= lo)", "    return end > lo"),
  ("OBS stale assessment served as current", "src/unspoken/observability/engine.py",
-  '        if r.get("stale"):\n            return {**out, "freshness": "stale"',
-  '        if False:\n            return {**out, "freshness": "stale"'),
- ("OBS derived nodes stamped with wall time (rebuild not reproducible)", "src/unspoken/observability/engine.py",
-  '"recorded_at_utc": cutoff, "scope_id"', '"recorded_at_utc": dt.datetime.now(dt.timezone.utc), "scope_id"'),
+  '        if r.get("stale") or pending:', '        if pending:'),
+ # Phase 2 closure (A1-A4)
+ ("CLOSURE runtime time made part of the content", "src/unspoken/store/base.py",
+  'runtime = S.RUNTIME_PROPS if S.has_label(n["label"], "Derived") else ()', 'runtime = ()'),
+ ("CLOSURE replay stamped as if computed at its cut-off", "src/unspoken/observability/engine.py",
+  '"recorded_at_utc": now, "computed_at_utc": now,', '"recorded_at_utc": cutoff, "computed_at_utc": cutoff,'),
+ ("CLOSURE worker reads facts recorded after its change", "src/unspoken/observability/watch.py",
+  'self.known_by = self.node.get("recorded_at_utc")', 'self.known_by = None'),
+ ("CLOSURE open changes ignored on read", "src/unspoken/observability/engine.py",
+  'for c in open_changes(self.store, self._r):', 'for c in []:'),
+ ("CLOSURE historical read rewritten by today's freshness", "src/unspoken/observability/engine.py",
+  '"historical": True, "as_of": canon_value(t), **values,',
+  '"historical": True, "as_of": canon_value(t), **{k: (v if today == "current" else None) for k, v in values.items()},'),
+ ("CLOSURE retired request still revised", "src/unspoken/observability/revision.py",
+  'and (r.get("request_id") or "").split("@")[0] not in retired]', 'and True]'),
+ ("CLOSURE request change dropped (rebuild restores nothing)", "src/unspoken/observability/revision.py",
+  '            return self._request(change)', '            return self.store.queue_complete(self._w, change["id"])'),
+ ("CLOSURE request question may be edited", "src/unspoken/store/ingest.py",
+  'rec.payload["state"] != "retired" or not same:', 'rec.payload["state"] != "retired":'),
  ("OBS conflicting measurement resolved by order", "src/unspoken/observability/logic.py",
   '    if "unavailable" in states and states & {"verified_available", "partial"}:\n        return "conflict", ids',
   '    if False:\n        return "conflict", ids'),
 ]
 
-M = [m for m in M if ONLY in m[0]]
+M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either
 for name, rel, old, new in M:
     count = (ROOT / rel).read_text().count(old)
     assert count == 1, (name, count)
@@ -154,28 +179,65 @@ def copy() -> pathlib.Path:
     return dst
 
 
-def run(mutant) -> tuple[int, str]:
+INVALID_MARKS = ("ImportError", "ModuleNotFoundError", "SyntaxError", "IndentationError")
+
+
+def _suite(dst, modules) -> tuple[str, str]:
+    """('fail' | 'pass' | 'invalid', last line). Only a run that executed tests and reported
+    failures or errors counts as catching the mutant."""
+    cmd = [PY, "-m", "unittest"] + (modules if modules else ["discover", "-s", "tests/v2"])
+    r = subprocess.run(cmd, cwd=dst / "tests/v2" if modules else dst, capture_output=True, text=True,
+                       env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin",
+                            "PYTHONPATH": str(dst / "src") + ":" + str(dst / "tests/v2")})
+    out = r.stderr.strip().splitlines() or ["(no output)"]
+    ran = [l for l in out if l.startswith("Ran ")]
+    if not ran or ran[-1].startswith("Ran 0 ") or any(m in r.stderr for m in INVALID_MARKS):
+        return "invalid", out[-1]
+    return ("fail" if r.returncode else "pass"), ran[-1] + "; " + out[-1]
+
+
+def run(mutant) -> tuple[str, str]:
+    """('caught' | 'missed' | 'invalid' | 'ok' | 'broken', detail)."""
     dst = copy()
     try:
         if mutant:
-            _, rel, old, new = mutant
+            name, rel, old, new = mutant
             f = dst / rel
-            f.write_text(f.read_text().replace(old, new))
-        r = subprocess.run([PY, "-m", "unittest", "discover", "-s", "tests/v2"], cwd=dst, capture_output=True,
-                           text=True, env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin"})
-        return r.returncode, r.stderr.strip().splitlines()[-1]
+            text = f.read_text()
+            if text.count(old) != 1:
+                return "invalid", "mutant could not be injected"
+            f.write_text(text.replace(old, new))
+            targets = TARGETS.get(name.split()[0]) if TARGETED else None
+            if targets:
+                verdict, line = _suite(dst, targets)
+                if verdict == "fail":
+                    return "caught", "targeted " + ",".join(targets) + ": " + line
+                if verdict == "invalid":
+                    return "invalid", line
+            verdict, line = _suite(dst, None)
+            return {"fail": "caught", "pass": "missed", "invalid": "invalid"}[verdict], "full suite: " + line
+        # The unmutated copy must pass whatever the mutants will be judged by.
+        areas = {m[0].split()[0] for m in M}
+        mods = sorted({t for a in areas for t in TARGETS.get(a, [])}) if TARGETED and areas <= set(TARGETS) else None
+        verdict, line = _suite(dst, mods)
+        return ("ok" if verdict == "pass" else "broken"), line
     finally:
         shutil.rmtree(dst, ignore_errors=True)
 
 
-code, tail_line = run(None)
-print(("BASELINE OK  " if code == 0 else "BASELINE FAILED  ") + tail_line)
-if code:
+if TARGETED:
+    unmapped = sorted({m[0].split()[0] for m in M} - set(TARGETS))
+    print("targeted mode; areas run against the full suite:", unmapped or "none", flush=True)
+state, tail_line = run(None)
+print(("BASELINE OK  " if state == "ok" else "BASELINE FAILED  ") + tail_line, flush=True)
+if state != "ok":
     sys.exit(2)
-caught = 0
+tally = {"caught": 0, "missed": 0, "invalid": 0}
 with cf.ThreadPoolExecutor(JOBS) as pool:
-    for (name, *_), (code, last) in zip(M, pool.map(run, M)):
-        caught += code != 0
-        print(("CAUGHT " if code else "MISSED ") + name + "  ->  " + last)
-print(f"{caught}/{len(M)} mutations caught")
-sys.exit(0 if caught == len(M) else 1)
+    futures = {pool.submit(run, m): m[0] for m in M}
+    for fut in cf.as_completed(futures):
+        state, detail = fut.result()
+        tally[state] += 1
+        print(f"{state.upper()} {futures[fut]}  ->  {detail}", flush=True)
+print(f"{tally['caught']}/{len(M)} mutations caught; missed {tally['missed']}; invalid {tally['invalid']}", flush=True)
+sys.exit(0 if tally["caught"] == len(M) else 1)

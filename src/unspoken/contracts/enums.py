@@ -12,7 +12,7 @@ PRECISIONS = ("instant", "second", "minute", "hour_window", "day", "period")
 AVAILABILITY_BASES = ("measured", "replay_assumption", "fixture")
 
 ENTITY_TYPES = ("release", "platform", "household", "participant", "channel",
-                "observation", "coverage", "context_fact", "label", "placement", "device_status")
+                "observation", "coverage", "context_fact", "label", "placement", "device_status", "request")
 SCOPE_KINDS = ("household", "participant", "platform")
 
 OBSERVATION_RESULTS = ("detected", "not_detected", "no_record", "invalid")
@@ -30,7 +30,7 @@ LABEL_TIME_SEMANTICS = ("event_onset", "review_time", "assessment_date", "unknow
 LABEL_INDEPENDENCE = ("independent", "same_channel_threshold", "model_selected", "unknown")
 
 INGEST_OUTCOMES = ("accepted", "duplicate", "corrected", "quarantined", "rejected")
-CHANGE_KINDS = ("observation", "correction", "coverage", "context", "outcome", "consent", "policy")
+CHANGE_KINDS = ("observation", "correction", "coverage", "context", "outcome", "consent", "policy", "request")
 QUEUE_STATUSES = ("pending", "in_flight", "done", "failed")
 
 # Privacy operations are distinct and must not be conflated (owner decision 2, 2026-12-09).
@@ -47,4 +47,11 @@ COMBINE_MODES = ("union", "all")
 UNCERTAINTY_REASONS = ("coverage_gap", "insufficient_evidence", "conflicting_evidence", "timing_uncertain",
                        "attribution_unknown", "indistinguishable", "property_not_measurable", "stale",
                        "source_not_collected")
-FRESHNESS = ("current", "stale")
+
+# Durable requests (Phase 2 closure A1). A monitoring request is journalled, so a rebuild can
+# reconstruct what it obliged the system to compute; a one-off historical query is not.
+OBS_PREDICATES = ("detected_in_scope", "resident_inactive", "resident_location_now", "resident_safe",
+                  "fall_occurred", "health_concern")
+REQUEST_KINDS = ("observation_assessment",)
+REQUEST_STATES = ("active", "retired")
+FRESHNESS = ("current", "stale", "pending_revision")

@@ -31,6 +31,9 @@ CORE = {"id": ("str", True, None), "origin": ("str", True, E.MODES), "dataset_id
         "release": ("str", True, None), "recorded_at_utc": ("utc", True, None)}
 VERSIONED = {"logical_id": ("str", True, None), "version": ("int", True, None)}
 OPERATIONAL_PROPS = ("stale", "stale_reason")       # processing state, excluded from the content hash
+# When a derived node was actually computed and written. Kept on the node, but not part of what
+# it says: two runs, or a rebuild, give the same answer at different times (closure A4).
+RUNTIME_PROPS = ("recorded_at_utc", "computed_at_utc")
 OPERATIONAL_LABELS = ("StoreMeta", "ChangeEvent", "PrivacyMark")   # not facts; never exported or hashed
 
 SUPER_LABELS = ("Node", "Evidence", "Derived", "Versioned", "Scope", "Label", "CareRecord")
@@ -151,9 +154,19 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
         "missing_requirements": ("strlist", True, None), "supporting_ids": ("strlist", True, None),
         "contradicting_ids": ("strlist", True, None), "coverage_basis_ids": ("strlist", True, None),
         "context_ids": ("strlist", True, None), "segments": (_S, True, None), "counts": (_S, True, None),
-        "rule_version": (_S, True, None), "trigger": (_S, True, None)},
+        "rule_version": (_S, True, None), "trigger": (_S, True, None), "request_id": (_S, False, None),
+        "computed_at_utc": ("utc", True, None), "known_by_utc": ("utc", False, None)},
        {"event_start": True, "event_end": True, "cutoff": True},
        indexed=("logical_id", "scope_id", "request_key", "event_start", "cutoff")),
+    # A durable request (closure A1): registered, journalled, retired by a correction.
+    _L("MonitorRequest", ("Versioned",),
+       {"scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS),
+        "request_kind": (_S, True, E.REQUEST_KINDS), "state": (_S, True, E.REQUEST_STATES),
+        "rule_version": (_S, True, None), "property": (_S, False, None), "spatial_scope": (_S, False, None),
+        "predicate": (_S, False, E.OBS_PREDICATES), "combine": (_S, False, E.COMBINE_MODES),
+        "reason": (_S, False, None), **_AVAIL},
+       {"window_start": False, "window_end": False, "first_cutoff": False, "available_at": True},
+       indexed=("logical_id", "scope_id", "available_at")),
     _L("Capability", status="declared"),
     _L("OccupancyAssertion", ("Evidence", "Versioned"), status="declared"),
     _L("Feature", ("Evidence", "Derived", "Versioned"), status="declared"),
@@ -198,6 +211,8 @@ RELS: dict[str, RelSpec] = {r.name: r for r in [
     RelSpec("PLACED", "Channel", "Placement"),
     RelSpec("HAS_STATUS", "Channel", "DeviceStatus"),
     RelSpec("ASSESSES", "ObservationAssessment", "Scope"),
+    RelSpec("REQUESTED_FOR", "MonitorRequest", "Scope"),
+    RelSpec("ANSWERS", "Derived", "MonitorRequest"),
     RelSpec("IN_ROOM", "Placement", "Room"),
     RelSpec("HAS_CHANNEL", "Sensor", "Channel"),
     RelSpec("HAS_EPISODE", "Household", "Episode"),

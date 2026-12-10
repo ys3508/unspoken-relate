@@ -29,8 +29,14 @@ def _overlaps(start, end, lo) -> bool:
 
 
 class View:
-    def __init__(self, store: Store, grant: Grant, *, log_path: str | Path | None = None) -> None:
+    def __init__(self, store: Store, grant: Grant, *, log_path: str | Path | None = None,
+                 known_by: Any = None) -> None:
+        """`known_by` (UTC) bounds what the system itself had recorded: only facts whose
+        `recorded_at` is at or before it are visible. It is the second knowledge axis, next to
+        `as_of` (a fact's `available_at`): a revision worker that runs late must still see only
+        what had been journalled when the change it is processing arrived."""
         self._s, self._g = store, grant
+        self.known_by = known_by
         self._log_path = Path(log_path) if log_path else None
         self.read_log: list[dict] = []
 
@@ -54,7 +60,7 @@ class View:
             where.append((end + sfx, ">=", lo))          # narrowed below: see `_overlaps`
         if hi is not None:
             where.append((start + sfx, "<", hi))
-        rows = self._s.select(self._g, label, where, scope_ids=[scope_id])
+        rows = self._sel(label, where, [scope_id])
         if lo is not None:
             rows = [r for r in rows if _overlaps(r[start + sfx], r[end + sfx], lo)]
         latest: dict[str, dict] = {}
@@ -62,6 +68,11 @@ class View:
             if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
                 latest[r["logical_id"]] = r
         return sorted(latest.values(), key=lambda r: (canon_value(r[start + sfx]), r["id"]))
+
+    def _sel(self, label: str, where: list, scope_ids: list[str]) -> list[dict]:
+        if self.known_by is not None:
+            where = where + [("recorded_at_utc", "<=", self.known_by)]
+        return self._s.select(self._g, label, where, scope_ids=scope_ids)
 
     def _log(self, query: str, params: dict, rows: list[dict]) -> list[dict]:
         row = {"read": len(self.read_log) + 1, "store_id": self._s.store_id, "actor_id": self._g.actor.actor_id,
@@ -110,7 +121,7 @@ class View:
                  ("available_at" + sfx, "<=", timebase.parse(basis, as_of, "as_of"))]
         if event_to is not None:
             where.append(("valid_from" + sfx, "<", timebase.parse(basis, event_to, "event_to")))
-        rows = self._s.select(self._g, "Placement", where, scope_ids=[channel["scope_id"]])
+        rows = self._sel("Placement", where, [channel["scope_id"]])
         if event_from is not None:
             lo = timebase.parse(basis, event_from, "event_from")
             rows = [r for r in rows if r.get("valid_to" + sfx) is None or r["valid_to" + sfx] > lo]
@@ -134,7 +145,7 @@ class View:
         return self._log("context", {"scope_id": scope_id, "as_of": as_of}, rows)
 
     def channels(self, scope_id: str) -> list[dict]:
-        rows = self._s.select(self._g, "Channel", [("scope_id", "=", scope_id)], scope_ids=[scope_id])
+        rows = self._sel("Channel", [("scope_id", "=", scope_id)], [scope_id])
         return self._log("channels", {"scope_id": scope_id}, rows)
 
     def labels(self, scope_id: str) -> list[dict]:

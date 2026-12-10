@@ -53,7 +53,7 @@ All additive. No V1 file, manifest, specification or answer key was changed.
 7. **Resident predicates** (`resident_inactive`, `resident_location_now`, `resident_safe`, `fall_occurred`, `health_concern`) always return `unresolved` with `attribution_unknown` in this phase; household detections are kept as context, never as support.
 8. **`independently_verified`** for `detected_in_scope` needs a context fact with that predicate, the space as its value, `verification_state=independently_verified`, valid inside the window. A verified report that contradicts a `not_detected` leaves the proposition `unresolved`.
 9. **Revision cut-off**: a revised version takes the later of its previous cut-off and the time the triggering fact became known. A recomputation with the same answer writes nothing.
-10. **Derived `recorded_at`** is the knowledge cut-off, not wall time, so the Relate and SQLite runs and any rebuild produce the same nodes.
+10. **Derived `recorded_at`** is the knowledge cut-off, not wall time, so the Relate and SQLite runs and any rebuild produce the same nodes. *Replaced by the closure (section 9, A4): `recorded_at`/`computed_at` are now the actual processing time and are excluded from equivalence.*
 11. **Only `utc` releases** are assessed; others are refused with `unsupported_time_basis`.
 
 ## 4. Tests and traceability
@@ -137,7 +137,7 @@ The release screen run on the working directories themselves reports findings on
 
 ## 7. Known limitations and open items
 
-- **Assessments are not journalled.** A store rebuilt from the journal has no assessments until they are asked again; the questions themselves are not recorded anywhere durable. A request registry (or journalled watch registrations) is needed before a rebuild can restore them.
+- **Assessments are not journalled.** A store rebuilt from the journal has no assessments until they are asked again; the questions themselves are not recorded anywhere durable. A request registry (or journalled watch registrations) is needed before a rebuild can restore them. *Closed by section 9, A1: durable monitoring requests. Ad hoc `Engine.assess` answers remain non-durable by design.*
 - **Shared-gap inference (OBS-A13) is not implemented.** It needs an authorised aggregate across households, which the gateway has no role for yet.
 - **No device-specific validity periods.** A heartbeat or self-test is taken at its stated interval; there is no device model of how long a self-test remains valid (spec §15).
 - **Hub-level status** must be recorded per channel; a platform-level outage record is not modelled.
@@ -158,3 +158,82 @@ What must be settled before or during Phase 3:
 3. **Time bases other than `utc`** (day-level and local-time datasets) need an explicit design before any routine is computed from them.
 4. **Shared-gap inference (OBS-A13)** and platform-level status, if Phase 3 or the real-data adapters need them.
 5. Performance at the size of a memory baseline (weeks of windows) has not been measured.
+
+## 9. Phase 2 closure (A1–A4)
+
+Branch `v2/observability-closure`, based on the reviewed Phase 2 commit `a1cbaad`, which stays unchanged as the review baseline. The owner's qualifications to the rules in section 3 (A5) are recorded here and are unchanged in code: OBS-A13 stays deferred; real-data ingestion, notifications and deployment stay blocked.
+
+### A1. Durable monitoring requests
+
+| Item | Where | Behaviour |
+|---|---|---|
+| Contract | `contracts/records.py` (`request`, `REQUEST_FIELDS`), `enums.REQUEST_KINDS/STATES` | `entity_type = "request"`, kind `observation_assessment`: subject scope, property, space, predicate, combine, window, `first_cutoff`, rule version, `available_at` (activation). Additive to `unspoken.ingest/1`; schema regenerated |
+| Graph | `store/schema.py` `MonitorRequest`; edges `REQUESTED_FOR` (→Scope), `ANSWERS` (answer version→request) | A versioned graph node; every answer version links to the request it answers |
+| Lifecycle | `store/ingest.py` | Registration queues a change of kind `request`. The only admitted correction is retirement (`state = retired`); anything else is refused with `request_change_not_retirement`. A first cut-off after registration is refused (`cutoff_after_registration`): a request cannot ask about knowledge the system could not yet have |
+| Answering and keeping current | `observability/revision.py` `_request`, `affected` | The worker answers a new request at its first cut-off, then revises it through dependency and scoped watch. Answers of a retired request keep their versions and are no longer revised |
+| Reproducibility | `store/view.py` (`known_by`), `observability/watch.py` (`Match.known_by`) | Every computation reads only facts recorded by the time its change was recorded (`known_by` = the change subject's `recorded_at`). The evaluation schedule is therefore a function of the journal alone, not of when the worker ran; it is not stored separately |
+| Recovery | journal replay re-creates the queue | Rebuild = replay the journal + drain the worker. Answers and active obligations come back with no caller repeating its questions |
+| One-off queries | `Engine.evaluate`, `Engine.stored(as_of=...)` | Read-only; leave no request and no obligation |
+| Privacy and authorisation | `governance/privacy.py` (erasure covers `MonitorRequest`); `requests.requests()` reads with the caller's grant | Erased requests are not replayed, so they are not restored. A withdrawn subject's request is replayed but cannot be answered (the read is refused), and nothing about it is written |
+
+### A2. Stale reads before revision completes
+
+The gap existed. Before the fix, an assessment reached only by scoped watch (no `DEPENDS_ON` edge to the new fact) was served as current until the worker ran. Now `Engine.stored()` and `history()` check the durable queue (`pending`, `in_flight`, `failed`) with the same matcher the worker uses (`watch.Match`). A matched answer is returned with `freshness = "pending_revision"`, with `result`, `capability` and `status` empty and the old values under `withheld_values`. Nothing is recomputed at ingest; invalidation stays selective. A change the stored version has already read is not pending: its `recorded_at` is at or before the version's `known_by`, and its `available_at` is at or before the version's cut-off. Because the queue is durable, the rule holds after a crash: a change held by a dead worker is requeued on open and still blocks the answer.
+
+### A3. Historical freshness
+
+`stored(as_of=T)` now returns the version that answered at T with what it said then (`historical: true`). How that version stands today is reported separately as `current_freshness` (`current`, `superseded`, `stale` or `pending_revision`); a later invalidation does not rewrite the past answer. When a stale mark was set is not recorded, so a version's freshness in the past is not claimed. Historical reads use the caller's grant today, so current authorisation, withdrawal and erasure apply. Older versions in `history()` are reported with `freshness = "superseded"`.
+
+### A4. Knowledge time and processing time
+
+Derived nodes now carry `cutoff_utc` and `known_by_utc`, which say what the answer could know and are part of it. Separately, they carry `computed_at_utc` and `recorded_at_utc`, the actual time this process computed and wrote the node (engine `clock`). A replay or rebuild today is stamped today. The two runtime fields are listed in `schema.RUNTIME_PROPS` and are excluded from the content hash of derived nodes and from every equivalence check (rebuild, Relate/SQLite).
+
+### Interface assumptions recorded for downstream work (coordination rule 7)
+
+| Assumption | Pinned by |
+|---|---|
+| `Store.apply` replay re-creates the change queue, so draining the worker after a rebuild restores derived state | `test_rebuild_reconstructs_answers_and_obligations_without_asking_again` |
+| Fact nodes carry `recorded_at_utc` from the journal; replay restores the same values | `test_the_answer_does_not_depend_on_when_the_worker_ran` |
+| `Store.open` requeues `in_flight` changes (`recovered_changes`) | `test_an_interrupted_worker_leaves_the_answer_pending_after_restart` |
+| `privacy.erase_scope` removes every node with the subject's `scope_id`, and the journal stubs the request | `test_erasure_removes_requests_and_a_rebuild_does_not_restore_them` |
+| A withdrawal survives replay and refuses `system_engine` reads | `test_withdrawal_is_not_undone_by_a_rebuild` |
+
+If Devin's audit of `a1cbaad` changes any of these, the closure will be rebased onto the approved remediation and these tests rerun.
+
+### Tests and mutants
+
+`tests/v2/test_closure.py`: 20 tests (A1 10, A2 4, A3 3, A4 2, Relate/SQLite parity 1).
+
+Two existing tests were adapted to the new semantics, without weakening them:
+- **Revocation test:** drains the queue before reading as current.
+- **Rebuild and parity comparisons:** exclude the runtime fields.
+
+The Phase 2 mutant "derived nodes stamped with wall time" tested the rule that A4 replaces. It is replaced by eight closure mutants (results below).
+
+### Limitations of the closure
+
+- **Changes processed out of order:** a change that failed and is retried after later changes is evaluated with the later `known_by`, so after failures a rebuild can differ from the live run.
+- **Pending check cost:** the check scans the open queue for every read. Not measured at scale.
+- **Request kinds:** only `observation_assessment`. Memory requests come with Phase 3.
+- **Ad hoc answers:** `Engine.assess` without a request is still possible and is not durable.
+
+### Verification actually run for the closure commit
+
+| Check | Command | Result |
+|---|---|---|
+| Full unmutated suite | `.venv/bin/python -W error::ResourceWarning -m unittest discover -s tests/v2` | exit 0, 197 tests OK (126 foundation, 52 observability, 19 closure). Run before the 20th closure test was added. That test was then run with its module (20 OK) and inside the targeted mutation runs below |
+| Closure mutants (8) | `mutation_check.py . --jobs 3 --targeted --only CLOSURE` | 8/8 caught by targeted tests (`test_closure`, `test_observability`; 71 tests each), 0 missed, 0 invalid, 562 s |
+| Phase 2 mutants retargeted to moved code (4) | `--targeted --only "OBS historical read uses\|OBS watch ignores\|OBS new evidence does not\|OBS stale assessment served"` | 3/4 caught by targeted tests. "Stale assessment served as current" was **missed**, also by the full suite (197 OK): every stale test also left an open change. Fixed with a regression test (`test_a_stale_answer_is_withheld_even_with_no_change_open`); rerun: caught by targeted tests (`failures=1`, 72 tests) |
+| Full 56-mutant run | `mutation_check.py . --jobs 6` | **Not completed.** Stopped by the owner's instruction after about 45 min: output was buffered and progress could not be confirmed while another agent's mutation jobs shared the machine. No result from it is claimed. Deferred to the Phase 2+3 integration gate |
+
+The other 44 mutants (35 foundation, 9 observability) do not touch code changed by the closure, so they were not rerun; their last results are the Phase 2 runs (49/49 on `a1cbaad`), which are not claimed for the current code.
+
+### Tiered mutation testing (from this commit on)
+
+`tests/v2/mutation_check.py` keeps the full mode (default; whole suite per mutant) for the integration gates and release freeze. `--targeted` runs the tests mapped to the mutant's area first (`TARGETS`: CLOSURE and OBS → `test_closure`, `test_observability`; MEM → `test_memory`, `test_closure`). A mutant they do not catch is re-run against the full suite before it is reported MISSED. A run that could not inject the mutant, hit an import or syntax error, or ran no tests is reported INVALID, never CAUGHT. Results print as each mutant finishes. `--only "A|B"` selects several mutants.
+
+Measured on this machine while another agent ran its own jobs:
+- **Targeted mode:** about 2–2.5 min per mutant batch at 3 workers.
+- **Full mode:** about 7 min per mutant (the 197-test suite took 432 s under load), 6 workers.
+
+Residual risk of the targeted mode: a mutant that only a test outside its mapped modules would catch counts as caught by the targeted tests, if those also fail. A mutant they miss still gets the full suite, so the targeted mode never under-reports a miss. Areas without a mapping (foundation) always use the full suite.

@@ -48,6 +48,9 @@ class WindowRequest:
     predicate: str = "detected_in_scope"
     combine: str = "union"
     rule_version: str = L.RULE_VERSION
+    # The second knowledge axis (UTC): only facts the system had recorded by then are read.
+    # None reads everything recorded so far (an ad hoc question). Not part of the identity.
+    known_by: str | None = None
 
     def times(self) -> tuple[dt.datetime, dt.datetime, dt.datetime]:
         s = timebase.parse("utc", self.start, "start")
@@ -81,24 +84,30 @@ class WindowRequest:
         ns, rel = ids.release_of(self.scope_id)
         return ids.make(ns, rel, "obs_assessment", self.key[:32])
 
-    def at(self, cutoff: Any) -> "WindowRequest":
-        return WindowRequest(self.scope_id, self.property, self.spatial_scope, self.start, self.end,
-                             canon_value(cutoff) if isinstance(cutoff, dt.datetime) else cutoff,
-                             self.predicate, self.combine, self.rule_version)
+    def at(self, cutoff: Any, known_by: Any = None) -> "WindowRequest":
+        c = lambda v: canon_value(v) if isinstance(v, dt.datetime) else v
+        return WindowRequest(self.scope_id, self.property, self.spatial_scope, self.start, self.end, c(cutoff),
+                             self.predicate, self.combine, self.rule_version, c(known_by))
 
     @classmethod
     def of(cls, node: dict) -> "WindowRequest":
         """The question a stored assessment answered (its cut-off included)."""
         return cls(node["scope_id"], node["property"], node["spatial_scope"], canon_value(node["event_start" + U]),
                    canon_value(node["event_end" + U]), canon_value(node["cutoff" + U]), node["predicate"],
-                   node["combine"], node["rule_version"])
+                   node["combine"], node["rule_version"],
+                   canon_value(node["known_by_utc"]) if node.get("known_by_utc") else None)
+
+
+def _wall() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
 
 
 class Engine:
-    def __init__(self, store: Store, read_grant: Grant, write_grant: Grant) -> None:
+    def __init__(self, store: Store, read_grant: Grant, write_grant: Grant, *, clock=_wall) -> None:
         """`read_grant` and `write_grant` are the engine's own (role `system_engine`); callers'
-        questions are read with the caller's grant."""
-        self.store, self._r, self._w = store, read_grant, write_grant
+        questions are read with the caller's grant. `clock` gives the actual processing time,
+        recorded on each written version and never used to decide what it says."""
+        self.store, self._r, self._w, self._clock = store, read_grant, write_grant, clock
 
     # ------------------------------------------------------------------ evaluation
     def _require_utc(self, view: View, scope_id: str) -> None:
@@ -108,7 +117,8 @@ class Engine:
     def gather(self, req: WindowRequest, grant: Grant) -> tuple[View, dict]:
         """Read every eligible input for the request through one View (and so one read log)."""
         req.check()
-        view = View(self.store, grant)
+        kb = timebase.parse("utc", req.known_by, "known_by") if req.known_by else None
+        view = View(self.store, grant, known_by=kb)
         self._require_utc(view, req.scope_id)
         _, _, _ = req.times()
         window = dict(event_from=req.start, event_to=req.end)
@@ -149,7 +159,7 @@ class Engine:
             "counts": {**red["counts"], "durations_s": cov["durations_s"],
                        "verified_subwindows": [[canon_value(a), canon_value(b)] for a, b in red["verified_subwindows"]],
                        "conflicts": red["conflicts"]},
-            "rule_version": req.rule_version, "read_basis": view.receipt_basis(),
+            "rule_version": req.rule_version, "known_by": req.known_by, "read_basis": view.receipt_basis(),
         }
 
     # ------------------------------------------------------------------ persistence
@@ -158,25 +168,32 @@ class Engine:
                                  scope_ids=[scope_id])
         return max(rows, key=lambda r: r["version"]) if rows else None
 
-    def assess(self, req: WindowRequest, grant: Grant, *, trigger: str = "request",
-               done_change: str | None = None) -> dict:
+    def assess(self, req: WindowRequest, grant: Grant, *, trigger: str = "adhoc",
+               done_change: str | None = None, request_id: str | None = None) -> dict:
         """Evaluate and persist. A new version is written only when the answer differs from the
-        latest stored one, or when that one is stale."""
+        latest stored one, or when that one is stale. Without `request_id` the stored answer is
+        ad hoc: it is revised like any other, but a rebuild does not restore it; a durable
+        request (`observability.requests`) is what a rebuild restores."""
         a = self.evaluate(req, grant)
-        batch, node = self.batch_for(a, trigger=trigger)
+        batch, node = self.batch_for(a, trigger=trigger, request_id=request_id)
         if batch is not None:
             self.store.apply(self._w, batch, done_change=done_change)
         elif done_change:
             self.store.queue_complete(self._w, done_change)
         return {**a, "version": node["version"], "id": node["id"], "written": batch is not None}
 
-    def batch_for(self, a: dict, *, trigger: str) -> tuple[Batch | None, dict]:
+    def batch_for(self, a: dict, *, trigger: str, request_id: str | None = None) -> tuple[Batch | None, dict]:
         prev = self.latest(a["logical_id"], a["scope_id"])
-        stored = self._props(a, trigger)
+        if prev is not None and request_id is None:
+            request_id = prev.get("request_id")
+        stored = self._props(a, trigger, request_id)
         if prev is not None:
             if canon_value(prev["cutoff" + U]) > a["cutoff"]:
                 raise ContractError("older_cutoff", "a later version cannot know less than an earlier one")
-            if all(canon_value(prev[k]) == canon_value(stored[k]) for k in SEMANTIC) and not prev.get("stale"):
+            if prev.get("known_by_utc") and stored.get("known_by_utc") and prev["known_by_utc"] > stored["known_by_utc"]:
+                raise ContractError("older_cutoff", "a later version cannot have recorded less than an earlier one")
+            if all(canon_value(prev[k]) == canon_value(stored[k]) for k in SEMANTIC) and not prev.get("stale") \
+                    and prev.get("request_id") == stored.get("request_id"):
                 return None, prev
         version = 1 if prev is None else prev["version"] + 1
         nid = ids.node_id(a["logical_id"], version)
@@ -185,15 +202,25 @@ class Engine:
         edges = [EdgeOp("DEPENDS_ON", nid, d) for d in deps] + [EdgeOp("ASSESSES", nid, a["scope_id"])]
         if prev is not None:
             edges.append(EdgeOp("SUPERSEDES", nid, prev["id"]))
+        if request_id:
+            edges.append(EdgeOp("ANSWERS", nid, request_id))
         return Batch(seq=0, nodes=(NodeOp("ObservationAssessment", nid, props),), edges=tuple(edges)), props
 
-    def _props(self, a: dict, trigger: str) -> dict:
+    def _props(self, a: dict, trigger: str, request_id: str | None = None) -> dict:
         ns, rel = ids.release_of(a["scope_id"])
         cutoff = timebase.parse("utc", a["cutoff"], "cutoff")
-        return {"origin": self.store.mode, "dataset_id": ns, "release": rel,
-                # Derived nodes record their knowledge cut-off as `recorded_at`: processing wall
-                # time would differ between the Relate and SQLite runs and between rebuilds.
-                "recorded_at_utc": cutoff, "scope_id": a["scope_id"], "scope_kind": "household",
+        now = self._clock()
+        out = {"known_by_utc": timebase.parse("utc", a["known_by"], "known_by")} if a.get("known_by") else {}
+        if request_id:
+            out["request_id"] = request_id
+        return {**out, "origin": self.store.mode, "dataset_id": ns, "release": rel,
+                # Two different times (closure A4). `cutoff` and `known_by` say what the answer
+                # could know: they are part of it. `recorded_at`/`computed_at` say when this
+                # process actually computed and wrote it: a replay or a rebuild today is stamped
+                # today, never as if it had run in the past. They are runtime metadata, left out
+                # of the content hash and of the equivalence of two runs (schema.RUNTIME_PROPS).
+                "recorded_at_utc": now, "computed_at_utc": now,
+                "scope_id": a["scope_id"], "scope_kind": "household",
                 "request_key": a["request_key"], "property": a["property"], "spatial_scope": a["spatial_scope"],
                 "combine": a["combine"], "predicate": a["predicate"], "result": a["result"],
                 "capability": a["capability"], "communication_status": a["communication_status"],
@@ -209,38 +236,90 @@ class Engine:
                 "event_end_utc": timebase.parse("utc", a["window"][1], "end"), "cutoff_utc": cutoff}
 
     # ------------------------------------------------------------------ reading stored answers
+    def _pending(self, rows: list[dict]) -> dict[str, str]:
+        """logical_id -> the open change that can still alter it (closure A2).
+
+        Between "new evidence committed" and "revised answer committed" the change waits in
+        the durable queue. A stored answer that such a change matches is not served as current:
+        the read fails closed instead. Nothing is recomputed here, and because the queue is
+        durable the rule still holds after the process is killed and restarted."""
+        from .watch import Match, open_changes
+        out: dict[str, str] = {}
+        from ..governance.gateway import AccessDenied
+        for c in open_changes(self.store, self._r):
+            try:
+                m = Match(self.store, self._r, c["subject_id"])
+            except AccessDenied:
+                continue        # a withdrawn subject's change: its own answers are unreadable anyway
+            known = m.node.get("available_at" + U)
+            for r in rows:
+                if r["logical_id"] in out or not m.hits(r):
+                    continue
+                # A version that already read this fact (recorded by its `known_by`, available by
+                # its cut-off) is exactly what the worker would recompute: not pending.
+                if r.get("known_by_utc") and m.known_by and m.known_by <= r["known_by_utc"] \
+                        and (known is None or known <= r["cutoff" + U]):
+                    continue
+                out[r["logical_id"]] = c["id"]
+        return out
+
     def stored(self, req: WindowRequest, grant: Grant, *, as_of: str | None = None) -> dict | None:
-        """The stored answer to `req` as it stood at `as_of` (default: newest). A version that a
-        later one replaced by then is reported as `superseded`; a stale one never carries its
-        old values at top level, so it cannot be read as a current verified result."""
+        """The stored answer to `req`.
+
+        Current read (no `as_of`): the newest version, served as current only when it is not
+        stale and no open change can alter it; otherwise its values are withheld from the top
+        level (`freshness` = `stale` or `pending_revision`).
+
+        Historical read (`as_of`): the version that was the answer for knowledge cut-offs up to
+        `as_of`, with what it said then. Later invalidation does not rewrite it; how that
+        version stands today is reported separately as `current_freshness`. Only the versions
+        themselves are kept: when a stale mark was set is not, so the past freshness of a
+        version is not claimed. Current authorisation, withdrawal and erasure apply, because
+        the rows are read with the caller's grant today."""
         rows = self.store.select(grant, "ObservationAssessment", [("request_key", "=", req.key)],
                                  scope_ids=[req.scope_id])
-        if as_of is not None:
-            t = timebase.parse("utc", as_of, "as_of")
-            rows = [r for r in rows if r["cutoff" + U] <= t]
         if not rows:
             return None
         newest = max(rows, key=lambda r: r["version"])
-        return self._present(newest, newest=newest["version"])
+        pending = self._pending([newest])
+        if as_of is None:
+            return self._present(newest, newest=newest["version"], pending=pending.get(newest["logical_id"]))
+        t = timebase.parse("utc", as_of, "as_of")
+        then = [r for r in rows if r["cutoff" + U] <= t]
+        if not then:
+            return None
+        r = max(then, key=lambda r: r["version"])
+        values = {k: (json.loads(r[k]) if k in ("segments", "counts") else r[k]) for k in SEMANTIC}
+        today = self._present(r, newest=newest["version"], pending=pending.get(r["logical_id"]))["freshness"]
+        return {**self._head(r), "historical": True, "as_of": canon_value(t), **values, "current_freshness": today}
 
     def history(self, req: WindowRequest, grant: Grant) -> list[dict]:
         rows = sorted(self.store.select(grant, "ObservationAssessment", [("request_key", "=", req.key)],
                                         scope_ids=[req.scope_id]), key=lambda r: r["version"])
-        return [self._present(r, newest=rows[-1]["version"]) for r in rows]
+        pending = self._pending(rows[-1:]) if rows else {}
+        return [self._present(r, newest=rows[-1]["version"], pending=pending.get(r["logical_id"])) for r in rows]
 
     @staticmethod
-    def _present(r: dict, *, newest: int) -> dict:
-        out = {"id": r["id"], "logical_id": r["logical_id"], "version": r["version"],
-               "cutoff": canon_value(r["cutoff" + U]), "window": [canon_value(r["event_start" + U]),
-                                                                canon_value(r["event_end" + U])],
-               "predicate": r["predicate"], "spatial_scope": r["spatial_scope"], "property": r["property"],
-               "rule_version": r["rule_version"], "trigger": r["trigger"]}
+    def _head(r: dict) -> dict:
+        return {"id": r["id"], "logical_id": r["logical_id"], "version": r["version"],
+                "cutoff": canon_value(r["cutoff" + U]),
+                "known_by": canon_value(r["known_by_utc"]) if r.get("known_by_utc") else None,
+                "window": [canon_value(r["event_start" + U]), canon_value(r["event_end" + U])],
+                "predicate": r["predicate"], "spatial_scope": r["spatial_scope"], "property": r["property"],
+                "rule_version": r["rule_version"], "trigger": r["trigger"], "request_id": r.get("request_id"),
+                "computed_at": canon_value(r["computed_at_utc"])}
+
+    @classmethod
+    def _present(cls, r: dict, *, newest: int, pending: str | None = None) -> dict:
+        out = cls._head(r)
         values = {k: (json.loads(r[k]) if k in ("segments", "counts") else r[k]) for k in SEMANTIC}
-        if r.get("stale"):
-            return {**out, "freshness": "stale", "stale_reason": r.get("stale_reason"), "stale_values": values,
-                    **{k: None for k in ("result", "capability", "status")}}
         if r["version"] < newest:
-            return {**out, "freshness": "current", **values, "status": "superseded", "original_status": r["status"]}
+            return {**out, "freshness": "superseded", **values, "status": "superseded",
+                    "original_status": r["status"]}
+        if r.get("stale") or pending:
+            why = {"stale_reason": r.get("stale_reason")} if r.get("stale") else {"pending_change": pending}
+            return {**out, "freshness": "stale" if r.get("stale") else "pending_revision", **why,
+                    "withheld_values": values, **{k: None for k in ("result", "capability", "status")}}
         return {**out, "freshness": "current", **values}
 
     def explain(self, version_id: str, grant: Grant, scope_id: str) -> dict:

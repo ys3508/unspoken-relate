@@ -66,6 +66,15 @@ def context(key: str, home: str, predicate: str, value: str, at: str, avail: str
              verification_state=verification, source_role="caregiver")
 
 
+def request(key: str, space: str, start: str, end: str, first: str, registered: str | None = None, *,
+            home: str = "home-a", prop: str = "presence", predicate: str = "detected_in_scope") -> dict:
+    """A durable monitoring request (closure A1)."""
+    return r("request", key, subject_scope={"kind": "household", "key": home}, request_kind="observation_assessment",
+             state="active", rule_version="obs/0.1", property=prop, spatial_scope=space, predicate=predicate,
+             combine="union", window_start=t(start), window_end=t(end), first_cutoff=t(first),
+             available_at=t(registered or first), availability_basis="fixture")
+
+
 def base() -> list[dict]:
     return [r("release", REL, time_basis="utc", licence_status="synthetic, MIT", access_class="synthetic",
               study_setting="hand-authored observability fixture"),
