@@ -46,7 +46,7 @@ def _area(name: str) -> str:
     a = "OBS-R" if w.startswith("OBS-R") else "G1" if w.startswith("G1-R") else w
     return a if a in TARGETS else "FOUNDATION"
 PY = sys.executable
-COPY = ("src", "tests/v2", "fixtures", "schemas", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
+COPY = ("src", "tests/v2", "fixtures", "schemas", "docs/v2/trace/examples", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
         "requirements-v2.txt",
         "longitudinal/analysis.py", "longitudinal/fetch.py", "longitudinal/inventory.py")
 # (read-only copies: the V1 interval parity test, V2-12, imports analysis.py and its two siblings)
