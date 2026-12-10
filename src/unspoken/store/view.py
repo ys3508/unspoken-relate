@@ -55,13 +55,24 @@ class View:
         if hi is not None:
             where.append((start + sfx, "<", hi))
         rows = self._s.select(self._g, label, where, scope_ids=[scope_id])
-        if lo is not None:
-            rows = [r for r in rows if _overlaps(r[start + sfx], r[end + sfx], lo)]
+        if lo is not None or hi is not None:
+            # The window filter picks candidates only. The answer is the newest version of each
+            # candidate known by `as_of`, wherever that version lies: a correction that moved an
+            # event out of the window must take the old version with it.
+            known = [w for w in where if w[0] != end + sfx and w[0] != start + sfx]
+            lids = sorted({r["logical_id"] for r in rows})
+            rows = self._s.select(self._g, label, known + [("logical_id", "in", lids)], scope_ids=[scope_id]) \
+                if lids else []
         latest: dict[str, dict] = {}
         for r in rows:                                       # the newest version known by then
             if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
                 latest[r["logical_id"]] = r
-        return sorted(latest.values(), key=lambda r: (canon_value(r[start + sfx]), r["id"]))
+        rows = list(latest.values())
+        if lo is not None:
+            rows = [r for r in rows if _overlaps(r[start + sfx], r[end + sfx], lo)]
+        if hi is not None:
+            rows = [r for r in rows if r[start + sfx] < hi]
+        return sorted(rows, key=lambda r: (canon_value(r[start + sfx]), r["id"]))
 
     def _log(self, query: str, params: dict, rows: list[dict]) -> list[dict]:
         row = {"read": len(self.read_log) + 1, "store_id": self._s.store_id, "actor_id": self._g.actor.actor_id,
@@ -108,17 +119,19 @@ class View:
         sfx = timebase.suffix(basis)
         where = [("channel_id", "=", channel_id),
                  ("available_at" + sfx, "<=", timebase.parse(basis, as_of, "as_of"))]
-        if event_to is not None:
-            where.append(("valid_from" + sfx, "<", timebase.parse(basis, event_to, "event_to")))
         rows = self._s.select(self._g, "Placement", where, scope_ids=[channel["scope_id"]])
+        latest: dict[str, dict] = {}
+        for r in rows:                     # newest version first, then the window: see `_as_of`
+            if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
+                latest[r["logical_id"]] = r
+        rows = list(latest.values())
+        if event_to is not None:
+            hi = timebase.parse(basis, event_to, "event_to")
+            rows = [r for r in rows if r["valid_from" + sfx] < hi]
         if event_from is not None:
             lo = timebase.parse(basis, event_from, "event_from")
             rows = [r for r in rows if r.get("valid_to" + sfx) is None or r["valid_to" + sfx] > lo]
-        latest: dict[str, dict] = {}
-        for r in rows:
-            if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
-                latest[r["logical_id"]] = r
-        rows = sorted(latest.values(), key=lambda r: (canon_value(r["valid_from" + sfx]), r["id"]))
+        rows = sorted(rows, key=lambda r: (canon_value(r["valid_from" + sfx]), r["id"]))
         return self._log("placements", {"channel_id": channel_id, "as_of": as_of, "event_from": event_from,
                                         "event_to": event_to}, rows)
 

@@ -138,6 +138,10 @@ def channel_segment(channel: dict, prop: str, scope: str, placements, coverages,
         return {**out, "capability": "not_applicable", "reasons": ["property_not_measurable"], "completeness": "unknown"}
     place, place_ids, place_missing = _placement_in(placements, s0, s1, scope)
     out["basis_ids"] += place_ids
+    # Only a placement that names this space lets the channel's records speak for it. With no
+    # placement, or a conflicting one, the channel may limit capability (unknown) but its
+    # detections are not evidence about this space.
+    out["placed"] = place in ("ok", "partial") or (place == "unknown" and bool(place_ids))
     if place == "elsewhere":
         return {**out, "capability": "not_applicable", "reasons": ["outside_spatial_scope"], "completeness": "unknown"}
     meas, meas_ids = _measurement(coverages, s0, s1)
@@ -242,7 +246,8 @@ def resolve_coverage(*, channels: list[dict], prop: str, scope: str, start, end,
                                      "incomplete" if any(p["completeness"] == "incomplete" for p in applicable) else "unknown"),
                "channels": [{"channel_id": p["channel_id"], "capability": p["capability"], "reasons": p["reasons"]}
                             for p in parts],
-               "applicable_channels": sorted(p["channel_id"] for p in applicable)}
+               "applicable_channels": sorted(p["channel_id"] for p in applicable),
+               "placed_channels": sorted(p["channel_id"] for p in applicable if p.get("placed"))}
         if any(p["completeness"] == "incomplete" for p in applicable):
             seg["completeness"] = "incomplete"
         segments.append(seg)
@@ -287,7 +292,7 @@ def reduce_observations(observations: list[dict], coverage: dict, start, end) ->
     for o in observations:
         t0 = max(_t(o, "event_start"), start)
         seg = _segment_of(segs, t0)
-        if seg is None or o["channel_id"] not in seg["applicable_channels"]:
+        if seg is None or o["channel_id"] not in seg["placed_channels"]:
             classes["unplaced"].append(o)
             continue
         if o["result"] == "invalid":
@@ -302,9 +307,13 @@ def reduce_observations(observations: list[dict], coverage: dict, start, end) ->
             classes["negative"].append(o)
     conflicts = sorted({(d["id"], n["id"]) for d in classes["detected"] for n in classes["negative"]
                         if _meet(_t(d, "event_start"), _t(d, "event_end"), _t(n, "event_start"), _t(n, "event_end"))})
+    # Verified coverage says the channel could have recorded; an invalid record, a source saying it
+    # did not collect, or an imputed/suspect value inside the window says it may not have. Then no
+    # negative is asserted (Intelligence Spec §7: missing or invalid data is not absence).
+    clean = not (classes["invalid"] or classes["declared_missing"] or classes["unusable"])
     if classes["detected"]:
         result = "detected"
-    elif coverage["capability"] == "verified_available":
+    elif coverage["capability"] == "verified_available" and clean:
         result = "not_detected"
     elif classes["invalid"]:
         result = "invalid"
@@ -327,7 +336,25 @@ def reduce_observations(observations: list[dict], coverage: dict, start, end) ->
 
 
 # --------------------------------------------------------------------------- propositions
-def evaluate(predicate: str, coverage: dict, reduced: dict, context: list[dict], spatial_scope: str) -> dict:
+# Who may independently verify an observation-level fact. Not the resident (self-report is a
+# report, not an independent check), not the system that produced the data, not a fixture author.
+INDEPENDENT_ROLES = ("caregiver", "clinician", "operator")
+
+
+def verifies(c: dict, predicate: str, spatial_scope: str, prop: str | None) -> bool:
+    """Does context fact `c` independently verify `predicate` for this space and property?
+
+    A populated `verification_state` is not enough: the fact must also come from an
+    independent role, name the space, and name the property. The ingest contract has no
+    property field for context facts yet, so no fact can name it and this returns False until
+    the contract carries one (owner decision; see docs/v2/review/observability/)."""
+    return (c["predicate"] == predicate and c.get("value_text") == spatial_scope
+            and c["verification_state"] == "independently_verified" and c.get("source_role") in INDEPENDENT_ROLES
+            and prop is not None and c.get("property") == prop)
+
+
+def evaluate(predicate: str, coverage: dict, reduced: dict, context: list[dict], spatial_scope: str,
+             prop: str | None = None) -> dict:
     """One scoped proposition from the evidence. Returns status, reasons, missing requirements
     and the evidence ids in each role."""
     ids = reduced["ids"]
@@ -343,12 +370,13 @@ def evaluate(predicate: str, coverage: dict, reduced: dict, context: list[dict],
         out.update(status="unresolved", uncertainty_reasons=sorted(reasons),
                    missing_requirements=sorted(set(need) | set(coverage["missing"])),
                    context_ids=sorted(considered + ids["detected"] + ids["negative"]))
-        return out
+        return _cite_all(out, ids)
     if predicate != "detected_in_scope":
         raise ValueError(predicate)
-    verified = [c for c in context if c["predicate"] == predicate and c.get("value_text") == spatial_scope
-                and c["verification_state"] == "independently_verified"]
-    out["context_ids"] = sorted(considered + [c["id"] for c in verified])
+    verified = [c for c in context if verifies(c, predicate, spatial_scope, prop)]
+    # A report about this predicate and space that does not qualify is still cited as context.
+    reported = [c["id"] for c in context if c["predicate"] == predicate and c.get("value_text") == spatial_scope]
+    out["context_ids"] = sorted(set(considered + reported))
     result = reduced["result"]
     if reduced["conflicts"]:
         out.update(status="unresolved", supporting_ids=ids["detected"], contradicting_ids=ids["negative"],
@@ -372,7 +400,16 @@ def evaluate(predicate: str, coverage: dict, reduced: dict, context: list[dict],
                    missing_requirements=coverage["missing"] or ["valid_observation"])
         if not out["uncertainty_reasons"]:
             out["uncertainty_reasons"] = ["insufficient_evidence"]
-    return out
+    return _cite_all(out, ids)
+
+
+def _cite_all(out: dict, ids: dict) -> dict:
+    """Every observation the reducer classified and counted is in exactly one place in the
+    lineage: a negative that did not contradict, or a record outside the space, is context.
+    Otherwise a count could rest on evidence the dependency graph does not hold."""
+    everything = {i for v in ids.values() for i in v}
+    rest = everything - set(out["supporting_ids"]) - set(out["contradicting_ids"])
+    return {**out, "context_ids": sorted(set(out["context_ids"]) | rest)}
 
 
 _REASONS = {"coverage_gap", "insufficient_evidence", "conflicting_evidence", "timing_uncertain", "attribution_unknown",

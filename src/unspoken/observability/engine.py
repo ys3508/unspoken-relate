@@ -134,7 +134,7 @@ class Engine:
                                  statuses=d["statuses"], mode=req.combine)
         red = L.reduce_observations(d["observations"], cov, start, end)
         context = [c for c in d["context"] if c["valid_from" + U] >= start and c["valid_from" + U] < end]
-        prop = L.evaluate(req.predicate, cov, red, context, req.spatial_scope)
+        prop = L.evaluate(req.predicate, cov, red, context, req.spatial_scope, req.property)
         return {
             "logical_id": req.logical_id, "request_key": req.key, "scope_id": req.scope_id,
             "property": req.property, "spatial_scope": req.spatial_scope, "predicate": req.predicate,
@@ -251,8 +251,20 @@ class Engine:
         deps = sorted(d for _, d in self.store.edges_from(grant, [version_id], ("DEPENDS_ON",), scope_ids=[scope_id]))
         used = self.store.get(grant, deps, scope_ids=[scope_id])
         roles = {k: node[k] for k in ("supporting_ids", "contradicting_ids", "coverage_basis_ids", "context_ids")}
+        # The explanation of a version says whether it is still the current answer: a stale
+        # version is never shown with a status, and a replaced one names its successor.
+        versions = self.store.select(grant, "ObservationAssessment", [("logical_id", "=", node["logical_id"])],
+                                     scope_ids=[scope_id])
+        newer = sorted(v["id"] for v in versions if v["version"] > node["version"])
+        status = {"freshness": "stale", "stale_reason": node.get("stale_reason"), "status": None,
+                  "stale_status": node["status"]} if node.get("stale") else {"freshness": "current",
+                                                                               "status": node["status"]}
+        if newer:
+            status |= {"superseded_by": newer[0], "original_status": node["status"]}
+            if not node.get("stale"):
+                status["status"] = "superseded"
         return {"id": version_id, "rule_version": node["rule_version"], "cutoff": canon_value(node["cutoff" + U]),
-                "predicate": node["predicate"], "status": node["status"], "roles": roles,
+                "predicate": node["predicate"], **status, "roles": roles,
                 "evidence": {i: {"label": used[i]["label"], "available_at": canon_value(used[i].get("available_at" + U))}
                              for i in sorted(used)},
                 "limitations": json.loads(node["counts"]) | {"uncertainty_reasons": node["uncertainty_reasons"],

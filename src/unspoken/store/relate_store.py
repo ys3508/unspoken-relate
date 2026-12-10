@@ -72,6 +72,8 @@ class RelateBackend:
             self._c.execute("CREATE (m:Op:StoreMeta) SET m = $p", {"p": {"id": "meta", "applied_seq": 0, **want}})
             self._c.flush()
             have = self.meta()
+        if any(have.get(k) != want.get(k) for k in ("schema", "schema_version") if k in want):
+            return have                  # the caller reports the version mismatch, not its symptoms
         missing = self.missing_constraints()
         if missing:
             raise RuntimeError(f"store schema is incomplete: {len(missing)} constraints missing, e.g. {missing[:3]}")
