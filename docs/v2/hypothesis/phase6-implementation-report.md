@@ -121,3 +121,19 @@ Mutant "HYPG pending context served as current" was not caught by the targeted m
 **Still open for Phase 6.**
 - **Command records:** the evidence-request, acceptance and acquisition commands (section 9).
 - **Care movement by hypotheses:** the owner decision on which Phase 6 states may move a care recommendation (section 6).
+
+## 13. Phase 6 completion (`89c8307`, test fix `4d33e85`)
+
+The scope and contracts are in `docs/v2/hypothesis/phase6-completion.md`. Both items under "Still open for Phase 6" in §12 are now closed. The evidence-request lifecycle exists. The owner direction on care is implemented as `synthetic-care@0.3`: care reads verified evidence directly and never reads a hypothesis label or state.
+
+| Check | Code | Backend | Result | Wall clock |
+|---|---|---|---|---|
+| Targeted regression: rules, contracts, gate2_gaps, phase6_completion, hypothesis, trace, care, gate2_closure, gate2_review | working tree → `89c8307` | in-memory Relate (+ file store where pinned) | 188 run, 2 failed. The schema still pinned `independence_claimed` to `false` (fixed: it is now boolean, and `verified_pairs` was added). One test still expected rule version `hyp/0.1` (updated to `hyp/0.2`). The 16 affected tests were rerun: OK | 8 min 15 s; rerun 40 s |
+| Mutants: 13 new + 2 re-anchored + 8 whose code changed nearby | `89c8307` | targeted, 2 workers | Baseline 287 OK. 22/23 caught. 1 missed: "care 0.3 ignores a verified coverage impairment". The full suite (439) also passed under that mutant: a real test gap, because only the change-record path was tested | 20 min |
+| Gap closed: pure test of the 0.3 rule on an observation assessment | `4d33e85` | pure | The missed mutant is now caught by a failed assertion (`['RECORD']` vs `['ABSTAIN','COVERAGE_LOST']`) | 1 min 24 s |
+| Release screen (63 staged files) | `89c8307` | — | 0 findings | — |
+| V1 | `89c8307` | — | PASS 21; manifest `073f9b55`; 236/236 locked hashes unchanged | — |
+
+**Carry-forward.** Two existing mutants had lost their anchors because their code changed. Both were re-anchored and rerun: TRACE "stale input ignored" and HYP "unverified functional report supports health". Every other mutant whose anchor lies within 3 lines of changed code was also rerun (the 23 above). All other mutants were left alone, since their anchors and code are untouched. All 161 anchors match exactly once.
+
+**Not run (reserved for the Phase 6–7 delivery):** the full V2 regression and the demos.
