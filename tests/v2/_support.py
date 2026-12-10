@@ -31,6 +31,17 @@ DAY = "2026-01-05T"
 CANARY = "CANARY-7f3c-erasure-probe"
 
 
+REGISTRY = ("release", "platform", "household", "participant", "channel")
+
+
+def registry_first(records: list[dict]) -> list[dict]:
+    """An initial synthetic world: registry records first, in their own order, then the rest.
+    A channel without `available_at` is accepted only in a release's initial registry (owner
+    ruling, gate 1); runtime registrations are offered later, with `available_at`."""
+    return [r for r in records if r.get("entity_type") in REGISTRY] + \
+           [r for r in records if r.get("entity_type") not in REGISTRY]
+
+
 def fixture_records() -> list[dict]:
     return [json.loads(line) for line in FIXTURE.read_text(encoding="utf-8").splitlines()]
 

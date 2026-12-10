@@ -133,6 +133,10 @@ class MemoryEngine:
                     missing.append((s0, s1, "device_relocation"))
                 else:
                     missing.append((s0, s1, seg["capability"]))
+            n = a["counts"]
+            for kind in ("invalid", "declared_missing", "unusable"):
+                if n.get(kind):                      # records that say the data here is not clean (G-01)
+                    unusable.append((start, end, "records_" + kind))
             per_space[space] = {"verified": verified, "unusable": unusable, "missing": missing}
             obs = self.store.get(self._r, a["supporting_ids"], scope_ids=[req.scope_id]) if a["supporting_ids"] else {}
             detections[space] = [{"id": i, "at": o["event_start" + U]} for i, o in sorted(obs.items())]
@@ -328,6 +332,14 @@ class MemoryEngine:
         if node is None or node.get("stage") != "candidate" or node.get("status") != "established" \
                 or latest is None or latest["id"] != node["id"] or latest.get("stale"):
             return [], [], {"refused": "approval_target_invalid"}
+        if approval.get("approver_role") == "system":
+            # The system that produced the candidate cannot approve it. (Other roles are recorded,
+            # not authenticated: approver authority is a production blocker, not decided here.)
+            return [], [], {"refused": "approval_by_producer"}
+        if target in self._pending(req.scope_id):
+            # A change that can revise this candidate is still open (pending, in flight or parked):
+            # the version named may already be out of date, so it cannot be activated now.
+            return [], [], {"refused": "approval_target_pending"}
         pending: dict = {}
         cutoff = max(node["cutoff" + U], approval["available_at" + U])
         known_by = max(node["known_by_utc"], approval["recorded_at_utc"])

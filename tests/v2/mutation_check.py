@@ -28,13 +28,14 @@ TARGETED = "--targeted" in sys.argv
 TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability_review"],
            "OBS": ["test_observability", "test_closure", "test_observability_review"],
            "OBS-R": ["test_observability_review", "test_observability"],
-           "MEM": ["test_memory"]}
+           "MEM": ["test_memory"],
+           "G1": ["test_gate1_review", "test_memory"]}
 
 
 def _area(name: str) -> str:
     """The mutant's area: its first word, with the audit's numbered ids (OBS-R01 ...) grouped."""
     w = name.split()[0]
-    return "OBS-R" if w.startswith("OBS-R") else w
+    return "OBS-R" if w.startswith("OBS-R") else "G1" if w.startswith("G1-R") else w
 PY = sys.executable
 COPY = ("src", "tests/v2", "fixtures", "schemas", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
         "requirements-v2.txt",
@@ -236,6 +237,28 @@ M = [
  ("OBS-R08 erasure limited to a fixed list of labels", "src/unspoken/governance/privacy.py",
   'if spec.status != "active" or label == "Channel":',
   'if spec.status != "active" or label not in ("Observation", "ContextFact", "LabelRecord", "Room", "ObservationAssessment", "CoverageWindow", "Placement", "DeviceStatus"):'),
+ # --- added by the independent Phase 3 / Gate 1 audit (docs/v2/review/temporal-memory/) -----------
+ ("G1-R01 unusable records left the day eligible", "src/unspoken/memory/logic.py",
+  'eligible = completeness == "complete" and not unusable', 'eligible = completeness == "complete"'),
+ ("G1-R01 unusable record counts not carried into memory", "src/unspoken/memory/engine.py",
+  "                if n.get(kind):", "                if False:"),
+ ("G1-R02 baseline with no interval reported established", "src/unspoken/memory/logic.py",
+  "    if not intervals:\n        # Nothing to compare against", "    if False:\n        # Nothing to compare against"),
+ ("G1-R02 day with every key undefined counted within reference", "src/unspoken/memory/logic.py",
+  'if not out and keys and set(keys.values()) == {"undefined"}:', "if False:"),
+ ("G1-R03 reported placement taken as verified", "src/unspoken/observability/logic.py",
+  'verified = all(h["verification_state"] == "independently_verified" for h in hits)',
+  'verified = all(h["verification_state"] != "unverified" for h in hits)'),
+ ("G1-R04 runtime channel without known-at accepted", "src/unspoken/store/ingest.py",
+  "and self.journal.registered(rec.logical_id) is None and self._has_evidence(ns, rel):", "and False:"),
+ ("G1-R05 journal time may repeat or step back", "src/unspoken/journal/journal.py",
+  "return now if last is None or now > last else last + dt.timedelta(microseconds=1)", "return now"),
+ ("G1-R06 candidate with an open change approved", "src/unspoken/memory/engine.py",
+  "if target in self._pending(req.scope_id):", "if False:"),
+ ("G1-R07 approval activates another household's baseline", "src/unspoken/memory/revision.py",
+  'if any(o["scope_id"] != node["scope_id"] for o in owner):', "if False:"),
+ ("G1-R08 system approves its own candidate", "src/unspoken/memory/engine.py",
+  'if approval.get("approver_role") == "system":', "if False:"),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either

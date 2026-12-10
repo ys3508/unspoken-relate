@@ -148,10 +148,16 @@ class Journal:
         return self._versions.get(logical_id, {})
 
     def now(self) -> dt.datetime:
+        """The time for a new entry: strictly after every entry already written, whatever the
+        clock says. Readers bound what they read by `recorded_at <= known_by` and cite the
+        journal position (`knowledge_seq`); the two agree only if recorded times never repeat or
+        go backwards (a clock stepped back, or two entries in one clock tick)."""
         now = self._clock()
         if now.tzinfo is None:
             raise ContractError("ambiguous_time:recorded_at", "the journal clock must be zone-aware")
-        return now.astimezone(dt.timezone.utc)
+        now = now.astimezone(dt.timezone.utc)
+        last = max((e.recorded_at for e in self._entries[-1:]), default=None)
+        return now if last is None or now > last else last + dt.timedelta(microseconds=1)
 
     def registered(self, logical_id: str) -> dict[str, Any] | None:
         return self._registry.get(logical_id)

@@ -43,7 +43,7 @@ def channel(key, home, prop="presence", modality="motion"):
 def place(key, ch, space, frm=1, to=None):
     extra = {"valid_to": ts(to)} if to else {}
     return r("placement", key, channel_key=ch, spatial_scope=space, extent="full", valid_from=ts(frm),
-             available_at=ts(frm), availability_basis="fixture", verification_state="source_reported",
+             available_at=ts(frm), availability_basis="fixture", verification_state="independently_verified",
              source_role="operator", **extra)
 
 
@@ -144,7 +144,7 @@ def approval(key, target, version, *, at=17, home="home-a"):
 class World:
     def __init__(self, records: list[dict], kind: str = "relate", **env_kw) -> None:
         self.env = S.Env(kind, **env_kw)
-        out = self.env.load(records)
+        out = self.env.load(S.registry_first(records))
         bad = [(o.outcome, o.reason) for o in out if o.outcome not in ("accepted", "corrected")]
         assert not bad, bad[:3]
         self.read, self.write = self.env.engine(), self.env.engine_write()

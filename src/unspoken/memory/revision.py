@@ -81,10 +81,12 @@ class MemoryHandler:
             return n, e, {"request": "answered", **acc}
         if kind == "baseline_approval":
             target = node["target_key"]
-            owner = self.store.select(self._r, "RoutineVersion", [("logical_id", "=", target)],
-                                      scope_ids=[node["scope_id"]])
+            owner = self.store.select(self._r, "RoutineVersion", [("logical_id", "=", target)], scope_ids=None)
             if not owner:
                 return [], [], {"refused": "approval_target_invalid"}
+            if any(o["scope_id"] != node["scope_id"] for o in owner):
+                # An approval names its subject; it cannot activate another household's baseline.
+                return [], [], {"refused": "approval_scope_mismatch"}
             reqs = self._requests(node["scope_id"], node["recorded_at_utc"])
             q = reqs.get(owner[0]["request_key"])
             if q is None or q["state"] != "active":

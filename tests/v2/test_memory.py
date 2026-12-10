@@ -171,6 +171,10 @@ class Scenarios:
         cand2 = one(objs, "RoutineVersion", stage="candidate")
         self.assertEqual(cand2["version"], 2)
         app2 = one(objs, "RoutineVersion", stage="approved")
+        # Semantic first: the approval read now is current (not withheld) and no longer active.
+        # (A mutant that left the approval active used to fail here only with a KeyError.)
+        self.assertEqual(app2.get("freshness"), "current", "the approval must be re-decided, not left pending")
+        self.assertNotEqual(app2.get("activation"), "active", "a revised candidate must not keep its approval")
         self.assertEqual((app2["version"], app2["activation"], app2["inactive_reason"], app2["approved_from"]),
                          (2, "inactive", "candidate_revised", cand["id"]))             # still the version approved
         by = {o["comparison"]: o for o in objs.values() if o["label"] == "ChangeRecord"}

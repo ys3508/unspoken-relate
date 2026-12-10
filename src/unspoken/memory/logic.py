@@ -76,7 +76,10 @@ def summarise_day(construct: str, spaces: list[str], start: dt.datetime, end: dt
     else:
         completeness = "complete" if verified_s == total else "partial"
         values = _values(construct, spaces, dets)
-    eligible = completeness == "complete"
+    # Verified coverage says the channel could have recorded; an invalid, declared-missing or
+    # imputed/suspect record inside it says the record set is not clean. Such a day is reported,
+    # never used as a baseline or monitoring value (Spec §7: invalid or missing is not activity).
+    eligible = completeness == "complete" and not unusable
     reasons = sorted({why for *_, why in unusable} | {why for *_, why in missing})
     return {"construct": construct, "spaces": sorted(spaces), "completeness": completeness, "eligible": eligible,
             "values": values, "verified_seconds": verified_s, "period_seconds": total,
@@ -136,14 +139,21 @@ def baseline(summaries: list[dict], *, stage: str, attribution: str) -> dict:
            "excluded": sorted([s["id"], s["completeness"]] for s in summaries if not s["eligible"])}
     if n < need:
         return {**out, "status": "insufficient_history", "intervals": {}}
-    intervals = {}
+    intervals, undefined = {}, []
     for k in keys:
-        ys = [s["values"].get(k) for s in eligible]
-        if any(y is None for y in ys):
-            continue                          # a key undefined on some day (room_share with no detections)
-        lo, hi = personal(ys) if n >= 9 else (min(ys), max(ys))
+        # A value can be undefined on an eligible day (room_share with no detection at all). Such a
+        # day neither supports nor contradicts that key; the key needs `need` defined days itself.
+        ys = [s["values"][k] for s in eligible if s["values"].get(k) is not None]
+        if len(ys) < need:
+            undefined.append(k)
+            continue
+        lo, hi = personal(ys) if len(ys) >= 9 else (min(ys), max(ys))
         intervals[k] = {"low": lo, "high": hi, "median": sorted(ys)[len(ys) // 2], "n": len(ys)}
-    return {**out, "status": "established", "intervals": intervals}
+    if not intervals:
+        # Nothing to compare against: never "established" with an empty interval set, which would
+        # make every later day look within the reference.
+        return {**out, "status": "insufficient_history", "intervals": {}, "undefined_keys": undefined}
+    return {**out, "status": "established", "intervals": intervals, "undefined_keys": undefined}
 
 
 # --------------------------------------------------------------------------- change
@@ -173,6 +183,9 @@ def classify_day(summary: dict, ref: dict, context: dict) -> dict:
         else:
             keys[k] = "within"
     out = {"lower", "higher"} & set(keys.values())
+    if not out and keys and set(keys.values()) == {"undefined"}:
+        # Verified, but nothing the reference describes can be computed for this day.
+        return {"id": summary["id"], "class": "value_undefined", "keys": keys}
     return {"id": summary["id"], "class": "departure" if out else "within_reference", "keys": keys}
 
 

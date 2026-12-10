@@ -32,7 +32,7 @@ def channel(key: str, home: str, prop: str = "presence") -> dict:
 
 
 def place(key: str, ch: str, space: str, frm: str = "00:00", to: str | None = None, *, avail: str | None = None,
-          extent: str = "full", verification: str = "source_reported", **kw) -> dict:
+          extent: str = "full", verification: str = "independently_verified", **kw) -> dict:
     extra = {"valid_to": t(to)} if to else {}
     return r("placement", key, channel_key=ch, spatial_scope=space, extent=extent, valid_from=t(frm),
              available_at=t(avail or frm), availability_basis="fixture", verification_state=verification,
@@ -96,7 +96,7 @@ class World:
     def __init__(self, kind: str = "relate", extra: list[dict] | None = None, **env_kw) -> None:
         self.env = S.Env(kind, **env_kw)
         if self.env.ingestor is not None:
-            out = self.env.load(base() + (extra or []))
+            out = self.env.load(S.registry_first(base() + (extra or [])))
             bad = [(o.outcome, o.reason) for o in out if o.outcome != "accepted"]
             assert not bad, bad
         self.read, self.write = self.env.engine(), self.env.engine_write()

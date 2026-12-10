@@ -92,7 +92,10 @@ def _placement_in(placements: list[dict], s0, s1, scope: str) -> tuple[str, list
         return "elsewhere", ids, []
     p = hits[0] if len(hits) == 1 else None
     extents = {h["extent"] for h in hits}
-    verified = all(h["verification_state"] != "unverified" for h in hits)
+    # Owner ruling (gate 1): a reported location (`source_reported`) is context, not placement
+    # evidence. Only an independently verified placement establishes coverage of a space, or
+    # places a channel there for its detections.
+    verified = all(h["verification_state"] == "independently_verified" for h in hits)
     if p is None and len(extents) > 1:
         return "conflict", ids, ["verified_placement"]
     extent = extents.pop()

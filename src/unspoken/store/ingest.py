@@ -160,6 +160,15 @@ class Ingestor:
         return self.offer(obj)
 
     # ------------------------------------------------------------------ checks
+    EVIDENCE = ("observation", "coverage", "device_status", "placement", "context_fact", "label")
+
+    def _has_evidence(self, ns: str, rel: str) -> bool:
+        """Has the journal accepted any evidence record for this release (the end of its initial
+        registry)? Rejected and quarantined offers do not count."""
+        return any(e.applies and isinstance(e.body, dict) and e.body.get("entity_type") in self.EVIDENCE
+                   and (e.body.get("dataset_id"), e.body.get("release")) == (ns, rel)
+                   for e in self.journal.entries())
+
     def _check(self, rec: records.IngestRecord) -> None:
         p, mode = rec.payload, self.store.mode
         try:
@@ -191,6 +200,13 @@ class Ingestor:
                 raise _Refuse("consent_withdrawn")
             if scope is not None and scope != channel_scope:
                 raise _Refuse("conflicting_mapping")
+        if rec.entity_type == "channel" and "available_at" not in rec.times \
+                and self.journal.registered(rec.logical_id) is None and self._has_evidence(ns, rel):
+            # Owner ruling (gate 1): a channel without a known-at time counts as known at every
+            # cut-off only inside the release's initial registry, which ends with the first
+            # evidence record of the release. A later registration must say when it became known.
+            # (Offering an already registered channel again stays a duplicate or a conflict.)
+            raise _Refuse("registry_known_at_required")
         t = rec.times
         for a, b in (("event_start", "event_end"), ("valid_from", "valid_to")):
             if a in t and b in t and t[b] < t[a]:
