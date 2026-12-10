@@ -165,12 +165,17 @@ class Reviser:
                         self.store.queue_complete(self._w, cid)
                     self.log.append({"change": cid, "subject": subject, **acc})
                     return
-            if node is not None and node.get("request_kind") != "observation_assessment":
-                # Not an observation question and no extension took it (e.g. a care event in a
-                # world without the care handler): nothing for observability to compute.
+            if node is not None and node["label"] == "ConsentGrant":
+                # A grant derives nothing by itself: it is read when an act is judged.
                 self.store.queue_complete(self._w, cid)
-                self.log.append({"change": cid, "subject": subject, "request": "no_handler"})
+                self.log.append({"change": cid, "subject": subject, "request": "grant_recorded"})
                 return
+            if node is not None and node.get("request_kind") != "observation_assessment":
+                # A memory or care request, a care event or a placement verification that no
+                # extension took: its handler is missing. It must not be completed (that would
+                # lose it for good); it fails, stays open in the queue, and keeps what it can
+                # change withheld until a worker with the handler processes it (Gate 2, G2-C15).
+                raise LookupError(f"no handler for {node['label']}")
             if node is None or node["state"] != "active" or node["version"] != 1:
                 # Retired (or erased since): nothing new to compute; its answers stop being revised.
                 self.store.queue_complete(self._w, cid)

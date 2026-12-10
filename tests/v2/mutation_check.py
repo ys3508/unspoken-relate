@@ -34,6 +34,7 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
            "OBS-R": ["test_observability_review", "test_observability"],
            "MEM": ["test_memory"],
            "G1": ["test_gate1_review", "test_memory"],
+           "G2": ["test_gate2_review"],
            "TRACE": ["test_trace", "test_memory"],
            "CARE": ["test_care"],
            # Every other mutant breaks a Phase 0-1 rule (journal, store, governance, contracts).
@@ -44,7 +45,7 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
 def _area(name: str) -> str:
     """The mutant's area: its first word, with the audit's numbered ids (OBS-R01 ...) grouped."""
     w = name.split()[0]
-    a = "OBS-R" if w.startswith("OBS-R") else "G1" if w.startswith("G1-R") else w
+    a = "OBS-R" if w.startswith("OBS-R") else "G1" if w.startswith("G1-R") else "G2" if w.startswith("G2-") else w
     return a if a in TARGETS else "FOUNDATION"
 PY = sys.executable
 COPY = ("src", "tests/v2", "fixtures", "schemas", "docs/v2/trace/examples", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
@@ -326,6 +327,13 @@ M = [
   'if any(o["scope_id"] != node["scope_id"] for o in owner):', "if False:"),
  ("G1-R08 system approves its own candidate", "src/unspoken/memory/engine.py",
   'if approval.get("approver_role") == "system":', "if False:"),
+ # --- added by the independent Gate 2 review (docs/v2/review/gate2-independent-review.md) ------
+ ("G2-C15 required event completed without its handler", "src/unspoken/observability/revision.py",
+  "                raise LookupError(f\"no handler for {node['label']}\")",
+  "                self.store.queue_complete(self._w, cid)\n                return"),
+ ("G2-T09 public ReadAPI receipts lose the care engine", "src/unspoken/trace/receipt.py",
+  'care = care if care is not None else (getattr(mem, "care", None) if mem is not None else None)',
+  'care = getattr(mem, "care", None) if mem is not None else None'),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either

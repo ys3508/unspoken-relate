@@ -50,7 +50,7 @@ def _val(n: dict, k: str):
     return json.loads(v) if k in JSON_FIELDS and isinstance(v, str) else v
 
 
-def fitness(store, grant: Grant, node: dict, scope_id: str, *, obs=None, mem=None) -> dict[str, Any]:
+def fitness(store, grant: Grant, node: dict, scope_id: str, *, obs=None, mem=None, care=None) -> dict[str, Any]:
     """Today's standing of one stored version: current, superseded, stale or pending_revision.
     The stale and pending rules are the engines' own; nothing is recomputed."""
     versions = store.select(grant, node["label"], [("logical_id", "=", node["logical_id"])], scope_ids=[scope_id])
@@ -64,7 +64,9 @@ def fitness(store, grant: Grant, node: dict, scope_id: str, *, obs=None, mem=Non
             return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
         pending = obs._pending([node]).get(node["logical_id"])
     elif node["label"] in ("DecisionVersion", "CareCase", "Notification"):
-        care = getattr(mem, "care", None) if mem is not None else None
+        # The care engine is passed explicitly (ReadAPI); `mem.care` is kept only as a fallback
+        # (G2-T09: the public ReadAPI never set it, so every care receipt read "unknown").
+        care = care if care is not None else (getattr(mem, "care", None) if mem is not None else None)
         if care is None:
             return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
         view = care.read(grant, node["request_key"], scope_id)
@@ -82,11 +84,11 @@ def fitness(store, grant: Grant, node: dict, scope_id: str, *, obs=None, mem=Non
 
 
 def receipt(store, grant: Grant, version_id: str, scope_id: str, *, obs=None, mem=None, journal=None,
-            clock=None) -> dict[str, Any]:
+            clock=None, care=None) -> dict[str, Any]:
     """The receipt of one stored derived version, read with the caller's grant."""
     lin = lineage(store, grant, version_id, scope_id)
     node = store.get(grant, [version_id], scope_ids=[scope_id])[version_id]
-    fit = fitness(store, grant, node, scope_id, obs=obs, mem=mem)
+    fit = fitness(store, grant, node, scope_id, obs=obs, mem=mem, care=care)
     stale_inputs = sorted(i for i, n in lin["nodes"].items() if i != version_id and n["state"] == "stale")
     erased = sorted(i for i, n in lin["nodes"].items() if n["state"] == "erased")
 

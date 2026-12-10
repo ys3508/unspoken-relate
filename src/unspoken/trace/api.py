@@ -87,7 +87,7 @@ class ReadAPI:
         return self._env("shared_ancestry", shared_ancestry(self.store, grant, version_ids, scope_id))
 
     def receipt(self, grant: Grant, version_id: str, scope_id: str) -> dict:
-        return self._env("receipt", receipt(self.store, grant, version_id, scope_id, obs=self.obs, mem=self.mem,
+        return self._env("receipt", receipt(self.store, grant, version_id, scope_id, obs=self.obs, mem=self.mem, care=self.care,
                                             journal=self.journal, clock=self.clock))
 
     # ---------------------------------------------------------------- care (Phase 5)
