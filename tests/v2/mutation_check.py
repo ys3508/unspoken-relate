@@ -36,6 +36,7 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
            "MEM": ["test_memory"],
            "G1": ["test_gate1_review", "test_memory"],
            "G2": ["test_gate2_review", "test_gate2_closure"],
+           "GAP": ["test_gate2_gaps", "test_contracts"],
            "TRACE": ["test_trace", "test_memory"],
            "CARE": ["test_care"],
            # Phase 6: HYP mutants break a pure rule (seconds); HYPG mutants break graph wiring.
@@ -399,6 +400,19 @@ M = [
  ("G2-D5 administrative cancellation for any reason", "src/unspoken/care/lifecycle.py",
   '        if event.get("reason") not in policy.admin_cancel.get(action_class, []):',
   '        if False:'),
+ # --- Gate 2 accepted-limitation closure (T05, T06, schema parity) --------------------------------
+ ("GAP incomplete lineage read as no known overlap", "src/unspoken/trace/lineage.py",
+  '    if not pair.get("lineage_complete"):\n        return "independence_unknown"\n    roles',
+  '    if False:\n        return "independence_unknown"\n    roles'),
+ ("GAP erased input leaves the lineage complete", "src/unspoken/trace/lineage.py",
+  '                           and not any(n["state"] == "erased" for n in lins[s]["nodes"].values()) for s in (a, b))',
+  '                           for s in (a, b))'),
+ ("GAP coverage-only overlap reported as shared evidence", "src/unspoken/trace/lineage.py",
+  '    shared_ev = (any(v for r, v in roles.items() if r != "coverage") if roles is not None',
+  '    shared_ev = (any(v for r, v in roles.items()) if roles is not None'),
+ ("GAP JSON Schema drops the care-event field rules", "src/unspoken/contracts/export_schema.py",
+  '        return [rule("event", ev, R.care_event_needs(ev), R.CARE_EVENT_FIELDS, R.CARE_EVENT_MAY.get(ev, ()))\n                for ev in E.CARE_EVENTS]',
+  '        return []'),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either

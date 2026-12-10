@@ -2,7 +2,7 @@
 
 The UI never writes to the graph. Every interactive care or evidence step is an **ingest record**
 offered to the journal (`Ingestor.offer`). The revision worker then derives the new decision,
-case or notification version in one transaction. Reads go through `unspoken.read/0.2-provisional`.
+case or notification version in one transaction. Reads go through `unspoken.read/0.3-provisional`.
 
 Everything here is synthetic development: actors are `synthetic_unauthenticated`, policies are
 `synthetic_development`, notifications stay in a sandbox, and nothing is sent.

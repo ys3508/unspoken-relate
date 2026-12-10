@@ -146,6 +146,22 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "shared_ancestry"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/sharedAncestry"
+              }
+            }
+          }
         }
       ]
     },
@@ -1106,6 +1122,60 @@
               "$ref": "#/$defs/evidenceRecommendation"
             }
           ]
+        }
+      }
+    },
+    "ancestryPair": {
+      "type": "object",
+      "required": [
+        "a",
+        "b",
+        "lineage_complete",
+        "overlap_status",
+        "verified_independence",
+        "shared_evidence",
+        "shared_derived",
+        "shared_channels",
+        "shared_direct_channels",
+        "shares_coverage_basis"
+      ],
+      "properties": {
+        "overlap_status": {
+          "enum": [
+            "independence_unknown",
+            "known_shared_evidence",
+            "known_shared_source",
+            "shared_coverage_basis",
+            "no_known_overlap"
+          ],
+          "description": "What the graph shows. no_known_overlap is NOT independence; independence_unknown when a lineage is incomplete."
+        },
+        "verified_independence": {
+          "const": false,
+          "description": "Lineage never establishes independence; only a scoped verification record can (Phase 6 hypotheses)."
+        },
+        "independent_direct_sources": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "DEPRECATED (kept for 0.2/0.3 readers): only 'no known direct-source overlap in complete lineages'. Never display as independence; read overlap_status."
+        },
+        "lineage_complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sharedAncestry": {
+      "type": "object",
+      "required": [
+        "pairs",
+        "sources"
+      ],
+      "properties": {
+        "pairs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ancestryPair"
+          }
         }
       }
     }

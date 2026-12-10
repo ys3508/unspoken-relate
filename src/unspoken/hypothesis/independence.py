@@ -11,13 +11,17 @@ facts' reporters. It never claims more than the graph shows:
     verified_independent    only with an explicit independence verification for that pair
                             and scope (none exists in this rule version)
 
-Phase 4's `independent_direct_sources` field is read as `no_known_overlap` only.
+The graph categories come from Phase 4's `trace.lineage.overlap_status` (one rule, not two copies);
+this module adds the reporter basis and the scoped verification. Phase 4's deprecated
+`independent_direct_sources` field is never read.
 
 Corroboration groups merge every pair that is not `no_known_overlap` (unknown counts as shared:
 conservative). The number of groups is reported as `known_distinct_groups`, never as a number of
 independent sources, and `independence_claimed` stays false.
 """
 from __future__ import annotations
+
+from ..trace.lineage import overlap_status
 
 CATEGORIES = ("known_shared_evidence", "known_shared_source", "shared_coverage_basis", "no_known_overlap",
               "independence_unknown", "verified_independent")
@@ -28,14 +32,9 @@ DOWNSTREAM_LABELS = ("HypothesisAssessment", "EvidenceRecommendation", "Decision
 
 def interpret(pair: dict, verified_pairs: frozenset = frozenset()) -> str:
     """Category of one `shared_ancestry` pair."""
-    if not pair.get("lineage_complete"):
-        return "independence_unknown"
-    if pair.get("shared_evidence") or pair.get("shared_derived"):
-        return "known_shared_evidence"
-    if pair.get("shared_direct_channels") or pair.get("shared_channels"):
-        return "known_shared_source"
-    if pair.get("shares_coverage_basis"):
-        return "shared_coverage_basis"
+    cat = overlap_status(pair)
+    if cat != "no_known_overlap":
+        return cat
     if (pair["a"], pair["b"]) in verified_pairs or (pair["b"], pair["a"]) in verified_pairs:
         return "verified_independent"
     return "no_known_overlap"

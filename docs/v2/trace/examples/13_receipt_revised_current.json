@@ -274,7 +274,7 @@
       "version": 2
     },
     "times": {
-      "computed_at": "2026-12-10T21:05:53.290605Z",
+      "computed_at": "2026-12-10T21:29:01.490696Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:observation:synthetic:mem1:observation:kitchen-pir-05-50@1"

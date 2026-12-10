@@ -263,7 +263,7 @@
       "version": 1
     },
     "times": {
-      "computed_at": "2026-12-10T21:05:50.585821Z",
+      "computed_at": "2026-12-10T21:28:58.821322Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:request:synthetic:mem1:request:kc@1"

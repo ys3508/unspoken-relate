@@ -1158,6 +1158,160 @@
     },
     {
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "request_kind": {
+                "const": "observation_assessment"
+              }
+            },
+            "required": [
+              "request_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approver_id": false,
+              "approver_role": false,
+              "attribution": false,
+              "construct": false,
+              "episode_key": false,
+              "monitor_end": false,
+              "monitor_start": false,
+              "policy_id": false,
+              "policy_version": false,
+              "sources": false,
+              "spaces": false,
+              "target_key": false,
+              "target_version": false
+            },
+            "required": [
+              "property",
+              "spatial_scope",
+              "predicate",
+              "combine",
+              "window_start",
+              "window_end",
+              "first_cutoff"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request_kind": {
+                "const": "memory"
+              }
+            },
+            "required": [
+              "request_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approver_id": false,
+              "approver_role": false,
+              "combine": false,
+              "episode_key": false,
+              "policy_id": false,
+              "policy_version": false,
+              "predicate": false,
+              "sources": false,
+              "spatial_scope": false,
+              "target_key": false,
+              "target_version": false
+            },
+            "required": [
+              "property",
+              "spaces",
+              "construct",
+              "attribution",
+              "window_start",
+              "window_end",
+              "monitor_start",
+              "monitor_end",
+              "first_cutoff"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request_kind": {
+                "const": "baseline_approval"
+              }
+            },
+            "required": [
+              "request_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "attribution": false,
+              "combine": false,
+              "construct": false,
+              "episode_key": false,
+              "first_cutoff": false,
+              "monitor_end": false,
+              "monitor_start": false,
+              "policy_id": false,
+              "policy_version": false,
+              "predicate": false,
+              "property": false,
+              "sources": false,
+              "spaces": false,
+              "spatial_scope": false,
+              "window_end": false,
+              "window_start": false
+            },
+            "required": [
+              "target_key",
+              "target_version",
+              "approver_role",
+              "approver_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "request_kind": {
+                "const": "care_decision"
+              }
+            },
+            "required": [
+              "request_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approver_id": false,
+              "approver_role": false,
+              "attribution": false,
+              "combine": false,
+              "construct": false,
+              "monitor_end": false,
+              "monitor_start": false,
+              "predicate": false,
+              "property": false,
+              "spaces": false,
+              "spatial_scope": false,
+              "target_key": false,
+              "target_version": false,
+              "window_end": false,
+              "window_start": false
+            },
+            "required": [
+              "policy_id",
+              "policy_version",
+              "sources",
+              "episode_key",
+              "first_cutoff"
+            ]
+          }
+        }
+      ],
       "properties": {
         "approver_id": {
           "maxLength": 96,
@@ -1472,9 +1626,21 @@
         },
         "operations": {
           "items": {
-            "maxLength": 96,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-            "type": "string"
+            "enum": [
+              "approve_baseline",
+              "acknowledge",
+              "verify",
+              "record_outcome",
+              "cancel_by_policy",
+              "verify_placement",
+              "record_notification",
+              "report_context",
+              "record_functional_observation",
+              "verify_coverage",
+              "escalate",
+              "cancel_administratively",
+              "requeue_change"
+            ]
           },
           "maxItems": 32,
           "minItems": 1,
@@ -1720,6 +1886,271 @@
     },
     {
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "acknowledge"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "notification_key": false,
+              "outcome": false,
+              "source_kind": false,
+              "verification_scope": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "start_verification"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "notification_key": false,
+              "outcome": false,
+              "source_kind": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "verified_outcome"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "notification_key": false
+            },
+            "required": [
+              "verification_scope",
+              "source_kind",
+              "outcome"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "verification_lapsed"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "notification_key": false,
+              "outcome": false,
+              "source_kind": false,
+              "verification_scope": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "policy_cancel"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "notification_key": false,
+              "outcome": false,
+              "source_kind": false,
+              "verification_scope": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "follow_up_verification"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "notification_key": false,
+              "outcome": false,
+              "source_kind": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "escalate"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "notification_key": false,
+              "outcome": false,
+              "source_kind": false,
+              "verification_scope": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "administrative_cancel"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "notification_key": false,
+              "outcome": false,
+              "source_kind": false,
+              "verification_scope": false
+            },
+            "required": [
+              "reason",
+              "evidence_ids"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "notification_sent"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "outcome": false,
+              "source_kind": false,
+              "verification_scope": false
+            },
+            "required": [
+              "notification_key"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "notification_delivered"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "outcome": false,
+              "source_kind": false,
+              "verification_scope": false
+            },
+            "required": [
+              "notification_key"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "notification_failed"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "outcome": false,
+              "source_kind": false,
+              "verification_scope": false
+            },
+            "required": [
+              "notification_key"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "notification_acknowledged"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": false,
+              "outcome": false,
+              "source_kind": false,
+              "verification_scope": false
+            },
+            "required": [
+              "notification_key"
+            ]
+          }
+        }
+      ],
       "properties": {
         "actor_id": {
           "maxLength": 96,

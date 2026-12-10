@@ -12,7 +12,7 @@
         "case_scope": [
           "kitchen"
         ],
-        "computed_at": "2026-12-10T21:05:57.533882Z",
+        "computed_at": "2026-12-10T21:29:05.719656Z",
         "cutoff": "2026-03-17T09:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
         "event": "decision_revised",
@@ -40,7 +40,7 @@
         "case_scope": [
           "bathroom"
         ],
-        "computed_at": "2026-12-10T21:05:57.532758Z",
+        "computed_at": "2026-12-10T21:29:05.718522Z",
         "cutoff": "2026-03-17T09:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
         "event": "open",
@@ -88,7 +88,7 @@
           ]
         }
       },
-      "computed_at": "2026-12-10T21:05:57.532326Z",
+      "computed_at": "2026-12-10T21:29:05.718084Z",
       "context_ids": [],
       "cutoff": "2026-03-17T09:00:00.000000Z",
       "episode_key": "home-a-ep1",
@@ -109,7 +109,7 @@
       "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1": {
         "case_key": "home-a-ep1:REVIEW#1",
         "channel": "sandbox",
-        "computed_at": "2026-12-10T21:05:57.451580Z",
+        "computed_at": "2026-12-10T21:29:05.636862Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
         "freshness": "current",
@@ -125,7 +125,7 @@
       "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2|sandbox|caregiver|home-a-ep1:URGENT_VERIFY#1": {
         "case_key": "home-a-ep1:URGENT_VERIFY#1",
         "channel": "sandbox",
-        "computed_at": "2026-12-10T21:05:57.533168Z",
+        "computed_at": "2026-12-10T21:29:05.718931Z",
         "cutoff": "2026-03-17T09:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
         "freshness": "current",

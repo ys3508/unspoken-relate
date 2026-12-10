@@ -12,7 +12,7 @@
         "case_scope": [
           "kitchen"
         ],
-        "computed_at": "2026-12-10T21:05:57.451155Z",
+        "computed_at": "2026-12-10T21:29:05.636460Z",
         "current_freshness": "superseded",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
@@ -50,7 +50,7 @@
           ]
         }
       },
-      "computed_at": "2026-12-10T21:05:57.450332Z",
+      "computed_at": "2026-12-10T21:29:05.635689Z",
       "context_ids": [],
       "current_freshness": "superseded",
       "cutoff": "2026-03-17T00:00:00.000000Z",
@@ -72,7 +72,7 @@
       "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1": {
         "case_key": "home-a-ep1:REVIEW#1",
         "channel": "sandbox",
-        "computed_at": "2026-12-10T21:05:57.451580Z",
+        "computed_at": "2026-12-10T21:29:05.636862Z",
         "current_freshness": "current",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",

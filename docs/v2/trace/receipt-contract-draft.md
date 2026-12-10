@@ -61,7 +61,9 @@ Context facts cited by a ChangeRecord are reached through `DEPENDS_ON` (role `de
 - `shares_coverage_basis`;
 - `lineage_complete`.
 
-`independent_direct_sources` is true only when both lineages are complete and the pair shares no direct evidence, no derived object and no channel that produced direct evidence. Several detections from one channel are one source. A shared coverage basis (for example the same placement) is reported separately: it correlates the two, and Phase 6 must decide how much weight it carries.
+`overlap_status` is the field to read: `independence_unknown` (a lineage is incomplete), `known_shared_evidence` (shared evidence in any role but coverage, or a shared derived object), `known_shared_source` (a shared channel), `shared_coverage_basis` (only coverage records shared), `no_known_overlap` (nothing shared in complete lineages; this is **not** independence). `verified_independence` is always false at this layer: graph separation never establishes independence, only a scoped verification record can (Phase 6).
+
+**Deprecated:** `independent_direct_sources` is kept for 0.2/0.3 readers. It is true only when both lineages are complete and the pair shares no direct evidence, no derived object and no channel that produced direct evidence. Several detections from one channel are one source. A shared coverage basis (for example the same placement) is reported separately: it correlates the two, and Phase 6 must decide how much weight it carries.
 
 ## 5. Selective invalidation
 

@@ -1,6 +1,6 @@
 # Frontend read contract `unspoken.read/0.3-provisional`
 
-For the product UI (built by Codex). **0.3 changes from 0.2** (breaking only in the contract id and the schema file name; every 0.2 endpoint and field is unchanged): Phase 6 reads `hypotheses` and `hypothesis_history`; `capabilities()` lists them when a hypothesis engine is attached and no longer lists `competing_hypotheses` / `next_best_evidence` as not implemented; receipts accept `Hypothesis` and `EvidenceRecommendation` versions. Ingest side: graph schema `unspoken-graph/4`; a context fact may carry `reported_by`; new grant operations `report_context`, `record_functional_observation`, `verify_coverage`.
+For the product UI (built by Codex). **0.3 changes from 0.2** (breaking only in the contract id and the schema file name; every 0.2 endpoint and field is unchanged): Phase 6 reads `hypotheses` and `hypothesis_history`; `capabilities()` lists them when a hypothesis engine is attached and no longer lists `competing_hypotheses` / `next_best_evidence` as not implemented; receipts accept `Hypothesis` and `EvidenceRecommendation` versions. Ingest side: graph schema `unspoken-graph/5` (after the Gate 2 merge; was `/4`); a context fact may carry `reported_by`; new grant operations `report_context`, `record_functional_observation`, `verify_coverage`.
 
 **0.2 changes from 0.1** (breaking only in the contract id): care reads `care`, `care_case_history`, `care_policy`; `capabilities()` lists them when a care engine is attached and no longer lists `care_decision` as not implemented; receipts accept `DecisionVersion`, `CareCase` and `Notification` versions. Commands (writes) are ingest records: `docs/v2/care/command-interface.md`. On the ingest side, graph schema `unspoken-graph/3` and a baseline approval now require `approver_id` plus a grant.
 
@@ -32,7 +32,7 @@ Read-only: the UI never writes and never computes conclusions. Provisional until
 | `lineage(grant, version_id, scope)` | Exact lineage graph (nodes with roles, edges) | 05 |
 | `explain(grant, assessment_version_id, scope)` | One observation assessment's evidence by role | 06 |
 | `coverage(...)`, `monitoring_summary(...)` | What could be observed (technical only, never safety) | 07, 08 |
-| `shared_ancestry(grant, version_ids, scope)` | Pairwise shared evidence, derived objects and channels | 09 |
+| `shared_ancestry(grant, version_ids, scope)` | Pairwise shared evidence, derived objects and channels; `overlap_status` (no_known_overlap is not independence), `verified_independence` (always false here); `independent_direct_sources` is deprecated | 09 |
 | `observation_assessment(...)`, `assessment_history(...)` | A stored Phase 2 answer to one scoped question, and its version chain | — |
 | `care_view(grant, care_request, scope, as_of=None)` | Phase 5: the decision, cases (by `case_key`) and sandbox notifications of one care request. Current read withholds non-current values; `as_of` gives the historical versions with `current_freshness` | 20, 21 pending, 22, 23 historical |
 | `care_case_history(grant, case_key, scope)` | Every version of one case, refused acts included (`applied: false`, `refusal`) | 24 |

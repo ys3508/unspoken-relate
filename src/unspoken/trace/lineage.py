@@ -187,12 +187,43 @@ def sources(lin: dict) -> dict[str, Any]:
             "derived": derived}
 
 
+OVERLAP_STATUSES = ("independence_unknown", "known_shared_evidence", "known_shared_source", "shared_coverage_basis",
+                    "no_known_overlap")
+
+
+def overlap_status(pair: dict) -> str:
+    """What the graph shows about one pair, in order of precedence. Never independence: graph
+    separation is not source independence, and an incomplete lineage proves nothing.
+
+        independence_unknown    a lineage is incomplete (unavailable or withheld inputs)
+        known_shared_evidence   shared raw evidence (any role) or a shared derived object
+        known_shared_source     a shared channel (one physical source, however many records)
+        shared_coverage_basis   only the coverage records deciding what could be observed
+        no_known_overlap        nothing shared in complete lineages: NOT verified independence"""
+    if not pair.get("lineage_complete"):
+        return "independence_unknown"
+    roles = pair.get("shared_by_role")
+    # Coverage records shared alone are a shared coverage basis, not shared evidence.
+    shared_ev = (any(v for r, v in roles.items() if r != "coverage") if roles is not None
+                 else bool(pair.get("shared_evidence")))
+    if shared_ev or pair.get("shared_derived"):
+        return "known_shared_evidence"
+    if pair.get("shared_direct_channels") or pair.get("shared_channels"):
+        return "known_shared_source"
+    if pair.get("shares_coverage_basis"):
+        return "shared_coverage_basis"
+    return "no_known_overlap"
+
+
 def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) -> dict[str, Any]:
     """For Phase 6 corroboration checks: which pairs of conclusions rest on the same evidence
     (by role), the same derived objects, or the same producing channel.
 
-    `independent_direct_sources` is true only if both lineages are complete and the pair shares
-    no direct evidence, no derived object and no channel that produced direct evidence.
+    `overlap_status` (see `overlap_status`) is the field to read. `verified_independence` is
+    always false here: lineage can only show overlap, never establish independence; a scoped
+    verification record does that (Phase 6). `independent_direct_sources` is kept for contract
+    0.2/0.3 readers and is DEPRECATED: it means only "no known direct-source overlap in complete
+    lineages", never independence.
     Different observation ids from one channel are one source, not two. A shared coverage basis
     (the same placement or device status deciding what could be observed) is reported
     separately (`shares_coverage_basis`): it correlates the two, and Phase 6 must weigh it."""
@@ -208,7 +239,9 @@ def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) 
             ch = sorted(set(src[a]["channels"]) & set(src[b]["channels"]))
             dch = sorted(set(src[a]["direct_channels"]) & set(src[b]["direct_channels"]))
             direct_ev = [e for r in ("direct_support", "direct_contradiction") for e in roles.get(r, [])]
-            complete = all(not lins[s]["unavailable"] and not lins[s]["withheld_outside_scope"] for s in (a, b))
+            # Erased evidence makes a lineage incomplete too: what it was cannot be compared.
+            complete = all(not lins[s]["unavailable"] and not lins[s]["withheld_outside_scope"]
+                           and not any(n["state"] == "erased" for n in lins[s]["nodes"].values()) for s in (a, b))
             pairs.append({"a": a, "b": b, "shared_evidence": ev,
                           "shared_by_role": {r: v for r, v in roles.items() if v},
                           "shared_derived": dv, "shared_channels": ch,
@@ -217,4 +250,6 @@ def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) 
                           "independent_direct_sources": complete and not (direct_ev or dv or dch),
                           "shares_coverage_basis": bool(roles.get("coverage")),
                           "lineage_complete": complete})
+            pairs[-1]["overlap_status"] = overlap_status(pairs[-1])
+            pairs[-1]["verified_independence"] = False
     return {"sources": src, "pairs": pairs}

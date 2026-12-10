@@ -105,6 +105,18 @@ REQUEST_FIELDS = {
     # A durable care-decision request: which monitoring requests it reads, under which policy.
     "care_decision": ("policy_id", "policy_version", "sources", "episode_key", "first_cutoff"),
 }
+# Care-event fields that depend on the event (one table for the Python check and the JSON Schema).
+CARE_EVENT_FIELDS = ("verification_scope", "source_kind", "outcome", "notification_key", "evidence_ids")
+CARE_EVENT_NEEDS = {"verified_outcome": ("verification_scope", "source_kind", "outcome"),
+                    # reviewed administrative cancellation: an explicit reason and supporting evidence
+                    "administrative_cancel": ("reason", "evidence_ids")}
+CARE_EVENT_MAY = {"start_verification": ("verification_scope",), "follow_up_verification": ("verification_scope",)}
+
+
+def care_event_needs(event: str) -> tuple:
+    return ("notification_key",) if event.startswith("notification_") else CARE_EVENT_NEEDS.get(event, ())
+
+
 OPTIONAL: dict[str, dict[str, Any]] = {
     "release": {"source_uri": "text", "manifest_sha256": "sha256"},
     "platform": {"description": "text"},
@@ -298,19 +310,13 @@ def validate(obj: Any, basis_lookup: Callable[[str, str], str | None]) -> Ingest
         if have - want - {"reason"}:
             raise ContractError("unknown_key", str(sorted(have - want - {"reason"})))
     if et == "care_event":
-        need = {"verified_outcome": ("verification_scope", "source_kind", "outcome"),
-                # reviewed administrative cancellation: an explicit reason and supporting evidence
-                "administrative_cancel": ("reason", "evidence_ids")}.get(payload["event"], ())
-        if payload["event"].startswith("notification_"):
-            need = ("notification_key",)
+        need = care_event_needs(payload["event"])
         for k in need:
             if k not in payload:
                 raise ContractError("missing_key:" + k)
-        extra = {"verification_scope", "source_kind", "outcome", "notification_key", "evidence_ids"} & set(payload) - set(need)
+        extra = set(CARE_EVENT_FIELDS) & set(payload) - set(need) - set(CARE_EVENT_MAY.get(payload["event"], ()))
         if payload["event"] == "administrative_cancel" and not payload["evidence_ids"]:
             raise ContractError("missing_key:evidence_ids", "administrative cancellation needs supporting evidence")
-        if payload["event"] in ("start_verification", "follow_up_verification"):
-            extra -= {"verification_scope"}        # the intended scope may be named when starting
         if extra:
             raise ContractError("unknown_key", str(sorted(extra)))
     if et == "authority_grant" and not set(payload["operations"]) <= set(E.OPERATIONS):
