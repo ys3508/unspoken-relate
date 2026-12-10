@@ -129,7 +129,7 @@ In the second run, one mutant, "one unusual day treated as a sustained change", 
 
 - **Household-level only.** No resident attribution: any resident-level request abstains. Resident attribution needs evidence this phase does not model (wearables, verified presence, identity context).
 - **Development parameters.** The UTC day period, minimum days, the sustained-change rule and candidate intervals by observed range are not validated, and none is a care threshold.
-- **Comparison baseline.** Change records always compare with the reference. Whether, and how, an approved baseline replaces it needs an owner decision on the baseline update policy (spec C03: "never auto-normalize … without review").
+- **Comparison baseline.** Settled at gate 1 (owner baseline policy; see [review/gate1-integration.md](review/gate1-integration.md) section 4). The reference comparison always continues. An approval activates the exact candidate version as a second comparison, and a revised candidate deactivates it and is never approved automatically.
 - **Recomputation scope.** Revision recomputes the matched days, then the request's baseline and change record from stored summaries. Version writes are selective, but cost grows with the number of days per request. Not measured beyond 16 days.
 - **Untested constructs.** `time_of_day` and `room_share` are implemented without a scenario test, and no change classification has been tested on multi-key constructs.
 - **Relocation rule.** Relocation is inferred only when a channel that served the space during the reference period is placed elsewhere.

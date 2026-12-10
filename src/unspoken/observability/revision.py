@@ -26,7 +26,7 @@ from ..governance.gateway import Grant
 from ..store.base import Store
 from ..store.ops import Batch
 from .engine import Engine, WindowRequest
-from .watch import Match, latest
+from .watch import Match, change_seq, latest
 
 U = "_utc"
 
@@ -99,7 +99,9 @@ class Reviser:
                 cutoff = max(t["cutoff" + U], known) if known is not None else t["cutoff" + U]
                 kb = max(x for x in (t.get("known_by_utc"), m.known_by) if x is not None) \
                     if (t.get("known_by_utc") or m.known_by) else None
-                req = WindowRequest.of(t).at(canon_value(cutoff), kb)
+                seq = max(x for x in (t.get("knowledge_seq"), change_seq(cid)) if x is not None) \
+                    if (t.get("knowledge_seq") is not None or change_seq(cid) is not None) else None
+                req = WindowRequest.of(t).at(canon_value(cutoff), kb, seq)
                 a = self.engine.evaluate(req, self._r)
                 batch, props = self.engine.batch_for(a, trigger=f"change:{change['kind']}:{subject}")
                 if batch is not None:
@@ -146,7 +148,7 @@ class Reviser:
                 self.store.queue_complete(self._w, cid)
                 self.log.append({"change": cid, "subject": subject, "request": "retired" if node else "gone"})
                 return
-            req = window_request(node)
+            req = window_request(node, knowledge_seq=change_seq(cid))
             a = self.engine.evaluate(req, self._r)
             batch, props = self.engine.batch_for(a, trigger=f"change:request:{subject}", request_id=subject)
             if batch is not None:

@@ -89,7 +89,10 @@ OPTIONAL: dict[str, dict[str, Any]] = {
     "platform": {"description": "text"},
     "household": {"composition_status": E.COMPOSITION_STATUSES},
     "participant": {"linkage_basis": "text"},
-    "channel": {"platform_key": "part", "unit": "part", "value_min": "num", "value_max": "num"},
+    # OBS-R09: when the channel became known, in the release's basis. Absent: it belongs to the
+    # release's initial registry (known at every cut-off), an owner-review rule.
+    "channel": {"platform_key": "part", "unit": "part", "value_min": "num", "value_max": "num",
+                "available_at": "time", "availability_basis": E.AVAILABILITY_BASES},
     "observation": {"value_num": "num", "value_text": "text", "unit": "part"},
     "coverage": {"reason": "text"},
     "context_fact": {"value_text": "text", "valid_to": "time"},

@@ -45,9 +45,9 @@ SEMANTIC = {
     "Feature": ("completeness", "eligible", "values", "verified_seconds", "missing", "unusable", "reasons",
                 "supporting_ids", "assessment_ids"),
     "RoutineVersion": ("status", "stage", "method", "intervals", "support_days", "source_ids", "eligible_ids",
-                       "excluded", "attribution", "approved_from"),
+                       "excluded", "attribution", "approved_from", "activation", "inactive_reason"),
     "ChangeRecord": ("status", "reasons", "days", "sustained", "alternative_explanations", "baseline_id",
-                     "summary_ids", "candidate_id"),
+                     "summary_ids", "candidate_id", "comparison"),
 }
 JSON_PROPS = ("values", "missing", "unusable", "intervals", "excluded", "days", "sustained", "params")
 
@@ -107,14 +107,15 @@ class MemoryEngine:
         self.store, self.obs, self._r, self._w = store, obs, read_grant, write_grant
 
     # ------------------------------------------------------------------ one day
-    def day(self, req: MemoryRequest, day: dt.datetime, cutoff, known_by) -> tuple[dict, list[dict]]:
+    def day(self, req: MemoryRequest, day: dt.datetime, cutoff, known_by, seq: int | None = None
+            ) -> tuple[dict, list[dict]]:
         """The summary of one day and the observability answers it rests on (not yet written)."""
         start, end = day, day + DAY
         per_space, detections, answers = {}, {}, []
         view = View(self.store, self._r, known_by=known_by)
         for space in req.spaces:
             q = WindowRequest(req.scope_id, req.property, space, canon_value(start), canon_value(end),
-                              canon_value(cutoff), known_by=canon_value(known_by))
+                              canon_value(cutoff), known_by=canon_value(known_by), knowledge_seq=seq)
             a = self.obs.evaluate(q, self._r)
             answers.append(a)
             moved = self._relocated(view, req, space, start, end, cutoff)
@@ -141,7 +142,7 @@ class MemoryEngine:
     def _relocated(self, view: View, req: MemoryRequest, space: str, start, end, cutoff) -> bool:
         """A channel of this property that served this space during the reference period is
         placed elsewhere during the day: the space lost its sensor, the routine did not change."""
-        for c in view.channels(req.scope_id):
+        for c in view.channels(req.scope_id, as_of=canon_value(cutoff)):
             if c["detectable_property"] != req.property:
                 continue
             before = view.placements(c["id"], as_of=canon_value(cutoff), event_from=canon_value(req.ref[0]),
@@ -158,7 +159,7 @@ class MemoryEngine:
         return max(rows, key=lambda r: r["version"]) if rows else None
 
     def _node(self, label: str, logical_id: str, req: MemoryRequest, content: dict, *, window, cutoff, known_by,
-              deps: list[str], trigger: str, pending: dict[str, dict]) -> tuple[dict, list[NodeOp], list[EdgeOp]]:
+              deps: list[str], trigger: str, pending: dict[str, dict], seq: int) -> tuple[dict, list[NodeOp], list[EdgeOp]]:
         """Version `content` as `label` unless the latest stored (or pending in this batch)
         version already says the same. Returns the node that stands, plus what to write."""
         prev = pending.get(logical_id) or self._latest(label, logical_id, req.scope_id)
@@ -179,7 +180,7 @@ class MemoryEngine:
                 "request_key": req.logical_id, "construct": req.construct, "property": req.property,
                 "spaces": list(req.spaces), "spatial_scope": "+".join(req.spaces), "rule_version": L.RULE_VERSION,
                 "trigger": trigger, "event_start_utc": window[0], "event_end_utc": window[1], "cutoff_utc": cutoff,
-                "known_by_utc": known_by, **props}
+                "known_by_utc": known_by, "knowledge_seq": seq, **props}
         edges = [EdgeOp("DEPENDS_ON", nid, d) for d in sorted(set(deps))] + [EdgeOp("MEMORY_OF", nid, req.scope_id),
                                                                             EdgeOp("ANSWERS", nid, req.id)]
         if prev is not None:
@@ -194,14 +195,17 @@ class MemoryEngine:
 
     # ------------------------------------------------------------------ answering
     def compute(self, req: MemoryRequest, *, cutoff, known_by, trigger: str, days: list[dt.datetime] | None = None,
-                ) -> tuple[list[NodeOp], list[EdgeOp], dict]:
+                seq: int | None = None) -> tuple[list[NodeOp], list[EdgeOp], dict]:
         """(Re)compute `days` (default: every day) and then the objects that rest on them.
         Returns the nodes and edges to write and a short account of what was decided."""
         nodes, edges, pending = [], [], {}
         written: list[str] = []
+        # Knowledge horizon (OBS-R14): the change being processed, or the applied head for an
+        # ad hoc computation (read first, so anything applied meanwhile counts as unread).
+        seq = seq if seq is not None else self.store.applied_seq
 
         def keep(label, lid, content, **kw):
-            node, n, e = self._node(label, lid, req, content, pending=pending, trigger=trigger, **kw)
+            node, n, e = self._node(label, lid, req, content, pending=pending, trigger=trigger, seq=seq, **kw)
             nodes.extend(n)
             edges.extend(e)
             written.extend(x.id for x in n)
@@ -217,7 +221,7 @@ class MemoryEngine:
             keep("ChangeRecord", req.oid("mem_change"),
                  {"status": "not_assessable", "reasons": ["attribution_unavailable"], "days": [], "sustained": [],
                   "alternative_explanations": [], "cause": "not_assessed", "baseline_id": ref["id"],
-                  "summary_ids": [], "candidate_id": None, "context_ids": []},
+                  "summary_ids": [], "candidate_id": None, "context_ids": [], "comparison": "reference"},
                  window=req.mon, cutoff=cutoff, known_by=known_by, deps=[ref["id"]])
             return nodes, edges, {"written": written}
 
@@ -231,7 +235,7 @@ class MemoryEngine:
                 if stored is not None:
                     summaries[d] = stored
                     continue
-            s, answers = self.day(req, d, cutoff, known_by)
+            s, answers = self.day(req, d, cutoff, known_by, seq)
             a_ids = []
             for a in answers:
                 batch, node = self.obs.batch_for(a, trigger=trigger, request_id=req.id)
@@ -266,10 +270,46 @@ class MemoryEngine:
         keep("ChangeRecord", req.oid("mem_change"),
              {**{k: ch[k] for k in ("status", "reasons", "days", "sustained", "alternative_explanations", "cause")},
               "baseline_id": ref["id"], "summary_ids": [s["id"] for s in mon_s], "candidate_id": cand_id,
-              "context_ids": [c["id"] for c in context]},
+              "context_ids": [c["id"] for c in context], "comparison": "reference"},
              window=req.mon, cutoff=cutoff, known_by=known_by,
              deps=[ref["id"]] + [s["id"] for s in mon_s] + [c["id"] for c in context])
+        # Baseline policy: the reference comparison above always continues (long-term change
+        # tracking). An approved baseline is the comparison baseline only while it is active and
+        # still rests on the current candidate version; a revised candidate deactivates it and is
+        # never approved automatically.
+        appr = self._latest("RoutineVersion", req.oid("mem_baseline", "approved"), req.scope_id)
+        if appr is not None:
+            # The approval side was known no earlier than the approval itself.
+            cutoff, known_by = max(cutoff, appr["cutoff" + U]), max(known_by, appr["known_by_utc"])
+        if appr is not None and appr.get("activation", "active") == "active" and appr["approved_from"] != cand_id:
+            body = {k: json.loads(appr[k]) if k in JSON_PROPS else appr[k]
+                    for k in ("method", "intervals", "support_days", "source_ids", "eligible_ids", "excluded",
+                              "attribution", "params", "approved_from", "approval_id", "status", "stage")}
+            appr = keep("RoutineVersion", appr["logical_id"],
+                        {**body, "activation": "inactive", "inactive_reason": "candidate_revised"},
+                        window=(appr["event_start" + U], appr["event_end" + U]), cutoff=cutoff, known_by=known_by,
+                        deps=[appr["approved_from"]] + ([cand_id] if cand_id else []))
+        if appr is not None:
+            self._compare_approved(req, appr, mon_s, context, keep, cutoff=cutoff, known_by=known_by)
         return nodes, edges, {"written": written, "change": ch["status"]}
+
+    def _compare_approved(self, req: MemoryRequest, appr: dict, mon_s: list[dict], context: list[dict], keep, *,
+                          cutoff, known_by) -> dict:
+        """The comparison against the approved baseline: descriptive, like the reference one;
+        not assessable while that baseline is inactive."""
+        if appr.get("activation", "active") != "active":
+            ch = {"status": "not_assessable", "reasons": ["approved_baseline_inactive"], "days": [], "sustained": [],
+                  "alternative_explanations": [], "cause": "not_assessed"}
+        else:
+            ch = L.change(mon_s, {"status": appr["status"], "intervals": json.loads(appr["intervals"])
+                                  if isinstance(appr["intervals"], str) else appr["intervals"]}, context)
+        return keep("ChangeRecord", req.oid("mem_change", "approved"),
+                    {**{k: ch[k] for k in ("status", "reasons", "days", "sustained", "alternative_explanations",
+                                           "cause")},
+                     "baseline_id": appr["id"], "summary_ids": [s["id"] for s in mon_s], "candidate_id": None,
+                     "context_ids": [c["id"] for c in context], "comparison": "approved"},
+                    window=req.mon, cutoff=cutoff, known_by=known_by,
+                    deps=[appr["id"]] + [s["id"] for s in mon_s] + [c["id"] for c in context])
 
     def _context(self, req: MemoryRequest, cutoff, known_by) -> list[dict]:
         view = View(self.store, self._r, known_by=known_by)
@@ -277,7 +317,8 @@ class MemoryEngine:
         return [c for c in rows if c["predicate"] == "household_composition"
                 and c["valid_from" + U] < req.mon[1]]
 
-    def approve(self, req: MemoryRequest, approval: dict, *, trigger: str) -> tuple[list[NodeOp], list[EdgeOp], dict]:
+    def approve(self, req: MemoryRequest, approval: dict, *, trigger: str, seq: int | None = None
+                ) -> tuple[list[NodeOp], list[EdgeOp], dict]:
         """An approved baseline from exactly the named candidate version, or nothing."""
         target = approval["target_key"]
         version = approval["target_version"]
@@ -293,13 +334,27 @@ class MemoryEngine:
         content = {k: json.loads(node[k]) if k in JSON_PROPS else node[k]
                    for k in ("method", "intervals", "support_days", "source_ids", "eligible_ids", "excluded",
                              "attribution", "params")}
+        seq = max(node["knowledge_seq"], seq if seq is not None else self.store.applied_seq)
+        # The approved baseline is the activation record: versioned, naming the exact candidate
+        # version and the journalled approval.
         out, n, e = self._node("RoutineVersion", req.oid("mem_baseline", "approved"), req,
                                {**content, "stage": "approved", "status": "established", "approved_from": node["id"],
-                                "approval_id": approval["id"]},
+                                "approval_id": approval["id"], "activation": "active", "inactive_reason": None},
                                window=(node["event_start" + U], node["event_end" + U]), cutoff=cutoff,
-                               known_by=known_by, deps=[node["id"]], trigger=trigger, pending=pending)
+                               known_by=known_by, deps=[node["id"]], trigger=trigger, pending=pending, seq=seq)
         e.append(EdgeOp("ANSWERS", out["id"], approval["id"]))
-        return n, e, {"written": [x.id for x in n]}
+        nodes, edges = list(n), list(e)
+
+        def keep(label, lid, content, **kw):
+            got, n2, e2 = self._node(label, lid, req, content, pending=pending, trigger=trigger, seq=seq, **kw)
+            nodes.extend(n2)
+            edges.extend(e2)
+            return got
+        mon_s = [self._summary_dict(s) for s in (self._latest("Feature", req.oid("mem_summary", d), req.scope_id)
+                                                 for d in req.days("monitoring")) if s is not None]
+        self._compare_approved(req, out, mon_s, self._context(req, cutoff, known_by), keep,
+                               cutoff=cutoff, known_by=known_by)
+        return nodes, edges, {"written": [x.id for x in nodes]}
 
     # ------------------------------------------------------------------ reading
     def objects(self, grant: Grant, req_logical_id: str, scope_id: str, *, as_of=None) -> dict[str, dict]:
@@ -339,7 +394,7 @@ class MemoryEngine:
 
     def _pending(self, scope_id: str) -> set[str]:
         from ..governance.gateway import AccessDenied
-        from ..observability.watch import Match, open_changes
+        from ..observability.watch import Match, change_seq, open_changes
         rows = self.store.select(self._r, "Feature", [("scope_id", "=", scope_id)], scope_ids=[scope_id])
         hit: set[str] = set()
         for c in open_changes(self.store, self._r):
@@ -348,7 +403,8 @@ class MemoryEngine:
             except AccessDenied:
                 continue
             for r in rows:
-                if r.get("known_by_utc") and m.known_by and m.known_by <= r["known_by_utc"] and (
+                seq = change_seq(c["id"])
+                if seq is not None and r.get("knowledge_seq") is not None and seq <= r["knowledge_seq"] and (
                         m.node.get("available_at" + U) is None or m.node["available_at" + U] <= r["cutoff" + U]):
                     continue
                 if m.hits(r, spaces_of=lambda r: set(r["spaces"])):

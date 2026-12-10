@@ -32,7 +32,10 @@ U = "_utc"
 # are not among them: re-evaluating later with the same evidence is not a new answer.
 SEMANTIC = ("result", "capability", "communication_status", "aggregate_completeness", "status",
             "uncertainty_reasons", "missing_requirements", "supporting_ids", "contradicting_ids",
-            "coverage_basis_ids", "context_ids", "segments", "counts")
+            "coverage_basis_ids", "context_ids", "registry_ids", "segments", "counts")
+# Evidence role -> typed lineage edge (I-06).
+ROLE_EDGES = {"supporting_ids": "SUPPORTED_BY", "contradicting_ids": "CONTRADICTED_BY",
+              "coverage_basis_ids": "COVERAGE_BASIS", "context_ids": "CONTEXT_FOR"}
 
 
 @dataclass(frozen=True)
@@ -51,6 +54,10 @@ class WindowRequest:
     # The second knowledge axis (UTC): only facts the system had recorded by then are read.
     # None reads everything recorded so far (an ad hoc question). Not part of the identity.
     known_by: str | None = None
+    # The knowledge horizon (OBS-R14, I-03): the journal sequence the answer read up to. A
+    # revision reads up to the change it processes; None (ad hoc) means the store's applied
+    # head when the question is evaluated. Not part of the identity.
+    knowledge_seq: int | None = None
 
     def times(self) -> tuple[dt.datetime, dt.datetime, dt.datetime]:
         s = timebase.parse("utc", self.start, "start")
@@ -84,10 +91,10 @@ class WindowRequest:
         ns, rel = ids.release_of(self.scope_id)
         return ids.make(ns, rel, "obs_assessment", self.key[:32])
 
-    def at(self, cutoff: Any, known_by: Any = None) -> "WindowRequest":
+    def at(self, cutoff: Any, known_by: Any = None, knowledge_seq: int | None = None) -> "WindowRequest":
         c = lambda v: canon_value(v) if isinstance(v, dt.datetime) else v
         return WindowRequest(self.scope_id, self.property, self.spatial_scope, self.start, self.end, c(cutoff),
-                             self.predicate, self.combine, self.rule_version, c(known_by))
+                             self.predicate, self.combine, self.rule_version, c(known_by), knowledge_seq)
 
     @classmethod
     def of(cls, node: dict) -> "WindowRequest":
@@ -95,7 +102,8 @@ class WindowRequest:
         return cls(node["scope_id"], node["property"], node["spatial_scope"], canon_value(node["event_start" + U]),
                    canon_value(node["event_end" + U]), canon_value(node["cutoff" + U]), node["predicate"],
                    node["combine"], node["rule_version"],
-                   canon_value(node["known_by_utc"]) if node.get("known_by_utc") else None)
+                   canon_value(node["known_by_utc"]) if node.get("known_by_utc") else None,
+                   node.get("knowledge_seq"))
 
 
 def _wall() -> dt.datetime:
@@ -122,7 +130,7 @@ class Engine:
         self._require_utc(view, req.scope_id)
         _, _, _ = req.times()
         window = dict(event_from=req.start, event_to=req.end)
-        channels = view.channels(req.scope_id)
+        channels = view.channels(req.scope_id, as_of=req.cutoff)
         rel = [c for c in channels if c["detectable_property"] == req.property]
         data = {"channels": channels, "placements": {}, "coverages": {}, "statuses": {}}
         for c in rel:
@@ -137,6 +145,9 @@ class Engine:
     def evaluate(self, req: WindowRequest, grant: Grant) -> dict:
         """The assessment for this request, computed now from what was known by its cut-off.
         Nothing is written: this is also the historical as-known-at answer."""
+        # Read before gathering: a fact applied meanwhile is then counted as unread by the
+        # pending rule (fail closed), never the reverse.
+        seq = req.knowledge_seq if req.knowledge_seq is not None else self.store.applied_seq
         view, d = self.gather(req, grant)
         start, end, cutoff = req.times()
         cov = L.resolve_coverage(channels=d["channels"], prop=req.property, scope=req.spatial_scope, start=start,
@@ -144,7 +155,7 @@ class Engine:
                                  statuses=d["statuses"], mode=req.combine)
         red = L.reduce_observations(d["observations"], cov, start, end)
         context = [c for c in d["context"] if c["valid_from" + U] >= start and c["valid_from" + U] < end]
-        prop = L.evaluate(req.predicate, cov, red, context, req.spatial_scope)
+        prop = L.evaluate(req.predicate, cov, red, context, req.spatial_scope, req.property)
         return {
             "logical_id": req.logical_id, "request_key": req.key, "scope_id": req.scope_id,
             "property": req.property, "spatial_scope": req.spatial_scope, "predicate": req.predicate,
@@ -155,11 +166,15 @@ class Engine:
             "uncertainty_reasons": prop["uncertainty_reasons"], "missing_requirements": prop["missing_requirements"],
             "supporting_ids": prop["supporting_ids"], "contradicting_ids": prop["contradicting_ids"],
             "coverage_basis_ids": cov["basis_ids"], "context_ids": prop["context_ids"],
+            # The registry entries (channels for this property, known by the cut-off) that
+            # decided applicability and coverage (I-06, OBS-R09).
+            "registry_ids": sorted(c["id"] for c in d["channels"] if c["detectable_property"] == req.property),
             "segments": [{**s, "start": canon_value(s["start"]), "end": canon_value(s["end"])} for s in cov["segments"]],
             "counts": {**red["counts"], "durations_s": cov["durations_s"],
                        "verified_subwindows": [[canon_value(a), canon_value(b)] for a, b in red["verified_subwindows"]],
                        "conflicts": red["conflicts"]},
-            "rule_version": req.rule_version, "known_by": req.known_by, "read_basis": view.receipt_basis(),
+            "rule_version": req.rule_version, "known_by": req.known_by, "knowledge_seq": seq,
+            "read_basis": view.receipt_basis(),
         }
 
     # ------------------------------------------------------------------ persistence
@@ -200,6 +215,8 @@ class Engine:
         props = {"id": nid, "logical_id": a["logical_id"], "version": version, **stored}
         deps = sorted(set(a["supporting_ids"] + a["contradicting_ids"] + a["coverage_basis_ids"] + a["context_ids"]))
         edges = [EdgeOp("DEPENDS_ON", nid, d) for d in deps] + [EdgeOp("ASSESSES", nid, a["scope_id"])]
+        edges += [EdgeOp(t, nid, d) for k, t in ROLE_EDGES.items() for d in sorted(set(a[k]))]
+        edges += [EdgeOp("READ_REGISTRY", nid, c) for c in a["registry_ids"]]
         if prev is not None:
             edges.append(EdgeOp("SUPERSEDES", nid, prev["id"]))
         if request_id:
@@ -213,6 +230,7 @@ class Engine:
         out = {"known_by_utc": timebase.parse("utc", a["known_by"], "known_by")} if a.get("known_by") else {}
         if request_id:
             out["request_id"] = request_id
+        out["knowledge_seq"] = a["knowledge_seq"]
         return {**out, "origin": self.store.mode, "dataset_id": ns, "release": rel,
                 # Two different times (closure A4). `cutoff` and `known_by` say what the answer
                 # could know: they are part of it. `recorded_at`/`computed_at` say when this
@@ -229,6 +247,7 @@ class Engine:
                 "missing_requirements": list(a["missing_requirements"]),
                 "supporting_ids": list(a["supporting_ids"]), "contradicting_ids": list(a["contradicting_ids"]),
                 "coverage_basis_ids": list(a["coverage_basis_ids"]), "context_ids": list(a["context_ids"]),
+                "registry_ids": list(a["registry_ids"]),
                 "segments": json.dumps(a["segments"], sort_keys=True),
                 "counts": json.dumps(a["counts"], sort_keys=True), "rule_version": a["rule_version"],
                 "trigger": trigger,
@@ -243,7 +262,7 @@ class Engine:
         the durable queue. A stored answer that such a change matches is not served as current:
         the read fails closed instead. Nothing is recomputed here, and because the queue is
         durable the rule still holds after the process is killed and restarted."""
-        from .watch import Match, open_changes
+        from .watch import Match, change_seq, open_changes
         out: dict[str, str] = {}
         from ..governance.gateway import AccessDenied
         for c in open_changes(self.store, self._r):
@@ -255,9 +274,11 @@ class Engine:
             for r in rows:
                 if r["logical_id"] in out or not m.hits(r):
                     continue
-                # A version that already read this fact (recorded by its `known_by`, available by
-                # its cut-off) is exactly what the worker would recompute: not pending.
-                if r.get("known_by_utc") and m.known_by and m.known_by <= r["known_by_utc"] \
+                # A version that already read this fact (journalled within its knowledge
+                # horizon, available by its cut-off) is exactly what the worker would recompute:
+                # not pending. Positions are compared, not clocks (OBS-R14).
+                seq = change_seq(c["id"])
+                if seq is not None and r.get("knowledge_seq") is not None and seq <= r["knowledge_seq"] \
                         and (known is None or known <= r["cutoff" + U]):
                     continue
                 out[r["logical_id"]] = c["id"]
@@ -304,6 +325,7 @@ class Engine:
         return {"id": r["id"], "logical_id": r["logical_id"], "version": r["version"],
                 "cutoff": canon_value(r["cutoff" + U]),
                 "known_by": canon_value(r["known_by_utc"]) if r.get("known_by_utc") else None,
+                "knowledge_seq": r.get("knowledge_seq"),
                 "window": [canon_value(r["event_start" + U]), canon_value(r["event_end" + U])],
                 "predicate": r["predicate"], "spatial_scope": r["spatial_scope"], "property": r["property"],
                 "rule_version": r["rule_version"], "trigger": r["trigger"], "request_id": r.get("request_id"),
@@ -330,8 +352,27 @@ class Engine:
         deps = sorted(d for _, d in self.store.edges_from(grant, [version_id], ("DEPENDS_ON",), scope_ids=[scope_id]))
         used = self.store.get(grant, deps, scope_ids=[scope_id])
         roles = {k: node[k] for k in ("supporting_ids", "contradicting_ids", "coverage_basis_ids", "context_ids")}
+        # The explanation of a version says whether it is still the current answer: a stale
+        # version is never shown with a status, and a replaced one names its successor.
+        versions = self.store.select(grant, "ObservationAssessment", [("logical_id", "=", node["logical_id"])],
+                                     scope_ids=[scope_id])
+        newer = sorted(v["id"] for v in versions if v["version"] > node["version"])
+        status = {"freshness": "stale", "stale_reason": node.get("stale_reason"), "status": None,
+                  "stale_status": node["status"]} if node.get("stale") else {"freshness": "current",
+                                                                               "status": node["status"]}
+        if newer:
+            status |= {"superseded_by": newer[0], "original_status": node["status"]}
+            if not node.get("stale"):
+                status["status"] = "superseded"
+        elif not node.get("stale"):
+            # Integration (OBS-R04 with closure A2): an open durable change that matches this
+            # version means it is not the current answer either, until the worker has run.
+            pending = self._pending([node]).get(node["logical_id"])
+            if pending:
+                status = {"freshness": "pending_revision", "pending_change": pending, "status": None,
+                          "pending_status": node["status"]}
         return {"id": version_id, "rule_version": node["rule_version"], "cutoff": canon_value(node["cutoff" + U]),
-                "predicate": node["predicate"], "status": node["status"], "roles": roles,
+                "predicate": node["predicate"], **status, "roles": roles,
                 "evidence": {i: {"label": used[i]["label"], "available_at": canon_value(used[i].get("available_at" + U))}
                              for i in sorted(used)},
                 "limitations": json.loads(node["counts"]) | {"uncertainty_reasons": node["uncertainty_reasons"],
@@ -350,7 +391,7 @@ class Engine:
         view = View(self.store, grant)
         self._require_utc(view, scope_id)
         out = []
-        for c in view.channels(scope_id):
+        for c in view.channels(scope_id, as_of=cutoff):
             places = sorted({p["spatial_scope"] for p in view.placements(c["id"], as_of=cutoff, event_from=start,
                                                                          event_to=end)}) or ["unplaced"]
             for space in places:

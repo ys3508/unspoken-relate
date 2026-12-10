@@ -52,12 +52,12 @@ def retirement(registration: dict, *, retired_at: str, reason: str = "no longer 
             "supersedes_version": 1}
 
 
-def window_request(node: dict) -> WindowRequest:
+def window_request(node: dict, knowledge_seq: int | None = None) -> WindowRequest:
     """The question a stored request asks, pinned to what had been recorded when it was registered."""
     return WindowRequest(node["scope_id"], node["property"], node["spatial_scope"],
                          canon_value(node["window_start" + U]), canon_value(node["window_end" + U]),
                          canon_value(node["first_cutoff" + U]), node["predicate"], node["combine"],
-                         node["rule_version"], canon_value(node["recorded_at_utc"]))
+                         node["rule_version"], canon_value(node["recorded_at_utc"]), knowledge_seq)
 
 
 def requests(store: Store, grant: Grant, scope_id: str, *, state: str | None = None) -> list[dict]:

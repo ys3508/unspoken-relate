@@ -238,6 +238,20 @@
     {
       "additionalProperties": false,
       "properties": {
+        "availability_basis": {
+          "enum": [
+            "measured",
+            "replay_assumption",
+            "fixture"
+          ]
+        },
+        "available_at": {
+          "description": "ISO 8601 string or number, in the time basis of the release",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
         "contract": {
           "const": "unspoken.ingest/1"
         },

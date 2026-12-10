@@ -148,6 +148,37 @@ class Scenarios:
         self.assertEqual((app["approved_from"], app["intervals"]), (cand["id"], cand["intervals"]))
         self.assertEqual(one(objs, "RoutineVersion", stage="reference")["version"], 1)   # reference untouched
 
+    def test_m16_activation_keeps_the_reference_and_a_revised_candidate_is_never_auto_approved(self):
+        """Owner baseline policy (gate 1): an approval activates exactly the named candidate
+        version as a comparison baseline; the reference comparison continues; when the candidate's
+        evidence changes, the activation ends and the new candidate is not approved."""
+        w = self.world(M.base(kitchen={n: 2 for n in range(12, 17)}), [KITCHEN])
+        cand = one(w.memory_of("kitchen-count"), "RoutineVersion", stage="candidate")
+        w.offer(M.approval("approve", cand["id"].split("@")[0], cand["version"]))
+        w.run()
+        objs = w.memory_of("kitchen-count")
+        app = one(objs, "RoutineVersion", stage="approved")
+        self.assertEqual((app["activation"], app["approved_from"]), ("active", cand["id"]))
+        by = {o["comparison"]: o for o in objs.values() if o["label"] == "ChangeRecord"}
+        self.assertEqual(set(by), {"reference", "approved"})
+        self.assertEqual(by["reference"]["status"], "observed_pattern_change")      # long-term tracking kept
+        self.assertEqual(by["reference"]["baseline_id"], one(objs, "RoutineVersion", stage="reference")["id"])
+        self.assertEqual((by["approved"]["baseline_id"], by["approved"]["status"]), (app["id"], "no_sustained_change"))
+        # A late detection on D14 changes the candidate's evidence.
+        w.offer(M.det("kitchen-pir", "home-a", 14, 60, "21:00", avail=M.ts(18)))
+        w.run()
+        objs = w.memory_of("kitchen-count")
+        cand2 = one(objs, "RoutineVersion", stage="candidate")
+        self.assertEqual(cand2["version"], 2)
+        app2 = one(objs, "RoutineVersion", stage="approved")
+        self.assertEqual((app2["version"], app2["activation"], app2["inactive_reason"], app2["approved_from"]),
+                         (2, "inactive", "candidate_revised", cand["id"]))             # still the version approved
+        by = {o["comparison"]: o for o in objs.values() if o["label"] == "ChangeRecord"}
+        self.assertEqual((by["approved"]["status"], by["approved"]["reasons"]),
+                         ("not_assessable", ["approved_baseline_inactive"]))
+        self.assertEqual(by["reference"]["status"], "observed_pattern_change")
+        self.assertEqual(one(objs, "RoutineVersion", stage="reference")["version"], 1)
+
     def test_m07_one_unusual_day_does_not_erase_the_pattern(self):
         # The unusual days sit inside the window the rule judges (the last 5 eligible monitoring
         # days, D12-D16): one of them, and then three, stay short of a sustained change (4 of 5).

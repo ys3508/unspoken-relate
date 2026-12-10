@@ -85,7 +85,8 @@ _AVAIL = {"availability_basis": (_S, True, E.AVAILABILITY_BASES)}
 _MEM = {"scope_id": (_S, True, None), "scope_kind": (_S, True, None), "request_id": (_S, True, None),
         "request_key": (_S, True, None), "construct": (_S, True, None), "property": (_S, True, None),
         "spaces": ("strlist", True, None), "spatial_scope": (_S, True, None), "rule_version": (_S, True, None),
-        "trigger": (_S, True, None), "computed_at_utc": ("utc", True, None), "known_by_utc": ("utc", True, None)}
+        "trigger": (_S, True, None), "computed_at_utc": ("utc", True, None), "known_by_utc": ("utc", True, None),
+        "knowledge_seq": (_I, True, None)}       # journal position read up to (OBS-R14, I-03)
 _MEM_T = {"event_start": True, "event_end": True, "cutoff": True}
 
 LABELS: dict[str, LabelSpec] = {s.name: s for s in [
@@ -99,7 +100,9 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
     _L("Channel", (), {"modality": (_S, True, None), "detectable_property": (_S, True, None),
                        "scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS),
                        "platform_id": (_S, False, None), "unit": (_S, False, None),
-                       "value_min": (_F, False, None), "value_max": (_F, False, None)}, indexed=("scope_id",)),
+                       "value_min": (_F, False, None), "value_max": (_F, False, None),
+                       "availability_basis": (_S, False, E.AVAILABILITY_BASES)},
+       {"available_at": False}, indexed=("scope_id",)),
     _L("Observation", ("Evidence", "Versioned"),
        {"channel_id": (_S, True, None), "scope_id": (_S, True, None), "scope_kind": (_S, True, E.SCOPE_KINDS),
         "precision": (_S, True, E.PRECISIONS), "result": (_S, True, E.OBSERVATION_RESULTS),
@@ -161,7 +164,8 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
         "contradicting_ids": ("strlist", True, None), "coverage_basis_ids": ("strlist", True, None),
         "context_ids": ("strlist", True, None), "segments": (_S, True, None), "counts": (_S, True, None),
         "rule_version": (_S, True, None), "trigger": (_S, True, None), "request_id": (_S, False, None),
-        "computed_at_utc": ("utc", True, None), "known_by_utc": ("utc", False, None)},
+        "computed_at_utc": ("utc", True, None), "known_by_utc": ("utc", False, None),
+        "knowledge_seq": (_I, True, None), "registry_ids": ("strlist", True, None)},
        {"event_start": True, "event_end": True, "cutoff": True},
        indexed=("logical_id", "scope_id", "request_key", "event_start", "cutoff")),
     # A durable request (closure A1): registered, journalled, retired by a correction.
@@ -193,13 +197,15 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        "attribution": (_S, True, E.ATTRIBUTIONS), "method": (_S, True, None), "intervals": (_S, True, None),
        "support_days": (_I, True, None), "params": (_S, True, None), "source_ids": ("strlist", True, None),
        "eligible_ids": ("strlist", True, None), "excluded": (_S, True, None), "approved_from": (_S, False, None),
-       "approval_id": (_S, False, None)},
+       "approval_id": (_S, False, None), "activation": (_S, False, E.BASELINE_ACTIVATION),
+       "inactive_reason": (_S, False, None)},
        _MEM_T, indexed=("logical_id", "scope_id", "request_key", "cutoff")),
     _L("ChangeRecord", ("Evidence", "Derived", "Versioned"), {**_MEM,
        "status": (_S, True, E.CHANGE_STATUSES), "reasons": ("strlist", True, None), "days": (_S, True, None),
        "sustained": (_S, True, None), "alternative_explanations": ("strlist", True, None),
        "cause": (_S, True, ("not_assessed",)), "baseline_id": (_S, True, None), "summary_ids": ("strlist", True, None),
-       "candidate_id": (_S, False, None), "context_ids": ("strlist", True, None)},
+       "candidate_id": (_S, False, None), "context_ids": ("strlist", True, None),
+       "comparison": (_S, True, E.CHANGE_COMPARISONS)},
        _MEM_T, indexed=("logical_id", "scope_id", "request_key", "cutoff")),
     _L("Hypothesis", status="declared"),
     _L("AssessmentVersion", ("Evidence", "Derived", "Versioned"), {"rule_version": (_S, False, None)},
@@ -243,6 +249,13 @@ RELS: dict[str, RelSpec] = {r.name: r for r in [
     RelSpec("REQUESTED_FOR", "MonitorRequest", "Scope"),
     RelSpec("ANSWERS", "Derived", "MonitorRequest"),
     RelSpec("MEMORY_OF", "Derived", "Scope"),            # a memory object -> the household it describes
+    # I-06: the role of each evidence item, queryable in the graph. They parallel DEPENDS_ON
+    # (which stays the one edge that dependency traversal and revision follow).
+    RelSpec("SUPPORTED_BY", "ObservationAssessment", "Evidence"),
+    RelSpec("CONTRADICTED_BY", "ObservationAssessment", "Evidence"),
+    RelSpec("COVERAGE_BASIS", "ObservationAssessment", "Evidence"),
+    RelSpec("CONTEXT_FOR", "ObservationAssessment", "Evidence"),
+    RelSpec("READ_REGISTRY", "Derived", "Channel"),      # registry inputs that decided the answer
     RelSpec("IN_ROOM", "Placement", "Room"),
     RelSpec("HAS_CHANNEL", "Sensor", "Channel"),
     RelSpec("HAS_EPISODE", "Household", "Episode"),

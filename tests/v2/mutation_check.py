@@ -25,8 +25,16 @@ ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
 TARGETED = "--targeted" in sys.argv
 # Area of a mutant (first word of its name) -> the test modules that pin that area. Areas
 # without an entry always use the full suite.
-TARGETS = {"CLOSURE": ["test_closure", "test_observability"], "OBS": ["test_observability", "test_closure"],
+TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability_review"],
+           "OBS": ["test_observability", "test_closure", "test_observability_review"],
+           "OBS-R": ["test_observability_review", "test_observability"],
            "MEM": ["test_memory"]}
+
+
+def _area(name: str) -> str:
+    """The mutant's area: its first word, with the audit's numbered ids (OBS-R01 ...) grouped."""
+    w = name.split()[0]
+    return "OBS-R" if w.startswith("OBS-R") else w
 PY = sys.executable
 COPY = ("src", "tests/v2", "fixtures", "schemas", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
         "requirements-v2.txt",
@@ -120,8 +128,8 @@ M = [
   '        out.update(status="unresolved", uncertainty_reasons=sorted(reasons),',
   '        out.update(status="supported" if ids["detected"] else "unresolved", uncertainty_reasons=sorted(reasons),'),
  ("OBS outage window filled as zero activity", "src/unspoken/observability/logic.py",
-  '    elif coverage["capability"] == "verified_available":\n        result = "not_detected"',
-  '    elif coverage["capability"] in ("verified_available", "unavailable"):\n        result = "not_detected"'),
+  '    elif coverage["capability"] == "verified_available" and clean:\n        result = "not_detected"',
+  '    elif coverage["capability"] in ("verified_available", "unavailable") and clean:\n        result = "not_detected"'),
  ("OBS historical read uses later versions", "src/unspoken/observability/engine.py",
   '        then = [r for r in rows if r["cutoff" + U] <= t]', '        then = rows'),
  ("OBS one device's status applied to every device", "src/unspoken/observability/logic.py",
@@ -187,6 +195,47 @@ M = [
  ("OBS conflicting measurement resolved by order", "src/unspoken/observability/logic.py",
   '    if "unavailable" in states and states & {"verified_available", "partial"}:\n        return "conflict", ids',
   '    if False:\n        return "conflict", ids'),
+ # --- gate 1 integration (docs/v2/review/gate1-integration.md) --------------------------------
+ ("CLOSURE knowledge horizon ignored by the pending rule", "src/unspoken/observability/engine.py",
+  'if seq is not None and r.get("knowledge_seq") is not None and seq <= r["knowledge_seq"] \\',
+  'if r.get("knowledge_seq") is not None \\'),
+ ("CLOSURE registry read without the cut-off", "src/unspoken/store/view.py",
+  'rows = [r for r in rows if r.get("available_at" + sfx) is None or r["available_at" + sfx] <= t]',
+  'rows = rows'),
+ ("CLOSURE channel registration revises nothing", "src/unspoken/observability/watch.py",
+  'self.channel, self.scope, self.spaces = node, node["scope_id"], None',
+  'self.channel, self.scope, self.spaces = node, None, None'),
+ ("CLOSURE OBS-R06 second query bypasses known_by", "src/unspoken/store/view.py",
+  'rows = self._sel(label, known + [("logical_id", "in", lids)], [scope_id]) if lids else []',
+  'rows = self._s.select(self._g, label, known + [("logical_id", "in", lids)], scope_ids=[scope_id]) if lids else []'),
+ ("CLOSURE registry inputs left out of the lineage", "src/unspoken/observability/engine.py",
+  'edges += [EdgeOp("READ_REGISTRY", nid, c) for c in a["registry_ids"]]', 'pass'),
+ ("CLOSURE unverified placement places a channel", "src/unspoken/observability/logic.py",
+  'out["placed"] = place in ("ok", "partial")\n', 'out["placed"] = place in ("ok", "partial", "unknown")\n'),
+ ("MEM revised candidate keeps its approval active", "src/unspoken/memory/engine.py",
+  'if appr is not None and appr.get("activation", "active") == "active" and appr["approved_from"] != cand_id:',
+  'if False:'),
+ # --- added by the independent Phase 2 audit (docs/v2/review/observability/) -------------------
+ ("OBS-R01 unplaced channel's records speak for any space", "src/unspoken/observability/logic.py",
+  'if seg is None or o["channel_id"] not in seg["placed_channels"]:', 'if seg is None or o["channel_id"] not in seg["applicable_channels"]:'),
+ ("OBS-R02 negative asserted despite invalid or missing records", "src/unspoken/observability/logic.py",
+  'elif coverage["capability"] == "verified_available" and clean:', 'elif coverage["capability"] == "verified_available":'),
+ ("OBS-R03 counted observations left out of the lineage", "src/unspoken/observability/logic.py",
+  '            out["uncertainty_reasons"] = ["insufficient_evidence"]\n    return _cite_all(out, ids)',
+  '            out["uncertainty_reasons"] = ["insufficient_evidence"]\n    return out'),
+ ("OBS-R04 explain shows a stale version's status", "src/unspoken/observability/engine.py",
+  'status = {"freshness": "stale", "stale_reason": node.get("stale_reason"), "status": None,',
+  'status = {"freshness": "stale", "stale_reason": node.get("stale_reason"), "status": node["status"],'),
+ ("OBS-R05 any source role may verify independently", "src/unspoken/observability/logic.py",
+  ' and c.get("source_role") in INDEPENDENT_ROLES', ""),
+ ("OBS-R06 superseded version kept in its old window", "src/unspoken/store/view.py",
+  "        if lo is not None or hi is not None:\n            # The window filter picks candidates only.",
+  "        if False:\n            # The window filter picks candidates only."),
+ ("OBS-R07 schema version mismatch reported as missing constraints", "src/unspoken/store/relate_store.py",
+  'if any(have.get(k) != want.get(k) for k in ("schema", "schema_version") if k in want):', "if False:"),
+ ("OBS-R08 erasure limited to a fixed list of labels", "src/unspoken/governance/privacy.py",
+  'if spec.status != "active" or label == "Channel":',
+  'if spec.status != "active" or label not in ("Observation", "ContextFact", "LabelRecord", "Room", "ObservationAssessment", "CoverageWindow", "Placement", "DeviceStatus"):'),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either
@@ -235,7 +284,7 @@ def run(mutant) -> tuple[str, str]:
             if text.count(old) != 1:
                 return "invalid", "mutant could not be injected"
             f.write_text(text.replace(old, new))
-            targets = TARGETS.get(name.split()[0]) if TARGETED else None
+            targets = TARGETS.get(_area(name)) if TARGETED else None
             if targets:
                 verdict, line = _suite(dst, targets)
                 if verdict == "fail":
@@ -245,7 +294,7 @@ def run(mutant) -> tuple[str, str]:
             verdict, line = _suite(dst, None)
             return {"fail": "caught", "pass": "missed", "invalid": "invalid"}[verdict], "full suite: " + line
         # The unmutated copy must pass whatever the mutants will be judged by.
-        areas = {m[0].split()[0] for m in M}
+        areas = {_area(m[0]) for m in M}
         mods = sorted({t for a in areas for t in TARGETS.get(a, [])}) if TARGETED and areas <= set(TARGETS) else None
         verdict, line = _suite(dst, mods)
         return ("ok" if verdict == "pass" else "broken"), line
@@ -254,7 +303,7 @@ def run(mutant) -> tuple[str, str]:
 
 
 if TARGETED:
-    unmapped = sorted({m[0].split()[0] for m in M} - set(TARGETS))
+    unmapped = sorted({_area(m[0]) for m in M} - set(TARGETS))
     print("targeted mode; areas run against the full suite:", unmapped or "none", flush=True)
 state, tail_line = run(None)
 print(("BASELINE OK  " if state == "ok" else "BASELINE FAILED  ") + tail_line, flush=True)

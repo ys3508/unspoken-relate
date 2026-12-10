@@ -206,7 +206,10 @@ class LabelSeparation(Loaded):
 
     def test_a_label_raises_no_change_event(self):
         subjects = [c["subject_id"] for c in self.env.store.queue(self.env.engine())]
-        self.assertEqual(len(subjects), 10)                 # 7 observations, 2 coverage windows, 1 context fact
+        # 7 observations, 2 coverage windows, 1 context fact, and (gate 1, OBS-R09) one registry
+        # change per channel: 3.
+        self.assertEqual(len(subjects), 13)
+        self.assertEqual(sum(":channel:" in s for s in subjects), 3)
         self.assertFalse(any(":label:" in s for s in subjects))
 
     def test_online_reads_and_hashes_never_include_labels(self):
@@ -356,13 +359,18 @@ class RevisionQueue(Loaded):
         second = self.env.store.queue_claim(self.g, "w2", limit=3)
         self.assertEqual(len({c["id"] for c in first + second}), 6)
         self.assertEqual([c["id"] for c in first + second], sorted(c["id"] for c in first + second))
-        self.assertEqual(self._status(), {"in_flight": 6, "pending": 4})
+        self.assertEqual(self._status(), {"in_flight": 6, "pending": 7})       # 13 changes (3 registry)
 
     def test_result_and_completion_are_one_transaction(self):
+        # Gate 1: the three channel registrations come first in journal order; an assessment
+        # cannot depend on a registry node, so complete them and take the first evidence change.
+        for c in self.env.store.queue_claim(self.g, "w0", limit=3):
+            self.assertEqual(c["kind"], "registry")
+            self.env.store.queue_complete(self.g, c["id"])
         change = self.env.store.queue_claim(self.g, "w1")[0]
         batch = S.assessment("a1", [change["subject_id"]])
         self.env.store.apply(self.g, batch, done_change=change["id"])
-        self.assertEqual(self._status(), {"done": 1, "pending": 9})
+        self.assertEqual(self._status(), {"done": 4, "pending": 9})
         with self.assertRaises(SchemaViolation):                 # a retry of finished work cannot write twice
             self.env.store.apply(self.g, batch, done_change=change["id"])
         other = S.assessment("a2", [change["subject_id"]])
@@ -376,7 +384,7 @@ class RevisionQueue(Loaded):
         store = Store.open("relate", self.env.path, gateway=self.env.gw, mode="SYNTHETIC_LAB", store_id="main")
         self.env.store = store
         self.assertEqual(store.recovered_changes, 4)
-        self.assertEqual(self._status(), {"pending": 10})
+        self.assertEqual(self._status(), {"pending": 13})                       # 3 registry changes
         again = store.queue_claim(self.env.engine_write(), "w2", limit=4)
         self.assertEqual([c["id"] for c in again], [c["id"] for c in held])
         self.assertEqual({c["attempts"] for c in again}, {2})

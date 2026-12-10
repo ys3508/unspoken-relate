@@ -357,3 +357,53 @@ class Parity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Gate1Integration(unittest.TestCase):
+    """Interfaces settled when the closure was merged with the Phase 2 audit (gate 1)."""
+
+    def test_the_second_version_query_respects_known_by(self):
+        """OBS-R06 picks the newest version before the window; that second query must not see a
+        correction recorded after `known_by` (merge requirement 2 of the audit)."""
+        from unspoken.store.view import View
+        w = O.World(extra=[O.ob("k-mv", "kitchen-pir", "home-a", "08:10")])
+        self.addCleanup(w.close)
+        v1 = w.env.store.get(w.read, [O.ID + "observation:k-mv@1"], scope_ids=[O.A])[O.ID + "observation:k-mv@1"]
+        w.env.ingestor.correct(O.ob("k-mv", "kitchen-pir", "home-a", "10:10", avail="11:00", supersedes_version=1))
+        then = View(w.env.store, w.read, known_by=v1["recorded_at_utc"])
+        got = then.observations(O.A, as_of=O.t("12:00"), event_from=O.t("08:00"), event_to=O.t("09:00"))
+        self.assertEqual([r["id"] for r in got], [O.ID + "observation:k-mv@1"])
+        now = View(w.env.store, w.read)
+        self.assertEqual(now.observations(O.A, as_of=O.t("12:00"), event_from=O.t("08:00"), event_to=O.t("09:00")), [])
+
+    def test_roles_and_registry_inputs_are_typed_edges(self):
+        """I-06: evidence roles and the registry entries read are queryable in the graph."""
+        w = O.World(extra=[O.cov("k-v", "kitchen-pir", "verified_available", "08:00", "09:00"),
+                           O.status("k-c", "kitchen-pir", "completeness", "ok", "08:00", "09:00"),
+                           O.ob("k-0810", "kitchen-pir", "home-a", "08:10")])
+        self.addCleanup(w.close)
+        a = w.engine.assess(O.req("08:00", "09:00", "09:30"), w.read)
+        edges = lambda t: {d for _, d in w.env.store.edges_from(w.read, [a["id"]], (t,), scope_ids=[O.A])}
+        self.assertEqual(edges("SUPPORTED_BY"), set(a["supporting_ids"]))
+        self.assertEqual(edges("COVERAGE_BASIS"), set(a["coverage_basis_ids"]))
+        # Every presence channel of the household was considered (the hall one is not placed in
+        # the kitchen); the lounge one belongs to another household and is not.
+        presence = [O.ID + "channel:hall-pir", O.ID + "channel:kitchen-pir"]
+        self.assertEqual(edges("READ_REGISTRY"), set(presence))
+        self.assertEqual(a["registry_ids"], presence)
+        deps = edges("DEPENDS_ON")
+        self.assertTrue(edges("SUPPORTED_BY") | edges("COVERAGE_BASIS") <= deps)
+        self.assertIsInstance(a["knowledge_seq"], int)
+
+    def test_an_unverified_or_unknown_extent_placement_does_not_establish_a_spatial_fact(self):
+        """Owner boundary (gate 1): the detection is counted and cited, never `supported`."""
+        for kw in ({"verification": "unverified"}, {"extent": "unknown"}):
+            # A channel whose only placement is the doubtful one (no conflict with another).
+            w = O.World(extra=[O.channel("odd-pir", "home-a"),
+                               O.place("odd-p", "odd-pir", "kitchen", "08:00", "09:00", **kw),
+                               O.ob("o-0810", "odd-pir", "home-a", "08:10")])
+            self.addCleanup(w.close)
+            a = w.engine.evaluate(O.req("08:00", "09:00", "09:30"), w.read)
+            self.assertNotIn(O.ID + "observation:o-0810@1", a["supporting_ids"], kw)
+            self.assertNotEqual(a["status"], "supported", kw)
+            self.assertIn(O.ID + "observation:o-0810@1", a["context_ids"])

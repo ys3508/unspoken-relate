@@ -14,10 +14,11 @@ LABEL_OF = {"release": "DatasetRelease", "platform": "Platform", "household": "H
             "coverage": "CoverageWindow", "context_fact": "ContextFact", "label": "LabelRecord",
             "placement": "Placement", "device_status": "DeviceStatus", "request": "MonitorRequest"}
 CHANGE_OF = {"observation": "observation", "coverage": "coverage", "context_fact": "context",
-             "placement": "coverage", "device_status": "coverage", "request": "request"}
+             "placement": "coverage", "device_status": "coverage", "request": "request",
+             "channel": "registry"}       # OBS-R09: a new channel can change what a window could observe
 _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_setting", "source_uri", "manifest_sha256"),
          "platform": ("description",), "household": ("composition_status",), "participant": ("linkage_basis",),
-         "channel": ("modality", "detectable_property", "unit", "value_min", "value_max"),
+         "channel": ("modality", "detectable_property", "unit", "value_min", "value_max", "availability_basis"),
          "observation": ("precision", "result", "quality", "value_num", "value_text", "unit", "availability_basis"),
          "coverage": ("status", "basis", "reason", "availability_basis"),
          "context_fact": ("predicate", "value_text", "verification_state", "source_role", "availability_basis"),

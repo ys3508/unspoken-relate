@@ -30,7 +30,8 @@ LABEL_TIME_SEMANTICS = ("event_onset", "review_time", "assessment_date", "unknow
 LABEL_INDEPENDENCE = ("independent", "same_channel_threshold", "model_selected", "unknown")
 
 INGEST_OUTCOMES = ("accepted", "duplicate", "corrected", "quarantined", "rejected")
-CHANGE_KINDS = ("observation", "correction", "coverage", "context", "outcome", "consent", "policy", "request")
+CHANGE_KINDS = ("observation", "correction", "coverage", "context", "outcome", "consent", "policy", "request",
+                "registry")
 QUEUE_STATUSES = ("pending", "in_flight", "done", "failed")
 
 # Privacy operations are distinct and must not be conflated (owner decision 2, 2026-12-09).
@@ -58,6 +59,9 @@ ATTRIBUTIONS = ("household", "resident")
 MEMORY_CONSTRUCTS = ("detection_count", "room_transitions", "time_of_day", "room_share")
 BASELINE_STAGES = ("reference", "candidate", "approved")
 BASELINE_STATUSES = ("established", "insufficient_history", "attribution_unavailable")
+# Activation of an approved baseline as the comparison baseline (owner baseline policy, gate 1).
+BASELINE_ACTIVATION = ("active", "inactive")
+CHANGE_COMPARISONS = ("reference", "approved")
 CHANGE_STATUSES = ("observed_pattern_change", "no_sustained_change", "not_assessable")
 REQUEST_STATES = ("active", "retired")
 FRESHNESS = ("current", "stale", "pending_revision")

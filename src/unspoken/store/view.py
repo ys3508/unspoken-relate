@@ -61,13 +61,24 @@ class View:
         if hi is not None:
             where.append((start + sfx, "<", hi))
         rows = self._sel(label, where, [scope_id])
-        if lo is not None:
-            rows = [r for r in rows if _overlaps(r[start + sfx], r[end + sfx], lo)]
+        if lo is not None or hi is not None:
+            # The window filter picks candidates only. The answer is the newest version of each
+            # candidate known by `as_of` (and recorded by `known_by`), wherever that version lies:
+            # a correction that moved an event out of the window must take the old version with
+            # it (OBS-R06). Both queries go through `_sel`, so `known_by` bounds each of them.
+            known = [w for w in where if w[0] != end + sfx and w[0] != start + sfx]
+            lids = sorted({r["logical_id"] for r in rows})
+            rows = self._sel(label, known + [("logical_id", "in", lids)], [scope_id]) if lids else []
         latest: dict[str, dict] = {}
         for r in rows:                                       # the newest version known by then
             if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
                 latest[r["logical_id"]] = r
-        return sorted(latest.values(), key=lambda r: (canon_value(r[start + sfx]), r["id"]))
+        rows = list(latest.values())
+        if lo is not None:
+            rows = [r for r in rows if _overlaps(r[start + sfx], r[end + sfx], lo)]
+        if hi is not None:
+            rows = [r for r in rows if r[start + sfx] < hi]
+        return sorted(rows, key=lambda r: (canon_value(r[start + sfx]), r["id"]))
 
     def _sel(self, label: str, where: list, scope_ids: list[str]) -> list[dict]:
         if self.known_by is not None:
@@ -119,17 +130,19 @@ class View:
         sfx = timebase.suffix(basis)
         where = [("channel_id", "=", channel_id),
                  ("available_at" + sfx, "<=", timebase.parse(basis, as_of, "as_of"))]
-        if event_to is not None:
-            where.append(("valid_from" + sfx, "<", timebase.parse(basis, event_to, "event_to")))
         rows = self._sel("Placement", where, [channel["scope_id"]])
+        latest: dict[str, dict] = {}
+        for r in rows:                     # newest version first, then the window: see `_as_of`
+            if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
+                latest[r["logical_id"]] = r
+        rows = list(latest.values())
+        if event_to is not None:
+            hi = timebase.parse(basis, event_to, "event_to")
+            rows = [r for r in rows if r["valid_from" + sfx] < hi]
         if event_from is not None:
             lo = timebase.parse(basis, event_from, "event_from")
             rows = [r for r in rows if r.get("valid_to" + sfx) is None or r["valid_to" + sfx] > lo]
-        latest: dict[str, dict] = {}
-        for r in rows:
-            if r["logical_id"] not in latest or r["version"] > latest[r["logical_id"]]["version"]:
-                latest[r["logical_id"]] = r
-        rows = sorted(latest.values(), key=lambda r: (canon_value(r["valid_from" + sfx]), r["id"]))
+        rows = sorted(rows, key=lambda r: (canon_value(r["valid_from" + sfx]), r["id"]))
         return self._log("placements", {"channel_id": channel_id, "as_of": as_of, "event_from": event_from,
                                         "event_to": event_to}, rows)
 
@@ -144,9 +157,18 @@ class View:
                            start="valid_from", end="valid_from")
         return self._log("context", {"scope_id": scope_id, "as_of": as_of}, rows)
 
-    def channels(self, scope_id: str) -> list[dict]:
+    def channels(self, scope_id: str, *, as_of: Any = None) -> list[dict]:
+        """Channels of the household. With `as_of`, only those known by then in the release's
+        basis (OBS-R09): a channel that declares `available_at` later is not part of an earlier
+        answer. A channel without it belongs to the release's initial registry. `known_by`
+        (through `_sel`) bounds the system-time axis separately."""
         rows = self._sel("Channel", [("scope_id", "=", scope_id)], [scope_id])
-        return self._log("channels", {"scope_id": scope_id}, rows)
+        if as_of is not None:
+            basis = self._basis(scope_id)
+            sfx = timebase.suffix(basis)
+            t = timebase.parse(basis, as_of, "as_of")
+            rows = [r for r in rows if r.get("available_at" + sfx) is None or r["available_at" + sfx] <= t]
+        return self._log("channels", {"scope_id": scope_id, "as_of": as_of}, rows)
 
     def labels(self, scope_id: str) -> list[dict]:
         """Reference labels. Only an offline scorer's grant gets past the store."""

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from ..governance.gateway import Grant
 from ..store.base import Store
-from ..observability.watch import Match, latest
+from ..observability.watch import Match, change_seq, latest
 from .engine import MemoryEngine, MemoryRequest
 
 U = "_utc"
@@ -61,7 +61,9 @@ class MemoryHandler:
             kb = max(x for x in [r.get("known_by_utc") for r in stored] + [m.known_by] if x is not None)
             n, e, acc = self.memory.compute(req, cutoff=cutoff, known_by=kb,
                                             trigger=f"change:{change['kind']}:{change['subject_id']}",
-                                            days=[r["event_start" + U] for r in hit])
+                                            days=[r["event_start" + U] for r in hit],
+                                            seq=max(x for x in [r.get("knowledge_seq") for r in stored]
+                                                    + [change_seq(change["id"])] if x is not None))
             nodes += n
             edges += e
             log[lid] = {"days": sorted(r["logical_id"] for r in hit), "written": acc["written"]}
@@ -75,7 +77,7 @@ class MemoryHandler:
                 return [], [], {"request": node["state"]}
             req = MemoryRequest.of(node)
             n, e, acc = self.memory.compute(req, cutoff=req.first_cutoff, known_by=req.known_by,
-                                            trigger=f"change:request:{node['id']}")
+                                            trigger=f"change:request:{node['id']}", seq=change_seq(change["id"]))
             return n, e, {"request": "answered", **acc}
         if kind == "baseline_approval":
             target = node["target_key"]
@@ -87,5 +89,6 @@ class MemoryHandler:
             q = reqs.get(owner[0]["request_key"])
             if q is None or q["state"] != "active":
                 return [], [], {"refused": "approval_target_invalid"}
-            return self.memory.approve(MemoryRequest.of(q), node, trigger=f"change:request:{node['id']}")
+            return self.memory.approve(MemoryRequest.of(q), node, trigger=f"change:request:{node['id']}",
+                                       seq=change_seq(change["id"]))
         return None

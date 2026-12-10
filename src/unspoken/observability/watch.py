@@ -69,6 +69,13 @@ class Match:
         # What the system had recorded when this change arrived: matching and recomputation
         # read nothing recorded later, so a worker that runs late decides as a prompt one would.
         self.known_by = self.node.get("recorded_at_utc")
+        if node is not None and node["label"] == "Channel":
+            # OBS-R09: a new channel can change every window of its household for its property,
+            # from when it became known (or always, for the initial registry).
+            self.channel, self.scope, self.spaces = node, node["scope_id"], None
+            self.a0, self.a1 = dt.datetime.min.replace(tzinfo=dt.timezone.utc), None
+            self.available_at = node.get("available_at" + U)
+            return
         if node is None or node["label"] not in INTERVAL:
             return
         roots = [subject_id]
@@ -101,6 +108,15 @@ class Match:
         if self.spaces is not None and not (self.spaces & spaces_of(row)):
             return False
         return True
+
+
+def change_seq(change_id: str) -> int | None:
+    """The journal sequence a durable change came from (`chg:<seq>:<n>`), or None for a change
+    that no journal entry produced (derived or ad hoc), which then counts as not yet read."""
+    parts = change_id.split(":")
+    if len(parts) == 3 and parts[0] == "chg" and parts[1].isdigit() and "/" not in change_id:
+        return int(parts[1])
+    return None
 
 
 def open_changes(store: Store, grant: Grant) -> list[dict]:
