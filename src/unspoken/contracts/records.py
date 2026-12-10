@@ -131,10 +131,12 @@ CARE_EVENT_MAY = {"start_verification": ("verification_scope",), "follow_up_veri
 
 
 # Evidence request events: what each must carry (one table for the Python check and the JSON Schema).
-EVIDENCE_REQUEST_FIELDS = ("recommendation_id", "candidate_kind", "family", "change_key", "evidence_ids", "reason")
+EVIDENCE_REQUEST_FIELDS = ("recommendation_id", "candidate_kind", "family", "change_key", "evidence_ids", "reason",
+                           "candidate_actor")
 EVIDENCE_REQUEST_NEEDS = {"request": ("recommendation_id", "candidate_kind", "change_key"),
-                          "decline": ("reason",), "cancel": ("reason",), "fulfil": ("evidence_ids",)}
-EVIDENCE_REQUEST_MAY = {"request": ("family", "reason"), "accept": ("reason",), "fulfil": ("reason",)}
+                          "decline": ("reason",), "cancel": ("reason",), "fulfil": ("evidence_ids",),
+                          "unable_to_obtain": ("reason",)}
+EVIDENCE_REQUEST_MAY = {"request": ("family", "reason", "candidate_actor"), "accept": ("reason",), "fulfil": ("reason",)}
 
 
 def care_event_needs(event: str) -> tuple:
@@ -167,7 +169,7 @@ OPTIONAL: dict[str, dict[str, Any]] = {
     "coverage_verification": {"source_evidence": "partlist", "reason": "text"},
     "independence_verification": {"valid_to": "time", "source_evidence": "partlist", "reason": "text"},
     "evidence_request": {"recommendation_id": "idlist", "candidate_kind": "part", "family": E.HYPOTHESIS_FAMILIES,
-                         "change_key": "text", "evidence_ids": "idlist", "reason": "text"},
+                         "change_key": "text", "evidence_ids": "idlist", "reason": "text", "candidate_actor": "part"},
     "care_event": {"verification_scope": "partlist", "source_kind": E.OUTCOME_SOURCES, "outcome": E.OUTCOMES,
                    "notification_key": "text", "reason": "text", "evidence_ids": "idlist"},
 }

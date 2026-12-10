@@ -13,6 +13,7 @@ import unittest
 import _care as C
 import _hyp as H
 import _mem as M
+import _support as S
 from unspoken.governance import privacy
 
 NEW_LABELS = ("CoverageVerification", "IndependenceVerification", "EvidenceRequestEvent", "EvidenceRequest")
@@ -55,8 +56,13 @@ class CoverageVerification(Base):
         h5 = H.fam(H.view(w), "H5")
         vid = H.ID + "coverage_verification:cv1@1"
         self.assertEqual(h5["presence_status"], "independently_verified")
-        self.assertEqual(h5["relationship_status"], "unresolved")
-        self.assertEqual(h5["relationship_reason"], "sensing_limited_days_are_not_the_departure_days")
+        # Phase 7G: the impairment ([13, 14): day 13) supports measurement impact on that departure
+        # day only; days 12, 14, 15 and 16 stay unverified, so the change as a whole is not explained.
+        self.assertEqual(h5["relationship_status"], "supported")
+        self.assertEqual(h5["relationship_reason"], "verified_impairment_on_some_departure_days")
+        sc = h5["relationship_scope"]
+        self.assertEqual((sc["kind"], sc["resident_behaviour"], len(sc["departure_days"]), len(sc["impaired_days"]),
+                          len(sc["unverified_days"]), sc["confirmed_days"]), ("measurement_impact", "unknown", 5, 1, 4, []))
         self.assertIn(("COVERAGE_VERIFIED_BY", vid), edges(w, h5["id"], "COVERAGE_VERIFIED_BY"))
         self.assertIn(("FACTOR_SUPPORTED_BY", vid), edges(w, h5["id"], "FACTOR_SUPPORTED_BY"))
         self.assertIn(("DEPENDS_ON", vid), edges(w, h5["id"], "DEPENDS_ON"))
@@ -205,6 +211,14 @@ class EvidenceRequests(Base):
         self.assertEqual(len(reqs), 1)
         r = reqs[0]
         self.assertEqual((r["state"], r["fulfilled_by"], r["is_evidence"]), ("FULFILLED", [cv], False))
+        # Phase 7G contract: the qualified assessment and its outcome; the view validates.
+        self.assertEqual([(a["id"], a["qualified"]) for a in r["evidence_assessment"]], [(cv, True)])
+        self.assertEqual(len(r["outcomes"]), 1)
+        self.assertIsInstance(r["requested_at"], str)
+        from jsonschema import Draft202012Validator
+        schema = json.loads((S.ROOT / "schemas/read-0.3-provisional.schema.json").read_text())
+        sub = {"$schema": schema["$schema"], "$defs": schema["$defs"], "$ref": "#/$defs/evidenceRequest"}
+        self.assertEqual([e.message for e in Draft202012Validator(sub).iter_errors(r)], [])
         self.assertEqual([h["state"] for h in r["history"]], ["REQUESTED", "ACCEPTED", "FULFILLED"])
         self.assertIn(("FULFILLED_BY", cv), edges(w, r["id"], "FULFILLED_BY"))
         self.assertIn(("FOR_RECOMMENDATION", rec["id"]), edges(w, r["id"], "FOR_RECOMMENDATION"))
@@ -244,7 +258,36 @@ class EvidenceRequests(Base):
         self.assertEqual(r["state"], "ACCEPTED")
         self.assertEqual([(h["state"], h["applied"], h.get("refusal")) for h in r["history"]],
                          [("REQUESTED", True, None), ("REQUESTED", False, "transition_not_allowed:REQUESTED->fulfil"),
-                          ("ACCEPTED", True, None), ("ACCEPTED", False, "not_acquired_evidence")])
+                          ("ACCEPTED", True, None),
+                          ("ACCEPTED", False, "evidence_does_not_fulfil:not_acquired_evidence")])
+
+    def test_foreign_evidence_is_indistinguishable_from_missing_and_motion_cannot_fulfil(self):
+        """Phase 7G: scoped reads. Another household's observation, a nonexistent id and an
+        ordinary motion observation of this household all fail to fulfil a coverage request;
+        the first two with the same refusal, and nothing about home-b is recorded."""
+        w = self.world(H.PHASE6_GRANTS)
+        rec, key = self.rec(w), H.view(w)["change_key"]
+        ok(self, w, H.evreq("e1", "rq-1", "request", "carer-3", recommendation_id=[rec["id"]],
+                            candidate_kind="verify_device_coverage", change_key=key))
+        ok(self, w, H.evreq("e2", "rq-1", "accept", "inst-2", at="18:10"))
+        ok(self, w, H.fact("fb", "routine_change", home="home-b", by=None, role="operator", hhmm="18:05"))
+        foreign = H.ID + "context:fb@1"
+        self.assertEqual(w.nodes("ContextFact")[0]["id"], foreign)         # it exists, in home-b
+        own = next(n["id"] for n in w.nodes("Observation") if n.get("scope_id") == H.A)
+        ok(self, w, H.evreq("e3", "rq-1", "fulfil", "inst-2", at="18:20", evidence_ids=[foreign]))
+        ok(self, w, H.evreq("e4", "rq-1", "fulfil", "inst-2", at="18:30",
+                            evidence_ids=[H.ID + "observation:does-not-exist@1"]))
+        ok(self, w, H.evreq("e5", "rq-1", "fulfil", "inst-2", at="18:40", evidence_ids=[own]))
+        r = w.hyp.evidence_requests(w.read, key, H.A)[0]
+        hist = [(h["state"], h["applied"], h.get("refusal")) for h in r["history"]]
+        self.assertEqual(hist[2:], [("ACCEPTED", False, "evidence_not_found_in_scope"),
+                                    ("ACCEPTED", False, "evidence_not_found_in_scope"),
+                                    ("ACCEPTED", False,
+                                     "evidence_does_not_fulfil:wrong_evidence_type:CoverageVerification")])
+        self.assertNotIn("home-b", json.dumps(r, default=str))
+        self.assertEqual(r["state"], "ACCEPTED")
+        for h in w.nodes("EvidenceRequest"):
+            self.assertFalse([d for _, d in edges(w, h["id"], "FULFILLED_BY") if d == foreign])
 
     def test_queued_request_event_reads_pending(self):
         w = self.world(H.PHASE6_GRANTS)

@@ -235,6 +235,7 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        "applicability_reason": (_S, True, None), "factor": (_S, False, None),
        "presence_status": (_S, False, E.HYPOTHESIS_STATES), "presence_reason": (_S, False, None),
        "relationship_status": (_S, False, E.HYPOTHESIS_STATES), "relationship_reason": (_S, False, None),
+       "relationship_scope": (_S, False, None),
        "conflict": (_B, True, None), "spaces": ("strlist", True, None), "requirements": (_S, False, None),
        "gaps": (_S, True, None), "contributions": (_S, True, None), "independence": (_S, True, None),
        "input_ids": ("strlist", True, None)},
@@ -272,7 +273,8 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        # Gate 2 owner directions: why a case is UNRESOLVED; the rule and exact evidence versions
        # that reopened it; an administrative cancellation's reason and supporting evidence.
        "unresolved_reason": (_S, False, None), "reopen_rule": (_S, False, None),
-       "reopen_evidence_ids": ("strlist", False, None), "cancel_reason": (_S, False, None),
+       "reopen_evidence_ids": ("strlist", False, None), "reopen_underlying_ids": ("strlist", False, None),
+       "cancel_reason": (_S, False, None),
        "cancel_evidence_ids": ("strlist", False, None)},
        {"cutoff": True}, indexed=("logical_id", "scope_id", "request_key", "cutoff")),
     _L("PolicyVersion", ("Evidence", "Versioned"), status="declared"),
@@ -334,7 +336,8 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
         "event": (_S, True, E.EVIDENCE_REQUEST_EVENTS), "actor_id": (_S, True, None),
         "recommendation_id": ("strlist", False, None), "candidate_kind": (_S, False, None),
         "family": (_S, False, E.HYPOTHESIS_FAMILIES), "change_key": (_S, False, None),
-        "evidence_ids": ("strlist", False, None), "reason": (_S, False, None), **_AVAIL},
+        "evidence_ids": ("strlist", False, None), "reason": (_S, False, None),
+        "candidate_actor": (_S, False, None), **_AVAIL},
        {"occurred_at": True, "available_at": True}, indexed=("logical_id", "scope_id", "request_key", "available_at")),
     # The evidence request itself, one version per event applied or refused. Never evidence for a
     # hypothesis (a request is not acquired evidence); fulfilment names exact evidence versions.
@@ -344,8 +347,11 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        "applied": (_B, True, None), "refusal": (_S, False, None), "actor_id": (_S, True, None),
        "grant_id": (_S, False, None), "change_key": (_S, True, None), "recommendation_id": (_S, True, None),
        "candidate_kind": (_S, True, None), "family": (_S, False, E.HYPOTHESIS_FAMILIES),
-       "fulfilled_by": ("strlist", True, None), "reason": (_S, False, None)},
-       {"cutoff": True}, indexed=("logical_id", "scope_id", "request_key", "change_key", "cutoff")),
+       "fulfilled_by": ("strlist", True, None), "reason": (_S, False, None),
+       # Phase 7G: who may supply it, when it was asked, how each received item was judged.
+       "candidate_actor": (_S, False, None),
+       "evidence_assessment": (_S, False, None), "outcomes": ("strlist", False, None)},
+       {"cutoff": True, "requested_at": True}, indexed=("logical_id", "scope_id", "request_key", "change_key", "cutoff")),
     _L("EvidenceReceipt", status="declared"),
     _L("Claim", status="declared"),
     _L("Study", status="declared"),

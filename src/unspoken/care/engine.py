@@ -312,12 +312,19 @@ class CareEngine:
                         nodes += n
                         edges += e
                 else:                                     # RESOLVED / UNRESOLVED: L7 on material new evidence
-                    new = LC.reopen_evidence(cur, self._nodes(basis, req["scope_id"], pending))
-                    if new:
+                    bnodes = self._nodes(basis, req["scope_id"], pending)
+                    new, under, rule = LC.reopen_assessment(
+                        cur, bnodes, underlying=self._underlying(bnodes, req["scope_id"], pending),
+                        prior_underlying=set().union(*[u or set() for u in self._underlying(
+                            self._nodes(list(cur["basis_ids"]), req["scope_id"], pending), req["scope_id"],
+                            pending).values()]),
+                        entered=self._entered(req["scope_id"], pending))
+                    if rule is not None:
                         n, e = self._case(req, pol, cls, _gen(cur), prev=cur, state="REOPENED",
                                           from_state=cur["state"], event="new_material_evidence", event_id=dec["id"],
                                           dec=dec, basis=basis, pending=pending, trigger=trigger,
-                                          extra={"reopen_rule": LC.REOPEN_RULE, "reopen_evidence_ids": new})
+                                          extra={"reopen_rule": rule, "reopen_evidence_ids": new,
+                                                 "reopen_underlying_ids": under})
                         nodes += n
                         edges += e
                         n, e = self._notify(req, pol, cls, dec, n[0].props, pending, trigger)
@@ -373,6 +380,50 @@ class CareEngine:
         got = self.store.get(self._r, rest, scope_ids=[scope]) if rest else {}
         return [here.get(i) or got[i] for i in ids_ if i in here or i in got]
 
+    REFS = ("input_ids", "supporting_ids", "contradicting_ids", "coverage_basis_ids")
+
+    def _underlying(self, nodes: list[dict], scope: str, pending: dict, limit: int = 5000
+                    ) -> dict[str, set[str] | None]:
+        """id -> the acquired evidence versions (label family Evidence, not Derived) a version rests
+        on, through DEPENDS_ON (stored) or its recorded input lists (written in this pass). None
+        when the lineage cannot be traced completely."""
+        from ..trace.lineage import DERIVED
+        here = {p["id"]: p for p in pending.values() if p.get("id")}
+        out: dict[str, set[str] | None] = {}
+        for top in nodes:
+            acc, todo, seen, ok = set(), [top], set(), True
+            while todo and ok:
+                n = todo.pop()
+                if n["id"] in seen:
+                    continue
+                seen.add(n["id"])
+                if len(seen) > limit:
+                    ok = False
+                    break
+                label = n.get("label") or n.get("_label")
+                if label not in DERIVED:
+                    if "Evidence" in (n.get("labels") or ["Evidence"]):
+                        acc.add(n["id"])
+                    continue
+                if n["id"] in here:
+                    kids = sorted({i for k in self.REFS for i in (_norm(n.get(k)) or [])})
+                else:
+                    kids = sorted({d for _, d in self.store.edges_from(self._r, [n["id"]], ("DEPENDS_ON",),
+                                                                        scope_ids=[scope])})
+                if not kids:
+                    ok = False
+                    break
+                got = self._nodes(kids, scope, pending)
+                if len(got) != len(set(kids)):
+                    ok = False                       # an input is unavailable (erased, outside scope)
+                    break
+                todo += got
+            out[top["id"]] = acc if ok else None
+        return out
+
+    def _entered(self, scope: str, pending: dict) -> "_Entered":
+        return _Entered(self, scope, pending)
+
     def _case_scope(self, dec: dict, cls: str, pending: dict) -> list[str]:
         """What a verification must cover to resolve the case: the spaces of its basis inputs
         (stored, or written earlier in this pass)."""
@@ -423,6 +474,9 @@ class CareEngine:
             new_state, refusal = case["state"], "outcome_before_case_opened"     # L4: after the case opened
         elif ev["event"] == "administrative_cancel" and not self._in_household(evidence, scope):
             new_state, refusal = case["state"], "cancel_evidence_not_found"      # supporting evidence must exist here
+        elif ev["event"] == "administrative_cancel" and ev.get("reason") in pol.admin_cancel.get(case["action_class"], []) \
+                and (why_not := self._cancel_insufficient(ev, case, evidence, grants)) is not None:
+            new_state, refusal = case["state"], why_not                          # Phase 7G: reason not established
         else:
             new_state, refusal = LC.apply_care_event(case["state"], case["action_class"], ev, pol,
                                                      opened_scope=list(case["case_scope"]))
@@ -445,6 +499,33 @@ class CareEngine:
             n2, e2 = self._escalate(req, pol, case, n[0].props, ev, dec, seq=seq, trigger=trigger, pending=pending)
             n, e = n + n2, e + e2
         return n, e, {"case": n[0].id, "state": new_state, "refusal": refusal}
+
+    def _cancel_insufficient(self, ev: dict, case: dict, evidence: list[str], grants: list[dict]) -> str | None:
+        """Phase 7G: does the named evidence establish the cancellation reason for this case?"""
+        scope = case["scope_id"]
+        nodes = list(self.store.get(self._r, evidence, scope_ids=[scope]).values())
+        others = []
+        for lid in {n["logical_id"] for n in nodes if n.get("label") == "CareCase"}:
+            rows = [r for r in self._sel("CareCase", scope, [("logical_id", "=", lid)])
+                    if r["known_by_utc"] <= ev["recorded_at_utc"]]
+            if rows:
+                c = max(rows, key=lambda r: r["version"])
+                others.append({**c, "opened_at_utc": _opened_at(self, c)})
+        return LC.cancellation_evidence(ev["reason"], {**case, "opened_at_utc": _opened_at(self, case)}, nodes,
+                                        case_channels=self._case_channels(case), other_cases=others,
+                                        grants=grants, at=ev["occurred_at" + U], known_at=ev["available_at" + U])
+
+    def _case_channels(self, case: dict) -> set[str]:
+        """Channels behind a case's basis: the basis versions' own channel, or the channels of the
+        observations and placements they rest on (one hop, exact versions)."""
+        scope = case["scope_id"]
+        basis = self.store.get(self._r, list(case["basis_ids"]), scope_ids=[scope])
+        refs = set()
+        for n in basis.values():
+            refs |= set(_norm(n.get("supporting_ids")) or []) | set(_norm(n.get("coverage_basis_ids")) or []) \
+                | set(_norm(n.get("contradicting_ids")) or [])
+        under = self.store.get(self._r, sorted(refs), scope_ids=[scope]) if refs else {}
+        return {n["channel_id"] for n in list(basis.values()) + list(under.values()) if n.get("channel_id")}
 
     def _in_household(self, ids_: list[str], scope: str) -> bool:
         """Every id names a stored, readable version of this household. Another household's id is
@@ -706,6 +787,7 @@ BODY = {"DecisionVersion": ("action_classes", "actions", "input_ids", "abstain_r
         "CareCase": ("case_key", "action_class", "state", "from_state", "event", "event_id", "applied", "refusal",
                      "actor_id", "actor_role", "grant_id", "basis_ids", "decision_id", "case_scope", "predecessor",
                      "successor", "obligations", "unresolved_reason", "reopen_rule", "reopen_evidence_ids",
+                     "reopen_underlying_ids",
                      "cancel_reason", "cancel_evidence_ids"),
         "Notification": ("notification_key", "case_key", "channel", "recipient_role", "state", "decision_id")}
 
@@ -730,6 +812,18 @@ def _obligations(cls: str, state: str, pol: Policy) -> list[str]:
         # An unsuccessful verification does not remove the obligation (owner direction, Gate 2).
         return ["urgent_verification_outstanding"] + ([] if pol.escalation.get(cls) else ["escalation_rule_pending"])
     return []
+
+
+class _Entered:
+    """id -> journal recording time of an acquired evidence version (monotonic journal time,
+    G1-R05), read lazily."""
+
+    def __init__(self, engine, scope, pending):
+        self.e, self.scope, self.pending = engine, scope, pending
+
+    def get(self, i, default=None):
+        n = self.e._nodes([i], self.scope, self.pending)
+        return n[0].get("recorded_at_utc") if n else default
 
 
 def _opened_at(engine: CareEngine, case: dict):

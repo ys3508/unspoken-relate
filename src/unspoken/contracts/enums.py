@@ -100,15 +100,15 @@ PLACEMENT_VERIFICATION_METHODS = ("on_site_inspection", "installer_commissioning
 # Distinct from placement (where the device is). A fixture assumption never counts as verified.
 COVERAGE_VERIFICATION_METHODS = ("on_site_walk_test", "remote_functional_test", "installer_commissioning_record",
                                  "synthetic_fixture_assumption")
-COVERAGE_FINDINGS = ("coverage_confirmed", "coverage_impaired")
+COVERAGE_FINDINGS = ("coverage_confirmed", "coverage_impaired", "coverage_inconclusive")
 # Source independence verification (Phase 6): two named sources (human reporters or channels) are
 # independent for a household over an interval. Graph separation alone never establishes this.
 INDEPENDENCE_SOURCE_KINDS = ("reporter", "channel")
 INDEPENDENCE_VERIFICATION_METHODS = ("documented_separate_provenance", "synthetic_fixture_assumption")
 # Evidence request lifecycle (Phase 6). Journalled events; the derived EvidenceRequest node moves
 # REQUESTED -> ACCEPTED -> FULFILLED, or DECLINED / CANCELLED. A request is never evidence.
-EVIDENCE_REQUEST_EVENTS = ("request", "accept", "decline", "fulfil", "cancel")
-EVIDENCE_REQUEST_STATES = ("REQUESTED", "ACCEPTED", "FULFILLED", "DECLINED", "CANCELLED")
+EVIDENCE_REQUEST_EVENTS = ("request", "accept", "decline", "fulfil", "cancel", "unable_to_obtain")
+EVIDENCE_REQUEST_STATES = ("REQUESTED", "ACCEPTED", "FULFILLED", "DECLINED", "CANCELLED", "UNOBTAINABLE")
 # Care decision engine (Spec v0.2 §10; lifecycle review L1-L11). Four separate state spaces.
 ACTION_CLASSES = ("RECORD", "REVIEW", "URGENT_VERIFY", "COVERAGE_LOST", "ABSTAIN")
 CARE_STATES = ("OPEN", "ACKNOWLEDGED", "VERIFYING", "RESOLVED", "REOPENED", "SUPERSEDED", "UNRESOLVED",

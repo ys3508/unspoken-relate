@@ -45,7 +45,7 @@ _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_sett
          "independence_verification": ("source_kind", "source_a", "source_b", "method", "verifier_id",
                                        "source_evidence", "state", "reason", "availability_basis"),
          "evidence_request": ("request_key", "event", "actor_id", "recommendation_id", "candidate_kind", "family",
-                              "change_key", "evidence_ids", "reason", "availability_basis"),
+                              "change_key", "evidence_ids", "reason", "candidate_actor", "availability_basis"),
          "care_event": ("case_key", "event", "actor_id", "verification_scope", "source_kind", "outcome",
                         "notification_key", "reason", "evidence_ids", "availability_basis")}
 

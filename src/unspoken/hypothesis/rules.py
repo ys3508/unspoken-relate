@@ -182,7 +182,7 @@ def applicability(fam: str, change: dict, usable: list[dict], composition: str) 
 
 def assess(change: dict, facts: list[dict], grants: list[dict], *, composition: str,
            placements: dict[str, str], placement_verifications: dict[str, str],
-           coverage: dict[str, dict] | None = None) -> dict:
+           coverage: dict[str, dict] | None = None, day_coverage: dict | None = None) -> dict:
     """Hypotheses for one ChangeRecord version.
 
     `change`: id, status, construct, spaces, interval (start, end of the monitored period),
@@ -190,8 +190,11 @@ def assess(change: dict, facts: list[dict], grants: list[dict], *, composition: 
     for H5). `placements`: placement id -> independently_verified | fixture_assumption |
     unverified for the channels behind the change; `placement_verifications`: placement id ->
     verification id when verified. `coverage`: "channel|space" -> {"status": confirmed | impaired |
-    fixture_assumption | unverified, "ids": [...]} from `authority.coverage_status`."""
+    fixture_assumption | unverified, "ids": [...]} from `authority.coverage_status`.
+    `day_coverage` (Phase 7G): departure day id -> {"status": impaired | confirmed | unverified,
+    "ids": [...]}, the coverage verification status of the channels behind the change on that day."""
     coverage = coverage or {}
+    day_coverage = day_coverage or {}
     if change["status"] != "observed_pattern_change":
         return {"rule_version": RULE_VERSION, "change_id": change["id"], "status": "no_change_to_explain",
                 "families": [], "contributions": [], "gaps": [], "excluded": []}
@@ -252,6 +255,8 @@ def assess(change: dict, facts: list[dict], grants: list[dict], *, composition: 
                     relationship["reason"] = "relationship_claimed_but_factor_not_established"
                 elif fam == "H5" and presence["status"] in ("supported", "independently_verified"):
                     relationship["reason"] = "sensing_limited_days_are_not_the_departure_days"
+            if fam == "H5":
+                relationship = _h5_impact(change, presence, relationship, day_coverage)
         entry["proposition"] = {
             "subject": {"scope": "household", "scope_id": change.get("scope_id")},
             "spaces": list(change.get("spaces") or []), "interval": [start, end],
@@ -278,6 +283,37 @@ def assess(change: dict, facts: list[dict], grants: list[dict], *, composition: 
                                   "reason": x["reason"]})
     return {"rule_version": RULE_VERSION, "change_id": change["id"], "status": "assessed", "families": families,
             "contributions": _dedupe(contributions), "gaps": gaps, "excluded": ctx["excluded"]}
+
+
+def _h5_impact(change: dict, presence: dict, relationship: dict, day_coverage: dict) -> dict:
+    """Phase 7G: the H5 relationship as a scoped measurement-impact proposition: "a sensing
+    limitation affected the measurement on the departure days". It never says what the household
+    did: `resident_behaviour` stays unknown whatever the outcome.
+    - an authorised impairment finding covering a departure day supports impact on those days;
+    - authorised confirmations covering every departure day contradict it (the departure was
+      measured with working sensing);
+    - otherwise it stays unresolved, listing the days still unverified."""
+    days = list(change.get("departure_days") or [])
+    impaired = sorted(d for d in days if day_coverage.get(d, {}).get("status") == "impaired")
+    confirmed = sorted(d for d in days if day_coverage.get(d, {}).get("status") == "confirmed")
+    unverified = sorted(set(days) - set(impaired) - set(confirmed))
+    scope = {"kind": "measurement_impact", "departure_days": days, "impaired_days": impaired,
+             "confirmed_days": confirmed, "unverified_days": unverified, "resident_behaviour": "unknown"}
+    if presence["status"] == "contradicted":
+        return {**relationship, "scope": scope}
+    if impaired:
+        # Verified only when every departure day was found impaired; a partial finding supports
+        # impact on the named days without explaining the change as a whole.
+        whole = not unverified and not confirmed
+        ids = sorted({i for d in impaired for i in day_coverage[d]["ids"]})
+        st = _state(ids, sorted(relationship["contradicting"]), whole and presence["status"] == "independently_verified", "")
+        why = "verified_impairment_on_all_departure_days" if whole else "verified_impairment_on_some_departure_days"
+        return {**st, "reason": st["reason"] or why, "scope": scope}
+    if days and not unverified:
+        ids = sorted({i for d in confirmed for i in day_coverage[d]["ids"]})
+        st = _state([], ids, False, "")
+        return {**st, "reason": st["reason"] or "coverage_confirmed_on_departure_days", "scope": scope}
+    return {**relationship, "scope": scope}
 
 
 def _gap(fam: str, part: str, st: dict, entry: dict, ctx: dict, change: dict) -> dict:

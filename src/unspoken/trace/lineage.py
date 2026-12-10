@@ -204,7 +204,8 @@ def overlap_status(pair: dict) -> str:
 
         independence_unknown    a lineage is incomplete (unavailable or withheld inputs)
         known_shared_evidence   shared raw evidence (any role) or a shared derived object
-        known_shared_source     a shared channel (one physical source, however many records)
+        known_shared_source     a shared channel or a shared device (platform) behind two
+                                channels: one physical source, however many records
         shared_coverage_basis   only the coverage records deciding what could be observed
         no_known_overlap        nothing shared in complete lineages: NOT verified independence"""
     if not pair.get("lineage_complete"):
@@ -215,8 +216,8 @@ def overlap_status(pair: dict) -> str:
                  else bool(pair.get("shared_evidence")))
     if shared_ev or pair.get("shared_derived"):
         return "known_shared_evidence"
-    if pair.get("shared_direct_channels") or pair.get("shared_channels"):
-        return "known_shared_source"
+    if pair.get("shared_direct_channels") or pair.get("shared_channels") or pair.get("shared_devices"):
+        return "known_shared_source"          # one channel, or two channels of one device
     if pair.get("shares_coverage_basis"):
         return "shared_coverage_basis"
     return "no_known_overlap"
@@ -236,6 +237,15 @@ def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) 
     separately (`shares_coverage_basis`): it correlates the two, and Phase 6 must weigh it."""
     lins = {s: lineage(store, grant, s, scope_id) for s in subject_ids}
     src = {s: sources(lin) for s, lin in lins.items()}
+    # Phase 7G: channels are not the physical unit. Two channels of one platform (device) are one
+    # source; a channel with no recorded platform leaves the device relation unknown.
+    chans = sorted({c for s in src.values() for c in s["channels"]})
+    got, _ = _read(store, grant, chans, scope_id) if chans else ({}, set())
+    device = {c: got[c].get("platform_id") for c in chans if c in got}
+    for s in src.values():
+        s["devices"] = sorted({device[c] for c in s["channels"] if device.get(c)})
+        s["direct_devices"] = sorted({device[c] for c in s["direct_channels"] if device.get(c)})
+        s["channels_without_device"] = sorted(c for c in s["channels"] if not device.get(c))
     pairs = []
     for i, a in enumerate(subject_ids):
         for b in subject_ids[i + 1:]:
@@ -245,6 +255,8 @@ def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) 
             dv = sorted((set(src[a]["derived"]) | {a}) & (set(src[b]["derived"]) | {b}))
             ch = sorted(set(src[a]["channels"]) & set(src[b]["channels"]))
             dch = sorted(set(src[a]["direct_channels"]) & set(src[b]["direct_channels"]))
+            dev = sorted(set(src[a]["devices"]) & set(src[b]["devices"]))
+            ddev = sorted(set(src[a]["direct_devices"]) & set(src[b]["direct_devices"]))
             direct_ev = [e for r in ("direct_support", "direct_contradiction") for e in roles.get(r, [])]
             # Erased evidence makes a lineage incomplete too: what it was cannot be compared.
             complete = all(not lins[s]["unavailable"] and not lins[s]["withheld_outside_scope"]
@@ -253,8 +265,11 @@ def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) 
                           "shared_by_role": {r: v for r, v in roles.items() if v},
                           "shared_derived": dv, "shared_channels": ch,
                           "shared_direct_channels": dch,
+                          "shared_devices": dev, "shared_direct_devices": ddev,
+                          "device_relation_unknown": bool(src[a]["channels_without_device"]
+                                                          or src[b]["channels_without_device"]),
                           # Never claimed from an incomplete lineage.
-                          "independent_direct_sources": complete and not (direct_ev or dv or dch),
+                          "independent_direct_sources": complete and not (direct_ev or dv or dch or ddev),
                           "shares_coverage_basis": bool(roles.get("coverage")),
                           "lineage_complete": complete})
             pairs[-1]["overlap_status"] = overlap_status(pairs[-1])

@@ -44,6 +44,8 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
            "HYPG": ["test_hypothesis"],
            # Phase 6 completion: P6C mutants break verification, request or care-0.3 wiring.
            "P6C": ["test_phase6_completion"],
+           # Phase 7G: pure rules first (test_phase7_semantics), then the wired cases.
+           "P7G": ["test_phase7_semantics", "test_gate2_closure"],
            # Every other mutant breaks a Phase 0-1 rule (journal, store, governance, contracts).
            "FOUNDATION": ["test_contracts", "test_governance", "test_journal", "test_store",
                           "test_foundation_review", "test_repository"]}
@@ -269,8 +271,9 @@ M = [
  ("TRACE stale input ignored", "src/unspoken/trace/receipt.py",
   'if i != version_id and n["state"] == "stale"\n', 'if False\n'),
  ("TRACE one channel counted as independent sources", "src/unspoken/trace/lineage.py",
-  '"independent_direct_sources": complete and not (direct_ev or dv or dch),',
-  '"independent_direct_sources": complete and not (direct_ev or dv),'),
+  # Phase 7G: re-anchored to the device-aware line (same mutation: drop the shared channel).
+  '"independent_direct_sources": complete and not (direct_ev or dv or dch or ddev),',
+  '"independent_direct_sources": complete and not (direct_ev or dv or ddev),'),
  ("TRACE reproducibility claimed after redaction", "src/unspoken/trace/receipt.py",
   '    return any(e.outcome == "erased" for e in journal.entries() if e.seq <= seq)', "    return False"),
  ("TRACE derived runtime time shown as journal time", "src/unspoken/trace/lineage.py",
@@ -302,9 +305,8 @@ M = [
  ("CARE new evidence does not revise decisions", "src/unspoken/care/engine.py",
   "            if not keys & touched:", "            if True:"),
  ("CARE closed case never reopens", "src/unspoken/care/engine.py",
-  # Gate 2 closure: re-anchored to the journal-position reopening rule (same mutation: never reopen).
-  '                    new = LC.reopen_evidence(cur, self._nodes(basis, req["scope_id"], pending))\n                    if new:',
-  '                    new = LC.reopen_evidence(cur, self._nodes(basis, req["scope_id"], pending))\n                    if False:'),
+  # Phase 7G: re-anchored to the underlying-lineage reopening rule (same mutation: never reopen).
+  '                    if rule is not None:', '                    if False:'),
  ("CARE baseline approval ignores authority", "src/unspoken/memory/engine.py",
   '        if grant is None:\n            return [], [], {"refused": "approver_not_authorised:" + why}',
   '        if False:\n            return [], [], {"refused": "approver_not_authorised:" + why}'),
@@ -388,7 +390,8 @@ M = [
  ("G2-D1 requeue without operator authority", "src/unspoken/observability/recovery.py",
   "    if grant is None:\n        return refuse(\"not_authorised:\" + why)", "    if False:\n        return refuse(\"not_authorised:\" + why)"),
  ("G2-D2 known evidence reopens a closed case", "src/unspoken/care/lifecycle.py",
-  "        if horizon is None or seq is None or seq > horizon:", "        if True:"),
+  # Phase 7G: re-anchored (same mutation: evidence entered before the closure horizon counts).
+  "            elif horizon is None or t > horizon:", "            elif True:"),
  ("G2-D3 unsuccessful verification clears the urgent obligation", "src/unspoken/care/engine.py",
   '        return ["urgent_verification_outstanding"] + ([] if pol.escalation.get(cls) else ["escalation_rule_pending"])',
   "        return []"),
@@ -432,9 +435,10 @@ M = [
  ("HYP independence claimed without verifying every cross-group pair", "src/unspoken/hypothesis/independence.py",
   '    claimed = bool(across) and all(c == "verified_independent" for c in across)', '    claimed = bool(across)'),
  ("HYP a hypothesis accepted as acquired evidence for a request", "src/unspoken/hypothesis/requests.py",
-  '            if n["label"] in NOT_EVIDENCE:', '            if False:'),
+  '    if n["label"] in NOT_EVIDENCE:', '    if False:'),
  ("HYP non-executable candidate may be requested", "src/unspoken/hypothesis/requests.py",
-  'c.get("eligibility") == "executable_now" for c in cands', 'True for c in cands'),
+  'if c["kind"] == ev["candidate_kind"] and c.get("eligibility") == "executable_now"]',
+  'if c["kind"] == ev["candidate_kind"]]'),
  ("P6C care 0.3 ignores a verified coverage impairment", "src/unspoken/care/policy.py",
   '            impaired = policy.coverage_verification and x.get("coverage_impaired_ids")',
   '            impaired = False'),
@@ -446,6 +450,29 @@ M = [
   '                if False:'),
  ("P6C request receipt follows the acted-on recommendation", "src/unspoken/trace/lineage.py",
   '"FOR_RECOMMENDATION": "acted_on"', '"FOR_RECOMMENDATION": "derived_input"'),
+ # Phase 7G: Phase 6 semantic completion (cancellation, reopening, H5 scope, device sources).
+ ("P7G cancellation reason is not checked against its evidence", "src/unspoken/care/engine.py",
+  'and (why_not := self._cancel_insufficient(ev, case, evidence, grants)) is not None:',
+  'and (why_not := None) is not None:'),
+ ("P7G duplicate needs no shared basis", "src/unspoken/care/lifecycle.py",
+  '            if set(canon.get("basis_ids") or []) & set(case.get("basis_ids") or []):', '            if True:'),
+ ("P7G test provenance need not name this case", "src/unspoken/care/lifecycle.py",
+  '\\\n                    and n.get("value_text") == case["case_key"] and n.get("reported_by"):',
+  '\\\n                    and n.get("reported_by"):'),
+ ("P7G attribution evidence about any channel", "src/unspoken/care/lifecycle.py",
+  'if n.get("label") not in ATTRIBUTION_LABELS or n.get("channel_id") not in case_channels:',
+  'if n.get("label") not in ATTRIBUTION_LABELS:'),
+ ("P7G future cancellation evidence accepted", "src/unspoken/care/lifecycle.py",
+  '            return "cancel_evidence_not_known_when_reported"', '            pass'),
+ ("P7G recomputed version counted as new evidence", "src/unspoken/care/lifecycle.py",
+  '        for u in und - prior_underlying:', '        for u in und:'),
+ ("P7G partial H5 impairment called verified", "src/unspoken/hypothesis/rules.py",
+  '        whole = not unverified and not confirmed', '        whole = True'),
+ ("P7G partly unverified departure days contradict H5", "src/unspoken/hypothesis/rules.py",
+  '    if days and not unverified:', '    if days:'),
+ ("P7G two channels of one device are separate sources", "src/unspoken/trace/lineage.py",
+  '"independent_direct_sources": complete and not (direct_ev or dv or dch or ddev),',
+  '"independent_direct_sources": complete and not (direct_ev or dv or dch),'),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either

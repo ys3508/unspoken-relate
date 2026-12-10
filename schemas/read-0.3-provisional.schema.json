@@ -614,7 +614,7 @@
         },
         "reopen_rule": {
           "type": "string",
-          "description": "Rule that reopened the case (exact evidence versions after the closure horizon)."
+          "description": "Rule that reopened the case: new acquired evidence under the basis after the closure horizon, or renewed verification when provenance is unknown (Phase 7G)."
         },
         "reopen_evidence_ids": {
           "type": "array",
@@ -635,6 +635,13 @@
           "items": {
             "$ref": "#/$defs/versionId"
           }
+        },
+        "reopen_underlying_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          },
+          "description": "The new acquired evidence versions under the new basis (Phase 7G)."
         }
       }
     },
@@ -950,7 +957,14 @@
             },
             "verified_pairs": {
               "type": "array",
-              "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
             },
             "pairs": {
               "type": "array",
@@ -975,6 +989,21 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        },
+        "relationship_scope": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "H5 only (Phase 7G): measurement-impact scope over the departure days; resident_behaviour is always unknown.",
+          "properties": {
+            "kind": {
+              "const": "measurement_impact"
+            },
+            "resident_behaviour": {
+              "const": "unknown"
+            }
           }
         }
       }
@@ -1242,7 +1271,8 @@
             "ACCEPTED",
             "FULFILLED",
             "DECLINED",
-            "CANCELLED"
+            "CANCELLED",
+            "UNOBTAINABLE"
           ]
         },
         "fulfilled_by": {
@@ -1266,6 +1296,48 @@
               "event",
               "state",
               "applied"
+            ]
+          }
+        },
+        "candidate_actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requested_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "When the request was made (Phase 7G); evidence known before it cannot fulfil it."
+        },
+        "evidence_assessment": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Phase 7G: per named evidence id, whether it was received, relevant and qualified, and why not. Ids outside the household are reported only as not found.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "received",
+              "relevant",
+              "qualified"
+            ]
+          }
+        },
+        "outcomes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "enum": [
+              "support",
+              "contradict",
+              "inconclusive"
             ]
           }
         }

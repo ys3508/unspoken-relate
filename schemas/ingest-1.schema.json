@@ -2361,7 +2361,8 @@
         "finding": {
           "enum": [
             "coverage_confirmed",
-            "coverage_impaired"
+            "coverage_impaired",
+            "coverage_inconclusive"
           ]
         },
         "method": {
@@ -2683,6 +2684,7 @@
           },
           "then": {
             "properties": {
+              "candidate_actor": false,
               "candidate_kind": false,
               "change_key": false,
               "evidence_ids": false,
@@ -2704,6 +2706,7 @@
           },
           "then": {
             "properties": {
+              "candidate_actor": false,
               "candidate_kind": false,
               "change_key": false,
               "evidence_ids": false,
@@ -2728,6 +2731,7 @@
           },
           "then": {
             "properties": {
+              "candidate_actor": false,
               "candidate_kind": false,
               "change_key": false,
               "family": false,
@@ -2751,6 +2755,32 @@
           },
           "then": {
             "properties": {
+              "candidate_actor": false,
+              "candidate_kind": false,
+              "change_key": false,
+              "evidence_ids": false,
+              "family": false,
+              "recommendation_id": false
+            },
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "unable_to_obtain"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate_actor": false,
               "candidate_kind": false,
               "change_key": false,
               "evidence_ids": false,
@@ -2783,6 +2813,11 @@
             "number"
           ]
         },
+        "candidate_actor": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
         "candidate_kind": {
           "maxLength": 96,
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
@@ -2810,7 +2845,8 @@
             "accept",
             "decline",
             "fulfil",
-            "cancel"
+            "cancel",
+            "unable_to_obtain"
           ]
         },
         "evidence_ids": {

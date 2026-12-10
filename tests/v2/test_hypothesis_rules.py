@@ -477,56 +477,137 @@ class CoverageAndIndependenceAuthority(unittest.TestCase):
 
 
 class EvidenceRequestLifecycle(unittest.TestCase):
+    """Phase 7G contract: candidate-specific fulfilment, privacy-preserving refusals."""
+    # The engine passes only the household's own grants (scoped read): an actor authorised in
+    # another household (tech-x) has no grant here.
     G = GRANTS + [grant("cg-1b", ["request_evidence"]), grant("tech-1b", ["respond_evidence_request"])]
     REC = {"id": "rec:1@2", "scope_id": H, "change_key": "chg", "cutoff_utc": day(16),
-           "candidates": [{"kind": "verify_device_coverage", "eligibility": "executable_now"},
-                          {"kind": "additional_ambient_observation", "eligibility": "unsupported_or_prohibited"}]}
+           "candidates": [{"kind": "verify_device_coverage", "eligibility": "executable_now", "actor": "tech-1"},
+                          {"kind": "additional_ambient_observation", "eligibility": "unsupported_or_prohibited"},
+                          {"kind": "urgent_verification", "eligibility": "executable_now"}]}
+    CHG = {"interval": (START, END), "spaces": ["kitchen"], "channels": ["ch:k"]}
+    ACC = {"state": "ACCEPTED", "candidate_kind": "verify_device_coverage", "requested_at_utc": day(16.5)}
 
     def ev(self, event, actor="cg-1b", **kw):
         return {"id": f"ev:{event}@1", "scope_id": H, "event": event, "actor_id": actor, "occurred_at_utc": day(17),
                 "available_at_utc": day(17), "change_key": "chg", "candidate_kind": "verify_device_coverage",
                 "evidence_ids": [], **kw}
 
-    def judge(self, ev, prev=None, rec=REC, evidence=None):
+    def cv(self, **kw):
+        return {"id": "cver:a@1", "logical_id": "cver:a", "version": 1, "label": "CoverageVerification",
+                "scope_id": H, "channel_id": "ch:k", "spatial_scope": "kitchen", "finding": "coverage_impaired",
+                "verifier_id": "tech-1", "state": "active", "valid_from_utc": day(11), "valid_to_utc": day(15),
+                "available_at_utc": day(16.8), **kw}
+
+    def judge(self, ev, prev=None, rec=REC, evidence=None, change=CHG, latest=None):
         from unspoken.hypothesis import requests as Q
-        return Q.judge(ev, prev, self.G, recommendation=rec, evidence=evidence or {})
+        return Q.judge(ev, prev, self.G, recommendation=rec, evidence=evidence or {}, change=change, latest=latest)
+
+    def fulfil(self, node=None, prev=ACC, **kw):
+        n = node if node is not None else self.cv()
+        return self.judge(self.ev("fulfil", actor="tech-1b", evidence_ids=[n["id"]]), prev=prev,
+                          evidence={n["id"]: n}, **kw)
 
     def test_request_needs_authority_and_an_executable_candidate_of_that_recommendation(self):
-        self.assertEqual(self.judge(self.ev("request")), ("REQUESTED", None))
+        self.assertEqual(self.judge(self.ev("request"))[:2], ("REQUESTED", None))
         self.assertEqual(self.judge(self.ev("request", actor="tech-1b"))[1],
                          "actor_not_authorised:operation_not_granted")
         self.assertEqual(self.judge(self.ev("request", actor="system"))[1],
                          "actor_not_authorised:system_cannot_authorise_itself")
         self.assertEqual(self.judge(self.ev("request", candidate_kind="additional_ambient_observation"))[1],
+                         "candidate_cannot_be_acquired")
+        self.assertEqual(self.judge(self.ev("request", candidate_kind="urgent_verification"))[1],
+                         "urgent_verification_uses_care_lifecycle")
+        self.assertEqual(self.judge(self.ev("request", candidate_kind="clarify_environment"))[1],
                          "candidate_not_executable_in_recommendation")
-        self.assertEqual(self.judge(self.ev("request"), rec={**self.REC, "scope_id": "household:x:y"})[1],
-                         "recommendation_other_household")
+        # A requestable kind listed in the recommendation, but not executable now, is refused.
+        pending = {**self.REC, "candidates": [{"kind": "verify_device_coverage", "eligibility": "requires_authorization",
+                                               "actor": "tech-1"}]}
+        self.assertEqual(self.judge(self.ev("request"), rec=pending)[1], "candidate_not_executable_in_recommendation")
         self.assertEqual(self.judge(self.ev("request"), rec={**self.REC, "cutoff_utc": day(18)})[1],
                          "recommendation_not_known_when_requested")
-        self.assertEqual(self.judge(self.ev("request"), rec=None)[1], "recommendation_not_found")
+        self.assertEqual(self.judge(self.ev("request", candidate_actor="tech-9"))[1],
+                         "candidate_actor_not_in_recommendation")
 
-    def test_transitions_and_fulfilment_with_exact_acquired_evidence(self):
-        req = {"state": "REQUESTED"}
+    def test_foreign_and_missing_objects_get_the_same_refusal(self):
+        foreign = self.judge(self.ev("request"), rec={**self.REC, "scope_id": "household:synthetic:home-b"})
+        missing = self.judge(self.ev("request"), rec=None)
+        self.assertEqual(foreign[1], missing[1])
+        self.assertEqual(missing[1], "recommendation_not_found_in_scope")
+        f_ev = self.fulfil(self.cv(scope_id="household:synthetic:home-b"))
+        m_ev = self.judge(self.ev("fulfil", actor="tech-1b", evidence_ids=["cver:zz@1"]), prev=self.ACC)
+        self.assertEqual((f_ev[1], f_ev[2]), (m_ev[1], m_ev[2]))
+        self.assertEqual(m_ev[1], "evidence_not_found_in_scope")
+        self.assertNotIn("home-b", repr(f_ev))
+
+    def test_qualified_matching_evidence_fulfils_with_its_outcome(self):
+        nxt, why, assessed = self.fulfil()
+        self.assertEqual((nxt, why), ("FULFILLED", None))
+        self.assertEqual(assessed, [{"id": "cver:a@1", "received": True, "relevant": True, "qualified": True,
+                                     "outcome": "support", "reason": None}])
+        self.assertEqual(self.fulfil(self.cv(finding="coverage_confirmed"))[2][0]["outcome"], "contradict")
+        # An inconclusive verification is a permitted outcome: it fulfils the request; it resolves nothing.
+        nxt, why, assessed = self.fulfil(self.cv(finding="coverage_inconclusive"))
+        self.assertEqual((nxt, why, assessed[0]["outcome"]), ("FULFILLED", None, "inconclusive"))
+
+    def test_received_evidence_that_does_not_match_the_candidate_is_refused(self):
+        def why(node, **kw):
+            return self.fulfil(node, **kw)[1]
+        motion = {"id": "obs:m@1", "logical_id": "obs:m", "version": 1, "label": "Observation", "scope_id": H,
+                  "available_at_utc": day(16.9)}
+        self.assertEqual(why(motion), "evidence_does_not_fulfil:wrong_evidence_type:CoverageVerification")
+        self.assertEqual(why(self.cv(channel_id="ch:other")), "evidence_does_not_fulfil:wrong_channel")
+        self.assertEqual(why(self.cv(spatial_scope="bathroom")), "evidence_does_not_fulfil:wrong_space")
+        self.assertEqual(why(self.cv(valid_from_utc=day(1), valid_to_utc=day(5))),
+                         "evidence_does_not_fulfil:wrong_interval")
+        self.assertEqual(why(self.cv(available_at_utc=day(18))),
+                         "evidence_does_not_fulfil:evidence_not_available_when_fulfilled")
+        self.assertEqual(why(self.cv(available_at_utc=day(16))),
+                         "evidence_does_not_fulfil:evidence_known_before_request")
+        self.assertEqual(why(self.cv(state="revoked")), "evidence_does_not_fulfil:evidence_revoked")
+        self.assertEqual(why(self.cv(), latest={"cver:a": 2}), "evidence_does_not_fulfil:evidence_superseded")
+        self.assertEqual(why(self.cv(verifier_id="cg-1")),
+                         "evidence_does_not_fulfil:source_not_authorised:operation_not_granted")
+        self.assertEqual(why(self.cv(verifier_id="tech-x")),
+                         "evidence_does_not_fulfil:source_not_authorised:no_grant_for_actor")
+        self.assertEqual(why(self.cv(verifier_id=None)), "evidence_does_not_fulfil:insufficient_provenance")
+        self.assertEqual(why(self.cv(available_at_utc=None)), "evidence_does_not_fulfil:insufficient_provenance")
+        self.assertEqual(why(self.cv(), prev={**self.ACC, "candidate_actor": "tech-2"}),
+                         "evidence_does_not_fulfil:wrong_actor")
+        for lbl in ("Hypothesis", "EvidenceRecommendation", "EvidenceRequest", "DecisionVersion", "CareCase"):
+            self.assertEqual(why(self.cv(label=lbl)), "evidence_does_not_fulfil:not_acquired_evidence", lbl)
+
+    def test_unverified_functional_observation_is_received_and_relevant_but_not_qualified(self):
+        from unspoken.hypothesis import requests as Q
+        n = {"id": "fact:f@1", "logical_id": "fact:f", "version": 1, "label": "ContextFact", "scope_id": H,
+             "predicate": "functional_observation", "value_text": "present", "reported_by": "clin-1",
+             "verification_state": "source_reported", "state": "active", "valid_from_utc": day(12),
+             "valid_to_utc": None, "available_at_utc": day(16.9)}
+        a = Q.match("authorised_functional_observation", n, change=self.CHG, grants=self.G, requested_at=day(16.5),
+                    fulfilled_at=day(17), latest_version=1, candidate_actor=None)
+        self.assertEqual((a["received"], a["relevant"], a["qualified"], a["reason"]),
+                         (True, True, False, "not_independently_verified"))
+        a = Q.match("authorised_functional_observation", {**n, "verification_state": "independently_verified"},
+                    change=self.CHG, grants=self.G, requested_at=day(16.5), fulfilled_at=day(17), latest_version=1,
+                    candidate_actor=None)
+        self.assertTrue(a["qualified"])
+        a = Q.match("clarify_routine_change", n, change=self.CHG, grants=self.G, requested_at=day(16.5),
+                    fulfilled_at=day(17), latest_version=1, candidate_actor=None)
+        self.assertEqual(a["reason"], "wrong_predicate")
+
+    def test_transitions_including_unsuccessful_acquisition(self):
+        req = {"state": "REQUESTED", "candidate_kind": "verify_device_coverage", "requested_at_utc": day(16.5)}
         self.assertEqual(self.judge(self.ev("request"), prev=req)[1], "request_already_exists")
-        self.assertEqual(self.judge(self.ev("fulfil", actor="tech-1b", evidence_ids=["cver:a@1"]), prev=req)[1],
-                         "transition_not_allowed:REQUESTED->fulfil")
-        self.assertEqual(self.judge(self.ev("accept", actor="tech-1b"), prev=req), ("ACCEPTED", None))
-        acc = {"state": "ACCEPTED"}
-        good = {"cver:a@1": {"label": "CoverageVerification", "scope_id": H, "available_at_utc": day(16.9)}}
-        f = self.ev("fulfil", actor="tech-1b", evidence_ids=["cver:a@1"])
-        self.assertEqual(self.judge(f, prev=acc, evidence=good), ("FULFILLED", None))
-        self.assertEqual(self.judge(f, prev=acc, evidence={})[1], "evidence_not_found")
-        late = {"cver:a@1": {**good["cver:a@1"], "available_at_utc": day(18)}}
-        self.assertEqual(self.judge(f, prev=acc, evidence=late)[1], "evidence_not_available_when_fulfilled")
-        other = {"cver:a@1": {**good["cver:a@1"], "scope_id": "household:x:y"}}
-        self.assertEqual(self.judge(f, prev=acc, evidence=other)[1], "evidence_other_household")
-        for lbl in ("Hypothesis", "EvidenceRecommendation", "EvidenceRequest", "DecisionVersion"):
-            bad = {"cver:a@1": {**good["cver:a@1"], "label": lbl}}
-            self.assertEqual(self.judge(f, prev=acc, evidence=bad)[1], "not_acquired_evidence", lbl)
-        for st in ("FULFILLED", "DECLINED", "CANCELLED"):
-            self.assertIsNotNone(self.judge(self.ev("cancel", reason="x"), prev={"state": st})[1], st)
-        self.assertEqual(self.judge(self.ev("cancel", reason="x"), prev=acc), ("CANCELLED", None))
-        self.assertEqual(self.judge(self.ev("decline", actor="tech-1b", reason="x"), prev=acc), ("DECLINED", None))
+        self.assertEqual(self.fulfil(prev=req)[1], "transition_not_allowed:REQUESTED->fulfil")
+        self.assertEqual(self.judge(self.ev("accept", actor="tech-1b"), prev=req)[:2], ("ACCEPTED", None))
+        self.assertEqual(self.judge(self.ev("unable_to_obtain", actor="tech-1b", reason="no_access"),
+                                    prev=self.ACC)[:2], ("UNOBTAINABLE", None))
+        self.assertIsNotNone(self.judge(self.ev("unable_to_obtain", actor="tech-1b", reason="x"), prev=req)[1])
+        for st in ("FULFILLED", "DECLINED", "CANCELLED", "UNOBTAINABLE"):
+            self.assertIsNotNone(self.judge(self.ev("cancel", reason="x"), prev={**self.ACC, "state": st})[1], st)
+        self.assertEqual(self.judge(self.ev("cancel", reason="x"), prev=self.ACC)[:2], ("CANCELLED", None))
+        self.assertEqual(self.judge(self.ev("decline", actor="tech-1b", reason="x"), prev=self.ACC)[:2],
+                         ("DECLINED", None))
         self.assertEqual(self.judge(self.ev("accept", actor="tech-1b"), prev=None)[1], "no_request")
 
 

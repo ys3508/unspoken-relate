@@ -44,12 +44,14 @@ from . import rules as R
 U = "_utc"
 HYP_SEMANTIC = ("applicability", "applicability_reason", "factor", "presence_status", "presence_reason",
                 "relationship_status", "relationship_reason", "conflict", "requirements", "gaps", "contributions",
-                "independence", "input_ids", "spaces")
+                "independence", "input_ids", "spaces", "relationship_scope")
 REQ_BODY = ("request_key", "state", "from_state", "event", "event_id", "applied", "refusal", "actor_id", "grant_id",
-            "change_key", "recommendation_id", "candidate_kind", "family", "fulfilled_by", "reason")
+            "change_key", "recommendation_id", "candidate_kind", "family", "fulfilled_by", "reason",
+            "candidate_actor", "requested_at_utc", "evidence_assessment", "outcomes")
 REC_SEMANTIC = ("status", "recommended", "candidates", "selection", "hypothesis_ids", "care_case_ids",
                 "abstain_reason")
-JSON_FIELDS = ("requirements", "gaps", "contributions", "independence", "recommended", "candidates", "selection")
+JSON_FIELDS = ("requirements", "gaps", "contributions", "independence", "recommended", "candidates", "selection",
+               "relationship_scope")
 UNAVAILABLE_PREDICATE = "evidence_unavailable"     # value_text names a candidate kind (synthetic availability)
 PART_EDGE = {("presence", "supports"): "FACTOR_SUPPORTED_BY", ("presence", "contradicts"): "FACTOR_CONTRADICTED_BY",
              ("relationship", "supports"): "LINK_SUPPORTED_BY",
@@ -115,6 +117,36 @@ class HypothesisEngine:
             used += [v["id"] for v in vers if v["channel_id"] == ch and v["spatial_scope"] == sp
                      and v["available_at" + U] <= cutoff]
         return out, sorted(set(used))
+
+    def _day_coverage(self, scope: str, pls: list[dict], day_ids: list[str], *, cutoff, known_by
+                      ) -> tuple[dict, list]:
+        """Phase 7G: departure day id -> coverage verification status of every channel behind the
+        change on that day: impaired if any channel was found impaired, confirmed if every channel
+        was confirmed for the whole day, else unverified (authority.coverage_status per channel)."""
+        if not day_ids or not pls:
+            return {}, []
+        days = self.store.get(self._r, list(day_ids), scope_ids=[scope])
+        vers = [v for v in self._sel("CoverageVerification", scope) if v["recorded_at_utc"] <= known_by]
+        grants = [g for g in self._sel("ConsentGrant", scope) if g["recorded_at_utc"] <= known_by]
+        out, used = {}, set()
+        pairs = sorted({(p["channel_id"], p["spatial_scope"]) for p in pls})
+        for d in day_ids:
+            n = days.get(d)
+            if n is None:
+                continue
+            s, e = n["event_start" + U], n["event_end" + U]
+            sts = [A.coverage_status(ch, sp, s, e, vers, grants, known_at=cutoff) for ch, sp in pairs]
+            if self.store.mode != "SYNTHETIC_LAB":
+                sts = [("unverified" if st == "fixture_assumption" else st, i, w) for st, i, w in sts]
+            ids_ = sorted({i for _, vids, _ in sts for i in vids})
+            used |= set(ids_)
+            if any(st == "impaired" for st, _, _ in sts):
+                out[d] = {"status": "impaired", "ids": sorted({i for st, v, _ in sts if st == "impaired" for i in v})}
+            elif all(st == "confirmed" for st, _, _ in sts):
+                out[d] = {"status": "confirmed", "ids": ids_}
+            else:
+                out[d] = {"status": "unverified", "ids": []}
+        return out, sorted(used)
 
     def _independence_check(self, scope: str, *, cutoff, known_by):
         vers = [v for v in self._sel("IndependenceVerification", scope) if v["recorded_at_utc"] <= known_by]
@@ -195,8 +227,11 @@ class HypothesisEngine:
         coverage, cov_used = self._coverage(scope, self._last_pls, start, end, cutoff=cutoff, known_by=known_by)
         verify, ind_read = self._independence_check(scope, cutoff=cutoff, known_by=known_by)
         self._verify = verify
+        day_cov, day_cov_used = self._day_coverage(scope, self._last_pls, change["departure_days"], cutoff=cutoff,
+                                                   known_by=known_by)
+        cov_used = sorted(set(cov_used) | set(day_cov_used))
         a = R.assess(change, hyp_facts, grants, composition=self._composition(scope), placements=placements,
-                     placement_verifications=pv, coverage=coverage)
+                     placement_verifications=pv, coverage=coverage, day_coverage=day_cov)
         fmap = {f["id"]: f for f in hyp_facts}
         consulted = {fam: sorted(f["id"] for f in hyp_facts if fam in R.families_of(f)) for fam in R.FAMILIES}
         nodes, edges, hyp_nodes = [], [], []
@@ -248,6 +283,7 @@ class HypothesisEngine:
                    "presence_reason": prop["presence"]["reason"] if prop else None,
                    "relationship_status": prop["relationship"]["status"] if prop else None,
                    "relationship_reason": prop["relationship"]["reason"] if prop else None,
+                   "relationship_scope": prop["relationship"].get("scope") if prop else None,
                    "conflict": bool(prop and (prop["presence"]["conflict"] or prop["relationship"]["conflict"])),
                    "requirements": prop["requirements"] if prop else None,
                    "gaps": gaps, "contributions": contributions,
@@ -357,14 +393,24 @@ class HypothesisEngine:
         prev = self._latest("EvidenceRequest", lid, scope, {})
         grants = [g for g in self._sel("ConsentGrant", scope) if g["recorded_at_utc"] <= ev["recorded_at_utc"]]
         rec_id = (list(ev.get("recommendation_id") or []) or [None])[0] if prev is None else prev["recommendation_id"]
-        rec = self.store.get(self._r, [rec_id], scope_ids=None).get(rec_id) if rec_id else None
+        # Scoped reads only (Phase 7G): an object of another household is absent here, so the
+        # refusal cannot reveal that it exists.
+        rec = self._in_scope([rec_id], scope).get(rec_id) if rec_id else None
         if rec is not None and rec.get("label") != "EvidenceRecommendation":
             rec = None
         if rec is not None:
             rec = {**rec, "candidates": _norm(rec.get("candidates"))}
-        evidence = self.store.get(self._r, list(ev.get("evidence_ids") or []), scope_ids=None) \
-            if ev["event"] == "fulfil" else {}
-        nxt, refusal = Q.judge(ev, prev, grants, recommendation=rec, evidence=evidence)
+        evidence, change, latest_v = {}, None, {}
+        if ev["event"] == "fulfil" and prev is not None:
+            evidence = self._in_scope(list(ev.get("evidence_ids") or []), scope)
+            for n in evidence.values():
+                rows = self.store.select(self._r, n["label"], [("logical_id", "=", n["logical_id"])],
+                                         scope_ids=[scope])
+                latest_v[n["logical_id"]] = max([r["version"] for r in rows
+                                                 if r["recorded_at_utc"] <= ev["recorded_at_utc"]] or [0])
+            change = self._request_change(scope, prev["change_key"], ev["recorded_at_utc"])
+        nxt, refusal, assessed = Q.judge(ev, prev, grants, recommendation=rec, evidence=evidence, change=change,
+                                         latest=latest_v)
         if prev is None and refusal is not None:
             return [], [], {"evidence_request": None, "refused": refusal}
         g = None
@@ -386,7 +432,13 @@ class HypothesisEngine:
                 "event_id": ev["id"], "applied": refusal is None, "actor_id": ev["actor_id"],
                 "change_key": prev["change_key"] if prev else ev["change_key"], "recommendation_id": rec_id,
                 "candidate_kind": prev["candidate_kind"] if prev else ev["candidate_kind"],
+                "requested_at_utc": prev["requested_at_utc"] if prev else ev["available_at" + U],
                 "fulfilled_by": fulfilled,
+                **({"candidate_actor": (prev or ev).get("candidate_actor")} if (prev or ev).get("candidate_actor")
+                   else {}),
+                **({"evidence_assessment": json.dumps(assessed, sort_keys=True)} if assessed else {}),
+                **({"outcomes": sorted({a["outcome"] for a in assessed if a["qualified"]})}
+                   if nxt == "FULFILLED" and refusal is None else {}),
                 **({"from_state": prev["state"]} if prev else {}),
                 **({"refusal": refusal} if refusal else {}),
                 **({"grant_id": g["id"]} if g else {}),
@@ -399,6 +451,36 @@ class HypothesisEngine:
         edges += [EdgeOp("FULFILLED_BY", nid, i) for i in (fulfilled if nxt == "FULFILLED" else [])]
         return [NodeOp("EvidenceRequest", nid, node)], edges, {"evidence_request": nid, "state": node["state"],
                                                                "refusal": refusal}
+
+    def _in_scope(self, ids_: list[str], scope: str) -> dict[str, dict]:
+        """The named nodes that belong to this household. A node of another household is treated
+        exactly like a missing one (the store's scoped read refuses it; that refusal is not passed
+        on), so nothing downstream can tell the two apart."""
+        from ..governance.gateway import AccessDenied
+        out = {}
+        for i in ids_:
+            try:
+                n = self.store.get(self._r, [i], scope_ids=[scope]).get(i)
+            except AccessDenied:
+                continue
+            if n is not None and n.get("scope_id") == scope:
+                out[i] = n
+        return out
+
+    def _request_change(self, scope: str, change_key: str, known_by) -> dict | None:
+        """The interval, spaces and channels of the change a request is about, as known at the event
+        (latest ChangeRecord version recorded by then; channels placed in its spaces during it)."""
+        rows = [r for r in self.store.select(self._r, "ChangeRecord", [("logical_id", "=", change_key)],
+                                             scope_ids=[scope])
+                if (r.get("known_by_utc") or r["recorded_at_utc"]) <= known_by]   # derived: knowledge horizon
+        if not rows:
+            return None
+        cr = max(rows, key=lambda r: r["version"])
+        start, end = cr["event_start" + U], cr["event_end" + U]
+        spaces = list(cr.get("spaces") or [])
+        self._placements(scope, spaces, start, end, cutoff=known_by, known_by=known_by)
+        return {"interval": (start, end), "spaces": spaces,
+                "channels": sorted({p["channel_id"] for p in self._last_pls})}
 
     def evidence_requests(self, grant: Grant, change_key: str, scope: str) -> list[dict]:
         """Every evidence request for one observed change: latest version, with its history.
@@ -427,7 +509,10 @@ class HypothesisEngine:
             if lid in queued:
                 out.append({**head, "freshness": "pending_revision", "withheld_values": True})
                 continue
-            out.append({**head, "freshness": "current", **{k: _norm(r[k]) for k in REQ_BODY if k in r},
+            body = {k: _norm(r[k]) for k in REQ_BODY if k in r and k != "requested_at_utc"}
+            if r.get("requested_at_utc") is not None:
+                body["requested_at"] = canon_value(r["requested_at_utc"])
+            out.append({**head, "freshness": "current", **body,
                         "history": [{"version": v["version"], "event": v["event"], "state": v["state"],
                                      "applied": v["applied"], **({"refusal": v["refusal"]} if v.get("refusal") else {})}
                                     for v in vs]})
@@ -574,6 +659,6 @@ class HypothesisEngine:
 
 BODY = {"Hypothesis": ("family", "family_key", "applicability", "applicability_reason", "factor", "presence_status",
                        "presence_reason", "relationship_status", "relationship_reason", "conflict", "requirements",
-                       "gaps", "contributions", "independence", "input_ids", "spaces"),
+                       "gaps", "contributions", "independence", "input_ids", "spaces", "relationship_scope"),
         "EvidenceRecommendation": ("status", "recommended", "candidates", "selection", "hypothesis_ids",
                                    "care_case_ids", "abstain_reason")}

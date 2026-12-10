@@ -125,12 +125,33 @@ class Reopening(unittest.TestCase):
     of known evidence reopens nothing; late-arriving evidence does, even if it was available
     before the closure."""
 
-    def test_rule_on_versions_and_journal_positions(self):
-        closed = {"basis_ids": ["a@1"], "knowledge_seq": 40}
-        self.assertEqual(LC.reopen_evidence(closed, [{"id": "a@1", "knowledge_seq": 30}]), [])
-        self.assertEqual(LC.reopen_evidence(closed, [{"id": "a@2", "knowledge_seq": 35}]), [])   # known at closure
-        self.assertEqual(LC.reopen_evidence(closed, [{"id": "a@2", "knowledge_seq": 41}]), ["a@2"])
-        self.assertEqual(LC.reopen_evidence(closed, [{"id": "b@1"}]), ["b@1"])     # no position: conservative
+    def test_rule_on_underlying_evidence_and_the_closure_horizon(self):
+        """Phase 7G: a new derived version is not new evidence; its underlying evidence is."""
+        t = lambda h: dt.datetime(2026, 3, 17, h, tzinfo=dt.timezone.utc)
+        closed = {"basis_ids": ["asm@1"], "known_by_utc": t(12)}
+        prior = {"obs:a@1"}
+        entered = {"obs:a@1": t(9), "obs:b@1": t(11), "obs:c@1": t(14), "obs:a@2": t(15)}
+
+        def run(underlying):
+            basis = [{"id": i} for i in underlying]
+            return LC.reopen_assessment(closed, basis, underlying=underlying, prior_underlying=prior, entered=entered)
+        # The same assessment version: nothing new.
+        self.assertEqual(run({"asm@1": {"obs:a@1"}}), ([], [], None))
+        # A recomputed version (new id) resting on the same evidence: nothing new.
+        self.assertEqual(run({"asm@2": {"obs:a@1"}}), ([], [], None))
+        # Evidence already in the journal before closure but not used: a replay, nothing new.
+        self.assertEqual(run({"asm@2": {"obs:a@1", "obs:b@1"}}), ([], [], None))
+        # Late-arriving evidence and a correction (new version) entered after closure: reopen.
+        self.assertEqual(run({"asm@2": {"obs:a@1", "obs:c@1"}}), (["asm@2"], ["obs:c@1"], LC.REOPEN_RULE_UNDERLYING))
+        self.assertEqual(run({"asm@2": {"obs:a@2"}}), (["asm@2"], ["obs:a@2"], LC.REOPEN_RULE_UNDERLYING))
+        # Lineage that cannot be traced is not called new evidence; it asks for renewed verification.
+        self.assertEqual(run({"asm@2": None}), (["asm@2"], [], LC.REOPEN_RULE_UNKNOWN))
+        self.assertEqual(run({"asm@2": {"obs:zz@1"}}), (["asm@2"], [], LC.REOPEN_RULE_UNKNOWN))
+        # Without a closure horizon, only the evidence the basis already rested on screens a
+        # recomputation: it still reopens nothing.
+        self.assertEqual(LC.reopen_assessment({**closed, "known_by_utc": None}, [{"id": "asm@2"}],
+                                              underlying={"asm@2": {"obs:a@1"}}, prior_underlying=prior,
+                                              entered=entered), ([], [], None))
 
     def resolved(self):
         w = world(sources=("help-bath",))
@@ -151,9 +172,13 @@ class Reopening(unittest.TestCase):
         w = self.resolved()
         offer(self, w, C.help_signal(hhmm="16:00", i=1, avail=M.ts(17, "17:30")))   # available before 18:00
         c = case(w)
-        self.assertEqual((c["state"], c["event"], c.get("reopen_rule")), ("REOPENED", "new_material_evidence", LC.REOPEN_RULE))
+        self.assertEqual((c["state"], c["event"], c.get("reopen_rule")),
+                         ("REOPENED", "new_material_evidence", LC.REOPEN_RULE_UNDERLYING))
         self.assertTrue(c["reopen_evidence_ids"])
         self.assertTrue(set(c["reopen_evidence_ids"]) <= set(c["basis_ids"]))
+        # The reopening names the exact new underlying observation, not just a recomputed version.
+        self.assertEqual(len(c["reopen_underlying_ids"]), 1)
+        self.assertIn(":observation:", c["reopen_underlying_ids"][0])
 
 
 class UnresolvedUrgentVerification(unittest.TestCase):
@@ -223,11 +248,22 @@ class AdministrativeCancellation(unittest.TestCase):
         self.assertEqual(case(w).get("refusal"), "not_authorised:operation_not_granted")
         offer(self, w, C.event("x4", URG, "policy_cancel", "clin-1", at="17:30", reason="synthetic-cancel/superseded-review"))
         self.assertEqual(case(w).get("refusal"), "urgent_verify_cannot_be_cancelled_by_policy")
+        # Phase 7G: the urgent signal itself does not establish that the case is a test case.
         offer(self, w, C.event("x5", URG, "administrative_cancel", "adm-1", at="17:40", reason="test_case",
                                evidence_ids=[sig]))
+        self.assertEqual(case(w).get("refusal"), "test_case_requires_authorised_test_provenance")
+        self.assertEqual(case(w)["state"], "OPEN")
+        # Authorised test provenance naming this exact case does.
+        offer(self, w, M.r("context_fact", "test-mark", subject_scope={"kind": "household", "key": "home-a"},
+                           predicate=LC.TEST_CASE_PREDICATE, value_text=URG, valid_from=M.ts(16),
+                           available_at=M.ts(17, "17:45"), availability_basis="fixture",
+                           verification_state="source_reported", source_role="operator", reported_by="adm-1"))
+        mark = M.ID + "context:test-mark@1"
+        offer(self, w, C.event("x5b", URG, "administrative_cancel", "adm-1", at="17:50", reason="test_case",
+                               evidence_ids=[mark]))
         c = case(w)
         self.assertEqual((c["state"], c["applied"], c.get("cancel_reason"), c.get("cancel_evidence_ids"), c.get("obligations")),
-                         ("CANCELLED_ADMINISTRATIVELY", True, "test_case", [sig], []))
+                         ("CANCELLED_ADMINISTRATIVELY", True, "test_case", [mark], []))
         self.assertNotEqual(c["state"], "RESOLVED")
         offer(self, w, C.event("x6", URG, "verified_outcome", "carer-1", at="18:00", verification_scope=["bathroom"],
                                source_kind="direct_observation", outcome="safe_verified"))

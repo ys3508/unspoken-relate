@@ -20,11 +20,11 @@ Owner directions (Gate 2, 2026-12-10):
   authorised `follow_up_verification` moves it back to VERIFYING; an authorised `escalate` (only
   where the policy names an escalation route) records a sandbox escalation and leaves it UNRESOLVED.
 - `administrative_cancel` is a separate, reviewed act (CANCELLED_ADMINISTRATIVELY): only for a
-  reason the policy lists (confirmed duplicate, test case, incorrectly attributed), with supporting
-  evidence. It is never a resolution or a safety verification. `policy_cancel` of URGENT_VERIFY
+  reason the policy lists (confirmed duplicate, test case, incorrectly attributed), with evidence
+  that establishes that reason (`cancellation_evidence`, Phase 7G). It is never a resolution or a safety verification. `policy_cancel` of URGENT_VERIFY
   stays refused.
-- Reopening (L7) uses exact evidence versions and the journal position known at closure, not
-  recorded or event time (`reopen_evidence`).
+- Reopening (L7) uses the exact acquired evidence under the new basis and the closure horizon
+  (`reopen_assessment`, Phase 7G): a recomputed derived version is not new evidence.
 """
 from __future__ import annotations
 
@@ -35,7 +35,6 @@ OPERATION = {"acknowledge": "acknowledge", "start_verification": "verify", "veri
              "verification_lapsed": "cancel_by_policy", "policy_cancel": "cancel_by_policy",
              "follow_up_verification": "verify", "escalate": "escalate",
              "administrative_cancel": "cancel_administratively"}
-REOPEN_RULE = "reopen/0.1-synthetic:new_evidence_version_after_closure_horizon"
 
 
 def apply_care_event(state: str, action_class: str, event: dict, policy, *, opened_scope: list[str]) -> tuple[str, str | None]:
@@ -106,22 +105,107 @@ def unresolved_reason(event: dict, opened_scope: list[str]) -> str | None:
     return None
 
 
-def reopen_evidence(case: dict, basis: list[dict]) -> list[str]:
-    """The exact evidence versions that justify reopening a closed case (L7): versions in the new
-    decision's basis that the case had not relied on and that entered the journal after the case's
-    closure horizon (`knowledge_seq`). A replay or recomputation of evidence already known at
-    closure has no later journal position and reopens nothing; late-arriving evidence and a
-    correction (a new version) do. A basis version without a journal position counts as new
-    (conservative: a safety case is not kept closed on missing provenance)."""
-    seen, horizon = set(case["basis_ids"]), case.get("knowledge_seq")
-    out = []
+# Phase 7G: reason-specific evidence for administrative cancellation. Existence of some
+# same-household evidence is not enough; each reason names what would make it true.
+CANCEL_RULE = "admin-cancel/0.2-synthetic:reason_specific_evidence"
+TEST_CASE_PREDICATE = "case_is_synthetic_test"          # ContextFact value_text = the case key
+ATTRIBUTION_LABELS = ("Placement", "PlacementVerification", "CoverageVerification")
+
+
+def cancellation_evidence(reason: str, case: dict, evidence: list[dict], *, case_channels: set[str],
+                          other_cases: list[dict], grants: list[dict], at, known_at) -> str | None:
+    """None if the named evidence establishes the reason for this case; else a refusal code. Pure.
+    `evidence`: the named versions, read within the household (a foreign or erased id is absent:
+    the caller refuses it as not found before this). `case_channels`: channels behind the case's
+    basis. `other_cases`: the latest versions of the household's other care cases, known at the
+    event. Evidence must be active and known when the cancellation is reported."""
+    from . import authority as A
+    for n in evidence:
+        if (n.get("available_at_utc") or n.get("known_by_utc") or n["recorded_at_utc"]) > known_at:
+            return "cancel_evidence_not_known_when_reported"
+        if n.get("state", "active") not in ("active",) and n.get("label") != "CareCase":
+            return "cancel_evidence_revoked"
+    if reason == "confirmed_duplicate":
+        # Link to a canonical case: same household and class, another case, opened no later, not
+        # itself cancelled, resting on at least one of the same exact evidence versions.
+        for n in evidence:
+            if n.get("label") != "CareCase" or n["logical_id"] == case["logical_id"]:
+                continue
+            canon = next((c for c in other_cases if c["logical_id"] == n["logical_id"]), None)
+            if canon is None or canon["action_class"] != case["action_class"]:
+                continue
+            if canon["state"] == "CANCELLED_ADMINISTRATIVELY":
+                continue
+            if canon.get("opened_at_utc") and case.get("opened_at_utc") and canon["opened_at_utc"] > case["opened_at_utc"]:
+                continue
+            if set(canon.get("basis_ids") or []) & set(case.get("basis_ids") or []):
+                return None
+        return "duplicate_requires_canonical_case_sharing_basis"
+    if reason == "test_case":
+        for n in evidence:
+            if n.get("label") == "ContextFact" and n.get("predicate") == TEST_CASE_PREDICATE \
+                    and n.get("value_text") == case["case_key"] and n.get("reported_by"):
+                g, _ = A.authorise(grants, actor_id=n["reported_by"], operation="cancel_administratively",
+                                   scope_id=case["scope_id"], at=n["valid_from_utc"], known_at=n["available_at_utc"])
+                if g is not None:
+                    return None
+        return "test_case_requires_authorised_test_provenance"
+    if reason == "incorrectly_attributed":
+        # Evidence about the devices behind the case: a placement correction (a later version), or an
+        # authorised placement or coverage verification of one of those channels.
+        for n in evidence:
+            if n.get("label") not in ATTRIBUTION_LABELS or n.get("channel_id") not in case_channels:
+                continue
+            if n["label"] == "Placement" and n.get("version", 1) > 1:
+                return None
+            if n["label"] == "CoverageVerification" and n.get("finding") != "coverage_impaired":
+                continue
+            if n["label"] in ("PlacementVerification", "CoverageVerification"):
+                op = "verify_placement" if n["label"] == "PlacementVerification" else "verify_coverage"
+                ok, _ = A._verifier_ok(n, grants, op)
+                if ok:
+                    return None
+        return "attribution_error_requires_device_evidence_for_case_channels"
+    return "no_admin_cancel_reason_in_policy"
+
+
+REOPEN_RULE_UNDERLYING = "reopen/0.2-synthetic:new_underlying_evidence_after_closure_horizon"
+REOPEN_RULE_UNKNOWN = "reopen/0.2-synthetic:provenance_unknown_requires_verification"
+
+
+def reopen_assessment(case: dict, basis: list[dict], *, underlying: dict[str, set[str] | None],
+                      prior_underlying: set[str], entered: dict[str, object]) -> tuple[list[str], list[str], str | None]:
+    """Phase 7G reopening (L7) by underlying lineage. Pure.
+
+    A new derived version is not new evidence: each basis version the case had not relied on is
+    traced (`underlying`) to the acquired evidence versions it rests on. Evidence is new only if
+    the case's basis did not already rest on it and it entered the journal after the case's
+    closure horizon (`entered`: id -> journal recording time, monotonic; `case["known_by_utc"]`).
+    A recomputation from unchanged evidence, a replay and a duplicate reopen nothing. A basis
+    version whose lineage cannot be traced (None) is not called new evidence: it reopens under a
+    separate rule that says renewed verification is needed because provenance is unknown.
+    Returns (new basis ids, new underlying ids, rule) with rule None when nothing reopens."""
+    seen, horizon = set(case["basis_ids"]), case.get("known_by_utc")
+    new_basis, new_under, unknown = set(), set(), set()
     for n in basis:
         if n["id"] in seen:
             continue
-        seq = n.get("knowledge_seq")
-        if horizon is None or seq is None or seq > horizon:
-            out.append(n["id"])
-    return sorted(out)
+        und = underlying.get(n["id"])
+        if und is None:
+            unknown.add(n["id"])
+            continue
+        for u in und - prior_underlying:
+            t = entered.get(u)
+            if t is None:
+                unknown.add(n["id"])
+            elif horizon is None or t > horizon:
+                new_basis.add(n["id"])
+                new_under.add(u)
+    if new_under:
+        return sorted(new_basis), sorted(new_under), REOPEN_RULE_UNDERLYING
+    if unknown:
+        return sorted(unknown), [], REOPEN_RULE_UNKNOWN
+    return [], [], None
 
 
 NOTIFY = {"notification_sent": ("QUEUED", "SENT"), "notification_failed": ("QUEUED", "FAILED"),

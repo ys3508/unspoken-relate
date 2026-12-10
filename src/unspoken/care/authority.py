@@ -124,6 +124,9 @@ def coverage_status(channel_id: str, space: str, start: dt.datetime, end: dt.dat
         if not ok:
             reasons.append(why)
             continue
+        if v["finding"] == "coverage_inconclusive":
+            reasons.append("coverage_inconclusive")   # neither confirms nor impairs (Phase 7G)
+            continue
         (impaired if v["finding"] == "coverage_impaired" else confirmed).append(v)
     if impaired:
         return "impaired", sorted(v["id"] for v in impaired), "coverage_impaired"
