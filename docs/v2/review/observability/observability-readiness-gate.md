@@ -1,5 +1,7 @@
 # Phase 2 observability — readiness gate
 
+Verification caveat: the full mutation run after the fixes is incomplete (49/57 in one run, plus 8/8 separately; see the test-results file), and the uncommitted spec was not read.
+
 Date: 2026-12-09. Scope: `v2/observability-review` (baseline `a1cbaad` plus the fixes in this folder). Five separate judgements; they are not combined.
 
 ## 1. Phase 2 semantic correctness — **PASS after remediation, on synthetic data, with owner-review items**
@@ -27,6 +29,8 @@ Phase 3 development may start against the current interfaces, on synthetic data,
 3. **Pending-revision freshness** (OBS-R10, R11, I-04): otherwise memory may ingest an answer that a committed fact already invalidates.
 
 Settle before the Phase 3 schema: version identity and historical persistence (I-09), change events from derived writes (I-07), and the historical-freshness split (I-08). Acceptance tests for 1–3 and I-08 are in `tests/v2/test_observability_review.py` (they fail by design today).
+
+**Integration prerequisite:** Phase 3 work in `v2/observability-closure` and `v2/temporal-memory` conflicts with this branch in `privacy.py` and `view.py`. Resolve the conflicts as in audit §6: keep the generic erasure loop; keep OBS-R06's version-then-window order; route every `View` query through `_sel()`. Without OBS-R06, Phase 3 windows inherit superseded facts.
 
 ## 3. TRACE provenance readiness (Phase 4) — **NOT READY; interface decisions outstanding**
 

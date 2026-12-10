@@ -20,7 +20,7 @@ Working-copy note: the owner's main working copy (`unspoken-relate`, branch `v2/
 |---|---|
 | 178/178 tests | Yes: Python 3.14.0 (411 s on a loaded machine) and 3.11.18 (239 s) |
 | 52 Phase 2 tests | Yes (`-p test_observability.py`: 52 OK) |
-| 14 observability mutants, 49/49 caught | Partly. The run had not finished at the time of writing; see the test-results file. The implementation report itself says "13 added" in §1 and "Fourteen" in §5; the file holds 14 |
+| 14 observability mutants, 49/49 caught | Yes: 49/49 in a clean worktree of `a1cbaad`. (The implementation report says "13 added" in §1 and "Fourteen" in §5; the file holds 14) |
 | Release screen 0 findings over 25 changed files | Yes (25 files, 0 findings) |
 | V1 Level-1 PASS 21 | Yes, in the separate V1 environment |
 | 236 locked hashes unchanged | Yes (236/236; no locked path changed 6e27f7c..a1cbaad) |
@@ -169,3 +169,31 @@ The sequence was: v1 at 09:30; a negative known at 12:00 gives v2 (cut-off 12:00
 | Phase 3 Temporal Memory | R01, R02, R06 change results Phase 3 would consume; R08 makes erasure generic | Fixed | `logic.evaluate` takes an optional `prop`; segments gain `placed_channels`; `context_ids` now cites every counted observation; `View` window reads now return only current versions |
 
 Files touched that Claude may also be editing: `store/view.py` (`_as_of`, `placements`), `store/relate_store.py` (`setup`), `governance/privacy.py` (`_subject_nodes`), `observability/logic.py`, `observability/engine.py` (`explain`, one call), `tests/v2/mutation_check.py`. Each edit is localised (see the remediation report).
+
+## 6. Mandatory integration requirements (review branch ↔ Claude's `v2/observability-closure` `592340f` and `v2/temporal-memory` `91125f1`)
+
+Found with `git merge-tree`, which writes nothing. Both branches conflict with `v2/observability-review` in exactly two files. I read only the two diffs; Phase 3 itself was not reviewed.
+
+**`src/unspoken/governance/privacy.py` (`_subject_nodes`).** Claude extends the hand-written label list with `MonitorRequest`, `Feature`, `RoutineVersion` and `ChangeRecord`; this branch replaces the list with a loop over every active label that has `scope_id` or `channel_id` (OBS-R08). Resolution: **keep the generic loop**. I checked that all four labels are active and carry `scope_id` in `temporal-memory`'s schema, so the loop covers them. Keep `test_erasure_reaches_every_active_label_that_names_a_subject_or_channel`, which then also checks Claude's labels.
+
+**`src/unspoken/store/view.py` (`_as_of`, `placements`, `channels`).** Claude routes every read through `View._sel()`, which adds `recorded_at_utc <= known_by` (a second knowledge axis); this branch rewrites `_as_of` and `placements` to take the newest version *before* applying the window (OBS-R06). Requirements for the merge:
+1. Keep OBS-R06's order (newest known version first, window second) in **both** `_as_of` and `placements`.
+2. **Every** select, including this branch's second query (`logical_id IN …`) in `_as_of` and the unwindowed placements query, must go through `_sel()`. Otherwise `known_by` is bypassed and a version recorded after `known_by` leaks in. This is the one place where a naive conflict resolution introduces a new defect.
+3. Keep `channels()` through `_sel()` (Claude's change, a partial answer to OBS-R09 on the system-time axis). It does not cover source-time cut-offs without `known_by`, so `RegistryKnownAt` stays a requirement.
+4. After resolving: run `test_observability_review.py` on both stores. Expect any acceptance test that the parallel work now satisfies to report "unexpected success"; remove its decorator only after checking that it passes for the right reason (see the `HistoricalFreshness` note in the test-results file). Then run one full mutation run on the integrated tree. That run is deferred and has not been done.
+
+Other files both branches touch (`observability/engine.py`, `tests/v2/mutation_check.py`) merged cleanly in the trial. I did not check the merged result semantically, and it must be tested after integration.
+
+## 7. Verification status (honest summary)
+
+| Verification | Status |
+|---|---|
+| Baseline claims (178 tests, 49/49 mutants, demo, screen, V1, hashes) | Reproduced |
+| Every defect reproduction on both stores | Done |
+| New tests fail on baseline `src/` | Done (fixed-defect tests; three documented as positive controls or pins) |
+| Full suite after fixes, Python 3.14 and 3.11 | Passed (207, 8 expected failures) |
+| Full mutation run after fixes | **Incomplete**: 49/57 in one run plus 8/8 in a separate run on the same code; a single complete run is deferred to the integrated tree |
+| Merge with Claude's branches | **Not done** (conflicts identified, not resolved) |
+| Conformance to the uncommitted observability spec | **Not verified** (file not read) |
+| Linux | **Not verified** |
+
