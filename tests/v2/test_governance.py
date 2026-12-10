@@ -281,15 +281,16 @@ class PrivacyOperations(unittest.TestCase):
                          "accepted")
 
     def test_withdraw_consent_stops_processing_and_survives_a_restart(self):
-        before = self.env.hash()
-        privacy.withdraw_consent(self.env.store, self.gw, self._admin(), S.HOME_A)
+        before, stored = self.env.hash(), self.env.store._dump(True, hide_withdrawn=False)
+        privacy.withdraw_consent(self.env.store, self.env.journal, self.gw, self._admin(), S.HOME_A)
         engine = View(self.env.store, self.env.engine())
         self.assertEqual(denied(engine.observations, S.HOME_A, as_of=LATE), "consent_withdrawn")
         self.assertEqual(len(engine.observations(S.HOME_B, as_of=LATE)), 1)
         out = self.env.ingestor.offer(S.obs("km-1200", "12:00:00Z", "13:00:00Z", "13:00:00Z"))
         self.assertEqual((out.outcome, out.reason), ("rejected", "consent_withdrawn"))
         self.assertIsNone(list(self.env.journal.entries())[-1].body)        # the refused record is not kept
-        self.assertEqual(self.env.hash(), before)                           # nothing was deleted
+        self.assertEqual(self.env.store._dump(True, hide_withdrawn=False), stored)   # nothing was deleted
+        self.assertNotEqual(self.env.hash(), before)        # but even a whole-store read leaves the subject out
         self.env.store.close()
         fresh = Gateway(clock=lambda: S.T0 + dt.timedelta(days=1))
         store = Store.open("relate", self.env.path, gateway=fresh, mode="SYNTHETIC_LAB", store_id="main")

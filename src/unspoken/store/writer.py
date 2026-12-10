@@ -27,9 +27,13 @@ class SchemaViolation(ValueError):
         super().__init__(f"{code}: {detail}" if detail else code)
 
 
-def _check_value(kind: str, name: str, v: Any) -> None:
+INT64 = (-2**63, 2**63 - 1)
+
+
+def check_value(kind: str, name: str, v: Any) -> None:
+    """Raise SchemaViolation unless `v` is a valid stored value of this property kind."""
     ok = {"str": isinstance(v, str),
-          "int": isinstance(v, int) and not isinstance(v, bool),
+          "int": isinstance(v, int) and not isinstance(v, bool) and INT64[0] <= v <= INT64[1],
           "float": isinstance(v, float) and math.isfinite(v),
           "bool": isinstance(v, bool),
           "strlist": isinstance(v, list) and all(isinstance(x, str) for x in v)}.get(kind)
@@ -68,7 +72,7 @@ def validate_batch(batch: Batch, *, mode: str,
                 if required:
                     raise SchemaViolation("missing_property", f"{op.label}.{name}")
                 continue
-            _check_value(kind, f"{op.label}.{name}", op.props[name])
+            check_value(kind, f"{op.label}.{name}", op.props[name])
             if enum is not None and op.props[name] not in enum:
                 raise SchemaViolation("enum_value", f"{op.label}.{name}={op.props[name]!r}")
         # identity: the id, its namespace and release must agree with the node's own fields
@@ -159,10 +163,20 @@ def _check_time_family(batch: Batch, new: dict[str, dict[str, Any]], node_info) 
 
 
 def _check_dependency_time(src: dict[str, Any], dst: dict[str, Any]) -> None:
-    """An assessment may not depend on evidence that became known after its own cut-off."""
-    for sfx in timebase.SUFFIX.values():
-        cutoff, avail = src.get("cutoff" + sfx), dst.get("available_at" + sfx)
-        if cutoff is not None and avail is not None and avail > cutoff:
+    """A derived node may not depend on anything that became known after its own cut-off.
+
+    The dependency's known-at time is its `available_at` (a fact) or its `cutoff` (another
+    derived node). When the dependency has one, the dependent must state a cut-off in the same
+    time family: without it the rule could not be checked at all, and values of two families
+    are never compared (Relate would compare them as null)."""
+    def family(node, base):
+        return {sfx: node[base + sfx] for sfx in timebase.SUFFIX.values() if node.get(base + sfx) is not None}
+    cutoff = family(src, "cutoff")
+    known = family(dst, "available_at") or family(dst, "cutoff")
+    for sfx, at in known.items():
+        if sfx not in cutoff:
+            raise SchemaViolation("missing_cutoff", f"{src['id']} depends on {dst['id']} without a {sfx} cut-off")
+        if at > cutoff[sfx]:
             raise SchemaViolation("evidence_after_cutoff", f"{src['id']} depends on {dst['id']}, known only later")
 
 

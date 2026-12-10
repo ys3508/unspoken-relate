@@ -28,7 +28,10 @@ from ..contracts.jsonio import canon_value, canonical, content_hash, loads, sha2
 
 GENESIS = "0" * 64
 # `erased` is the stub left where an entry was removed; `erasure` is the marker of the operation.
-OUTCOMES = E.INGEST_OUTCOMES + ("erased", "erasure")
+# `erasure_intent` is written before an erasure touches anything and names the subject, so an
+# interrupted erasure can be finished from the journal alone; it is itself erased at the end.
+# `withdrawal` records Withdraw Consent, so that a store rebuilt from the journal keeps it.
+OUTCOMES = E.INGEST_OUTCOMES + ("erased", "erasure", "erasure_intent", "withdrawal")
 REGISTRY_TYPES = ("release", "platform", "household", "participant", "channel")
 
 
@@ -71,7 +74,10 @@ class Journal:
         except OSError:
             self._lock.close()
             raise JournalError(f"journal is held by another process: {self.path.name}") from None
+        created = not self.path.exists()
         self._fh = open(self.path, "a+b")
+        if created:
+            _fsync_dir(self.path.parent)                    # the new file's name is durable too
         self.torn_tail: str | None = None
         self._entries: list[Entry] = []
         self._latest: dict[str, tuple[int, str]] = {}       # logical_id -> (version, payload_hash)
@@ -87,10 +93,10 @@ class Journal:
     def _load(self) -> None:
         self._fh.seek(0)
         raw = self._fh.read()
-        keep = len(raw)
+        keep, torn = len(raw), None
         if raw and not raw.endswith(b"\n"):                 # a crash cut the last line
             keep = raw.rfind(b"\n") + 1
-            self.torn_tail = raw[keep:].decode("utf-8", "replace")
+            torn = self.torn_tail = raw[keep:].decode("utf-8", "replace")
         prev = GENESIS
         for n, line in enumerate(raw[:keep].decode("utf-8").splitlines(), 1):
             e = self._parse(line, n)
@@ -100,7 +106,7 @@ class Journal:
                 raise JournalError(f"journal body does not match its hash at line {n}")
             self._index(e)
             prev = e.hash
-        if self.torn_tail is not None:
+        if torn is not None:                                # this load's tail only, not an earlier one
             side = self.path.with_name(self.path.name + f".torn-{len(self._entries) + 1}")
             side.write_text(self.torn_tail, encoding="utf-8")
             self._fh.truncate(keep)
@@ -132,6 +138,9 @@ class Journal:
     def entries(self, after_seq: int = 0) -> Iterator[Entry]:
         return iter(self._entries[after_seq:])
 
+    def entry(self, seq: int) -> Entry:
+        return self._entries[seq - 1]
+
     def latest(self, logical_id: str) -> tuple[int, str] | None:
         return self._latest.get(logical_id)
 
@@ -146,6 +155,17 @@ class Journal:
 
     def registered(self, logical_id: str) -> dict[str, Any] | None:
         return self._registry.get(logical_id)
+
+    def pending_erasure(self) -> Entry | None:
+        """The intent of an erasure that has not finished on the journal side, if any."""
+        return next((e for e in reversed(self._entries) if e.outcome == "erasure_intent"), None)
+
+    def erasure_marker(self, intent_seq: int) -> Entry | None:
+        return next((e for e in self._entries if e.outcome == "erasure" and e.notes.get("intent_seq") == intent_seq), None)
+
+    def torn_files(self) -> list[Path]:
+        """Torn tails set aside by earlier opens. They are outside the chain and hold raw bytes."""
+        return sorted(self.path.parent.glob(self.path.name + ".torn-*"))
 
     @property
     def head(self) -> str:
@@ -210,11 +230,7 @@ class Journal:
             os.fsync(f.fileno())
         self._fh.close()
         os.replace(tmp, self.path)                          # atomic: old journal or new, never half
-        dir_fd = os.open(self.path.parent, os.O_RDONLY)
-        try:
-            os.fsync(dir_fd)
-        finally:
-            os.close(dir_fd)
+        _fsync_dir(self.path.parent)
         self._fh = open(self.path, "a+b")
         self._entries, self._latest, self._registry, self._versions = [], {}, {}, {}
         self._load()
@@ -226,6 +242,14 @@ class Journal:
         if not self._lock.closed:
             fcntl.flock(self._lock.fileno(), fcntl.LOCK_UN)
             self._lock.close()
+
+
+def _fsync_dir(path: Path) -> None:
+    dir_fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(dir_fd)
+    finally:
+        os.close(dir_fd)
 
 
 def file_sha256(path: str | Path) -> str:

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from .errors import ContractError
 
+# fullmatch, not match: `$` would also accept a trailing newline, a second spelling of one id.
 _PART = r"[A-Za-z0-9][A-Za-z0-9._-]*"
 _LOGICAL = re.compile(rf"^([a-z0-9][a-z0-9-]*):({_PART}):([a-z_]+):({_PART})$")
 _NODE = re.compile(r"^(.+?)(?:@([1-9][0-9]*))?$")
@@ -32,7 +33,7 @@ def make(namespace: str, release: str, type_: str, key: str) -> str:
 
 
 def parse(logical_id: str) -> LogicalId:
-    m = _LOGICAL.match(logical_id) if isinstance(logical_id, str) else None
+    m = _LOGICAL.fullmatch(logical_id) if isinstance(logical_id, str) else None
     if not m:
         raise ContractError("bad_id", repr(logical_id))
     return LogicalId(*m.groups())
@@ -48,7 +49,7 @@ def node_id(logical_id: str, version: int | None = None) -> str:
 
 
 def split_node_id(nid: str) -> tuple[str, int | None]:
-    m = _NODE.match(nid) if isinstance(nid, str) else None
+    m = _NODE.fullmatch(nid) if isinstance(nid, str) else None
     if not m:
         raise ContractError("bad_id", repr(nid))
     parse(m.group(1))

@@ -27,6 +27,10 @@ OBS = "synthetic:v1:observation:"
 DAY = "2026-01-05T"
 
 
+# A synthetic value that occurs nowhere else, so a byte scan for it is unambiguous.
+CANARY = "CANARY-7f3c-erasure-probe"
+
+
 def fixture_records() -> list[dict]:
     return [json.loads(line) for line in FIXTURE.read_text(encoding="utf-8").splitlines()]
 
@@ -43,6 +47,9 @@ def obs(key: str, start: str, end: str, avail: str, result: str = "detected", **
                "event_end": DAY + end, "precision": "hour_window", "available_at": DAY + avail,
                "availability_basis": "fixture", "result": result, "quality": "ok",
                "source_pointer": {"kind": "fixture"}, **kw})
+
+
+CANARY_RECORD = obs(CANARY, "12:00:00Z", "13:00:00Z", "13:00:00Z", value_text=CANARY)
 
 
 class JournalClock:
@@ -70,8 +77,14 @@ class Env:
         self.owns_journal = journal is None
         self.journal = journal or Journal(self.tmp / (name + ".journal"),
                                           clock=JournalClock(self._journal_len(self.tmp / (name + ".journal"))))
-        self.ingestor = Ingestor(self.store, self.journal, self.gw, self.grant("system_ingest", "write")) \
-            if self.store.role == "authoritative" else None
+        try:
+            self.ingestor = Ingestor(self.store, self.journal, self.gw, self.grant("system_ingest", "write")) \
+                if self.store.role == "authoritative" else None
+        except BaseException:
+            self.store.close()
+            if self.owns_journal:
+                self.journal.close()
+            raise
 
     @staticmethod
     def _journal_len(path: Path) -> int:
@@ -113,8 +126,9 @@ class Env:
             shutil.rmtree(self.tmp, ignore_errors=True)
 
 
-def assessment(key: str, depends_on: list[str], *, version: int = 1, cutoff=None, supersedes: bool = False) -> Batch:
-    """A derived node as a later module will write it: only identity and dependencies."""
+def assessment(key: str, depends_on: list[str], *, version: int = 1, cutoff=T0, supersedes: bool = False) -> Batch:
+    """A derived node as a later module will write it: only identity, cut-off and dependencies.
+    The default cut-off, T0, is after everything the fixture makes known."""
     logical = f"synthetic:v1:assessment:{key}"
     nid = f"{logical}@{version}"
     props = {"id": nid, "logical_id": logical, "version": version, "origin": "SYNTHETIC_LAB",

@@ -26,6 +26,7 @@
         "licence_status": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
         "manifest_sha256": {
@@ -53,11 +54,13 @@
         "source_uri": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
         "study_setting": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
         "time_basis": {
@@ -97,6 +100,7 @@
         "description": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
         "entity_type": {
@@ -198,6 +202,7 @@
         "linkage_basis": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
         "origin": {
@@ -439,10 +444,12 @@
                   "const": "file"
                 },
                 "row_end": {
+                  "maximum": 9223372036854775807,
                   "minimum": 1,
                   "type": "integer"
                 },
                 "row_start": {
+                  "maximum": 9223372036854775807,
                   "minimum": 1,
                   "type": "integer"
                 },
@@ -485,6 +492,7 @@
           "type": "object"
         },
         "supersedes_version": {
+          "maximum": 9223372036854775807,
           "minimum": 1,
           "type": "integer"
         },
@@ -499,6 +507,7 @@
         "value_text": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         }
       },
@@ -589,6 +598,7 @@
         "reason": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
         "release": {
@@ -611,6 +621,7 @@
           ]
         },
         "supersedes_version": {
+          "maximum": 9223372036854775807,
           "minimum": 1,
           "type": "integer"
         }
@@ -716,6 +727,7 @@
           "type": "object"
         },
         "supersedes_version": {
+          "maximum": 9223372036854775807,
           "minimum": 1,
           "type": "integer"
         },
@@ -736,6 +748,7 @@
         "value_text": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
         "verification_state": {
@@ -803,6 +816,7 @@
         "original_type": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
         "outcome_eligible": {
@@ -821,6 +835,7 @@
         "selection_mechanism": {
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
         "source_key": {
@@ -851,6 +866,7 @@
           "type": "object"
         },
         "supersedes_version": {
+          "maximum": 9223372036854775807,
           "minimum": 1,
           "type": "integer"
         },

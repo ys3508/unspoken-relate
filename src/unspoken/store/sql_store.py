@@ -118,6 +118,9 @@ class SqliteBackend:
     def all_edges(self) -> list[tuple[str, str, str]]:
         return [tuple(r) for r in self._c.execute("SELECT type, src, dst FROM edges ORDER BY type, src, dst")]
 
+    def is_read_only(self, text: str, params: dict) -> bool:
+        return False
+
     def raw(self, text: str, params: dict):
         raise NotImplementedError("the engineering control has no raw query interface")
 

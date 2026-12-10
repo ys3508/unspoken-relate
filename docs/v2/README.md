@@ -1,6 +1,6 @@
 # V2 technical foundation — assessment, capability spike and plan
 
-Date: 2026-12-09. These files respond to the design documents in `docs/main/`. They are an assessment and a proposal. No V2 module has been implemented, no model has been trained, and no real data was read to produce them.
+Date: 2026-12-09. These files respond to the design documents in `docs/main/`. The assessment, spike, review and plan were written before any V2 code existed; they are kept as dated records. Steps 0–1 of the plan have since been implemented in `src/unspoken/` and independently audited: see [foundation-implementation-report.md](foundation-implementation-report.md) and [review/](review/). No model has been trained and no real data was read.
 
 | File | What it is |
 |---|---|
@@ -9,6 +9,8 @@ Date: 2026-12-09. These files respond to the design documents in `docs/main/`. T
 | [spec-technical-review.md](spec-technical-review.md) | 26 points where the specification or ontology asks for something Relate does not provide, contradicts itself, cannot be met with the data in hand, or collides with this repository |
 | [protocol-conflicts.md](protocol-conflicts.md) | 24 conflicts between the earlier protocols (V1, longitudinal, the audit's draft, the Biomni experiments) and the V2 documents. A register; nothing is resolved by it |
 | [implementation-plan.md](implementation-plan.md) | Code layout, data contracts, graph schema, modules, order of work and the test plan |
+| [foundation-implementation-report.md](foundation-implementation-report.md) | What steps 0–1 implement, with status per capability |
+| [review/](review/) | Independent audit, remediation, test results, care lifecycle transition review and readiness gate for the foundation |
 | [holdout-exposure-disclosure-2026-12-09.md](holdout-exposure-disclosure-2026-12-09.md) | Dated disclosure that an external tool parsed scripted-CASAS session files including holdout persons. Original results unchanged |
 
 ## Main findings

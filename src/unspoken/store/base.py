@@ -22,11 +22,13 @@ from ..governance.gateway import AccessDenied, Gateway, Grant
 from ..governance.modes import require_enabled
 from . import schema as S
 from .ops import Batch
-from .writer import SchemaViolation, validate_batch
+from .writer import SchemaViolation, check_value, validate_batch
 
 MAX_ATTEMPTS = 3
 ROLE_OF_KIND = {"relate": "authoritative", "sqlite": "engineering_control"}
 WHERE_OPS = ("=", "<=", "<", ">=", ">", "in")
+# Labels whose nodes describe no data subject: they may be returned to a reader limited to named subjects.
+NON_SUBJECT_LABELS = ("DatasetRelease", "SourceRecord", "Tombstone", "LabelProcess")
 
 
 class StoreError(RuntimeError):
@@ -100,7 +102,7 @@ class Store:
         """
         if self._path is None:
             return False
-        old, before = self._b, self._dump(True)
+        old, before = self._b, self._dump(True, hide_withdrawn=False)
         # Relate decides between a single-file and a directory store by the suffix; keep it.
         tmp = self._path.with_name(self._path.stem + ".compact" + self._path.suffix)
         if tmp.exists():
@@ -131,7 +133,7 @@ class Store:
         os.replace(tmp, self._path)
         self._b = type(old)(self._path)
         self._b.setup({})
-        if self._dump(True) != before:
+        if self._dump(True, hide_withdrawn=False) != before:
             raise StoreError("compaction changed the store's content")
         return True
 
@@ -153,16 +155,21 @@ class Store:
         self._auth_batch(grant, batch)
         self._validate(batch)
 
-    def _auth_batch(self, grant: Grant, batch: Batch) -> None:
+    def _auth_batch(self, grant: Grant, batch: Batch, *, replay: bool = False) -> None:
         kinds = {S.record_kind(n.label) for n in batch.nodes if n.label in S.LABELS}
         scopes = {n.props["scope_id"] for n in batch.nodes if n.props.get("scope_id")}
         scopes |= {n.id for n in batch.nodes if n.label in S.LABELS and "Scope" in S.LABELS[n.label].supers}
-        self._auth(grant, "write", kinds, scopes or None)
+        # A replay re-materialises entries the journal already admitted, so it is not checked
+        # per subject: a later withdrawal must not make the existing history unrebuildable.
+        self._auth(grant, "write", kinds, None if replay else (scopes or None))
 
-    def apply(self, grant: Grant, batch: Batch, *, done_change: str | None = None) -> None:
+    def apply(self, grant: Grant, batch: Batch, *, done_change: str | None = None, replay: bool = False) -> None:
         """Write one batch atomically. `batch.seq > 0` ties it to a journal entry; a batch from
-        a revision worker has seq 0 and names the change it completes."""
-        self._auth_batch(grant, batch)
+        a revision worker has seq 0 and names the change it completes. `replay=True` is for
+        journal replay only (`ingest.catch_up`) and needs a journal sequence number."""
+        if replay and not batch.seq:
+            raise StoreError("only a journal entry can be replayed")
+        self._auth_batch(grant, batch, replay=replay)
         if batch.seq:
             if batch.seq <= self.applied_seq:
                 return                                   # already applied: replay is idempotent
@@ -235,22 +242,63 @@ class Store:
         if label not in S.LABELS:
             raise SchemaViolation("unknown_label", label)
         allowed = S.LABELS[label].properties()
-        for prop, op, _ in where:
+        for prop, op, value in where:
             if prop not in allowed or op not in WHERE_OPS:
                 raise SchemaViolation("unknown_property", f"{label}.{prop} {op}")
+            values = value if op == "in" else [value]
+            if op == "in" and not isinstance(value, (list, tuple)):
+                raise SchemaViolation("property_type", f"{label}.{prop} in: expected a list")
+            for v in values:                     # a mistyped value would silently match nothing in Relate
+                check_value(allowed[prop][0], f"{label}.{prop}", v)
         self._auth(grant, "read", {S.record_kind(label)}, scope_ids)
-        return self._b.select(label, where)
+        return self._released(grant, self._b.select(label, where), scope_ids)
 
     def get(self, grant: Grant, ids: list[str], *, scope_ids: Iterable[str] | None) -> dict[str, dict]:
         found = self._b.get_nodes(ids)
         self._auth(grant, "read", {S.record_kind(n["label"]) for n in found.values()}, scope_ids)
-        return found
+        return {n["id"]: n for n in self._released(grant, list(found.values()), scope_ids)}
+
+    def _row_scopes(self, rows: list[dict]) -> dict[str, str | None]:
+        """node id -> the data subject it belongs to, or None when it names none or is unknown."""
+        channels = sorted({r["channel_id"] for r in rows if "scope_id" not in r and r.get("channel_id")})
+        channel_scope = {c: n.get("scope_id") for c, n in self._b.get_nodes(channels).items()}
+        out = {}
+        for r in rows:
+            if r.get("scope_id"):
+                out[r["id"]] = r["scope_id"]
+            elif "Scope" in S.LABELS[r["label"]].supers:
+                out[r["id"]] = r["id"]
+            else:
+                out[r["id"]] = channel_scope.get(r.get("channel_id"))
+        return out
+
+    def _released(self, grant: Grant, rows: list[dict], scope_ids: Iterable[str] | None) -> list[dict]:
+        """Check what a read actually found, not only what the caller said it asked for.
+
+        A read limited to named subjects fails if it found a record of any other subject, or a
+        record whose subject cannot be established. An unlimited read silently leaves out the
+        records of subjects whose consent is withdrawn."""
+        owner = self._row_scopes(rows)
+        if scope_ids is not None:
+            wanted = frozenset(scope_ids)
+            outside = [r["id"] for r in rows if owner[r["id"]] not in wanted
+                       and not (owner[r["id"]] is None and r["label"] in NON_SUBJECT_LABELS)]
+            if outside:
+                raise AccessDenied("scope_not_granted", f"{len(outside)} records found outside the named subjects")
+            return rows
+        return [r for r in rows if owner[r["id"]] is None or not self._gw.is_withdrawn(owner[r["id"]])]
 
     def raw_query(self, grant: Grant, text: str, params: dict | None = None) -> list[dict]:
-        """Arbitrary Cypher. Offered only on a synthetic Relate store; the gateway refuses the rest."""
+        """Arbitrary read-only Cypher. Offered only on a synthetic Relate store; the gateway
+        refuses the rest. It bypasses the label partition, the subject checks and withdrawal,
+        so it is an engineering tool and never a path for reasoning code. A statement the
+        engine classifies as anything but a read is refused, and every statement runs in a
+        transaction that is rolled back, so nothing can reach the store without the journal."""
         self._auth(grant, "raw_query")
         if self.mode != "SYNTHETIC_LAB" or self.kind != "relate":
             raise AccessDenied("raw_query_blocked", "no arbitrary query interface on this store")
+        if not self._b.is_read_only(text, params or {}):
+            raise AccessDenied("raw_query_read_only", "only read statements are accepted")
         return self._b.raw(text, params or {})
 
     # ------------------------------------------------------------------ whole-store content
@@ -259,16 +307,21 @@ class Store:
         return self._dump(False)
 
     def dump(self, grant: Grant, *, include_labels: bool) -> dict:
-        """All facts in canonical form. `include_labels=False` leaves the label partition out."""
+        """All facts in canonical form. `include_labels=False` leaves the label partition out.
+        Records of a subject whose consent is withdrawn are left out, as from every other read."""
         kinds = {"registry", "observation", "coverage", "context_fact", "derived"} | ({"label"} if include_labels else set())
         self._auth(grant, "read", kinds)
         return self._dump(include_labels)
 
-    def _dump(self, include_labels: bool) -> dict:
+    def _dump(self, include_labels: bool, *, hide_withdrawn: bool = True) -> dict:
         nodes, kept = [], set()
-        for n in self._b.all_nodes():
+        all_nodes = self._b.all_nodes()
+        owner = self._row_scopes(all_nodes) if hide_withdrawn else {}
+        for n in all_nodes:
             if not include_labels and S.record_kind(n["label"]) == "label":
                 continue
+            if owner.get(n["id"]) is not None and self._gw.is_withdrawn(owner[n["id"]]):
+                continue                                 # Withdraw Consent: no further reading
             kept.add(n["id"])
             props = {k: canon_value(v) for k, v in n.items()
                      if k not in ("label", "labels") and k not in S.OPERATIONAL_PROPS and v is not None}

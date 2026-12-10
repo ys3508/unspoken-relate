@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import datetime as dt
 import math
+import re
 from typing import Any
 
 from .enums import TIME_BASES
@@ -24,6 +25,7 @@ from .errors import ContractError
 SUFFIX = {"utc": "_utc", "local_wall_clock": "_local", "relative_seconds": "_rel_s", "day": "_day"}
 BASIS_OF_SUFFIX = {v: k for k, v in SUFFIX.items()}
 UTC = dt.timezone.utc
+_DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
 def suffix(basis: str) -> str:
@@ -42,7 +44,7 @@ def parse(basis: str, value: Any, field: str = "time") -> Any:
         raise ContractError(f"ambiguous_time:{field}", "expected an ISO 8601 string")
     try:
         if basis == "day":
-            if len(value) != 10:
+            if not _DAY.fullmatch(value):                  # not the ISO week or ordinal forms
                 raise ValueError("a day is YYYY-MM-DD")
             return dt.date.fromisoformat(value)
         parsed = dt.datetime.fromisoformat(value)

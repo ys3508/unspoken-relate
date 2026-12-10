@@ -22,6 +22,14 @@ _NAMESPACE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _PART = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _TEXT_MAX = 200
+INT64 = (-2**63, 2**63 - 1)         # what both stores can hold; a larger value would pass here and fail at write
+
+
+def _clean_text(v: str) -> bool:
+    """No control characters, line or paragraph separators, or lone surrogates (which cannot be
+    encoded, and would fail the journal write after validation)."""
+    return not any(ord(c) < 32 or 0x7F <= ord(c) < 0xA0 or 0xD800 <= ord(c) <= 0xDFFF or c in "\u2028\u2029"
+                   for c in v)
 
 ID_TYPE = {"release": "release", "platform": "platform", "household": "household",
            "participant": "participant", "channel": "channel", "observation": "observation",
@@ -94,24 +102,28 @@ def _check(kind: Any, name: str, v: Any) -> Any:
             raise ContractError(f"bad_enum:{name}", repr(v))
         return v
     if kind == "text":
-        if not isinstance(v, str) or not v or len(v) > _TEXT_MAX or "\n" in v:
+        if not isinstance(v, str) or not v or len(v) > _TEXT_MAX or not _clean_text(v):
             raise ContractError(f"bad_type:{name}", "expected a short single-line string")
         return v
     if kind == "part":
-        if not isinstance(v, str) or not _PART.match(v) or len(v) > 96:
+        if not isinstance(v, str) or not _PART.fullmatch(v) or len(v) > 96:
             raise ContractError(f"bad_type:{name}", "expected an identifier part")
         return v
     if kind == "sha256":
-        if not isinstance(v, str) or not _SHA256.match(v):
+        if not isinstance(v, str) or not _SHA256.fullmatch(v):
             raise ContractError(f"bad_type:{name}", "expected a lower-case SHA-256")
         return v
     if kind == "num":
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        try:
+            ok = not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(float(v))
+        except OverflowError:
+            ok = False
+        if not ok:
             raise ContractError(f"bad_type:{name}", "expected a finite number")
         return float(v)
     if kind == "int":
-        if isinstance(v, bool) or not isinstance(v, int):
-            raise ContractError(f"bad_type:{name}", "expected an integer")
+        if isinstance(v, bool) or not isinstance(v, int) or not INT64[0] <= v <= INT64[1]:
+            raise ContractError(f"bad_type:{name}", "expected a 64-bit integer")
         return v
     if kind == "bool":
         if not isinstance(v, bool):
@@ -160,7 +172,7 @@ def validate(obj: Any, basis_lookup: Callable[[str, str], str | None]) -> Ingest
     et = _check(E.ENTITY_TYPES, "entity_type", obj["entity_type"])
     origin = _check(E.MODES, "origin", obj["origin"])
     dataset_id = obj["dataset_id"]
-    if not isinstance(dataset_id, str) or not _NAMESPACE.match(dataset_id):
+    if not isinstance(dataset_id, str) or not _NAMESPACE.fullmatch(dataset_id):
         raise ContractError("bad_type:dataset_id", "expected a lower-case namespace")
     release = _check("part", "release", obj["release"])
     source_key = _check("part", "source_key", obj["source_key"])
@@ -177,7 +189,8 @@ def validate(obj: Any, basis_lookup: Callable[[str, str], str | None]) -> Ingest
             raise ContractError(f"missing_key:{k}")
 
     supersedes = obj.get("supersedes_version")
-    if supersedes is not None and (isinstance(supersedes, bool) or not isinstance(supersedes, int) or supersedes < 1):
+    if supersedes is not None and (isinstance(supersedes, bool) or not isinstance(supersedes, int)
+                                   or not 1 <= supersedes <= INT64[1]):
         raise ContractError("bad_type:supersedes_version", "expected an integer >= 1")
 
     basis = obj["time_basis"] if et == "release" else basis_lookup(dataset_id, release)

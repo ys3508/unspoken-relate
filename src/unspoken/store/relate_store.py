@@ -133,8 +133,19 @@ class RelateBackend:
                                "ORDER BY t, s, d").fetchall()
         return [(r["t"], r["s"], r["d"]) for r in rows]
 
+    def is_read_only(self, text: str, params: dict) -> bool:
+        """Relate's own plan-time classification (r, w, rw or s for schema); nothing executes."""
+        return self._c.classify(text, params).query_type == "r"
+
     def raw(self, text: str, params: dict) -> list[dict]:
-        return self._c.execute(text, params).fetchall()
+        """Run in a transaction that is always rolled back: a read that writes leaves nothing."""
+        c = self._c
+        c.autocommit = False
+        try:
+            return c.execute(text, params).fetchall()
+        finally:
+            c.rollback()
+            c.autocommit = True
 
     # ------------------------------------------------------------------ writes
     def write(self, *, nodes=(), edges=(), changes=(), stale=(), done_change=None, applied_seq=None,

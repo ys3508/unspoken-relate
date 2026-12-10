@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from ..contracts import ids, records
+from ..contracts import ids, records, timebase
 from ..contracts.errors import ContractError
 from ..contracts.jsonio import content_hash
 from ..governance.gateway import AccessDenied, Gateway, Grant
@@ -21,7 +21,7 @@ from .writer import SchemaViolation
 
 QUARANTINE = ("ambiguous_time", "value_conflict", "impossible_unit", "value_out_of_range", "conflicting_mapping",
               "available_before_event", "conflicting_duplicate", "stale_correction", "supersedes_unknown_version",
-              "registry_conflict")
+              "registry_conflict", "correction_known_before_original")
 BASIS_FOR_MODE = {"SYNTHETIC_LAB": "fixture", "RESEARCH_REPLAY": "replay_assumption"}
 
 
@@ -55,27 +55,64 @@ def _lookup(store: Store):
 
 
 def catch_up(store: Store, journal: Journal, grant: Grant) -> int:
-    """Apply every journal entry the store has not seen. Returns how many were applied."""
-    from ..governance.privacy import resume_erasure
-    resume_erasure(store, journal)               # finish an interrupted erasure before anything else
+    """Apply every journal entry the store has not seen. Returns how many were applied.
+
+    Before anything else it finishes an interrupted erasure, from the journal if the store
+    never saw it (for example a store rebuilt from the journal after a crash): the entries the
+    erasure names are skipped, never re-applied. It refuses a store that does not belong to
+    this journal: one that has applied more entries than the journal has, or one built before
+    the journal was rewritten by an erasure (it would still hold the erased records)."""
+    from ..governance.privacy import forget_in_store, resume_erasure
+    if store.applied_seq > len(journal):
+        raise StoreError(f"the store has applied {store.applied_seq} entries but this journal has {len(journal)}: "
+                         "they do not belong together")
+    intent = journal.pending_erasure()
+    n = 0
+    if store.role == "engineering_control":
+        if intent is not None:
+            raise StoreError("an erasure is unfinished in the journal; finish it on the authoritative store first")
+    elif intent is not None or store._b.meta().get("erasure_pending"):
+        if intent is not None and store.applied_seq < intent.seq:
+            n += _replay(store, journal, grant, until=intent.seq, skip=set(intent.notes["seqs"]))
+            forget_in_store(store, intent)
+        resume_erasure(store, journal)
+    meta = store._b.meta()
+    seen = meta.get("journal_head_seq")
+    if seen and (seen > len(journal) or journal.entry(seen).hash != meta.get("journal_head")):
+        raise StoreError("the journal was rewritten after this store last caught up with it (an erasure?): "
+                         "the store may still hold erased records. Discard it and rebuild from the journal")
+    n += _replay(store, journal, grant)
+    if store.applied_seq:
+        store._b.write(meta_set={"journal_head": journal.entry(store.applied_seq).hash,
+                                 "journal_head_seq": store.applied_seq})
+    return n
+
+
+def _replay(store: Store, journal: Journal, grant: Grant, *, until: int | None = None, skip=frozenset()) -> int:
+    from ..governance.privacy import apply_withdrawal
     n = 0
     lookup = _basis_lookup(journal)
     for e in journal.entries(after_seq=store.applied_seq):
-        if e.applies:
+        if until is not None and e.seq >= until:
+            break
+        if e.seq in skip:
+            store.skip(e.seq)
+        elif e.applies:
             rec = records.validate(e.body, lookup)
             if rec.payload_hash != e.payload_hash:
                 raise StoreError(f"journal entry {e.seq} no longer validates to the same record")
             store.apply(grant, mapping.build(rec, seq=e.seq, version=e.version or 1, recorded_at=e.recorded_at,
-                                             notes=e.notes, lookup=_lookup(store)))
+                                             notes=e.notes, lookup=_lookup(store)), replay=True)
             n += 1
         elif e.outcome == "erasure":
             store.apply(grant, mapping.tombstone(seq=e.seq, notes=e.notes, origin=store.mode,
-                                                 recorded_at=e.recorded_at))
+                                                 recorded_at=e.recorded_at), replay=True)
+            n += 1
+        elif e.outcome == "withdrawal":
+            apply_withdrawal(store, e)
             n += 1
         else:
             store.skip(e.seq)
-    if store.role == "engineering_control":
-        store._b.set_meta("journal_head", journal.head)
     return n
 
 
@@ -93,6 +130,8 @@ class Ingestor:
             rec = records.validate(obj, self._lookup)
             self._check(rec)
             version, outcome = self._version(rec)
+            if outcome == "corrected":
+                self._check_correction(rec, version)
         except (ContractError, _Refuse) as e:
             return self._refuse(obj, e.code)
         if outcome == "duplicate":
@@ -168,8 +207,22 @@ class Ingestor:
                 lo, hi = channel.get("value_min"), channel.get("value_max")
                 if (lo is not None and p["value_num"] < lo) or (hi is not None and p["value_num"] > hi):
                     raise _Refuse("value_out_of_range")
+        if rec.entity_type == "coverage" and p["status"] in ("verified_available", "partial") \
+                and t["available_at"] < t["event_end"]:
+            raise _Refuse("available_before_event")      # observed coverage cannot be known in advance
         if rec.entity_type == "label" and p["outcome_eligible"] and p["independence"] != "independent":
             raise _Refuse("label_not_independent")
+
+    def _check_correction(self, rec: records.IngestRecord, version: int) -> None:
+        """A correction cannot have become known before the record it corrects: that would change
+        what an earlier as-of read returns, and so the receipts already built on it."""
+        if "available_at" not in rec.times:
+            return
+        prev_id = ids.node_id(rec.logical_id, version - 1)
+        prev = self.store._b.get_nodes([prev_id]).get(prev_id)
+        known = prev and prev.get("available_at" + timebase.suffix(rec.basis))
+        if known is not None and rec.times["available_at"] < known:
+            raise _Refuse("correction_known_before_original")
 
     def _version(self, rec: records.IngestRecord) -> tuple[int, str]:
         known = self.journal.versions(rec.logical_id)

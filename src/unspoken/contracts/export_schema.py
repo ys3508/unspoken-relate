@@ -14,12 +14,14 @@ from . import enums as E
 from . import records as R
 
 _PART = {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "maxLength": 96}
+_INT64 = {"minimum": R.INT64[0], "maximum": R.INT64[1]}
 _KINDS = {
-    "text": {"type": "string", "minLength": 1, "maxLength": 200},
+    "text": {"type": "string", "minLength": 1, "maxLength": 200,
+             "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"},
     "part": _PART,
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "num": {"type": "number"},
-    "int": {"type": "integer"},
+    "int": {"type": "integer", **_INT64},
     "bool": {"type": "boolean"},
     "time": {"description": "ISO 8601 string or number, in the time basis of the release", "type": ["string", "number"]},
     "scope": {"type": "object", "additionalProperties": False, "required": ["kind", "key"],
@@ -28,7 +30,8 @@ _KINDS = {
         {"type": "object", "additionalProperties": False, "required": ["kind"], "properties": {"kind": {"const": "fixture"}}},
         {"type": "object", "additionalProperties": False, "required": ["kind", "file_sha256", "row_start", "row_end"],
          "properties": {"kind": {"const": "file"}, "file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                        "row_start": {"type": "integer", "minimum": 1}, "row_end": {"type": "integer", "minimum": 1},
+                        "row_start": {"type": "integer", "minimum": 1, "maximum": R.INT64[1]},
+                        "row_end": {"type": "integer", "minimum": 1, "maximum": R.INT64[1]},
                         "session_key": _PART}}]},
 }
 
@@ -46,7 +49,7 @@ def build() -> dict:
         props = {**common, "entity_type": {"const": et}}
         props.update({k: _prop(v) for k, v in {**R.REQUIRED[et], **R.OPTIONAL[et]}.items()})
         if et in R.VERSIONED:
-            props["supersedes_version"] = {"type": "integer", "minimum": 1}
+            props["supersedes_version"] = {"type": "integer", "minimum": 1, "maximum": R.INT64[1]}
         variants.append({"title": et, "type": "object", "additionalProperties": False,
                          "required": list(R.COMMON_REQUIRED) + list(R.REQUIRED[et]), "properties": props})
     return {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "unspoken.ingest/1",

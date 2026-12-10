@@ -257,17 +257,13 @@ class DurabilityAndRecovery(unittest.TestCase):
             env.close()
 
     def test_a_failed_write_leaves_no_trace(self):
-        for kind in ("relate", "sqlite"):
-            env = S.Env(kind, tmp=None, name="main")
-            try:
-                if kind == "relate":
-                    env.load()
-                else:
-                    src = S.Env()
-                    src.load()
-                    env.journal.close()
-                    env.journal, env.owns_journal = src.journal, False
-                    env.replay()
+        src = S.Env()                                     # the SQLite control is built from its journal
+        ctl = None
+        try:
+            src.load()
+            ctl = S.Env("sqlite", tmp=src.tmp, name="ctl", journal=src.journal, gateway=src.gw)
+            ctl.replay()
+            for env in (src, ctl):
                 before, queue = env.hash(), env.store.queue(env.engine())
                 bad = S.assessment("a1", [S.OBS + "km-0900@1"])
                 with self.assertRaises(Exception):
@@ -276,13 +272,14 @@ class DurabilityAndRecovery(unittest.TestCase):
                                        edges=[("DEPENDS_ON", bad.nodes[0].id, "synthetic:v1:observation:absent@1")],
                                        changes=[{"id": "chg:x", "kind": "observation", "subject_id": "x",
                                                  "status": "pending", "attempts": 0}], applied_seq=99)
-                self.assertEqual(env.hash(), before, kind)
-                self.assertEqual(env.store.queue(env.engine()), queue, kind)
-                self.assertEqual(env.store.applied_seq, 17, kind)
-            finally:
-                env.close()
-                if kind == "sqlite":
-                    src.close()
+                self.assertEqual(env.hash(), before, env.kind)
+                self.assertEqual(env.store.queue(env.engine()), queue, env.kind)
+                self.assertEqual(env.store.applied_seq, 17, env.kind)
+                self.assertEqual(env.store._b.get_nodes([bad.nodes[0].id]), {}, env.kind)
+        finally:
+            if ctl:
+                ctl.close()
+            src.close()
 
 
 class RebuildAndParity(Loaded):

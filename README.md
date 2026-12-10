@@ -2,43 +2,60 @@
 
 Entry in preparation for the [Relate by Neo4j Hackathon](https://relate.devpost.com/): a connected-context layer, built with Relate, for Unspoken, a research prototype that studies whether camera-free home sensors can show when an older adult is struggling with an everyday task.
 
-> **Status on 2026-12-09: design and capability-spike stage. No application code, project graph or store exists yet.**
-> This repository was created from the Unspoken public research release at commit `3a57d4d` (tag `unspoken-baseline`). Everything in it at that commit is prior work. The work since then is research documentation (`docs/research/`), design proposals (`docs/main/`), an assessment and implementation plan (`docs/v2/`), and one Relate capability spike on fabricated values (`spikes/relate/`). The sections below follow the hackathon's README template and say plainly which parts are still empty. They will be filled in only as the work is done.
+> **Status on 2026-12-09: storage and governance foundation implemented and independently audited, on synthetic data only. No intelligence module (observability, memory, reasoning, decisions, care lifecycle) exists yet.**
+> This repository was created from the Unspoken public research release at commit `3a57d4d` (tag `unspoken-baseline`). Everything in it at that commit is prior work. The work since then is research documentation (`docs/research/`), design proposals (`docs/main/`), an assessment and implementation plan (`docs/v2/`), a Relate capability spike (`spikes/relate/`), and the V2 foundation in `src/unspoken/` with its tests in `tests/v2/`: data contracts, governance gates, an event journal, a Relate store and a SQLite comparison store ([implementation report](docs/v2/foundation-implementation-report.md), [independent audit](docs/v2/review/foundation-independent-audit.md), [readiness gate](docs/v2/review/foundation-readiness-gate.md)). The sections below follow the hackathon's README template and say plainly which parts are still empty.
 
 ## Use case
 
-**Not finalized.** A design proposal is under review: an observability-aware, temporally versioned evidence and decision graph ([docs/main/unspoken-intelligence-spec-v0.2.md](docs/main/unspoken-intelligence-spec-v0.2.md)). The technical review of that proposal against Relate 1.6.0 and this repository is in [docs/v2/](docs/v2/README.md). Nothing in it is implemented.
+An observability-aware, temporally versioned evidence and decision graph ([docs/main/unspoken-intelligence-spec-v0.2.md](docs/main/unspoken-intelligence-spec-v0.2.md)); technical review and plan in [docs/v2/](docs/v2/README.md).
+
+| | |
+|---|---|
+| Implemented and verified (synthetic data) | Ingest contract `unspoken.ingest/1`; per-release time bases; append-only hash-chained journal with crash recovery; write-layer validation; Relate store and SQLite comparison store with matching content and query results; as-of reads with a read log; revision-task queue; authorisation gateway; household isolation; withdraw consent; crash-safe erasure; export gate; holdout guard |
+| Implemented with limitations | Authorisation is in-process and actors are not authenticated; erasure is checked on the active files only and is enabled for synthetic stores only; the holdout guard is a voluntary path check |
+| Planned, not implemented | Observability and coverage reasoning, temporal memory, competing hypotheses, evidence planning, care decisions and lifecycle, notifications, belief revision, TRACE receipts, what-if branches, real-data adapters, any user interface |
+| Blocked for real data and deployment | Real research-data ingestion, household deployment, and any clinical or caregiving effectiveness claim ([readiness gate](docs/v2/review/foundation-readiness-gate.md)) |
 
 What exists today is the prior work this entry builds on. Unspoken used public CASAS smart-home recordings, a preregistered protocol, a locked holdout set and a one-time final evaluation. Its headline result is *no conclusive evidence of benefit beyond simple task-and-time baselines*. It is not a clinical or monitoring tool. See [UNSPOKEN_RESEARCH_README.md](UNSPOKEN_RESEARCH_README.md) for the full release notes and [docs/prior-work.md](docs/prior-work.md) for what is prior work and what is new.
 
 ## How it uses Relate
 
-- Mode: **not chosen yet** (in memory | directory | single file)
-- Why this mode: not decided
-- What the graph models: not decided
+- Mode: **single file** (`.rl`) for every store the code creates; in memory in some tests. Directory mode opens, but erasure refuses it because compaction is not validated there.
+- Why this mode: one process owns each store (Relate allows one writing connection per process), and erasure rewrites the store into a fresh file, which needs a single file.
+- What the graph models: dataset releases, households, participants and platforms as subject scopes; channels; versioned observations, coverage windows and context facts with event, valid, known-at and recorded times; source records; reference labels in a separate partition; tombstones; and the declared vocabulary for derived assessments and decisions, with dependency and version edges kept acyclic by the write layer. Schema: `src/unspoken/store/schema.py`.
 
-The only Relate code is a capability spike, [spikes/relate/relate_capability_spike.py](spikes/relate/relate_capability_spike.py). It runs 42 small checks of persistence, transactions, schema, time handling and traversal against `relate-db` 1.6.0, on values fabricated inside the script, and records what was observed ([docs/v2/relate-capability-spike.md](docs/v2/relate-capability-spike.md)). It builds no project graph. The application has no Relate dependency yet.
+Relate is the authoritative store (`src/unspoken/store/relate_store.py`). SQLite (`sql_store.py`) is a comparison store holding the same information, built only by replaying the journal, so every result can be checked across two engines. The capability spike that shaped this ([spikes/relate/](spikes/relate/relate_capability_spike.py), [findings](docs/v2/relate-capability-spike.md)) is unchanged.
 
 One constraint is already fixed. Participant-level and household-level records were deliberately withheld from the public release ([RELEASE_EXCLUSIONS.md](RELEASE_EXCLUSIONS.md), [PRIVACY_DISCLOSURE.md](PRIVACY_DISCLOSURE.md)), and the contest rules say not to use Relate with sensitive data. Any graph built here will use only material that is already public in this repository (aggregates, protocol and provenance records, the rounded public demo, invented synthetic scenarios) or new synthetic data.
 
 ## Setup and run
 
-**Relate:** only the capability spike. Install `spikes/relate/requirements.txt` into a virtual environment and run `spikes/relate/relate_capability_spike.py`; the recorded output is `spikes/relate/spike-output.txt`.
+**V2 foundation (synthetic data only):** Python 3.11 or later.
 
-**Prior work (works today):** the Level-1 public check of the research release. It needs Python 3.14 and no data, key or network after install.
+```bash
+python3 -m venv .venv && .venv/bin/python -m pip install -e .     # installs relate-db==1.6.0
+.venv/bin/python -m unittest discover -s tests/v2                 # 126 tests
+.venv/bin/python tests/v2/mutation_check.py . --jobs 4            # 35 mutants, run on private copies
+```
+
+Verified on macOS (arm64) with Python 3.11, 3.12, 3.13 and 3.14 on 2026-12-09 ([test results](docs/v2/review/foundation-test-results.md)). Linux has not been tried; Windows is not supported (POSIX file locks).
+
+**Relate capability spike:** install `spikes/relate/requirements.txt` into a virtual environment and run `spikes/relate/relate_capability_spike.py`; the recorded output is `spikes/relate/spike-output.txt`.
+
+**Prior work:** the Level-1 public check of the research release. It needs Python 3.14 and the V1 dependencies (a separate environment from the V2 one), and no data, key or network after install.
 
 ```bash
 python3.14 -m venv .venv && .venv/bin/python -m pip install -r requirements-lock.txt
 .venv/bin/python public_verify/verify_public.py
 ```
 
-Expected ending: `RESULT: PUBLIC LEVEL-1 CHECKS PASSED; LEVEL 2/3 CHECKS LISTED ABOVE WERE NOT EXECUTED`. This was run on the baseline commit on 2026-12-09 and ended with that line (21 checks passed; the rest are listed by the script as not run or unavailable, with reasons).
+Expected ending: `RESULT: PUBLIC LEVEL-1 CHECKS PASSED; LEVEL 2/3 CHECKS LISTED ABOVE WERE NOT EXECUTED`. This was run on the baseline commit on 2026-12-09, and again after the V2 foundation review, and ended with that line both times (21 checks passed; the rest are listed by the script as not run or unavailable, with reasons). It reports "235 files" for the manifest's 236 entries, a counting quirk in the locked script; all 236 match.
 
 No API key is needed for anything in this repository at present. The historical LLM comparison in the prior work used the Anthropic API; it is closed and is not re-run by the check above.
 
 ## Where the data lives
 
-**There is no Relate store in this repository yet.** Its path will be recorded here when it exists.
+**No store is committed, and none should be.** Stores and journals are created at run time under `var/` (git-ignored as a whole) or in temporary directories by the tests, as `<name>.rl`, `<name>.journal` and lock files, plus `<name>.db` for a SQLite comparison store. A test fails if any store file is ever tracked. The only committed V2 data is a 17-record hand-written synthetic fixture, `fixtures/synthetic/kitchen-morning/`.
 
 Prior-work data already in the repository: aggregate result files under `data/` and `results/`, the rounded public demo and aggregates under `longitudinal/public/`, and invented scenarios under `trace-synthetic/`. Raw CASAS data is not redistributed.
 
@@ -56,9 +73,9 @@ Full account: [docs/prior-work.md](docs/prior-work.md).
 
 ## Tools and AI use
 
-- **Relate capabilities used:** none in an application yet. Exercised in the spike only: single-file and directory stores, explicit transactions, constraints and graph types, temporal types with range indexes, variable-length and quantified path traversal.
+- **Relate capabilities used:** single-file stores; explicit multi-statement transactions with rollback; graph types for relationship endpoints; key, uniqueness, existence and type constraints (checked again whenever a store is opened); zoned, local and date temporal types with range indexes; reverse-impact traversal over dependency edges (one-hop queries iterated in the application; variable-length paths in the test suite's audit queries); plan-time statement classification (`Connection.classify`) to keep raw queries read-only. The spike also exercised directory stores and quantified path patterns.
 - **Third-party tools and data in the prior work:** Python 3.14, NumPy, SciPy, scikit-learn and the Anthropic SDK (pinned in `requirements-lock.txt`); CASAS public datasets (not redistributed).
-- **AI tools:** the prior work was developed with substantial help from AI coding assistants, and this repository was set up with Claude Code. Details are in [docs/prior-work.md](docs/prior-work.md).
+- **AI tools:** the prior work was developed with substantial help from AI coding assistants. This repository was set up and the V2 foundation implemented with Claude Code; the foundation was then independently audited and corrected by Devin ([docs/v2/review/](docs/v2/review/)). Details are in [docs/prior-work.md](docs/prior-work.md).
 
 ## Licence
 

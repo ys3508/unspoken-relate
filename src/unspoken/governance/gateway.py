@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import weakref
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -65,12 +66,18 @@ class ConsentGrant:
 
 @dataclass(frozen=True)
 class Grant:
+    """Issued only by `Gateway.authorise`. The seal is unique to one issue: a copy of a grant
+    with any field changed (for example by `dataclasses.replace`) no longer verifies."""
     actor: Actor
     action: str
     resource: Resource
     policy_version: str
     issued_at: dt.datetime
     _seal: object = field(repr=False, compare=False, default=None)
+
+
+class _Seal:
+    __slots__ = ("__weakref__",)
 
 
 class Gateway:
@@ -80,7 +87,8 @@ class Gateway:
         self._consents = list(consents or [])
         self._withdrawn = dict(withdrawn or {})   # scope_id -> time of Withdraw Consent
         self._log_path = Path(log_path) if log_path else None
-        self._seal = object()
+        # seal -> exactly what was authorised. Weak keys: a grant nobody holds any more is forgotten.
+        self._issued: weakref.WeakKeyDictionary[_Seal, tuple] = weakref.WeakKeyDictionary()
         self.decisions: list[dict] = []
 
     # -- state changes that are themselves privacy operations -------------------------------
@@ -106,7 +114,9 @@ class Gateway:
         self._withdrawn.setdefault(scope_id, at)
 
     def is_withdrawn(self, scope_id: str) -> bool:
-        return scope_id in self._withdrawn and self._withdrawn[scope_id] <= self._clock()
+        # A withdrawal on record is in force whatever this gateway's clock says: the time is
+        # kept for the record only, so a slow or replayed clock cannot reopen access.
+        return scope_id in self._withdrawn
 
     # -- decisions -------------------------------------------------------------------------
     def authorise(self, actor: Actor, action: str, resource: Resource) -> Grant:
@@ -115,13 +125,15 @@ class Gateway:
         self._log(now, actor, action, resource, allow, code)
         if not allow:
             raise AccessDenied(code, f"{actor.role} may not {action} {resource.kind} of a {resource.mode} store")
-        return Grant(actor, action, resource, POLICY_VERSION, now, self._seal)
+        seal = _Seal()
+        self._issued[seal] = (actor, action, resource, POLICY_VERSION, now)
+        return Grant(actor, action, resource, POLICY_VERSION, now, seal)
 
     def verify(self, grant: Grant, action: str, *, store_id: str, mode: str,
                record_kinds: frozenset[str] = frozenset(), scope_ids: frozenset[str] | None = None) -> None:
         """Called by a store on every operation. Re-evaluates the policy, so a revocation or
         withdrawal takes effect on the next call, not when the grant expires."""
-        if not isinstance(grant, Grant) or grant._seal is not self._seal:
+        if not isinstance(grant, Grant) or not self._sealed(grant):
             raise AccessDenied("no_valid_grant", "grant was not issued by this store's gateway")
         r = grant.resource
         if grant.action != action or r.store_id != store_id or r.mode != mode:
@@ -136,6 +148,10 @@ class Gateway:
         if not allow:
             self._log(self._clock(), grant.actor, action, probe, False, code)
             raise AccessDenied(code, "policy no longer permits this operation")
+
+    def _sealed(self, grant: Grant) -> bool:
+        issued = self._issued.get(grant._seal) if isinstance(grant._seal, _Seal) else None
+        return issued == (grant.actor, grant.action, grant.resource, grant.policy_version, grant.issued_at)
 
     def _decide(self, actor: Actor, action: str, r: Resource, now: dt.datetime) -> tuple[bool, str]:
         if actor.role not in ROLES or action not in ACTIONS or r.kind not in RESOURCE_KINDS:
@@ -162,7 +178,7 @@ class Gateway:
             ok = actor.role == "system_engine"
             return ok, "ok" if ok else "role_cannot_admin"
         if r.scope_ids:
-            gone = sorted(s for s in r.scope_ids if s in self._withdrawn and self._withdrawn[s] <= now)
+            gone = sorted(s for s in r.scope_ids if s in self._withdrawn)
             if gone:
                 return False, "consent_withdrawn"
         if action == "write":
