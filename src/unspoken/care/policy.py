@@ -46,6 +46,9 @@ class Policy:
     cancel_rules: dict = field(default_factory=dict)   # rule id -> classes it may cancel (never URGENT_VERIFY)
     verification_deadline: dict = field(default_factory=dict)  # class -> a lapse is admitted (no time value invented)
     allow_fixture_placement: bool = True          # synthetic stores only; labelled in every decision
+    # Gate 2 owner directions (2026-12-10), present only from synthetic-care/0.2:
+    escalation: dict = field(default_factory=dict)     # class -> sandbox roles an UNRESOLVED case may be escalated to
+    admin_cancel: dict = field(default_factory=dict)   # class -> reasons a reviewed administrative cancellation may name
 
     @property
     def key(self) -> str:
@@ -56,7 +59,10 @@ class Policy:
                 "urgent_properties": list(self.urgent_properties), "case_classes": list(self.case_classes),
                 "recipients": self.recipients, "resolvable_by": self.resolvable_by,
                 "cancel_rules": self.cancel_rules, "verification_deadline": self.verification_deadline,
-                "allow_fixture_placement": self.allow_fixture_placement}
+                "allow_fixture_placement": self.allow_fixture_placement,
+                # listed only when set, so earlier policy versions keep their published hash
+                **({"escalation": self.escalation} if self.escalation else {}),
+                **({"admin_cancel": self.admin_cancel} if self.admin_cancel else {})}
 
     @property
     def hash(self) -> str:
@@ -79,6 +85,15 @@ POLICIES: dict[str, Policy] = {p.key: p for p in [
     # inventing a time limit (the lapse is an explicit, authorised event).
     Policy("synthetic-care", "0.1-lapse", "synthetic_development", **_BASE,
            verification_deadline={"REVIEW": "explicit_lapse_event"}),
+    # 0.1 plus the Gate 2 owner directions: an UNRESOLVED urgent verification keeps its outstanding
+    # obligation and may be escalated, by an authorised actor, to a synthetic sandbox role (nothing
+    # is sent; no real emergency route exists); and a reviewed administrative cancellation is
+    # admitted only for a confirmed duplicate, a test case or an incorrectly attributed case. It is
+    # never a safety verification or a resolution. Synthetic development values, not care policy.
+    Policy("synthetic-care", "0.2", "synthetic_development", **_BASE,
+           escalation={"URGENT_VERIFY": ["operator"]},
+           admin_cancel={c: ["confirmed_duplicate", "test_case", "incorrectly_attributed"]
+                         for c in ("URGENT_VERIFY", "REVIEW", "COVERAGE_LOST")}),
 ]}
 
 

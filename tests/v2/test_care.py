@@ -179,7 +179,7 @@ class Lifecycle(Base):
            C.event("out", URG, "verified_outcome", "carer-1", at="18:00", verification_scope=["kitchen"],
                    source_kind="direct_observation", outcome="safe_verified"))
         self.assertEqual(self.case()["state"], "UNRESOLVED")
-        self.assertEqual(self.case()["obligations"], ["urgent_verification_unresolved_escalation_rule_pending"])
+        self.assertEqual(self.case()["obligations"], ["urgent_verification_outstanding", "escalation_rule_pending"])
         w = self.world(sources=("help-bath",))
         ok(self, w, C.event("sv", URG, "start_verification", "carer-1"),
            C.event("out", URG, "verified_outcome", "carer-1", at="18:00", verification_scope=["bathroom"],

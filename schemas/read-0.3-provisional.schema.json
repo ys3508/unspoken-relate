@@ -387,7 +387,8 @@
         "RESOLVED",
         "UNRESOLVED",
         "SUPERSEDED",
-        "CANCELLED_BY_POLICY"
+        "CANCELLED_BY_POLICY",
+        "CANCELLED_ADMINISTRATIVELY"
       ]
     },
     "notificationState": {
@@ -565,6 +566,38 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        },
+        "unresolved_reason": {
+          "enum": [
+            "verification_scope_narrower_than_case",
+            "verification_inconclusive",
+            "verification_lapsed"
+          ],
+          "description": "Why the case is UNRESOLVED. An UNRESOLVED URGENT_VERIFY keeps the obligation urgent_verification_outstanding."
+        },
+        "reopen_rule": {
+          "type": "string",
+          "description": "Rule that reopened the case (exact evidence versions after the closure horizon)."
+        },
+        "reopen_evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "cancel_reason": {
+          "enum": [
+            "confirmed_duplicate",
+            "test_case",
+            "incorrectly_attributed"
+          ],
+          "description": "Reviewed administrative cancellation. Never a resolution or a safety verification."
+        },
+        "cancel_evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
           }
         }
       }

@@ -10,6 +10,8 @@ never accepts ingest, so there is one source of truth and a second engine to com
 """
 from __future__ import annotations
 
+import json
+
 import fcntl
 import os
 from pathlib import Path
@@ -235,6 +237,26 @@ class Store:
         status = "failed" if row["attempts"] >= MAX_ATTEMPTS else "pending"
         self._b.update_change(change_id, status=status, last_error=str(code)[:80])
         return status
+
+    def queue_requeue(self, grant: Grant, change_id: str, entry: dict) -> bool:
+        """Put one parked (failed) change back to pending, with its identity unchanged, and append
+        `entry` to its requeue log. Returns False (and changes nothing) unless it is parked. Only
+        `observability.recovery.requeue` calls this, after its own checks."""
+        self._auth(grant, "write", {"queue"})
+        row = next((c for c in self._b.changes("failed") if c["id"] == change_id), None)
+        if row is None:
+            return False
+        log = json.loads(row.get("requeue_log") or "[]") + [entry]
+        self._b.update_change(change_id, status="pending", attempts=0, requeue_log=json.dumps(log, sort_keys=True))
+        return True
+
+    def queue_note(self, grant: Grant, change_id: str, entry: dict) -> None:
+        """Append a refused requeue attempt to the change's log (audit only)."""
+        self._auth(grant, "write", {"queue"})
+        row = next((c for c in self._b.changes() if c["id"] == change_id), None)
+        if row is not None:
+            log = json.loads(row.get("requeue_log") or "[]") + [entry]
+            self._b.update_change(change_id, requeue_log=json.dumps(log, sort_keys=True))
 
     # ------------------------------------------------------------------ reading
     def select(self, grant: Grant, label: str, where: list[tuple[str, str, Any]], *,

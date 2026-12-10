@@ -252,6 +252,23 @@ class Urgent(Base):
         self.assertEqual(edges(w, rec["id"], "CONSTRAINED_BY"), [("CONSTRAINED_BY", case["id"])])
 
 
+    def test_an_unresolved_urgent_case_keeps_its_obligation_first(self):
+        """Gate 2 direction 3 across layers: an unsuccessful verification does not end the urgent
+        obligation, so the recommendation still puts it first; a resolution ends it."""
+        import _care as C
+        w = self.world(signal=True)
+        key = C.case_key("URGENT_VERIFY")
+        ok(self, w, C.event("sv", key, "start_verification", "carer-1"),
+           C.event("out", key, "verified_outcome", "carer-1", at="18:00", verification_scope=["kitchen"],
+                   source_kind="direct_observation", outcome="safe_verified"))
+        case = max((c for c in w.nodes("CareCase") if c["action_class"] == "URGENT_VERIFY"),
+                   key=lambda c: c["version"])
+        self.assertEqual(case["state"], "UNRESOLVED")
+        rec = H.view(w)["recommendation"]
+        self.assertEqual(rec["status"], "urgent_obligation_first")
+        self.assertEqual(edges(w, rec["id"], "CONSTRAINED_BY"), [("CONSTRAINED_BY", case["id"])])
+
+
 class Governance(Base):
     def test_other_households_cannot_read_hypotheses(self):
         w = self.world()

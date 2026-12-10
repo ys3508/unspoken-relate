@@ -21,6 +21,7 @@ CONTRACT = "unspoken.ingest/1"
 _NAMESPACE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _PART = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_VERSION_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*@[1-9][0-9]*$")   # an exact stored version
 _TEXT_MAX = 200
 INT64 = (-2**63, 2**63 - 1)         # what both stores can hold; a larger value would pass here and fail at write
 
@@ -128,7 +129,7 @@ OPTIONAL: dict[str, dict[str, Any]] = {
     "authority_grant": {"effective_to": "time", "reason": "text"},
     "placement_verification": {"valid_to": "time", "source_evidence": "partlist", "reason": "text"},
     "care_event": {"verification_scope": "partlist", "source_kind": E.OUTCOME_SOURCES, "outcome": E.OUTCOMES,
-                   "notification_key": "text", "reason": "text"},
+                   "notification_key": "text", "reason": "text", "evidence_ids": "idlist"},
 }
 
 
@@ -173,6 +174,11 @@ def _check(kind: Any, name: str, v: Any) -> Any:
         if not isinstance(v, list) or not 1 <= len(v) <= 32 or len(set(map(str, v))) != len(v):
             raise ContractError(f"bad_type:{name}", "expected 1 to 32 distinct identifier parts")
         return sorted(_check("part", name, x) for x in v)
+    if kind == "idlist":
+        if not isinstance(v, list) or not 1 <= len(v) <= 32 or len(set(map(str, v))) != len(v) or not all(
+                isinstance(x, str) and len(x) <= 200 and _VERSION_ID.fullmatch(x) for x in v):
+            raise ContractError(f"bad_type:{name}", "expected 1 to 32 distinct exact version ids")
+        return sorted(v)
     if kind == "sha256":
         if not isinstance(v, str) or not _SHA256.fullmatch(v):
             raise ContractError(f"bad_type:{name}", "expected a lower-case SHA-256")
@@ -292,14 +298,18 @@ def validate(obj: Any, basis_lookup: Callable[[str, str], str | None]) -> Ingest
         if have - want - {"reason"}:
             raise ContractError("unknown_key", str(sorted(have - want - {"reason"})))
     if et == "care_event":
-        need = {"verified_outcome": ("verification_scope", "source_kind", "outcome")}.get(payload["event"], ())
+        need = {"verified_outcome": ("verification_scope", "source_kind", "outcome"),
+                # reviewed administrative cancellation: an explicit reason and supporting evidence
+                "administrative_cancel": ("reason", "evidence_ids")}.get(payload["event"], ())
         if payload["event"].startswith("notification_"):
             need = ("notification_key",)
         for k in need:
             if k not in payload:
                 raise ContractError("missing_key:" + k)
-        extra = {"verification_scope", "source_kind", "outcome", "notification_key"} & set(payload) - set(need)
-        if payload["event"] == "start_verification":
+        extra = {"verification_scope", "source_kind", "outcome", "notification_key", "evidence_ids"} & set(payload) - set(need)
+        if payload["event"] == "administrative_cancel" and not payload["evidence_ids"]:
+            raise ContractError("missing_key:evidence_ids", "administrative cancellation needs supporting evidence")
+        if payload["event"] in ("start_verification", "follow_up_verification"):
             extra -= {"verification_scope"}        # the intended scope may be named when starting
         if extra:
             raise ContractError("unknown_key", str(sorted(extra)))

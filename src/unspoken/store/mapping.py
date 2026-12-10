@@ -39,7 +39,7 @@ _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_sett
          "placement_verification": ("spatial_scope", "method", "verifier_id", "source_evidence", "state", "reason",
                                     "availability_basis"),
          "care_event": ("case_key", "event", "actor_id", "verification_scope", "source_kind", "outcome",
-                        "notification_key", "reason", "availability_basis")}
+                        "notification_key", "reason", "evidence_ids", "availability_basis")}
 
 
 def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime, notes: dict[str, Any],

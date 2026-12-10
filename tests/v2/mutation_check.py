@@ -35,6 +35,7 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
            "OBS-R": ["test_observability_review", "test_observability"],
            "MEM": ["test_memory"],
            "G1": ["test_gate1_review", "test_memory"],
+           "G2": ["test_gate2_review", "test_gate2_closure"],
            "TRACE": ["test_trace", "test_memory"],
            "CARE": ["test_care"],
            # Phase 6: HYP mutants break a pure rule (seconds); HYPG mutants break graph wiring.
@@ -48,7 +49,7 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
 def _area(name: str) -> str:
     """The mutant's area: its first word, with the audit's numbered ids (OBS-R01 ...) grouped."""
     w = name.split()[0]
-    a = "OBS-R" if w.startswith("OBS-R") else "G1" if w.startswith("G1-R") else w
+    a = "OBS-R" if w.startswith("OBS-R") else "G1" if w.startswith("G1-R") else "G2" if w.startswith("G2-") else w
     return a if a in TARGETS else "FOUNDATION"
 PY = sys.executable
 COPY = ("src", "tests/v2", "fixtures", "schemas", "docs/v2/trace/examples", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
@@ -363,8 +364,39 @@ M = [
  ("HYPG later version served for an earlier as-of", "src/unspoken/hypothesis/engine.py",
   '                chosen = vs if cut is None else [r for r in vs if r["cutoff" + U] <= cut]',
   "                chosen = vs"),
+ ("HYPG unresolved urgent obligation dropped from the recommendation", "src/unspoken/hypothesis/engine.py",
+  '                            or "urgent_verification_outstanding" in (c.get("obligations") or []))),',
+  '                            or False)),'),
  ("HYPG care case change does not reach the recommendation", "src/unspoken/hypothesis/engine.py",
   '        if any(p["_label"] == "CareCase"', '        if False and any(p["_label"] == "CareCase"'),
+ # --- added by the independent Gate 2 review (docs/v2/review/gate2-independent-review.md) ------
+ ("G2-C15 required event completed without its handler", "src/unspoken/observability/revision.py",
+  "                raise HandlerUnavailable(f\"no handler for {node['label']}\")",
+  "                self.store.queue_complete(self._w, cid)\n                return"),
+ ("G2-T09 public ReadAPI receipts lose the care engine", "src/unspoken/trace/receipt.py",
+  'care = care if care is not None else (getattr(mem, "care", None) if mem is not None else None)',
+  'care = getattr(mem, "care", None) if mem is not None else None'),
+ # --- Gate 2 closure (owner directions 2026-12-10; docs/v2/review/gate2-closure.md) -------------
+ ("G2-D1 any parked failure is requeued", "src/unspoken/observability/recovery.py",
+  '    return RETRYABLE.get(code or "", "not_retryable")', '    return RETRYABLE.get(code or "", "temporary_failure")'),
+ ("G2-D1 requeue without operator authority", "src/unspoken/observability/recovery.py",
+  "    if grant is None:\n        return refuse(\"not_authorised:\" + why)", "    if False:\n        return refuse(\"not_authorised:\" + why)"),
+ ("G2-D2 known evidence reopens a closed case", "src/unspoken/care/lifecycle.py",
+  "        if horizon is None or seq is None or seq > horizon:", "        if True:"),
+ ("G2-D3 unsuccessful verification clears the urgent obligation", "src/unspoken/care/engine.py",
+  '        return ["urgent_verification_outstanding"] + ([] if pol.escalation.get(cls) else ["escalation_rule_pending"])',
+  "        return []"),
+ ("G2-D3 inconclusive outcome resolves", "src/unspoken/care/lifecycle.py",
+  '        if not covered or event.get("outcome") == "inconclusive":', "        if not covered:"),
+ ("G2-D3 escalation without a policy route", "src/unspoken/care/lifecycle.py",
+  "            if not policy.escalation.get(action_class):\n                return state, \"no_escalation_rule_in_policy\"",
+  "            if False:\n                return state, \"no_escalation_rule_in_policy\""),
+ ("G2-D5 administrative cancellation without household evidence", "src/unspoken/care/engine.py",
+  '        elif ev["event"] == "administrative_cancel" and not self._in_household(evidence, scope):',
+  '        elif False:'),
+ ("G2-D5 administrative cancellation for any reason", "src/unspoken/care/lifecycle.py",
+  '        if event.get("reason") not in policy.admin_cancel.get(action_class, []):',
+  '        if False:'),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either

@@ -4,6 +4,8 @@ For the product UI (built by Codex). **0.3 changes from 0.2** (breaking only in 
 
 **0.2 changes from 0.1** (breaking only in the contract id): care reads `care`, `care_case_history`, `care_policy`; `capabilities()` lists them when a care engine is attached and no longer lists `care_decision` as not implemented; receipts accept `DecisionVersion`, `CareCase` and `Notification` versions. Commands (writes) are ingest records: `docs/v2/care/command-interface.md`. On the ingest side, graph schema `unspoken-graph/3` and a baseline approval now require `approver_id` plus a grant.
 
+**Gate 2 additions (made in 0.2 on `v2/gate2-integration`, carried into 0.3; additive, but a new enum value):** case state `CANCELLED_ADMINISTRATIVELY`; case fields `unresolved_reason`, `reopen_rule`, `reopen_evidence_ids`, `cancel_reason`, `cancel_evidence_ids`; the UNRESOLVED urgent obligation is renamed `urgent_verification_outstanding` (+ `escalation_rule_pending`); care receipts through `ReadAPI` now report real fitness (G2-T09). Care events `follow_up_verification`, `escalate`, `administrative_cancel` (see `docs/v2/care/command-interface.md`).
+
 Read-only: the UI never writes and never computes conclusions. Provisional until Gate 1 passes; the contract id changes on any breaking change.
 
 - **Code:** `src/unspoken/trace/api.py` (`ReadAPI`).
@@ -71,7 +73,9 @@ Read-only: the UI never writes and never computes conclusions. Provisional until
 | `policy_status: synthetic_development` | Every care object | No clinical validation | Always visible |
 | Case `ACKNOWLEDGED` | Care case | Someone took note | Never shown as resolved |
 | Notification `DELIVERED` / `ACKNOWLEDGED` | Notification | Sandbox delivery state | Never shown as care accepted or resolved |
-| Case `UNRESOLVED` with obligation `urgent_verification_unresolved_escalation_rule_pending` | Care case | Verification did not cover the case | Show as open work; no escalation rule exists yet |
+| Case `UNRESOLVED` with obligation `urgent_verification_outstanding` (plus `escalation_rule_pending` under a policy without an escalation route) | Care case | Verification did not cover the case (`unresolved_reason`: narrower scope, inconclusive, lapsed) | Show as open urgent work, never as closed or safe. Under synthetic-care 0.2 an authorised `follow_up_verification` or synthetic `escalate` (sandbox only) may follow |
+| Case `CANCELLED_ADMINISTRATIVELY` | Care case | A reviewed administrative cancellation (`cancel_reason`: confirmed duplicate, test case, incorrectly attributed; `cancel_evidence_ids`) | Show as cancelled for that reason; never as resolved, verified or safe |
+| Case `REOPENED` with `reopen_rule`, `reopen_evidence_ids` | Care case | Evidence versions that entered the journal after the case closed | Show which evidence reopened it |
 
 ## Times (never merge them)
 

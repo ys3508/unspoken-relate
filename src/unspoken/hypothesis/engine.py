@@ -135,8 +135,12 @@ class HypothesisEngine:
             if p.get("_label") == "CareCase" and p.get("scope_id") == scope:
                 if p["logical_id"] not in by or p["version"] >= by[p["logical_id"]]["version"]:
                     by[p["logical_id"]] = p
+        # Gate 2 direction 3: an UNRESOLVED urgent case keeps its obligation outstanding, so it
+        # still comes first; only a resolution or a permanent closure ends it.
         return sorted((c for c in by.values() if c["action_class"] == "URGENT_VERIFY"
-                       and c["state"] in LC.OPEN_STATES), key=lambda c: c["case_key"])
+                       and (c["state"] in LC.OPEN_STATES
+                            or "urgent_verification_outstanding" in (c.get("obligations") or []))),
+                      key=lambda c: c["case_key"])
 
     # ------------------------------------------------------------------ assess one change
     def assess(self, cr: dict, *, cutoff, known_by, seq, trigger: str, pending: dict
