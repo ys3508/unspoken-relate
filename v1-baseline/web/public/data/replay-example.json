@@ -1,0 +1,228 @@
+{
+ "task": 14,
+ "task_title": "Cook oatmeal",
+ "duration_s": 667.0,
+ "observer_first_prompt_s": 89.0,
+ "timeline_ends_at": "first prompt",
+ "alert_s_at_10_per_100": null,
+ "ticks": [
+  [
+   10.0,
+   0.4741
+  ],
+  [
+   20.0,
+   0.4741
+  ],
+  [
+   30.0,
+   0.2931
+  ],
+  [
+   40.0,
+   0.0
+  ],
+  [
+   50.0,
+   0.0
+  ],
+  [
+   60.0,
+   0.0
+  ],
+  [
+   70.0,
+   0.0
+  ],
+  [
+   80.0,
+   0.0
+  ]
+ ],
+ "timeline": [
+  [
+   0.0,
+   "M017",
+   "ON"
+  ],
+  [
+   0.0,
+   "M013",
+   "OFF"
+  ],
+  [
+   0.3,
+   "M052",
+   "OFF"
+  ],
+  [
+   1.1,
+   "M017",
+   "OFF"
+  ],
+  [
+   4.0,
+   "D007",
+   "OPEN"
+  ],
+  [
+   4.2,
+   "P001",
+   "1927"
+  ],
+  [
+   4.2,
+   "P001",
+   "1938"
+  ],
+  [
+   8.7,
+   "M052",
+   "ON"
+  ],
+  [
+   10.2,
+   "P001",
+   "1954"
+  ],
+  [
+   11.5,
+   "I001",
+   "ABSENT"
+  ],
+  [
+   16.2,
+   "P001",
+   "1940"
+  ],
+  [
+   19.0,
+   "M052",
+   "OFF"
+  ],
+  [
+   40.2,
+   "P001",
+   "1951"
+  ],
+  [
+   46.2,
+   "P001",
+   "1941"
+  ],
+  [
+   48.8,
+   "M017",
+   "ON"
+  ],
+  [
+   49.2,
+   "M052",
+   "ON"
+  ],
+  [
+   52.5,
+   "M052",
+   "OFF"
+  ],
+  [
+   53.3,
+   "M052",
+   "ON"
+  ],
+  [
+   53.9,
+   "M017",
+   "OFF"
+  ],
+  [
+   57.5,
+   "A003",
+   "0.0831263"
+  ],
+  [
+   57.8,
+   "M052",
+   "OFF"
+  ],
+  [
+   61.2,
+   "A001",
+   "2.85864"
+  ],
+  [
+   61.2,
+   "A003",
+   "0.0469538"
+  ],
+  [
+   61.8,
+   "M052",
+   "ON"
+  ],
+  [
+   61.8,
+   "M017",
+   "ON"
+  ],
+  [
+   64.9,
+   "A001",
+   "2.83778"
+  ],
+  [
+   65.3,
+   "M052",
+   "OFF"
+  ],
+  [
+   67.0,
+   "M017",
+   "OFF"
+  ],
+  [
+   74.6,
+   "M017",
+   "ON"
+  ],
+  [
+   77.0,
+   "D010",
+   "OPEN"
+  ],
+  [
+   81.1,
+   "M017",
+   "OFF"
+  ],
+  [
+   81.5,
+   "D010",
+   "CLOSE"
+  ],
+  [
+   85.9,
+   "M052",
+   "ON"
+  ]
+ ],
+ "model": {
+  "name": "P1 (task + elapsed time)",
+  "scale": "P1 (task + elapsed time), out-of-fold, r scale",
+  "alert_rule": "first 10-second tick at or above the frozen threshold for 10 unmatched alerts per 100 unprompted activities"
+ },
+ "selection": {
+  "rule": "task with the highest share of events from floor-plan-documented sensors; within it, the development activity with the lower-median first-prompt time (ties: duration, event count). No model score or alert is used.",
+  "task_documented_share": {
+   "9": 0.018,
+   "11": 0.177,
+   "12": 0.039,
+   "13": 0.031,
+   "14": 0.187,
+   "16": 0.042
+  },
+  "n_candidates": 25,
+  "candidate_rank": 13
+ },
+ "provenance": "CASAS cognitive assessment data (D. Cook, Washington State University), Zenodo 10.5281/zenodo.15717153, CC-BY-4.0; trimmed to the task window, times relative to task start, events after the first prompt removed"
+}

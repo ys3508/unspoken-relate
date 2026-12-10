@@ -1,0 +1,16 @@
+Source: Diane Cook and the CASAS team, Washington State University.
+CASAS Smart Home dataset - free living, motion, door, activity labels (v1):
+https://doi.org/10.5281/zenodo.15708568
+CASAS Smart Home companion dataset - free living, motion, door, temperature, activity labels (v1; full title at DOI):
+https://doi.org/10.5281/zenodo.17180309
+Original records credit the data collectors. Please also cite: Cook, D. J., Crandall, A. S.,
+Thomas, B. L., & Krishnan, N. C. (2013). CASAS: A Smart Home in a Box.
+IEEE Computer, 46(7), 62–69. https://doi.org/10.1109/MC.2012.328
+Data license: Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+Changes by Unspoken: subset selection, event de-duplication, activity-label harmonization,
+quality exclusions and duration reference intervals; this derivative rounds aggregate metrics,
+removes source home/date from the example, rounds start times to 15 minutes and durations and range endpoints to 0.1 minute,
+and preserves the order and original within/below/above designations. No endorsement implied.
+Display this attribution with any licensed material (a visible, accessible credits link is suitable).
+Licensing and attribution do not establish anonymity, ethics clearance or permission for third-party API processing.

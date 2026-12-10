@@ -1,0 +1,502 @@
+{
+ "image": {
+  "src": "assets/chinook-floorplan.jpg",
+  "width": 942,
+  "height": 576
+ },
+ "panels": {
+  "living": {
+   "x": 375,
+   "y": 0,
+   "w": 567,
+   "h": 576,
+   "name": "Kitchen and living area"
+  },
+  "private": {
+   "x": 0,
+   "y": 0,
+   "w": 372,
+   "h": 576,
+   "name": "Bedrooms and bathroom"
+  }
+ },
+ "notes": {
+  "symbol": "Position of the sensor symbol drawn on the Chinook floor plan.",
+  "label": "Placed immediately beside the sensor's text label on the floor plan; the plan draws no separate symbol.",
+  "legend": "Listed only in the floor plan's legend (kitchen cupboard); no position is drawn.",
+  "motion_id_inference": "The plan labels motion sensors M01-M51; the data uses M001-M051. Matching them is an inference from naming, like A001-A003 = burner, hot and cold water.",
+  "A_inference": "The plan labels AD1-A, AD1-B, AD1-C; matching them to A001-A003 is an inference from naming.",
+  "undocumented": "Any other sensor ID (e.g. M052, MA, LS, P, T, SS) has no documented location and is never placed on the plan."
+ },
+ "sensors": {
+  "M001": {
+   "x": 485,
+   "y": 265,
+   "kind": "motion",
+   "label": "Motion sensor M01",
+   "basis": "symbol"
+  },
+  "M002": {
+   "x": 421,
+   "y": 195,
+   "kind": "motion",
+   "label": "Motion sensor M02",
+   "basis": "symbol"
+  },
+  "M003": {
+   "x": 421,
+   "y": 122,
+   "kind": "motion",
+   "label": "Motion sensor M03",
+   "basis": "symbol"
+  },
+  "M004": {
+   "x": 421,
+   "y": 52,
+   "kind": "motion",
+   "label": "Motion sensor M04",
+   "basis": "symbol"
+  },
+  "M005": {
+   "x": 500,
+   "y": 52,
+   "kind": "motion",
+   "label": "Motion sensor M05",
+   "basis": "symbol"
+  },
+  "M006": {
+   "x": 507,
+   "y": 122,
+   "kind": "motion",
+   "label": "Motion sensor M06",
+   "basis": "symbol"
+  },
+  "M007": {
+   "x": 507,
+   "y": 195,
+   "kind": "motion",
+   "label": "Motion sensor M07",
+   "basis": "symbol"
+  },
+  "M008": {
+   "x": 568,
+   "y": 227,
+   "kind": "motion",
+   "label": "Motion sensor M08",
+   "basis": "symbol"
+  },
+  "M009": {
+   "x": 598,
+   "y": 195,
+   "kind": "motion",
+   "label": "Motion sensor M09",
+   "basis": "symbol"
+  },
+  "M010": {
+   "x": 593,
+   "y": 122,
+   "kind": "motion",
+   "label": "Motion sensor M10",
+   "basis": "symbol"
+  },
+  "M011": {
+   "x": 591,
+   "y": 52,
+   "kind": "motion",
+   "label": "Motion sensor M11",
+   "basis": "symbol"
+  },
+  "M012": {
+   "x": 683,
+   "y": 52,
+   "kind": "motion",
+   "label": "Motion sensor M12",
+   "basis": "symbol"
+  },
+  "M013": {
+   "x": 683,
+   "y": 127,
+   "kind": "motion",
+   "label": "Motion sensor M13",
+   "basis": "symbol"
+  },
+  "M014": {
+   "x": 683,
+   "y": 195,
+   "kind": "motion",
+   "label": "Motion sensor M14",
+   "basis": "symbol"
+  },
+  "M015": {
+   "x": 660,
+   "y": 265,
+   "kind": "motion",
+   "label": "Motion sensor M15",
+   "basis": "symbol"
+  },
+  "M016": {
+   "x": 670,
+   "y": 295,
+   "kind": "motion",
+   "label": "Motion sensor M16",
+   "basis": "symbol"
+  },
+  "M017": {
+   "x": 660,
+   "y": 373,
+   "kind": "motion",
+   "label": "Motion sensor M17",
+   "basis": "symbol"
+  },
+  "M018": {
+   "x": 660,
+   "y": 442,
+   "kind": "motion",
+   "label": "Motion sensor M18",
+   "basis": "symbol"
+  },
+  "M019": {
+   "x": 567,
+   "y": 442,
+   "kind": "motion",
+   "label": "Motion sensor M19",
+   "basis": "symbol"
+  },
+  "M020": {
+   "x": 569,
+   "y": 506,
+   "kind": "motion",
+   "label": "Motion sensor M20",
+   "basis": "symbol"
+  },
+  "M021": {
+   "x": 485,
+   "y": 440,
+   "kind": "motion",
+   "label": "Motion sensor M21",
+   "basis": "symbol"
+  },
+  "M022": {
+   "x": 490,
+   "y": 382,
+   "kind": "motion",
+   "label": "Motion sensor M22",
+   "basis": "symbol"
+  },
+  "M023": {
+   "x": 485,
+   "y": 292,
+   "kind": "motion",
+   "label": "Motion sensor M23",
+   "basis": "symbol"
+  },
+  "M024": {
+   "x": 485,
+   "y": 527,
+   "kind": "motion",
+   "label": "Motion sensor M24",
+   "basis": "symbol"
+  },
+  "M025": {
+   "x": 410,
+   "y": 527,
+   "kind": "motion",
+   "label": "Motion sensor M25",
+   "basis": "symbol"
+  },
+  "M026": {
+   "x": 416,
+   "y": 463,
+   "kind": "motion",
+   "label": "Motion sensor M26",
+   "basis": "symbol"
+  },
+  "M027": {
+   "x": 52,
+   "y": 318,
+   "kind": "motion",
+   "label": "Motion sensor M27",
+   "basis": "symbol"
+  },
+  "M028": {
+   "x": 141,
+   "y": 318,
+   "kind": "motion",
+   "label": "Motion sensor M28",
+   "basis": "symbol"
+  },
+  "M029": {
+   "x": 213,
+   "y": 318,
+   "kind": "motion",
+   "label": "Motion sensor M29",
+   "basis": "symbol"
+  },
+  "M030": {
+   "x": 219,
+   "y": 357,
+   "kind": "motion",
+   "label": "Motion sensor M30",
+   "basis": "symbol"
+  },
+  "M031": {
+   "x": 115,
+   "y": 402,
+   "kind": "motion",
+   "label": "Motion sensor M31",
+   "basis": "symbol"
+  },
+  "M032": {
+   "x": 115,
+   "y": 452,
+   "kind": "motion",
+   "label": "Motion sensor M32",
+   "basis": "symbol"
+  },
+  "M033": {
+   "x": 115,
+   "y": 519,
+   "kind": "motion",
+   "label": "Motion sensor M33",
+   "basis": "symbol"
+  },
+  "M034": {
+   "x": 196,
+   "y": 519,
+   "kind": "motion",
+   "label": "Motion sensor M34",
+   "basis": "symbol"
+  },
+  "M035": {
+   "x": 196,
+   "y": 452,
+   "kind": "motion",
+   "label": "Motion sensor M35",
+   "basis": "symbol"
+  },
+  "M036": {
+   "x": 196,
+   "y": 395,
+   "kind": "motion",
+   "label": "Motion sensor M36",
+   "basis": "symbol"
+  },
+  "M037": {
+   "x": 264,
+   "y": 313,
+   "kind": "motion",
+   "label": "Motion sensor M37",
+   "basis": "symbol"
+  },
+  "M038": {
+   "x": 281,
+   "y": 370,
+   "kind": "motion",
+   "label": "Motion sensor M38",
+   "basis": "symbol"
+  },
+  "M039": {
+   "x": 281,
+   "y": 440,
+   "kind": "motion",
+   "label": "Motion sensor M39",
+   "basis": "symbol"
+  },
+  "M040": {
+   "x": 281,
+   "y": 505,
+   "kind": "motion",
+   "label": "Motion sensor M40",
+   "basis": "symbol"
+  },
+  "M041": {
+   "x": 281,
+   "y": 525,
+   "kind": "motion",
+   "label": "Motion sensor M41",
+   "basis": "symbol"
+  },
+  "M042": {
+   "x": 205,
+   "y": 265,
+   "kind": "motion",
+   "label": "Motion sensor M42",
+   "basis": "symbol"
+  },
+  "M043": {
+   "x": 144,
+   "y": 265,
+   "kind": "motion",
+   "label": "Motion sensor M43",
+   "basis": "symbol"
+  },
+  "M044": {
+   "x": 148,
+   "y": 215,
+   "kind": "motion",
+   "label": "Motion sensor M44",
+   "basis": "symbol"
+  },
+  "M045": {
+   "x": 52,
+   "y": 163,
+   "kind": "motion",
+   "label": "Motion sensor M45",
+   "basis": "symbol"
+  },
+  "M046": {
+   "x": 52,
+   "y": 97,
+   "kind": "motion",
+   "label": "Motion sensor M46",
+   "basis": "symbol"
+  },
+  "M047": {
+   "x": 52,
+   "y": 42,
+   "kind": "motion",
+   "label": "Motion sensor M47",
+   "basis": "symbol"
+  },
+  "M048": {
+   "x": 140,
+   "y": 42,
+   "kind": "motion",
+   "label": "Motion sensor M48",
+   "basis": "symbol"
+  },
+  "M049": {
+   "x": 140,
+   "y": 97,
+   "kind": "motion",
+   "label": "Motion sensor M49",
+   "basis": "symbol"
+  },
+  "M050": {
+   "x": 140,
+   "y": 163,
+   "kind": "motion",
+   "label": "Motion sensor M50",
+   "basis": "symbol"
+  },
+  "M051": {
+   "x": 700,
+   "y": 537,
+   "kind": "motion",
+   "label": "Motion sensor M51",
+   "basis": "label"
+  },
+  "A001": {
+   "x": 717,
+   "y": 333,
+   "kind": "documented",
+   "label": "Burner",
+   "basis": "label"
+  },
+  "A002": {
+   "x": 712,
+   "y": 428,
+   "kind": "documented",
+   "label": "Hot water",
+   "basis": "label"
+  },
+  "A003": {
+   "x": 712,
+   "y": 452,
+   "kind": "documented",
+   "label": "Cold water",
+   "basis": "label"
+  },
+  "D008": {
+   "x": 540,
+   "y": 320,
+   "kind": "documented",
+   "label": "Freezer door",
+   "basis": "label"
+  },
+  "D009": {
+   "x": 540,
+   "y": 337,
+   "kind": "documented",
+   "label": "Fridge door",
+   "basis": "label"
+  },
+  "D010": {
+   "x": 540,
+   "y": 353,
+   "kind": "documented",
+   "label": "Microwave door",
+   "basis": "label"
+  },
+  "L003": {
+   "x": 607,
+   "y": 268,
+   "kind": "documented",
+   "label": "Kitchen light",
+   "basis": "label"
+  },
+  "L004": {
+   "x": 566,
+   "y": 268,
+   "kind": "documented",
+   "label": "Living-room light",
+   "basis": "label"
+  },
+  "I005": {
+   "x": 448,
+   "y": 237,
+   "kind": "documented",
+   "label": "TV shelf, left",
+   "basis": "label"
+  },
+  "I003": {
+   "x": 454,
+   "y": 253,
+   "kind": "documented",
+   "label": "TV shelf, right",
+   "basis": "label"
+  },
+  "D007": {
+   "x": null,
+   "y": null,
+   "kind": "documented",
+   "label": "Cupboard door",
+   "basis": "legend"
+  },
+  "I006": {
+   "x": null,
+   "y": null,
+   "kind": "documented",
+   "label": "Cupboard, middle shelf, left",
+   "basis": "legend"
+  },
+  "I004": {
+   "x": null,
+   "y": null,
+   "kind": "documented",
+   "label": "Cupboard, middle shelf, right",
+   "basis": "legend"
+  },
+  "I001": {
+   "x": null,
+   "y": null,
+   "kind": "documented",
+   "label": "Cupboard, bottom shelf, left",
+   "basis": "legend"
+  },
+  "I002": {
+   "x": null,
+   "y": null,
+   "kind": "documented",
+   "label": "Cupboard, bottom shelf, right",
+   "basis": "legend"
+  },
+  "I007": {
+   "x": null,
+   "y": null,
+   "kind": "documented",
+   "label": "Counter",
+   "basis": "legend"
+  }
+ }
+}

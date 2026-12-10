@@ -1,0 +1,484 @@
+{
+ "limitations": {
+  "documented_steps_with_documented_sensor": "7 of 53 documented task steps (tasks 1-8) have a documented sensor",
+  "unflagged_is_not_error_free": "An activity that is not flagged is not confirmed error-free.",
+  "observer_had_video": "In Study B the experimenter who issued prompts watched on video; the sensors do not see what the experimenter saw.",
+  "prompt_is_not_need": "A prompt is a recorded experimenter action, not clinical need; no prompt means no recorded assistance.",
+  "development_only": "All records and scores here are development data, out-of-fold; no holdout record is included.",
+  "sensor_locations": "Locations are given only for sensors documented on the floor plan; A001-A003 = burner/hot/cold water is inferred from naming.",
+  "holdout_inconclusive": "Holdout differences between sensor methods and time/task baselines are inconclusive: insufficient evidence of incremental benefit, not equivalence and not a fundamental limit of sensing."
+ },
+ "sensor_locations": {
+  "D007": "cupboard door",
+  "I006": "cupboard, middle shelf, left",
+  "I004": "cupboard, middle shelf, right",
+  "I001": "cupboard, bottom shelf, left",
+  "I002": "cupboard, bottom shelf, right",
+  "I007": "counter",
+  "D008": "freezer",
+  "D009": "fridge",
+  "D010": "microwave",
+  "I005": "TV shelf, left",
+  "I003": "TV shelf, right",
+  "A001": "burner",
+  "A002": "hot water",
+  "A003": "cold water",
+  "L003": "kitchen light",
+  "L004": "living-room light"
+ },
+ "holdout_results": {
+  "label": "HOLDOUT (evaluation-v1, one-time evaluation, 2026-12-03); aggregates only, no per-person records",
+  "results": [
+   {
+    "name": "Study A headline (M0): sensitivity at 10 unmatched alerts per 100",
+    "value": 0.24812030075187969,
+    "ci95": [
+     0.17475728155339806,
+     0.32167832167832167
+    ],
+    "source": "docs/final-results.md",
+    "note": "achieved 8.0 per 100; 133 error / 327 error-free activities, 74 persons"
+   },
+   {
+    "name": "Study A M0 achieved unmatched alerts per 100",
+    "value": 7.951070336391437,
+    "ci95": [
+     5.015673981191223,
+     11.28048780487805
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study A M1: sensitivity at 10 per 100 (reported only)",
+    "value": 0.2932330827067669,
+    "ci95": [
+     0.22962962962962963,
+     0.352112676056338
+    ],
+    "source": "docs/final-results.md",
+    "note": "achieved 7.3 per 100"
+   },
+   {
+    "name": "Study A M2: sensitivity at 10 per 100 (reported only)",
+    "value": 0.21804511278195488,
+    "ci95": [
+     0.13043478260869565,
+     0.3135593220338983
+    ],
+    "source": "docs/final-results.md",
+    "note": "achieved 10.7 per 100"
+   },
+   {
+    "name": "Study A M3: sensitivity at 10 per 100 (reported only)",
+    "value": 0.19548872180451127,
+    "ci95": [
+     0.13445378151260504,
+     0.2571428571428571
+    ],
+    "source": "docs/final-results.md",
+    "note": "achieved 8.9 per 100"
+   },
+   {
+    "name": "Study A M5: sensitivity at 10 per 100 (reported only)",
+    "value": 0.2556390977443609,
+    "ci95": [
+     0.18421052631578946,
+     0.33116883116883117
+    ],
+    "source": "docs/final-results.md",
+    "note": "achieved 12.5 per 100"
+   },
+   {
+    "name": "Study A S1: F(60) M3 minus M1 (not supported)",
+    "value": 0.022556390977443608,
+    "ci95": [
+     -0.021743097429387494,
+     0.06666666666666667
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study A S2: M2 final AUROC minus task_prior (not supported)",
+    "value": 0.008656963509691584,
+    "ci95": [
+     -0.04334624219421121,
+     0.05799844974160368
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study A S2: M2 final AUROC minus task_plus_duration (not supported)",
+    "value": -0.018084201329010674,
+    "ci95": [
+     -0.06827070556411503,
+     0.03371498539095078
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study A review: task + full duration AUROC",
+    "value": 0.759628428870341,
+    "ci95": [
+     0.7229774986620687,
+     0.7940319057728422
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study A review band 'review_first': error rate (task + duration)",
+    "value": 0.6521739130434783,
+    "ci95": [
+     0.5,
+     0.782608695652174
+    ],
+    "source": "docs/final-results.md",
+    "note": "46 activities"
+   },
+   {
+    "name": "Study A review band 'review_next': error rate (task + duration)",
+    "value": 0.43478260869565216,
+    "ci95": [
+     0.32967032967032966,
+     0.534895466290815
+    ],
+    "source": "docs/final-results.md",
+    "note": "92 activities"
+   },
+   {
+    "name": "Study A review band 'routine': error rate (task + duration)",
+    "value": 0.1956521739130435,
+    "ci95": [
+     0.14733071629623354,
+     0.24272525179203336
+    ],
+    "source": "docs/final-results.md",
+    "note": "322 activities"
+   },
+   {
+    "name": "Study B headline (P1): anticipation sensitivity at 10 per 100",
+    "value": 0.16666666666666666,
+    "ci95": [
+     0.07462686567164178,
+     0.2727272727272727
+    ],
+    "source": "docs/final-results.md",
+    "note": "achieved 9.0 per 100; all hits in task 9; 54 prompted / 212 unprompted, 49 persons"
+   },
+   {
+    "name": "Study B P2 minus P1, sensitivity at 10, full (no advantage claimed)",
+    "value": 0.07407407407407407,
+    "ci95": [
+     -0.00036231884057968906,
+     0.16666666666666669
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study B P3 minus P1, sensitivity at 10, full (no advantage claimed)",
+    "value": 0.018518518518518517,
+    "ci95": [
+     -0.0961890243902439,
+     0.13731190150478767
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study B P2 minus P1, sensitivity at 10, restricted (fold 1 excluded) (no advantage claimed)",
+    "value": 0.04166666666666666,
+    "ci95": [
+     -0.030326704545454573,
+     0.13046338672768865
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study B P3 minus P1, sensitivity at 10, restricted (fold 1 excluded) (no advantage claimed)",
+    "value": -0.0625,
+    "ci95": [
+     -0.1613121185701831,
+     0.022727272727272735
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study B time-matched AUROC, P2",
+    "value": 0.5534495830174374,
+    "ci95": [
+     0.46128030377993273,
+     0.6451689186656606
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   },
+   {
+    "name": "Study B time-matched AUROC, P3",
+    "value": 0.6213040181956028,
+    "ci95": [
+     0.5247844216985852,
+     0.7152170163775803
+    ],
+    "source": "docs/final-results.md",
+    "note": ""
+   }
+  ],
+  "llm_comparison": {
+   "status": "complete; aggregates only",
+   "source": "docs/final-results.md \u00a75.1",
+   "primary_prespecified_302": {
+    "n_activities": 302,
+    "n_error_positive": 88,
+    "auroc": {
+     "LLM_A": {
+      "value": 0.644142948173322,
+      "ci95": [
+       0.580403420758662,
+       0.6955962458750535
+      ]
+     },
+     "LLM_B": {
+      "value": 0.6437977909940527,
+      "ci95": [
+       0.5714076246334311,
+       0.7061322130332047
+      ]
+     },
+     "LLM_C": {
+      "value": 0.5917056074766356,
+      "ci95": [
+       0.5258637275688525,
+       0.6519050146120376
+      ]
+     },
+     "task_plus_duration": {
+      "value": 0.7751964740866609,
+      "ci95": [
+       0.7196692138991462,
+       0.824994816517509
+      ]
+     }
+    },
+    "paired_auroc": {
+     "LLM_C - LLM_B": {
+      "diff": -0.05209218351741707,
+      "ci95": [
+       -0.1059965519141139,
+       0.0012501303871237854
+      ]
+     },
+     "LLM_B - LLM_A": {
+      "diff": -0.00034515717926930645,
+      "ci95": [
+       -0.0803600505338046,
+       0.07853818146977082
+      ]
+     },
+     "LLM_A - task_plus_duration": {
+      "diff": -0.13105352591333896,
+      "ci95": [
+       -0.1953685184820326,
+       -0.07184780011655023
+      ]
+     },
+     "LLM_B - task_plus_duration": {
+      "diff": -0.13139868309260827,
+      "ci95": [
+       -0.20887573207798954,
+       -0.060663533374360604
+      ]
+     },
+     "LLM_C - task_plus_duration": {
+      "diff": -0.18349086661002534,
+      "ci95": [
+       -0.26509473741142053,
+       -0.10932595052647948
+      ]
+     }
+    }
+   },
+   "extension_460_amendment5": {
+    "n_activities": 460,
+    "n_error_positive": 133,
+    "auroc": {
+     "LLM_A": {
+      "value": 0.6443172150559886,
+      "ci95": [
+       0.5920101107100676,
+       0.6905128110693807
+      ]
+     },
+     "LLM_B": {
+      "value": 0.6293141109654871,
+      "ci95": [
+       0.579551086785878,
+       0.6768940363280895
+      ]
+     },
+     "LLM_C": {
+      "value": 0.5759007610770045,
+      "ci95": [
+       0.5322560653469995,
+       0.6167036791012539
+      ]
+     },
+     "task_plus_duration": {
+      "value": 0.759628428870341,
+      "ci95": [
+       0.7229774986620687,
+       0.7940319057728422
+      ]
+     }
+    },
+    "paired_auroc": {
+     "LLM_C - LLM_B": {
+      "diff": -0.053413349888482564,
+      "ci95": [
+       -0.09639025198451973,
+       -0.01416971392474758
+      ]
+     },
+     "LLM_B - LLM_A": {
+      "diff": -0.01500310409050154,
+      "ci95": [
+       -0.07730193289610608,
+       0.05206737661519185
+      ]
+     },
+     "LLM_A - task_plus_duration": {
+      "diff": -0.11531121381435239,
+      "ci95": [
+       -0.1666173872409026,
+       -0.06382732858498338
+      ]
+     },
+     "LLM_B - task_plus_duration": {
+      "diff": -0.13031431790485393,
+      "ci95": [
+       -0.18745110869157158,
+       -0.0757952495521314
+      ]
+     },
+     "LLM_C - task_plus_duration": {
+      "diff": -0.1837276677933365,
+      "ci95": [
+       -0.24074667886146364,
+       -0.1294870953630797
+      ]
+     }
+    },
+    "note": "logged extension (docs/protocol-amendment-5.md); the 302-activity result is primary"
+   }
+  }
+ },
+ "development_results": [
+  {
+   "name": "Study A headline (M0, elapsed time per task): sensitivity at 10 unmatched alerts per 100",
+   "value": 0.17027863777089783,
+   "ci95": [
+    0.12455516014234876,
+    0.21454545454545454
+   ],
+   "source": "docs/phase2c-report.md",
+   "note": "achieved 9.6 per 100"
+  },
+  {
+   "name": "Study A best development method (M2): sensitivity at 10 per 100",
+   "value": 0.19814241486068113,
+   "ci95": [
+    0.15608465608465608,
+    0.24285714285714285
+   ],
+   "source": "docs/phase2c-report.md",
+   "note": "not selected: paired CI against M0 and M1 includes 0"
+  },
+  {
+   "name": "Study A review: task + full duration AUROC",
+   "value": 0.7186542559607576,
+   "ci95": [
+    0.6863993746478072,
+    0.7501993773658062
+   ],
+   "source": "docs/phase2c-report.md",
+   "note": ""
+  },
+  {
+   "name": "Study A review: M2 final score minus task + full duration, AUROC",
+   "value": 0.03846246632624328,
+   "ci95": [
+    -0.0029263005087392154,
+    0.08111310121439864
+   ],
+   "source": "docs/phase2c-report.md",
+   "note": ""
+  },
+  {
+   "name": "Study A review band 'review_first': development error rate",
+   "value": 0.7,
+   "ci95": null,
+   "source": "data/interface/studyA_activities.json",
+   "note": "110 activities; out-of-fold task + duration score"
+  },
+  {
+   "name": "Study A review band 'review_next': development error rate",
+   "value": 0.3944954128440367,
+   "ci95": null,
+   "source": "data/interface/studyA_activities.json",
+   "note": "218 activities; out-of-fold task + duration score"
+  },
+  {
+   "name": "Study A review band 'routine': development error rate",
+   "value": 0.20915032679738563,
+   "ci95": null,
+   "source": "data/interface/studyA_activities.json",
+   "note": "765 activities; out-of-fold task + duration score"
+  },
+  {
+   "name": "Study B headline (P1, task + elapsed time): anticipation sensitivity at 10 per 100",
+   "value": 0.20134228187919462,
+   "ci95": [
+    0.14184264845982852,
+    0.2638888888888889
+   ],
+   "source": "docs/phase2e-report.md",
+   "note": "achieved 7.7 per 100"
+  },
+  {
+   "name": "Study B P2 minus P1, sensitivity at 10 per 100",
+   "value": 0.046979865771812096,
+   "ci95": [
+    -0.006896551724137917,
+    0.10400416666666662
+   ],
+   "source": "docs/phase2e-report.md",
+   "note": ""
+  },
+  {
+   "name": "Study B time-matched AUROC, P2",
+   "value": 0.6123894808433462,
+   "ci95": [
+    0.5585905827414307,
+    0.6650543555153661
+   ],
+   "source": "docs/phase2e-report.md",
+   "note": "same task and elapsed time; ambient sensors only"
+  },
+  {
+   "name": "Study B tick-level AUROC, P2 minus P1",
+   "value": 0.044630060546183126,
+   "ci95": [
+    0.006328676344375788,
+    0.08118803131033936
+   ],
+   "source": "docs/phase2e-report.md",
+   "note": ""
+  }
+ ]
+}

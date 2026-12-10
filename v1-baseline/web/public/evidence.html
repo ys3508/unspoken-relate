@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unspoken — Evidence Lab</title>
+<meta name="description" content="What the Unspoken study supports and what it does not: frozen held-out results, negative findings, limitations and reproducibility.">
+<link rel="icon" href="assets/logo-icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/logo-icon-180.png" sizes="180x180" type="image/png">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/theme-linea.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <p class="wordmark"><a href="index.html"><img src="assets/logo-unspoken.png" alt="Unspoken, home" width="360" height="96"></a></p>
+    <p class="masthead__line">Help, even when you cannot ask.</p>
+    <nav class="nav" aria-label="Site">
+      <a href="notice.html">Demo</a>
+      <a href="limits.html">Limits</a>
+      <a href="evidence.html" aria-current="page">Evidence Lab</a>
+      <a data-repo="" href="https://github.com/ys3508/Unspoken" class="nav__code">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro wrap intro--compact" aria-labelledby="intro-title">
+    <p class="eyebrow">Evidence Lab · why it is designed this way</p>
+    <h1 id="intro-title">What the study supports, and what it does not</h1>
+    <p class="lede">The question: can intelligence compensate for what a home cannot see? The intended use: a daily monitoring assistant that helps an older adult's caregivers notice what changed, decide what to review first, and see why. Not detecting emergencies, not judging health.</p>
+    <p class="lede lede--quiet">We wrote the rules for the test before running it, set aside participants that no model ever saw, and evaluated on them once. We found no conclusive evidence that sensor-based machine learning improved performance beyond simple task-and-time baselines. That finding shaped the product.</p>
+  </section>
+
+  <nav class="wrap levels" aria-label="Ways to read this page">
+    <ul>
+      <li><a href="#glance"><strong>30 seconds</strong><span>Each research question, what we found, and the product decision it led to</span></a></li>
+      <li><a href="#findings"><strong>3 minutes</strong><span>The research tour: five questions with their comparisons, charts and limits</span></a></li>
+      <li><a href="#full"><strong>Full scientific evidence</strong><span>Every method and negative finding, the architecture and the claims table</span></a></li>
+      <li><a href="#reproduce"><strong>Reproduce</strong><span>Frozen protocol, code, data sources and the checking command</span></a></li>
+    </ul>
+  </nav>
+  <p class="wrap full__bar"><button type="button" class="btn btn--ghost" id="expand-all" aria-expanded="false">Expand all</button> <span class="full__hint">Opens every folded section on this page</span></p>
+
+  <section class="section wrap" id="glance" aria-labelledby="glance-title">
+    <p class="eyebrow">01 · Research at a glance</p>
+    <h2 id="glance-title">What we learned changed what we built</h2>
+    <div class="table-wrap">
+      <table class="dmap">
+        <thead><tr><th scope="col">Research question</th><th scope="col">What we found</th><th scope="col">What we built</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Notice — Do personal patterns matter?</th><td>Across <span data-fig="lg.households" data-baked>28</span> older-adult households, reference ranges built from a person's own history scored better than ranges from other households on the primary interval score (difference <span data-fig="lg.is_diff" data-baked>−0.513</span> <span data-fig="lg.is_diff_ci" data-baked>[−0.672, −0.373]</span>; lower is better). Not better in every case.</td><td>Compare each activity with the person's own history first, and show a labelled population reference until there is enough history.</td></tr>
+          <tr><th scope="row">Study A — Can we detect errors as they happen?</th><td>A per-task timer detected <span data-fig="a.m0" data-baked>24.8%</span> <span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span> of annotated errors while the task was under way. More complex approaches did not establish a conclusive advantage.</td><td>Retrospective review, not real-time error alerts.</td></tr>
+          <tr><th scope="row">Study B — Can we anticipate a need for assistance?</th><td>The baseline anticipated <span data-fig="b.p1" data-baked>16.7%</span> <span data-fig="b.p1_ci" data-baked>[7.5%, 27.3%]</span> of experimenters' first prompts, all of them in one task. Additional sensor information did not meet the prespecified improvement criterion.</td><td>No predicted need for assistance is presented.</td></tr>
+          <tr><th scope="row">Prioritize — What should caregivers review first?</th><td>Ranking by task and duration put an activity with an annotated error first for <span data-fig="p.td_1" data-baked>73.9%</span> of people, against <span data-fig="p.random_1" data-baked>39.9%</span> expected from random selection.</td><td>A transparent review order. Nothing lower in the order is labelled safe.</td></tr>
+          <tr><th scope="row">LLM comparison — Does a general-purpose LLM improve ranking?</th><td>All three zero-shot LLM conditions ranked worse than the trained task-and-duration baseline on the prespecified subset of <span data-fig="llm.n_primary" data-baked>302</span> activities.</td><td>The simpler ranking method is kept. No LLM ranks activities.</td></tr>
+          <tr><th scope="row">Sensor audit — What can the sensors see?</th><td><span data-fig="steps.with_sensor" data-baked>7</span> of <span data-fig="steps.total" data-baked>53</span> documented task steps have a documented sensor: a gap in the documentation, not a measure of physical coverage.</td><td>Explanations say "cannot be confirmed", never "did not happen".</td></tr>
+          <tr><th scope="row">TRACE — Can explanations stay within the evidence?</th><td>In one locked internal engineering evaluation, the deterministic verifier accepted <span data-fig="t.boundary" data-baked>0 of 80</span> boundary-crossing claims. The formal synthetic evaluation was not conducted.</td><td>E0, a deterministic template, is the selected explanation mechanism, with explicit inference boundaries.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="dmap__notes">
+      <li><strong>Study A.</strong> <span data-fig="a.m0_hits" data-baked>33</span> of <span data-fig="a.m0_n" data-baked>133</span> activities with an annotated error, at <span data-fig="a.m0_alerts" data-baked>8.0</span> unmatched alerts per 100 error-free activities.</li>
+      <li><strong>Prioritize.</strong> <span data-fig="p.n" data-baked>46</span> people with both labels (of <span data-fig="p.persons" data-baked>74</span>), not <span data-fig="a.top_n" data-baked>46</span> activities. The point estimate was prespecified; its interval was computed post hoc. Task type alone reached <span data-fig="p.t_1" data-baked>76.1%</span>; an added gain from duration is not established.</li>
+      <li><strong>TRACE.</strong> The 95% Wilson upper bound is <span data-fig="t.boundary_upper" data-baked>4.6%</span>, which does not exclude the prespecified 2% threshold.</li>
+    </ul>
+
+    <figure class="r2p" aria-labelledby="r2p-title">
+      <h3 id="r2p-title">From research to product</h3>
+      <div class="r2p__cols">
+        <div class="r2p__col r2p__col--used"><h4>Used in the current demo</h4><ul><li>Personal activity references</li><li>Task-and-duration trained ranking</li><li>Record-based evidence presentation</li></ul></div>
+        <div class="r2p__col r2p__col--sel"><h4>Selected, but not displayed in the demo</h4><ul><li>E0 deterministic explanation mechanism</li></ul></div>
+        <div class="r2p__col r2p__col--inv"><h4>Investigated in research</h4><ul><li>Online error detection</li><li>Prompt anticipation</li><li>Sensor-based ranking alternatives</li><li>Zero-shot LLM ranking</li><li>TRACE verifier and synthetic pilots</li></ul></div>
+      </div>
+    </figure>
+  </section>
+
+  <div class="wrap findings__head" id="findings"><p class="eyebrow">02 · Key scientific findings</p></div>
+  <section class="section wrap question" id="q1" aria-labelledby="q1-title">
+    <p class="question__num" id="longitudinal">Question 1 · Does personalization improve activity references?</p>
+    <h2 id="q1-title">Personal history matters.</h2>
+    <figure class="qchart">
+      <div class="qbars">
+        <div class="qbar"><span class="qbar__label">Other homes</span><span class="qbar__track" data-bar="lg.is_m0" data-max="5" style="--v:80.70%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="lg.is_m0" data-baked>4.035</span></span></div>
+        <div class="qbar"><span class="qbar__label">Personal</span><span class="qbar__track" data-bar="lg.is_m1" data-max="5" style="--v:70.44%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="lg.is_m1" data-baked>3.522</span></span></div>
+      </div>
+      <figcaption>Interval score · Lower is better · <span data-fig="lg.households" data-baked>28</span> households</figcaption>
+    </figure>
+    <p class="question__finding">Personal references better fit recorded activity durations on average. Paired difference <span data-fig="lg.is_diff" data-baked>−0.513</span> <span data-fig="lg.is_diff_ci" data-baked>[−0.672, −0.373]</span>.</p>
+    <p class="question__status">Prespecified primary outcome · one formal run · <span data-fig="lg.households" data-baked>28</span> households, <span data-fig="lg.activities" data-baked>85,801</span> activities · not better in every case</p>
+    <p class="question__built">That's why Notice uses personal history first.</p>
+    <details class="question__more">
+      <summary>Methods, results and limitations</summary>
+    <p class="source">Chart: mean interval score on log seconds, prespecified primary outcome; lower is better. Axis from 0 to 5.</p>
+
+    <p class="question__answer">Yes, on average, in this study. Across <span data-fig="lg.households" data-baked>28</span> older-adult households, a reference range built from the person's own history fitted their activity durations better than a range from other households, on the prespecified primary interval score (lower is better). It was not better in every case.</p>
+    <ul class="keynums">
+      <li><strong><span data-fig="lg.households" data-baked>28</span></strong> households</li>
+      <li><strong><span data-fig="lg.activities" data-baked>85,801</span></strong> annotated activities where both references were available and scored</li>
+      <li>Interval score: population <strong><span data-fig="lg.is_m0" data-baked>4.035</span></strong>, personal <strong><span data-fig="lg.is_m1" data-baked>3.522</span></strong>; lower is better</li>
+      <li>Difference, personal minus population: <strong><span data-fig="lg.is_diff" data-baked>−0.513</span></strong>, 95% CI <span data-fig="lg.is_diff_ci" data-baked>[−0.672, −0.373]</span></li>
+    </ul>
+
+    
+<div class="qsub" aria-labelledby="long-title">
+    <h3 id="long-title">Longitudinal household study (for Notice)</h3>
+    <p><span class="status-tag" data-status="longitudinal_results" data-prefix="Results: ">…</span> <span class="status-tag" data-status="notice_switching_rule" data-prefix="Switching rule: ">…</span> <span class="status-tag" data-status="notice_demo_day" data-prefix="Real example day: ">…</span></p>
+    <p class="section__lede">Does a reference range built from a person's own history describe their daily activity durations better than a range built from other households? Two references were compared on the same activities: a population reference from a fixed set of other (donor) households, set offline, and a personal reference from the same household's earlier activities.</p>
+    <div class="lfind">
+      <p class="lfind__claim">Personal reference ranges better fit an individual's daily activity patterns.</p>
+      <ul>
+        <li><span class="lfind__tag">Primary</span> Interval score, prespecified, lower is better: population <span data-fig="lg.is_m0" data-baked>4.035</span>, personal <span data-fig="lg.is_m1" data-baked>3.522</span>. Paired household-level difference, personal minus population: <span data-fig="lg.is_diff" data-baked>−0.513</span>, 95% CI <span data-fig="lg.is_diff_ci" data-baked>[−0.672, −0.373]</span>, across <span data-fig="lg.households" data-baked>28</span> older-adult households.</li>
+        <li>All <span data-fig="lg.favouring" data-baked>28</span> household-level point estimates favoured the personal reference. This does not mean every household showed a significant difference on its own.</li>
+        <li><span class="lfind__tag">Secondary</span> Both references were close to the <span data-fig="lg.target" data-baked>80%</span> target coverage on average (population <span data-fig="lg.coverage_m0" data-baked>80.31%</span>, personal <span data-fig="lg.coverage_m1" data-baked>81.45%</span>). Household-level calibration deviation from target was larger for the population reference: <span data-fig="lg.gap_m0" data-baked>5.29</span> vs <span data-fig="lg.gap_m1" data-baked>1.63</span> percentage points; paired difference <span data-fig="lg.gap_diff" data-baked>−3.65</span> points, 95% CI <span data-fig="lg.gap_diff_ci" data-baked>[−4.95, −2.35]</span>.</li>
+        <li><span class="lfind__tag">Derived</span> The mean interval score was <span data-fig="lg.is_relative" data-baked>12.7%</span> lower with personal references. A descriptive ratio of the two means, with no confidence interval; the primary result is the paired difference above.</li>
+      </ul>
+    </div>
+    <details class="ldetail" open>
+      <summary>What the study covered, and what it did not show</summary>
+      <dl>
+        <dt>Data compared</dt><dd><span data-fig="lg.households" data-baked>28</span> households; <span data-fig="lg.activities" data-baked>85,801</span> annotated activities where both references were available and scored.</dd>
+        <dt>Population reference</dt><dd>Fixed offline from other donor households (at least five, each with at least 20 valid activities of that kind), never from the household being scored, as the frozen protocol specifies. It is retrospective: it does not show that such a table would be available when a new home starts. The intervals do not include the uncertainty of choosing a different set of donor households.</dd>
+        <dt>Cold start</dt><dd>The personal reference needs <span data-fig="lg.min_history" data-baked>20</span> earlier activities of the same kind. Before that it abstains: <span data-fig="lg.abstain_n" data-baked>6,303</span> of <span data-fig="lg.valid" data-baked>92,316</span> valid activities, <span data-fig="lg.abstain_rate" data-baked>6.83%</span> pooled over all activities (the average of the households' own rates is <span data-fig="lg.abstain_home_mean" data-baked>11.67%</span>; the two are different measures). Those activities are not in the comparison. The population reference never abstained.</dd>
+        <dt>Not uniformly better</dt><dd>In <span data-fig="lg.hc_unfav" data-baked>61</span> of <span data-fig="lg.hc_total" data-baked>278</span> household-by-category comparisons the personal reference had the higher (worse) interval score.</dd>
+        <dt>Weekly flags</dt><dd>No conclusive evidence of fewer weekly out-of-range durations with personal references: difference <span data-fig="lg.flags_diff" data-baked>−3.83</span> per week, 95% CI <span data-fig="lg.flags_diff_ci" data-baked>[−9.92, +1.43]</span>. The week-to-week variability of those counts was higher with personal references (coefficient of variation <span data-fig="lg.cv_diff" data-baked>+0.027</span>, 95% CI <span data-fig="lg.cv_diff_ci" data-baked>[+0.005, +0.049]</span>). Secondary intervals are descriptive, not further hypothesis tests.</dd>
+        <dt>Activity boundaries</dt><dd>Start and end of each activity come from annotators, not from the sensors alone. Sleep can be annotated as several episodes in one night.</dd>
+        <dt>Switching rule</dt><dd>Notice shows the personal reference where available and the population reference otherwise. The study compared the two only where both were available; the combined rule was not evaluated end to end.</dd>
+        <dt>Not shown</dt><dd>No demonstrated detection of clinical errors, no prediction of a need for assistance, no reduction of caregiver workload.</dd>
+      </dl>
+      <p class="source">Source: frozen protocol tag <code data-fig="lg.tag" data-baked>longitudinal-protocol-v1</code>; approved aggregate exported by <code>web/scripts/export_longitudinal.py</code>. Retrospective comparison on annotated activities; it does not show that a system can recognise or segment activities on its own, or work prospectively in a home. Kept apart from the research-apartment recordings used on Prioritize and Explain, and from the synthetic scenario on Notice.</p>
+      <p class="source">Data: Diane Cook and the CASAS team, Washington State University. CASAS Smart Home dataset, free living (v1), <a href="https://doi.org/10.5281/zenodo.15708568">doi:10.5281/zenodo.15708568</a>; CASAS Smart Home dataset (aruba, cairo, milan, tulum) (v1), <a href="https://doi.org/10.5281/zenodo.17180309">doi:10.5281/zenodo.17180309</a>. Cook, Crandall, Thomas &amp; Krishnan (2013), CASAS: A Smart Home in a Box, IEEE Computer 46(7), <a href="https://doi.org/10.1109/MC.2012.328">doi:10.1109/MC.2012.328</a>. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes by Unspoken: subset selection, event de-duplication, activity-label harmonisation, quality exclusions, duration reference intervals, rounded aggregate metrics. No endorsement implied.</p>
+    </details>
+  </div>
+
+<div class="qsub" aria-labelledby="rhythm-title">
+    <h3 id="rhythm-title">Daily rhythm study (for the Notice timeline)</h3>
+    <p><span class="status-tag" data-status="rhythm_p2_results" data-prefix="Results: ">…</span> <span class="status-tag" data-status="rhythm_card_ordinary" data-prefix="Timeline example: ">…</span></p>
+    <p class="section__lede">A second, pre-registered check of personal references with a different measure: the time of the first movement outside the bedroom and bathroom each day, from raw sensor events with no annotations. The rules were committed before any number was computed, and the test used later records of the household study that no earlier analysis had used.</p>
+    <div class="lfind">
+      <p class="lfind__claim">Personal ranges again fitted better than ranges from other households, but they were too wide to show.</p>
+      <ul>
+        <li><span class="lfind__tag">Primary</span> Interval score in hours, lower is better. Personal minus other households: <span data-fig="rh.diff" data-baked>−1.27</span>, 95% CI <span data-fig="rh.diff_ci" data-baked>[−2.31, −0.45]</span>; <span data-fig="rh.better" data-baked>8</span> of <span data-fig="rh.homes" data-baked>11</span> households scored better with their own history; <span data-fig="rh.days" data-baked>12,620</span> evaluated days.</li>
+        <li><span class="lfind__tag">Transfer</span> In <span data-fig="rh.rw_homes" data-baked>3</span> homes from a separate set: <span data-fig="rh.rw_diff" data-baked>−0.65</span>, 95% CI <span data-fig="rh.rw_diff_ci" data-baked>[−1.35, +0.07]</span>. That interval includes zero.</li>
+        <li><span class="lfind__tag">Stop rule</span> Personal ranges were a median <span data-fig="rh.width" data-baked>4.15</span> hours wide, above the prespecified 4-hour limit. So Notice shows the timeline without a usual range.</li>
+        <li><span class="lfind__tag">Traceability</span> Two independent implementations agree on <span data-fig="rh.trace_agree" data-baked>16,390</span> of <span data-fig="rh.trace_days" data-baked>16,390</span> evaluated days.</li>
+      </ul>
+    </div>
+    <details class="ldetail">
+      <summary>What this study did not show</summary>
+      <dl>
+        <dt>Different measure</dt><dd>Hours of the day, not activity durations; not combined with the study above, and household counts are not added.</dd>
+        <dt>Not shown on the site</dt><dd>Night-time exits from the bedroom: sensors triggering back and forth inflate the count, so it does not show how often someone got up. Sensor status: in these homes a quiet room and a failed sensor could not be told apart, so that part was reduced by its own stop rule.</dd>
+        <dt>Not claimed</dt><dd>Notifications, change detection, medical meaning or fall detection. First movement is not a confirmed wake-up time, and quiet between front-door events is not a confirmed time out of the home.</dd>
+      </dl>
+      <p class="source">Source: pre-registration commit <code>dd8bbe0</code>; results rhythm-health-v1, approved subset exported by <code>web/scripts/export_rhythm.py</code>. Data: Diane Cook and the CASAS team, Washington State University; CASAS raw sensor events, <a href="https://doi.org/10.5281/zenodo.16343844">doi:10.5281/zenodo.16343844</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. No endorsement implied.</p>
+    </details>
+  </div>
+    
+  
+    </details>
+  </section>
+
+  <section class="section wrap question" id="q2" aria-labelledby="q2-title">
+    <p class="question__num">Question 2 · Can we prioritize completed activities for review?</p>
+    <h2 id="q2-title">Task and duration put an error first more often than chance.</h2>
+    <figure class="qchart">
+      <div class="qbars">
+        <div class="qbar"><span class="qbar__label">Random selection</span><span class="qbar__track has-ci" data-bar="p.random" data-max="100" style="--v:39.93%;--lo:34.56%;--hi:45.52%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="p.random" data-baked>39.93%</span> <span data-fig="p.random_ci" data-baked>[34.56%, 45.52%]</span></span></div>
+        <div class="qbar"><span class="qbar__label">Task only</span><span class="qbar__track has-ci" data-bar="p.t" data-max="100" style="--v:76.09%;--lo:63.04%;--hi:86.96%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="p.t" data-baked>76.09%</span> <span data-fig="p.t_ci" data-baked>[63.04%, 86.96%]</span></span></div>
+        <div class="qbar"><span class="qbar__label">Task and duration</span><span class="qbar__track has-ci" data-bar="p.td" data-max="100" style="--v:73.91%;--lo:60.87%;--hi:86.96%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="p.td" data-baked>73.91%</span> <span data-fig="p.td_ci" data-baked>[60.87%, 86.96%]</span></span></div>
+      </div>
+      <figcaption>Top-one hit rate: for each person, whether the activity ranked first had an annotated error, averaged over people. The line is the 95% interval. Axis from 0 to 100%.</figcaption>
+    </figure>
+    <p class="question__finding">Ranking by task and duration put an activity with an annotated error first for <span data-fig="p.td_1" data-baked>73.9%</span> <span data-fig="p.td_ci_1" data-baked>[60.9%, 87.0%]</span> of people, against <span data-fig="p.random_1" data-baked>39.9%</span> expected from random selection.</p>
+    <p class="question__status"><span data-fig="p.n" data-baked>46</span> people with both labels (of <span data-fig="p.persons" data-baked>74</span>) · point estimates prespecified, intervals post hoc · task type alone reached <span data-fig="p.t_1" data-baked>76.1%</span>; an added gain from duration is not established</p>
+    <p class="question__built">That's why Prioritize orders finished activities by task and duration, and marks nothing as safe.</p>
+    <details class="question__more">
+      <summary>Methods, results and limitations</summary>
+
+    <p class="question__answer">Retrospectively, yes: ranking finished activities by task and duration put an activity with an annotated error first for more people than random selection would. This is retrospective ranking, not real-time prediction. The ranking leans on the task type: task alone reached a higher point estimate, and adding duration did not establish an additional gain.</p>
+    <ul class="keynums">
+      <li>Random selection (expected): <strong><span data-fig="p.random" data-baked>39.93%</span></strong> <span data-fig="p.random_ci" data-baked>[34.56%, 45.52%]</span></li>
+      <li>Task only: <strong><span data-fig="p.t" data-baked>76.09%</span></strong> <span data-fig="p.t_ci" data-baked>[63.04%, 86.96%]</span></li>
+      <li>Task and duration: <strong><span data-fig="p.td" data-baked>73.91%</span></strong> <span data-fig="p.td_ci" data-baked>[60.87%, 86.96%]</span></li>
+      <li>Denominator: <span data-fig="p.n" data-baked>46</span> people with both labels (of <span data-fig="p.persons" data-baked>74</span>); not the <span data-fig="a.top_n" data-baked>46</span> top-decile activities</li>
+      <li>Task and duration minus task only: <strong><span data-fig="p.td_minus_t" data-baked>−2.17 pp</span></strong> <span data-fig="p.td_minus_t_ci" data-baked>[−10.87, +4.35] pp</span></li>
+    </ul>
+
+    
+      <div class="qsub">
+        <h3>If only one activity per person is chosen</h3>
+        <p>Same held-out Study A cohort, restricted to the <span data-fig="p.n" data-baked>46</span> of <span data-fig="p.persons" data-baked>74</span> people who had both an activity with an annotated error and one without. For each person, the method's top-ranked activity either had an annotated error or did not; random selection is that person's share of activities with an error, the expectation of one uniform choice.</p>
+        <ul>
+          <li>Task and duration minus random: <span data-fig="p.td_minus_c" data-baked>+33.98 pp</span> <span data-fig="p.td_minus_c_ci" data-baked>[+23.11, +44.41] pp</span>. Task only minus random: <span data-fig="p.t_minus_c" data-baked>+36.15 pp</span> <span data-fig="p.t_minus_c_ci" data-baked>[+26.62, +45.52] pp</span>.</li>
+          <li>Task and duration minus task only (the direct paired contrast): <span data-fig="p.td_minus_t" data-baked>−2.17 pp</span> <span data-fig="p.td_minus_t_ci" data-baked>[−10.87, +4.35] pp</span>. It spans zero: no established incremental top-one value from adding duration, and no claim of superiority, equivalence or non-inferiority. Do not compare the overlap of the separate intervals as a test.</li>
+          <li>Point estimates were prespecified; the intervals and the direct contrast are post hoc and exploratory (paired participant bootstrap, 2,000 draws). Fixed predictions; six marginal intervals, not multiplicity adjusted. No new ranker was selected.</li>
+        </ul>
+        <p class="source">Source: <code>results/prioritize/REPORTING.md</code> §2 and <code>results/prioritize/posthoc/results.json</code>; canonical table <code>CANONICAL_REPORTING.md</code> (rows P-H_T to P-H_TD_minus_H_T).</p>
+      </div>
+<div class="qsub" aria-labelledby="rr-title">
+    <h3 id="rr-title">Retrospective ranking of finished activities</h3>
+    <p>After an activity ends, a model ranks it for review. The product uses the task-and-duration ranking. <span id="rr-auroc"></span></p>
+    <div class="table-wrap" id="rr-table"></div>
+    <p class="source">Source: <code>docs/final-results.md</code> §1.6–§1.7. The review bands are descriptive.</p>
+  </div>
+    
+  
+    </details>
+  </section>
+
+  <section class="section wrap question" id="q3" aria-labelledby="q3-title">
+    <p class="question__num">Question 3 · Does more sensor context help a general-purpose LLM?</p>
+    <h2 id="q3-title">More AI did not rank better than the simple baseline.</h2>
+    <figure class="qchart forestfig" aria-label="AUROC difference from the task-and-duration baseline, with 95% intervals">
+      <p class="forest__sub">AUROC difference relative to the task-and-duration baseline. Left of the line is worse than the baseline.</p>
+      <div class="forest__rows">
+        <div class="forest__axis" aria-hidden="true"><span></span><span class="forest__scale" data-forest-axis data-min="-0.3" data-max="0.1" style="--zero:75.00%" data-baked><span class="forest__worse">worse</span><span class="forest__better">better</span></span><span></span></div>
+        <div class="forest__row"><span class="forest__label">Sensor ML<small><span data-fig="a.activities" data-baked>460</span> activities</small></span><span class="forest__track" data-forest="sensor" data-min="-0.3" data-max="0.1" style="--v:70.48%;--lo:57.93%;--hi:83.43%;--zero:75.00%" data-baked><i></i></span><span class="forest__val"><span data-fig="a.s2_duration" data-baked>−0.018 [−0.068, +0.034]</span></span></div>
+        <div class="forest__row"><span class="forest__label">LLM A (task and duration)<small><span data-fig="llm.n_primary" data-baked>302</span> activities</small></span><span class="forest__track" data-forest="llm.a" data-min="-0.3" data-max="0.1" style="--v:42.24%;--lo:26.16%;--hi:57.04%;--zero:75.00%" data-baked><i></i></span><span class="forest__val"><span data-fig="llm.a_diff" data-baked>−0.131 [−0.195, −0.072]</span></span></div>
+        <div class="forest__row"><span class="forest__label">LLM B (plus sensor events)<small><span data-fig="llm.n_primary" data-baked>302</span> activities</small></span><span class="forest__track" data-forest="llm.b" data-min="-0.3" data-max="0.1" style="--v:42.15%;--lo:22.78%;--hi:59.83%;--zero:75.00%" data-baked><i></i></span><span class="forest__val"><span data-fig="llm.b_diff" data-baked>−0.131 [−0.209, −0.061]</span></span></div>
+        <div class="forest__row"><span class="forest__label">LLM C (plus steps and sensor map)<small><span data-fig="llm.n_primary" data-baked>302</span> activities</small></span><span class="forest__track" data-forest="llm.c" data-min="-0.3" data-max="0.1" style="--v:29.13%;--lo:8.73%;--hi:47.67%;--zero:75.00%" data-baked><i></i></span><span class="forest__val"><span data-fig="llm.c_diff" data-baked>−0.183 [−0.265, −0.109]</span></span></div>
+      </div>
+      <figcaption>95% bootstrap intervals, resampling participants. Sensor ML and the LLM conditions use different sets of held-out activities, so the rows are not a head-to-head comparison. An interval that includes zero is inconclusive, not evidence of equivalence.</figcaption>
+    </figure>
+    <details class="textalt chartmore"><summary>More about this chart</summary><p>Each row compares a model with the task-and-duration baseline within its own analysis set: Sensor ML on <span data-fig="a.activities" data-baked>460</span> held-out activities (baseline AUROC <span data-fig="a.s2_baseline" data-baked>0.760</span>), the LLM conditions on the prespecified subset of <span data-fig="llm.n_primary" data-baked>302</span> (baseline AUROC <span data-fig="llm.baseline_3" data-baked>0.775</span>). The LLM was zero-shot; the baseline learned from labelled development data.</p></details>
+    <p class="question__finding">All three zero-shot LLM conditions ranked worse than the trained task-and-duration baseline (AUROC <span data-fig="llm.baseline" data-baked>0.775 [0.720, 0.825]</span>) on the prespecified subset of <span data-fig="llm.n_primary" data-baked>302</span> activities. The sensor model's difference, <span data-fig="a.s2_duration" data-baked>−0.018 [−0.068, +0.034]</span>, includes zero: inconclusive, not equivalence.</p>
+    <p class="question__status">Prespecified LLM comparison · one model, frozen prompts, no training · sensor model: secondary endpoint, not supported</p>
+    <p class="question__built">The simpler ranking method is kept. No LLM ranks activities.</p>
+    <details class="question__more">
+      <summary>Methods, results and limitations</summary>
+
+    <p class="question__answer">Not in this comparison. Giving the LLM the ordered sensor events, or the task documentation and sensor map as well, did not improve its ranking, and all three LLM conditions ranked worse than the trained task-and-duration baseline. One model, frozen prompts, no training: this cannot be generalised to all LLMs or care settings.</p>
+    <ul class="keynums">
+      <li>Trained baseline (task and duration): <strong><span data-fig="llm.baseline" data-baked>0.775 [0.720, 0.825]</span></strong></li>
+      <li>LLM A, task and duration in the prompt: <strong><span data-fig="llm.a" data-baked>0.64 [0.58, 0.70]</span></strong></li>
+      <li>LLM B, task and sensor events: <strong><span data-fig="llm.b" data-baked>0.64 [0.57, 0.71]</span></strong></li>
+      <li>LLM C, adds steps and sensor map: <strong><span data-fig="llm.c" data-baked>0.59 [0.53, 0.65]</span></strong></li>
+      <li>AUROC, 95% CI, on <span data-fig="llm.n_primary" data-baked>302</span> held-out activities</li>
+    </ul>
+    <p class="section__lede">Choose a method to see what it was given and how well it ranked held-out activities with an annotated error. The baseline learned from labelled development data; the LLM was zero-shot. That difference is part of what is compared.</p>
+    <div class="panel llm" id="llm-panel">
+      <div>
+        <fieldset class="choice choice--stack" id="llm-choice">
+          <legend>Method</legend>
+          <label><input type="radio" name="llm" value="task_plus_duration" checked><span>Trained statistical baseline</span></label>
+          <label><input type="radio" name="llm" value="LLM_A"><span>LLM-A · task and duration</span></label>
+          <label><input type="radio" name="llm" value="LLM_B"><span>LLM-B · task and sensor events</span></label>
+          <label><input type="radio" name="llm" value="LLM_C"><span>LLM-C · adds steps and sensor map</span></label>
+        </fieldset>
+        <div id="llm-desc" aria-live="polite"></div>
+      </div>
+      <div>
+        <div id="llm-plot"><p class="state state--loading">Loading…</p></div>
+        <p id="llm-diff" class="yield__line" aria-live="polite"></p>
+        <label class="ext-toggle"><input type="checkbox" id="llm-ext"><span>Show the logged extension (<span data-fig="llm.n_extension" data-baked>460</span> activities) instead of the primary <span data-fig="llm.n_primary" data-baked>302</span></span></label>
+        <p class="source" id="llm-source"></p>
+      </div>
+    </div>
+    
+<div class="qsub" aria-labelledby="llmd-title">
+    <h3 id="llmd-title">LLM comparison: every number</h3>
+    <p>The <span data-fig="llm.n_primary" data-baked>302</span>-activity holdout comparison was prespecified and is the headline. The <span data-fig="llm.n_extension" data-baked>460</span>-activity analysis is a logged extension under amendment 5, decided after the 302 results had been seen by Claude, not by the owner. It is not independent validation. Where they differ, the <span data-fig="llm.n_primary" data-baked>302</span> result governs.</p>
+    <div class="table-wrap" id="llm-table"></div>
+    <p class="source">Source: <code>docs/final-results.md</code> §5.1. Model <code>claude-opus-5-5</code>, frozen prompts, no parse failures. Total LLM spend for the project: <span data-fig="llm.spend" data-baked>USD 7.55</span>.</p>
+  </div>
+    
+  
+    </details>
+  </section>
+
+  <section class="section wrap question" id="q4" aria-labelledby="q4-title">
+    <p class="question__num">Question 4 · Can explanations respect evidence boundaries?</p>
+    <h2 id="q4-title">TRACE: Testing the boundaries of explanations</h2>
+    <figure class="qchart">
+      <div class="qbars">
+        <div class="qbar"><span class="qbar__label">Boundary-crossing claims accepted</span><span class="qbar__track has-ci" data-bar="t.boundary" data-max="15" style="--v:0.00%;--lo:0.00%;--hi:30.55%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="t.boundary_ci" data-baked>Wilson 95% [0.0%, 4.6%]</span></span></div>
+        <div class="qbar"><span class="qbar__label">Perturbed claims accepted</span><span class="qbar__track has-ci" data-bar="t.perturbed" data-max="15" style="--v:0.00%;--lo:0.00%;--hi:9.42%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="t.perturbed_ci" data-baked>Wilson 95% [0.0%, 1.4%]</span></span></div>
+        <div class="qbar"><span class="qbar__label">True claims rejected</span><span class="qbar__track has-ci" data-bar="t.reject" data-max="15" style="--v:0.00%;--lo:0.00%;--hi:6.81%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="t.reject_ci" data-baked>Wilson 95% [0.0%, 1.0%]</span></span></div>
+        <div class="qbar"><span class="qbar__label">Output-level misclassifications</span><span class="qbar__track has-ci" data-bar="t.output" data-max="15" style="--v:0.00%;--lo:0.00%;--hi:85.82%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="t.output_ci" data-baked>Wilson 95% [0.0%, 12.9%]</span></span></div>
+      </div>
+      <figcaption>Every observed error count was 0; the line is the 95% Wilson interval, which shows how large the true rate could still be. Axis from 0 to 15%.</figcaption>
+    </figure>
+    <p class="question__finding">In one locked internal engineering evaluation, the deterministic verifier accepted <span data-fig="t.boundary" data-baked>0 of 80</span> boundary-crossing claims (95% Wilson upper bound <span data-fig="t.boundary_upper" data-baked>4.6%</span>), which does not exclude the prespecified 2% threshold.</p>
+    <p class="question__status">TRACE: <span class="status-tag" data-display-status="trace">Verifier engineering-tested · Formal evaluation not run</span> · E0: <span class="status-tag" data-display-status="e0">Selected default · Not evaluated with people</span></p>
+    <p class="question__built">E0, a deterministic template, is the selected explanation mechanism, with explicit inference boundaries.</p>
+    <details class="question__more">
+      <summary>Methods, results and limitations</summary>
+    <p class="question__answer">In internal design tests, no boundary-crossing claim was accepted: in a single locked run the verifier accepted <span data-fig="t.boundary" data-baked>0 of 80</span> boundary-crossing test claims (95% Wilson upper bound <span data-fig="t.boundary_upper" data-baked>4.6%</span>). These are internal design tests, not real-world clinical safety. The cases were written by the team on development-derived evidence, and this does not establish a false-acceptance rate below 2%.</p>
+    <p>We evaluated a deterministic claim verifier in one locked internal engineering evaluation (TRACE S2) and conducted two synthetic engineering pilots.</p>
+    <p>Experimental execution is closed. The planned formal 60-scenario synthetic evaluation was not conducted, and no explanation mechanism has been evaluated with people.</p>
+    <p>E0 remains the selected product default. These engineering results do not establish semantic safety, clinical validity, or caregiver benefit.</p>
+
+    <ul class="keynums">
+      <li>Boundary-crossing claims accepted: <strong><span data-fig="t.boundary" data-baked>0 of 80</span></strong>, <span data-fig="t.boundary_ci" data-baked>Wilson 95% [0.0%, 4.6%]</span></li>
+      <li>Perturbed claims accepted: <strong><span data-fig="t.perturbed" data-baked>0 of 268</span></strong>, <span data-fig="t.perturbed_ci" data-baked>Wilson 95% [0.0%, 1.4%]</span></li>
+      <li>True claims rejected: <strong><span data-fig="t.reject" data-baked>0 of 372</span></strong>, <span data-fig="t.reject_ci" data-baked>Wilson 95% [0.0%, 1.0%]</span></li>
+      <li>Output-level misclassifications: <strong><span data-fig="t.output" data-baked>0 of 26</span></strong>, <span data-fig="t.output_ci" data-baked>Wilson 95% [0.0%, 12.9%]</span></li>
+      <li><span class="tag">internal design tests, not real-world clinical safety</span></li>
+    </ul>
+    <p class="source">Internally authored cases using development-derived evidence from <span data-fig="t.dev_acts" data-baked>24</span> activities and <span data-fig="t.dev_persons" data-baked>14</span> participants. Wilson confidence intervals. The boundary-crossing interval does not exclude the prespecified 2% threshold.</p>
+      <h4 class="engine__sub">Why E0</h4>
+      <p>Three ways of writing the same explanation were compared on invented scenarios: a deterministic template (E0), LLM claims without verification (E2.5) and LLM claims through the verifier (E3). Key facts covered: E0 <span data-fig="s.key_e0" data-baked>35 of 36</span>, E2.5 <span data-fig="s.key_e25" data-baked>35 of 36</span>, E3 <span data-fig="s.key_e3" data-baked>35 of 36</span>. This is an automatic check against the authors' own reference key, not an independent evaluation. The LLM showed no gain, so E0 remains the selected mechanism.</p>
+
+    
+      <div class="qsub">
+        <h3>The locked test (TRACE S2)</h3>
+        <p>A secondary engineering endpoint, run once under post-holdout amendment 6. Prespecified thresholds: under 2% boundary-crossing claims accepted, under 5% perturbed claims accepted, under 5% true claims rejected, and every output correct. The cases were authored internally on development-derived evidence (<span data-fig="t.dev_acts" data-baked>24</span> activities, <span data-fig="t.dev_persons" data-baked>14</span> participants); the boundary result's precision does not exclude 2%. The real-data comparison of explanation methods has not run.</p>
+        <p class="source">Source: <code>docs/trace/protocol-amendment-6-trace.md</code>; canonical table <code>CANONICAL_REPORTING.md</code> (rows T-*).</p>
+      </div>
+      <div class="qsub">
+        <h3>Two synthetic engineering pilots</h3>
+        <p>Both used the same <span data-fig="s.scenarios" data-baked>12</span> invented scenarios, not real records. Neither is a formal evaluation, and they are not pooled. These are internal design tests, not real-world clinical safety.</p>
+        <ul>
+          <li><strong>First pilot.</strong> <span data-fig="s.first_ok" data-baked>24</span> of <span data-fig="s.first_n" data-baked>36</span> requests succeeded; every E3 request failed because the provider grammar was too large.</li>
+          <li><strong>Corrective pilot.</strong> <span data-fig="s.corr_ok" data-baked>36</span> of <span data-fig="s.corr_n" data-baked>36</span> requests succeeded with an amended E3 transport. E3 proposed <span data-fig="s.e3_proposed" data-baked>80</span> candidate claims; the deterministic verifier accepted <span data-fig="s.e3_accepted" data-baked>80</span>, rejected <span data-fig="s.e3_rejected" data-baked>0</span> and attached a caveat to <span data-fig="s.e3_caveat" data-baked>5</span>. The model produced no invalid claim, so rejection of naturally generated invalid claims was not exercised.</li>
+          <li><strong>Key facts covered</strong> (automatic check against the author's own reference key, not an independent semantic evaluation): E0 <span data-fig="s.key_e0" data-baked>35 of 36</span>, E2.5 <span data-fig="s.key_e25" data-baked>35 of 36</span>, E3 <span data-fig="s.key_e3" data-baked>35 of 36</span>.</li>
+        </ul>
+        <p class="source">Source: <code>trace-synthetic/results/pilot_report.json</code>, <code>trace-synthetic/results/corrective/pilot_report.json</code>.</p>
+      </div>
+<div class="qsub" aria-labelledby="trace-title">
+    <h3 id="trace-title">TRACE: status, and how its output would be shown</h3>
+    <div class="trace">
+      <p><span class="status-tag" id="trace-status"></span></p>
+      <p>TRACE (Traceable Reasoning and Auditable Claims Engine) is a method developed separately from the frozen study, for explaining why an activity might deserve review. It would build an evidence ledger from the record, accept only claims that an independent verifier can trace to that evidence, and say plainly what cannot be confirmed.</p>
+      <p>Its verifier and deterministic renderer are frozen. Its explanations have not been evaluated against people or against the plain record view. Nothing on this site is a TRACE output; the only TRACE results reported are the internal design tests and the synthetic engineering pilots in this question, and experimental work on it is closed: the formal evaluation of generated explanations was not run. E0, a deterministic explanation engine, remains the selected explanation mechanism (<span id="e0-status"></span>), and Explain shows facts read from the record.</p>
+      <p><strong>How its output would be shown.</strong> Notice, Prioritize and Explain already share one presentation with four kinds of information: what was recorded or annotated, what was computed against a reference, what the ranking actually used, and what is not known. TRACE statements would be placed into it word for word, each with its citations and the limitations of the evidence it cites in the same block, and with the mandatory qualification in full. A sensor that recorded nothing keeps the frozen wording ("This does not show that the step was skipped"), and no "cannot confirm" statement is written by the site from a silent sensor on its own. Presentation tests with synthetic inputs check these rules; they are not clinical or human-subject validation.</p>
+      <p class="final-message">Unspoken defines not only what it can infer, but what it is not allowed to infer.</p>
+    </div>
+  </div>
+    
+  
+    </details>
+  </section>
+
+  <section class="section wrap question" id="q5" aria-labelledby="q5-title">
+    <p class="question__num">Question 5 · Where does sensing fall short?</p>
+    <h2 id="q5-title">Sensors document few task steps, and caught few errors in time.</h2>
+    <div class="q5charts">
+      <figure class="qchart sqfig">
+        <div class="sqgrid sqgrid--lab" role="img" data-squares="steps" aria-label="7 of 53 documented task steps have a documented sensor" data-baked><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <figcaption>One square per documented task step · filled: has a documented sensor</figcaption>
+      </figure>
+      <figure class="qchart split">
+        <p class="split__head"><span data-fig="a.m0_n" data-baked>133</span> activities with an error recorded by the study observer</p>
+        <div class="split__bar" role="img" aria-label="Outcome of the per-task timer for each activity with an error recorded by the study observer">
+          <span class="split__seg split__seg--det" data-share="a.m0.detected" style="--w:24.81%" data-baked></span><span class="split__seg split__seg--early" data-share="a.m0.early" style="--w:3.01%" data-baked></span><span class="split__seg split__seg--none" data-share="a.m0.noalert" style="--w:72.18%" data-baked></span>
+        </div>
+        <ul class="split__legend">
+          <li><i class="split__sw split__sw--det"></i>Detected after onset <strong><span data-fig="a.m0_hits" data-baked>33</span></strong></li>
+          <li><i class="split__sw split__sw--early"></i>Early alert only <strong><span data-fig="a.m0_early_n" data-baked>4</span></strong></li>
+          <li><i class="split__sw split__sw--none"></i>No alert <strong><span data-fig="a.m0_noalert_n" data-baked>96</span></strong></li>
+        </ul>
+        <figcaption>Only <span data-fig="a.m0" data-baked>24.8%</span> were detected after onset. 95% CI <span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span>. Unmatched alerts: <span data-fig="a.m0_alerts" data-baked>8.0</span> per 100 error-free activities.</figcaption>
+      </figure>
+    </div>
+    <p class="question__finding"><span data-fig="steps.with_sensor" data-baked>7</span> of <span data-fig="steps.total" data-baked>53</span> documented task steps have a documented sensor: a gap in the documentation, not a measure of physical coverage. While the task was under way, a per-task timer detected <span data-fig="a.m0_hits" data-baked>33</span> of <span data-fig="a.m0_n" data-baked>133</span> annotated errors after onset.</p>
+    <p class="question__status">Study A primary endpoint · held-out participants · sensor documentation from the dataset (tasks 1–8)</p>
+    <p class="question__built">Explanations say "cannot be confirmed", never "did not happen". Review is retrospective, not real-time error alerts.</p>
+    <details class="question__more">
+      <summary>Methods, results and limitations</summary>
+
+    <p class="question__answer">In several places, and these are gaps for further study, not proven causes. Most documented task steps have no documented sensor, and the headline method for catching errors while a task was under way, a per-task timer that reads no sensor events, caught about one error in four; no sensor method did conclusively better.</p>
+    <ul class="keynums">
+      <li>Documented task steps with a documented sensor: <strong><span data-fig="steps.with_sensor" data-baked>7</span> of <span data-fig="steps.total" data-baked>53</span></strong> (development documentation, tasks 1–8)</li>
+      <li>Study A primary: the timer detected <strong><span data-fig="a.m0" data-baked>24.8%</span></strong> <span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span> of <span data-fig="a.m0_n" data-baked>133</span> annotated errors while the task was under way, at <span data-fig="a.m0_alerts" data-baked>8.0</span> unmatched alerts per 100 error-free activities</li>
+      <li><span class="tag">gaps for further study, not proven causes</span></li>
+    </ul>
+
+    
+<div class="qsub" aria-labelledby="sa-title">
+    <h3 id="sa-title">Study A: detecting errors while a task is under way</h3>
+    <p>Tasks 1–8 in a research apartment. A method raises an alert during the task; the budget fixes how many alerts may fall on activities with no annotated error (unmatched alerts per 100). <span id="sa-pop"></span></p>
+    <div class="table-wrap" id="sa-table"></div>
+    <p class="source" id="sa-source"></p>
+    <h4>Prespecified secondary claims: not supported</h4>
+    <ul id="sa-claims"></ul>
+  </div>
+<div class="qsub" aria-labelledby="headline-title">
+    <h3 id="headline-title">We kept our prespecified headline</h3>
+    <p class="section__lede">Before the evaluation we froze a rule for choosing the headline method: take the simplest method unless a more complex one is clearly better on the development data. That rule chose the per-task timer.</p>
+    <div class="headline-note">
+      <div class="budget__card budget__card--uniform">
+        <p class="budget__who">Headline: per-task timer (M0)</p>
+        <p class="budget__big"><span class="figure-num" data-fig="a.m0" data-baked>24.8%</span></p>
+        <p class="ci"><span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span> at <span data-fig="a.m0_alerts" data-baked>8.0</span> unmatched alerts per 100</p>
+      </div>
+      <div class="budget__card budget__card--uniform">
+        <p class="budget__who">Time-only model (M1), reported alongside</p>
+        <p class="budget__big"><span class="figure-num" data-fig="a.m1" data-baked>29.3%</span></p>
+        <p class="ci"><span data-fig="a.m1_ci" data-baked>[23.0%, 35.2%]</span> at <span data-fig="a.m1_alerts" data-baked>7.3</span> unmatched alerts per 100</p>
+      </div>
+    </div>
+    <p>On the held-out data the time-only model scored higher than the timer. The timer stays the headline, because the rule was frozen before evaluation, and changing the headline after seeing the results would turn a test into a choice. The two intervals overlap. Neither method uses ambient sensors. <span class="source">Source: <code>docs/final-results.md</code> §1.1–1.2; the rule is in <code>docs/freeze-log.md</code>.</span></p>
+  </div>
+<div class="qsub" aria-labelledby="sb-title">
+    <h3 id="sb-title">Study B: anticipating an observer's first prompt</h3>
+    <p>In tasks 9, 11, 12, 13, 14 and 16, an experimenter watching on video could prompt the participant. A method should alert shortly before the first prompt. A prompt is a recorded experimenter action, not a measure of clinical need. <span id="sb-pop"></span></p>
+    <div class="table-wrap" id="sb-table"></div>
+    <p class="source" id="sb-source"></p>
+  </div>
+<div class="qsub" aria-labelledby="audit-title">
+    <h3 id="audit-title">Data audit and sensing gaps</h3>
+    <ul>
+      <li id="audit-steps"></li>
+      <li>Sensor locations come only from the published floor plan. Motion sensor and burner/water identities are matched to the plan by their names; that matching is an inference.</li>
+      <li>Participants were split into development and held-out groups before modelling. The held-out group was evaluated once, under a lock, at tag <code>evaluation-v1</code>. Three disclosures about earlier exposure are listed in <code>docs/timeline.md</code>.</li>
+    </ul>
+  </div>
+    
+  
+    <figure class="qchart">
+      <div class="qbars">
+        <div class="qbar"><span class="qbar__label">Errors detected during the task (per-task timer)</span><span class="qbar__track has-ci" data-bar="a.m0" data-max="100" style="--v:24.81%;--lo:17.48%;--hi:32.17%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="a.m0" data-baked>24.8%</span> <span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span></span></div>
+        <div class="qbar"><span class="qbar__label">Task steps with a documented sensor</span><span class="qbar__track" data-bar="steps" data-max="100" style="--v:13.21%" data-baked><span class="qbar__fill"></span></span><span class="qbar__val"><span data-fig="steps.with_sensor" data-baked>7</span> of <span data-fig="steps.total" data-baked>53</span></span></div>
+      </div>
+      <figcaption>Two different measures from the same laboratory study, shown on one axis from 0 to 100%. The line is the 95% interval where the source has one.</figcaption>
+    </figure>
+    </details>
+  </section>
+
+  <section class="section wrap" id="observability" aria-labelledby="obs-title" hidden>
+    <p class="question__num">What sensors can and cannot tell</p>
+    <h2 id="obs-title">Observable, inferred, descriptive, or not observable</h2>
+    <p class="section__lede">An audit of the available sensor data placed each kind of information in one of four classes. This is why Notice and Replay show some things and not others. Observable does not mean medically meaningful.</p>
+    <div id="obs-table"></div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="arch-title">
+    <p class="eyebrow">03 · How we built it</p>
+    <h2 id="arch-title">How the system is built</h2>
+    <p class="section__lede">Five layers, from the public dataset to the product capabilities it supports.</p>
+    <ol class="layers" aria-label="The five layers">
+      <li><span class="layers__n">1</span>CASAS research dataset</li>
+      <li><span class="layers__n">2</span>Data integrity layer</li>
+      <li><span class="layers__n">3</span>Three method families</li>
+      <li><span class="layers__n">4</span>Evaluation engine</li>
+      <li><span class="layers__n">5</span>Product capabilities</li>
+    </ol>
+    <details class="textalt arch__fold" id="arch-full">
+      <summary>Show the full architecture</summary>
+    <p>Three families of methods were evaluated side by side by the same engine.</p>
+    <div class="panel arch">
+      <svg viewBox="0 0 960 660" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+        <title id="arch-svg-title">Technical architecture, five layers</title>
+        <desc id="arch-svg-desc">Layer 1, CASAS research dataset: ambient sensor events and observer annotations. Layer 2, data integrity layer: participant grouping, leakage audit, eligibility, holdout lock. Layer 3, three method families side by side: statistical (task and time), machine learning (sensor features and sequences), and LLM (A, B, C grounding). Layer 4, evaluation engine: cross-fitting, alert budgets, cluster bootstrap, locked one-time evaluation. Layer 5, evidence-supported product capabilities: Notice (personal reference ranges, from the separate longitudinal household study), Prioritize, and Explain.</desc>
+        <defs>
+          <marker id="arch-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A8173"/></marker>
+        </defs>
+        <!-- 1 dataset -->
+        <rect class="arch-layer" x="60" y="10" width="880" height="74" rx="10"/>
+        <text class="arch-num" x="28" y="54" text-anchor="middle">1</text>
+        <text class="arch-title" x="500" y="42" text-anchor="middle">CASAS research dataset</text>
+        <text class="arch-sub" x="500" y="65" text-anchor="middle">ambient sensor events · observer annotations</text>
+        <path class="arch-arrow" d="M500 86V112"/>
+        <!-- 2 integrity -->
+        <rect class="arch-layer" x="60" y="116" width="880" height="74" rx="10"/>
+        <text class="arch-num" x="28" y="160" text-anchor="middle">2</text>
+        <text class="arch-title" x="500" y="148" text-anchor="middle">Data integrity layer</text>
+        <text class="arch-sub" x="500" y="171" text-anchor="middle">participant grouping · leakage audit · eligibility · holdout lock</text>
+        <path class="arch-arrow" d="M500 192V214"/><path class="arch-arrow" d="M500 192L210 214"/><path class="arch-arrow" d="M500 192L790 214"/>
+        <!-- 3 method families -->
+        <text class="arch-num" x="28" y="290" text-anchor="middle">3</text>
+        <rect class="arch-fam arch-fam--stat" x="60" y="218" width="280" height="140" rx="10"/>
+        <text class="arch-title" x="200" y="252" text-anchor="middle">Statistical</text>
+        <text class="arch-sub" x="200" y="276" text-anchor="middle">task and time</text>
+        <text class="arch-sub" x="200" y="304" text-anchor="middle">per-task timer · task prior</text>
+        <text class="arch-sub" x="200" y="324" text-anchor="middle">task + duration</text>
+        <rect class="arch-fam arch-fam--ml" x="360" y="218" width="280" height="140" rx="10"/>
+        <text class="arch-title" x="500" y="252" text-anchor="middle">Machine learning</text>
+        <text class="arch-sub" x="500" y="276" text-anchor="middle">sensor features and sequences</text>
+        <text class="arch-sub" x="500" y="304" text-anchor="middle">gradient-boosted trees · one-class</text>
+        <text class="arch-sub" x="500" y="324" text-anchor="middle">expected-event features</text>
+        <rect class="arch-fam arch-fam--llm" x="660" y="218" width="280" height="140" rx="10"/>
+        <text class="arch-title" x="800" y="252" text-anchor="middle">LLM</text>
+        <text class="arch-sub" x="800" y="276" text-anchor="middle">A / B / C grounding</text>
+        <text class="arch-sub" x="800" y="304" text-anchor="middle">untrained · frozen prompts</text>
+        <text class="arch-sub" x="800" y="324" text-anchor="middle">task, sensor events, instructions</text>
+        <path class="arch-arrow" d="M200 360L490 384"/><path class="arch-arrow" d="M500 360V384"/><path class="arch-arrow" d="M800 360L510 384"/>
+        <!-- 4 evaluation -->
+        <rect class="arch-layer" x="60" y="388" width="880" height="74" rx="10"/>
+        <text class="arch-num" x="28" y="432" text-anchor="middle">4</text>
+        <text class="arch-title" x="500" y="420" text-anchor="middle">Evaluation engine</text>
+        <text class="arch-sub" x="500" y="443" text-anchor="middle">cross-fitting · alert budgets · cluster bootstrap · locked one-time evaluation</text>
+        <path class="arch-arrow" d="M500 464V488"/>
+        <!-- 5 decisions -->
+        <rect class="arch-layer arch-layer--decide" x="60" y="492" width="880" height="156" rx="10"/>
+        <text class="arch-num arch-on-dark" x="28" y="576" text-anchor="middle" style="fill:#8A8173">5</text>
+        <text class="arch-title arch-on-dark" x="500" y="524" text-anchor="middle">Evidence-supported product capabilities</text>
+        <rect x="90" y="544" width="260" height="84" rx="8" fill="none" stroke="#F5F2EA" stroke-opacity=".5" stroke-dasharray="6 5"/>
+        <text class="arch-title arch-on-dark" x="220" y="578" text-anchor="middle">Notice</text>
+        <text class="arch-sub arch-on-dark" x="220" y="602" text-anchor="middle">personal reference ranges</text>
+        <rect x="370" y="544" width="260" height="84" rx="8" fill="#F5F2EA"/>
+        <text class="arch-title" x="500" y="578" text-anchor="middle">Prioritize</text>
+        <text class="arch-sub" x="500" y="602" text-anchor="middle">review order: task + duration</text>
+        <rect x="650" y="544" width="260" height="84" rx="8" fill="none" stroke="#F5F2EA" stroke-opacity=".5"/>
+        <text class="arch-title arch-on-dark" x="780" y="578" text-anchor="middle">Explain</text>
+        <text class="arch-sub arch-on-dark" x="780" y="598" text-anchor="middle"><tspan x="780">facts from the record in this demo; </tspan><tspan x="780" dy="16">E0 selected, not displayed</tspan></text>
+      </svg>
+      <details class="textalt">
+        <summary>The diagram as text</summary>
+        <ol>
+          <li><strong>CASAS research dataset:</strong> ambient sensor events, observer annotations.</li>
+          <li><strong>Data integrity layer:</strong> participant grouping, leakage audit, eligibility, holdout lock.</li>
+          <li><strong>Three method families, side by side:</strong> statistical (task and time); machine learning (sensor features and sequences); LLM (A, B, C grounding).</li>
+          <li><strong>Evaluation engine:</strong> cross-fitting, alert budgets, cluster bootstrap, locked one-time evaluation.</li>
+          <li><strong>Evidence-supported product capabilities:</strong> Notice (personal reference ranges, from the separate longitudinal household study), Prioritize (review order from task and duration), Explain (facts from the record in this demo; E0 selected, not displayed).</li>
+        </ol>
+      </details>
+    </div>
+    <div class="engine" id="engine">
+      <h3 id="engine-h">Inside the explanation engine (TRACE)</h3>
+
+      <p>Asked to explain a sensor record, a general-purpose language model can slide from "no event was recorded" to "the step was skipped" or "the person was fine". TRACE (Traceable Reasoning and Auditable Claims Engine) is built so that such a sentence cannot reach the screen: a program, not a prompt, decides what may be said.</p>
+      <ol class="engine__flow">
+        <li><strong>Evidence ledger</strong><span>Typed entries computed from the record: duration, sensor events, silences, the documented step-to-sensor map and the ranking's inputs.</span></li>
+        <li><strong>Typed claims</strong><span>Every statement is a structured claim that must cite ledger entries. There is no free-text field.</span></li>
+        <li><strong>Frozen verifier</strong><span>Deterministic code, independent of the language model, accepts, converts or rejects each claim.</span></li>
+        <li><strong>Renderer</strong><span>Fixed templates turn accepted claims into sentences, and keep the ranking's reasons apart from sensor context.</span></li>
+      </ol>
+      <details class="textalt">
+        <summary>What the verifier accepts, converts and always rejects</summary>
+      <div class="engine__rules">
+        <div class="engine__rule"><h4>Accepted, if it traces to the ledger</h4><ul><li>How long the activity took, and how that compares with the usual range</li><li>That a sensor recorded no event in this window</li><li>That the ranking used the task and its duration, and nothing else</li></ul></div>
+        <div class="engine__rule"><h4>Converted</h4><ul><li>A claim about what the person did at a step is rejected and replaced by "this step cannot be confirmed", built from the documented step-to-sensor map</li></ul></div>
+        <div class="engine__rule engine__rule--no"><h4>Always rejected</h4><ul><li>That an activity was safe or error-free</li><li>Diagnosis, cognitive state, intent or emotion</li><li>Predictions</li><li>A sensor event given as the reason for the ranking</li></ul></div>
+      </div>
+      </details>
+      <p class="source">Rules: <a data-repo="docs/trace/protocol-amendment-6-trace.md" href="https://github.com/ys3508/Unspoken/blob/main/docs/trace/protocol-amendment-6-trace.md"><code>docs/trace/protocol-amendment-6-trace.md</code></a> §6.3 to §6.7. Engineering tests, not clinical validation.</p>
+    </div>
+      </details>
+</section>
+
+  <section class="section wrap" id="full" aria-labelledby="full-title">
+    <p class="eyebrow">04 · Full scientific evidence</p>
+    <h2 id="full-title">Full scientific evidence</h2>
+    <details class="full__all" id="full-all">
+      <summary>Every method and negative finding, safety and privacy limits, and the claims table</summary>
+  <section class="section wrap" id="didnt-work" aria-labelledby="didnt-title">
+    <h2 id="didnt-title">What didn't work, and why it matters</h2>
+    <p class="section__lede">The research changed what we built, including the results that went against what we expected.</p>
+    <div class="table-wrap">
+      <table class="claims didnt">
+        <thead><tr><th scope="col">Finding</th><th scope="col">What it meant for the product</th></tr></thead>
+        <tbody>
+          <tr><td>Real-time error detection sensitivity was low: the per-task timer detected <span data-fig="a.m0" data-baked>24.8%</span> <span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span> of <span data-fig="a.m0_n" data-baked>133</span> annotated errors while the task was under way.</td><td>Unspoken is not positioned as a real-time alert tool.</td></tr>
+          <tr><td>Complex models did not show a conclusive gain: against task and duration, the sensor model's ranking differed by <span data-fig="a.s2_duration" data-baked>−0.018 [−0.068, +0.034]</span> AUROC.</td><td>The simple, transparent baseline was kept.</td></tr>
+          <tr><td>Adding duration did not establish an additional ranking gain: task and duration minus task only, <span data-fig="p.td_minus_t" data-baked>−2.17 pp</span> <span data-fig="p.td_minus_t_ci" data-baked>[−10.87, +4.35] pp</span> (top-one hit rate, post hoc).</td><td>Reported as is; no model was re-selected on the held-out set.</td></tr>
+          <tr><td>The LLM showed no gain over the deterministic template: in the synthetic pilot, E0 covered <span data-fig="s.key_e0" data-baked>35 of 36</span> key facts and the LLM conditions E2.5 and E3 covered <span data-fig="s.key_e25" data-baked>35 of 36</span> and <span data-fig="s.key_e3" data-baked>35 of 36</span> (automatic check on invented scenarios, not an independent evaluation; an internal design test, not real-world clinical safety).</td><td>By default, Explain shows facts read from the record and the ranking's actual inputs. E0 and TRACE outputs are not shown, and none of these has been evaluated with people. E0 status: <span class="status-tag" data-display-status="e0">Selected default · Not evaluated with people</span>.</td></tr>
+          <tr><td>The TRACE pilot produced no claim that needed rejecting: the verifier rejected <span data-fig="s.e3_rejected" data-baked>0</span> of <span data-fig="s.e3_proposed" data-baked>80</span> E3 claims, because the model produced no invalid claim.</td><td>The verifier's real correction effect is not overstated.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section wrap" id="brief" aria-labelledby="brief-title">
+    <h2 id="brief-title">The findings in brief</h2>
+    <p class="section__lede">Everything else the Evidence Lab reports: the findings in brief, how the system is built, how the research maps to the product, what we chose not to build, every negative finding, the safety and privacy limits, and how to check each claim.</p>
+    <ol class="overview" id="overview"><li><p class="state state--loading">Loading…</p></li></ol>
+    <p class="source">Laboratory figures: frozen held-out results, <code>docs/final-results.md</code>; brackets are 95% intervals from a bootstrap that resamples participants. Household figures: longitudinal study, households resampled (<a href="#q1">question 1</a>).</p>
+  </section>
+  <section class="section wrap" aria-labelledby="notbuilt-title">
+    <h2 id="notbuilt-title">What we chose not to build</h2>
+    <p class="section__lede">Each of these would have made a more impressive demo. Each is left out because of a result in the study.</p>
+    <ul class="notbuilt">
+      <li><h3>Real-time error alarms</h3><p>While a task was under way, the timer caught <span data-fig="a.m0" data-baked>24.8%</span> <span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span> of errors, about <span data-fig="a.m0_missed" data-baked>72%</span> were missed, and the median detection came <span data-fig="a.delay_s" data-baked>396</span> seconds (about <span data-fig="a.delay_min" data-baked>6½</span> minutes) after the error began (§1.1).</p><p class="because">So Prioritize orders finished activities instead of alerting during them.</p></li>
+      <li><h3>Emergency or fall detection</h3><p>The study used scripted everyday tasks in a research apartment. Emergencies and falls were never studied, so nothing here can detect them (§6).</p><p class="because">So the product says plainly that it is not an emergency system.</p></li>
+      <li><h3>A sensor-heavy model</h3><p>We found no conclusive evidence that sensor-based machine learning improved performance beyond simple task-and-time baselines. Against task and duration, the sensor model's ranking differed by <span data-fig="a.s2_duration" data-baked>−0.018 [−0.068, +0.034]</span> AUROC (§1.6).</p><p class="because">So the review order uses the task and its duration only.</p></li>
+      <li><h3>An "all clear" label</h3><p>In the bottom 70% of the order, <span data-fig="a.routine_rate_1" data-baked>19.6%</span> <span data-fig="a.routine_ci_1" data-baked>[14.7%, 24.3%]</span> of activities still contained an annotated error (§1.7).</p><p class="because">So nothing is marked safe; low priority is only low priority.</p></li>
+      <li><h3>An AI reviewer</h3><p>An untrained general-purpose LLM ranked activities worse than task and duration in all three conditions, by <span data-fig="llm.gap_range" data-baked>0.13 to 0.18</span> AUROC, each interval excluding 0 (§5.1).</p><p class="because">So no language model ranks activities, and no generated explanation appears unless an evaluation approves it.</p></li>
+      <li><h3>"Step in before they ask"</h3><p>The timer-style model anticipated <span data-fig="b.p1" data-baked>16.7%</span> <span data-fig="b.p1_ci" data-baked>[7.5%, 27.3%]</span> of experimenters' first prompts, and every hit was in a single task (§2.1).</p><p class="because">So prompt anticipation is not a feature.</p></li>
+      <li><h3>Step-by-step task tracking</h3><p>Only <span data-fig="steps.with_sensor" data-baked>7</span> of <span data-fig="steps.total" data-baked>53</span> documented task steps have a documented sensor (§6).</p><p class="because">So the product never claims to know which step went wrong.</p></li>
+      <li><h3>Health or diagnostic judgements</h3><p>The study never tested clinical need or diagnosis, and a prompt is an experimenter's action, not a clinical judgement (§6).</p><p class="because">So the product makes no statement about anyone's health.</p></li>
+    </ul>
+  </section>
+  <section class="section wrap" aria-labelledby="neg-title">
+    <h2 id="neg-title">Negative and inconclusive findings</h2>
+    <ul id="neg-list"></ul>
+  </section>
+  <section class="section wrap" aria-labelledby="safety-title">
+    <h2 id="safety-title">Safety and privacy limitations</h2>
+    <h3>Safety</h3>
+    <ul id="limits-safety"></ul>
+    <h3>Privacy</h3>
+    <ul>
+      <li>The site shows one Study B recording and a sample of sixteen development activities. No held-out record is shown.</li>
+      <li>Removing or hashing identifiers is not anonymisation. The source data are public, so a recording shown here can be matched to its source record.</li>
+      <li>No diagnosis, participant identifier or model cache is published. The complete participant-level exports stay off the site.</li>
+      <li>The site uses no camera data, no cookies, no analytics and no external requests.</li>
+    </ul>
+  </section>
+  <section class="section wrap" aria-labelledby="claims-title">
+    <h2 id="claims-title">Claim, evidence, reproduce</h2>
+    <p class="section__lede">Each headline claim, where it is reported, and the command that checks it. The script in the third column, <code>scripts/verify_results.py</code>, checks against the original frozen artefacts and runs only inside the authorized private research archive (Level 3, see <a data-repo="REPRODUCIBILITY.md" href="https://github.com/ys3508/Unspoken/blob/main/REPRODUCIBILITY.md"><code>REPRODUCIBILITY.md</code></a>). The public check is under <a href="#reproduce">Reproduce our research</a>.</p>
+    <div class="table-wrap">
+      <table class="claims">
+        <thead><tr><th scope="col">Claim</th><th scope="col">Where</th><th scope="col">Level 3 check</th></tr></thead>
+        <tbody>
+          <tr><td>A per-task timer catches about one error in four while the task is under way: <span data-fig="a.m0" data-baked>24.8%</span> <span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span>, at <span data-fig="a.m0_alerts" data-baked>8.0</span> <span data-fig="a.m0_alerts_ci" data-baked>[5.0, 11.3]</span> unmatched alerts per 100 error-free activities. About <span data-fig="a.m0_missed" data-baked>72%</span> of errors are missed.</td><td><code>docs/final-results.md</code> §1.1</td><td><code>python scripts/verify_results.py</code><br>section 4a</td></tr>
+          <tr><td>Ranking finished activities by task and duration puts annotated errors in <span data-fig="a.top_rate_1" data-baked>65.2%</span> <span data-fig="a.top_ci_1" data-baked>[50.0%, 78.3%]</span> of the top tenth, against <span data-fig="a.routine_rate_1" data-baked>19.6%</span> <span data-fig="a.routine_ci_1" data-baked>[14.7%, 24.3%]</span> of the bottom 70%.</td><td>§1.7</td><td><code>python scripts/verify_results.py</code><br>section 4b</td></tr>
+          <tr><td>We found no conclusive evidence that sensor-based machine learning improved performance beyond simple task-and-time baselines.</td><td>§1.2, §1.5, §1.6, §2.2</td><td><code>python scripts/verify_results.py</code><br>sections 4a, 4b, 4d</td></tr>
+          <tr><td>An untrained general-purpose LLM ranked erroneous activities worse than the trained task-and-duration baseline: AUROC <span data-fig="llm.a" data-baked>0.64 [0.58, 0.70]</span>, <span data-fig="llm.b" data-baked>0.64 [0.57, 0.71]</span> and <span data-fig="llm.c" data-baked>0.59 [0.53, 0.65]</span> for its three conditions, against <span data-fig="llm.baseline" data-baked>0.775 [0.720, 0.825]</span>.</td><td>§5.1, tables 1 and 3 (<span data-fig="llm.n_primary" data-baked>302</span> held-out activities)</td><td><code>python scripts/verify_results.py</code><br>section 4c</td></tr>
+          <tr><td>Only <span data-fig="steps.with_sensor" data-baked>7</span> of <span data-fig="steps.total" data-baked>53</span> documented task steps have a documented sensor.<br><span class="tag">development documentation</span></td><td>§6</td><td><code>python scripts/verify_results.py</code><br>section 4e</td></tr>
+          <tr><td>Slower participants received a disproportionate share of unmatched alerts.<br><span class="tag">development data only · not evaluated on held-out participants</span></td><td><code>docs/phase2d-report.md</code> Part C (not in the final results)</td><td><code>python scripts/verify_results.py</code><br>section 4e</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section wrap" aria-labelledby="ai-title">
+    <h2 id="ai-title">Reproducibility and AI use</h2>
+    <ul>
+      <li>Analysis code and the aggregate results are in the public repository, and a public check re-reads every canonical value from its aggregate source file. The frozen artefacts and the execution log of the one-time evaluation are checked inside the private research archive (Level 3).</li>
+      <li>AI assistance: Claude (Anthropic) wrote much of the analysis code, documentation and this website under the project owner's direction. ChatGPT reviewed some protocol documents. The owner approved budgets and ran every paid API command.</li>
+      <li>The LLM comparison itself used <code>claude-opus-5-5</code> through the Anthropic API, with frozen prompts. It is a method under test, not a tool that produced any other result.</li>
+    </ul>
+  </section>
+  <section class="section wrap" id="sources" aria-labelledby="sources-title">
+    <h2 id="sources-title">Protocol, reproduction, data and limitations</h2>
+    <ul class="srclist">
+      <li><strong>Protocol.</strong> <a data-repo="docs/protocol.md" href="https://github.com/ys3508/Unspoken/blob/main/docs/protocol.md"><code>docs/protocol.md</code></a>, the freeze log <a data-repo="docs/freeze-log.md" href="https://github.com/ys3508/Unspoken/blob/main/docs/freeze-log.md"><code>docs/freeze-log.md</code></a>, amendments <code>docs/protocol-amendment-1.md</code> to <code>docs/protocol-amendment-5.md</code> and <code>docs/trace/protocol-amendment-6-trace.md</code>, and the longitudinal protocol at tag <code data-fig="lg.tag" data-baked>longitudinal-protocol-v1</code>.</li>
+      <li><strong>Reproduction.</strong> <a data-repo="REPRODUCIBILITY.md" href="https://github.com/ys3508/Unspoken/blob/main/REPRODUCIBILITY.md"><code>REPRODUCIBILITY.md</code></a> (three levels; the public check is <code>public_verify/verify_public.py</code>, see <a href="#reproduce">Reproduce our research</a>) and <a data-repo="README.md" href="https://github.com/ys3508/Unspoken/blob/main/README.md"><code>README.md</code></a>. Results: <a data-repo="docs/final-results.md" href="https://github.com/ys3508/Unspoken/blob/main/docs/final-results.md"><code>docs/final-results.md</code></a>; corrections: <a data-repo="docs/errata.md" href="https://github.com/ys3508/Unspoken/blob/main/docs/errata.md"><code>docs/errata.md</code></a>; canonical reporting table: <a data-repo="CANONICAL_REPORTING.md" href="https://github.com/ys3508/Unspoken/blob/main/CANONICAL_REPORTING.md"><code>CANONICAL_REPORTING.md</code></a>; provenance: <a data-repo="PROVENANCE.md" href="https://github.com/ys3508/Unspoken/blob/main/PROVENANCE.md"><code>PROVENANCE.md</code></a>.</li>
+      <li><strong>Data sources.</strong> CASAS smart-home datasets by Diane Cook and the CASAS team, Washington State University, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: <a href="https://doi.org/10.5281/zenodo.15716889">doi:10.5281/zenodo.15716889</a> (Study A), <a href="https://doi.org/10.5281/zenodo.15717153">doi:10.5281/zenodo.15717153</a> (Study B), <a href="https://doi.org/10.5281/zenodo.15708568">doi:10.5281/zenodo.15708568</a> and <a href="https://doi.org/10.5281/zenodo.17180309">doi:10.5281/zenodo.17180309</a> (longitudinal households).</li>
+      <li><strong>Limitations.</strong> <a href="limits.html">Know the limits</a>, and <code>docs/final-results.md</code> §6.</li>
+    </ul>
+  </section>
+    </details>
+  </section>
+
+  <section class="section wrap repro" id="reproduce" aria-labelledby="repro-title">
+    <p class="eyebrow">05 · Reproduce our research</p>
+    <h2 id="repro-title">Verify our published results</h2>
+    <ul class="repro__doors">
+      <li><strong>Read the research report</strong><span><a data-repo="CANONICAL_REPORTING.md" href="https://github.com/ys3508/Unspoken/blob/main/CANONICAL_REPORTING.md"><code>CANONICAL_REPORTING.md</code></a> and <a data-repo="docs/final-results.md" href="https://github.com/ys3508/Unspoken/blob/main/docs/final-results.md"><code>docs/final-results.md</code></a></span></li>
+      <li><strong>View source code</strong><span><a data-repo="" href="https://github.com/ys3508/Unspoken">The public repository</a></span></li>
+      <li><strong>Reproduce the results</strong><span><a href="#repro-cmd">The public checking command, below</a></span></li>
+    </ul>
+    <pre class="repro__cmd" id="repro-cmd" tabindex="0" aria-label="Public verification commands"><code>git clone <span data-repo-clone>https://github.com/ys3508/Unspoken.git</span>
+cd Unspoken
+python3.14 -m venv .venv &amp;&amp; .venv/bin/python -m pip install -r requirements-lock.txt
+.venv/bin/python public_verify/verify_public.py</code></pre>
+    <p>Expected ending:</p>
+    <pre class="repro__out" tabindex="0" aria-label="Expected ending"><code>RESULT: PUBLIC LEVEL-1 CHECKS PASSED; LEVEL 2/3 CHECKS LISTED ABOVE WERE NOT EXECUTED</code></pre>
+    <p><strong>This verifies the published results. It is not a re-run of the experiments.</strong> No level needs API credentials.</p>
+    <p class="repro__timing">In one clean-clone test, setup and Level 1 verification completed in <span data-fig="vr.seconds" data-baked>32.4</span> seconds. This verifies the published results; it does not re-run the experiments.</p>
+    <p class="source">Run on <span data-fig="vr.date" data-baked>2026-12-06</span>, commit <code data-fig="vr.commit" data-baked>9687971</code> of the public repository, macOS, Python 3.14, with a warm pip cache.</p>
+    <details class="textalt">
+      <summary>Three reproducibility levels, what Level 1 cannot reproduce, and the documents</summary>
+    <div class="table-wrap">
+      <table class="claims levels-table">
+        <thead><tr><th scope="col">Level</th><th scope="col">What it needs</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Level 1: public verification</th><td>This repository alone. No data, no API key, no network.</td><td>Checks every file against the release manifest, re-reads each canonical value from its aggregate source file, recomputes the reported calculations, and runs the synthetic and unit tests.</td></tr>
+          <tr><th scope="row">Level 2: reproduction from public sources</th><td>The CASAS archives from Zenodo (CC BY 4.0), which are not redistributed in the repository.</td><td>Runs the development pipeline in the documented order. Hashed activity IDs and some other details differ from the archive, and the holdout evaluation is locked, so it is not re-run.</td></tr>
+          <tr><th scope="row">Level 3: exact verification against the original frozen artefacts</th><td>The authorized private research archive.</td><td>Checks the frozen artefacts and the execution log, and re-runs the post-hoc bootstrap.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Not reproducible at Level 1, by design:</strong> the bootstrap draws; AUROCs and any number that needs participant-level scores; the TRACE-Synthetic suite, because its generator is withheld.</p>
+    <p class="repro__links"><a data-repo="REPRODUCIBILITY.md" href="https://github.com/ys3508/Unspoken/blob/main/REPRODUCIBILITY.md">Reproducibility levels</a> · <a data-repo="PROVENANCE.md" href="https://github.com/ys3508/Unspoken/blob/main/PROVENANCE.md">Provenance</a> · <a data-repo="docs/errata.md" href="https://github.com/ys3508/Unspoken/blob/main/docs/errata.md">Errata</a> · <a data-repo="docs/protocol.md" href="https://github.com/ys3508/Unspoken/blob/main/docs/protocol.md">Protocol</a> · <a data-repo="docs/freeze-log.md" href="https://github.com/ys3508/Unspoken/blob/main/docs/freeze-log.md">Freeze log</a> · <a data-repo="RELEASE_EXCLUSIONS.md" href="https://github.com/ys3508/Unspoken/blob/main/RELEASE_EXCLUSIONS.md">Release exclusions</a> · <a data-repo="PRIVACY_DISCLOSURE.md" href="https://github.com/ys3508/Unspoken/blob/main/PRIVACY_DISCLOSURE.md">Privacy disclosure</a></p>
+      </details>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__top">
+    <p class="foot__tag">Help, even when you cannot ask.</p>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="index.html">Home</a><a href="replay.html">Replay</a><a href="notice.html">How was the day?</a><a href="prioritize.html">What should I look at first?</a><a href="explain.html">Why this one?</a><a href="limits.html">Limits</a><a href="evidence.html">Evidence Lab</a><a href="evidence.html#reproduce">Reproduce the results</a><a data-repo="" href="https://github.com/ys3508/Unspoken">Code on GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap">
+    <p>A privacy-conscious research prototype. Not a medical device, not clinically validated, not an emergency service. Figures: <code>docs/final-results.md</code> (held-out study, one-time evaluation, 2026-12-03). Data: CASAS smart-home datasets by Diane Cook, Washington State University, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please also cite B. Das, D. J. Cook, N. C. Krishnan and M. Schmitter-Edgecombe, IEEE J. Sel. Topics Signal Process. 10(5), 2016.</p>
+  </div>
+</footer>
+
+<script type="module" src="assets/observability.js"></script>
+<script type="module" src="assets/figures.js"></script>
+<script type="module" src="assets/evidence.js"></script>
+</body>
+</html>

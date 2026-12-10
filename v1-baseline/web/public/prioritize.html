@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unspoken — What should I look at first? (Prioritize)</title>
+<meta name="description" content="Prioritize puts finished activities in order, so limited review time goes first where errors were most often found. A research prototype, not an alarm.">
+<link rel="icon" href="assets/logo-icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/logo-icon-180.png" sizes="180x180" type="image/png">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/theme-linea.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <p class="wordmark"><a href="index.html"><img src="assets/logo-unspoken.png" alt="Unspoken, home" width="360" height="96"></a></p>
+    <p class="masthead__line">Help, even when you cannot ask.</p>
+    <nav class="nav" aria-label="Site">
+      <a href="notice.html" aria-current="page">Demo</a>
+      <a href="limits.html">Limits</a>
+      <a href="evidence.html">Evidence Lab</a>
+      <a data-repo="" href="https://github.com/ys3508/Unspoken" class="nav__code">Code</a>
+    </nav>
+  </div>
+</header>
+<div class="ws" role="region" aria-label="Demo">
+  <div class="wrap ws__inner">
+    <nav class="ws__tabs" aria-label="Demo views"><ul><li><a href="notice.html"><span class="ws__name">Notice</span><span class="ws__q">How was the day?</span></a></li><li><a href="prioritize.html" aria-current="page"><span class="ws__name">Prioritize</span><span class="ws__q">What should I look at first?</span></a></li><li><a href="explain.html"><span class="ws__name">Explain</span><span class="ws__q">Why this one?</span></a></li><li><a href="replay.html"><span class="ws__name">Replay</span><span class="ws__q">Behind the scenes</span></a></li></ul></nav>
+    <p class="ws__source"><span class="ws__tag">Research demo</span> <span class="ws__k">Data:</span> <span data-fig="sample.n" data-baked>16</span> completed laboratory activities, from different people than the Notice example.</p>
+  </div>
+</div>
+<div class="wrap ws__seam" id="ws-seam" role="note">
+  <p>Prioritize, Explain and Replay use laboratory recordings, because only they include errors recorded by a study observer. They are different people from the Notice day.</p>
+  <button type="button" class="ws__seam-close" id="ws-seam-close">Got it</button>
+</div>
+
+<main id="main">
+  <section class="pg wrap" id="journal" aria-labelledby="intro-title">
+    <div class="pg__head">
+      <h1 id="intro-title">What should I look at first?</h1>
+      <p class="pg__lede">If you only have a few minutes, start at the top. Finished laboratory activities, ordered by task type and recorded duration. Choose how many you have time for, then open <strong>Why this one?</strong> for the reasons behind any entry.</p>
+    </div>
+    <div class="journal__bar">
+      <fieldset class="choice" id="budget-choice">
+        <legend>How many can you review?</legend>
+        <label><input type="radio" name="budget" value="0.1" checked><span><span data-fig="sample.review10" data-baked>2</span>&nbsp;activities</span></label>
+        <label><input type="radio" name="budget" value="0.3"><span><span data-fig="sample.review30" data-baked>5</span>&nbsp;activities</span></label>
+        <label><input type="radio" name="budget" value="1"><span>All&nbsp;<span data-fig="sample.n" data-baked>16</span></span></label>
+      </fieldset>
+      <p class="journal__count" id="journal-count" aria-live="polite">Reviewing <span data-fig="sample.review10" data-baked>2</span> of <span data-fig="sample.n" data-baked>16</span> activities</p>
+    </div>
+    <div class="pq">
+      <ol class="pq__list" id="journal-list" aria-label="Review order"></ol>
+      <aside class="pq__side">
+        <p class="pq__safe">Lower priority does not mean error-free.</p>
+        <p class="pq__hint">The order comes from task type and recorded duration only. It says where to look first, not what happened.</p>
+      </aside>
+    </div>
+    <div class="journal__rest" id="journal-rest" hidden></div>
+  </section>
+
+  <section class="section wrap pq__found" id="bands" aria-labelledby="bands-title">
+    <h2 id="bands-title">What reviewing in this order found</h2>
+    <p class="pq__found-lede">In a held-out study of people the order had never seen, how often did each part of the order contain an error recorded by the study observer?</p>
+    <div class="bands" id="band-figures"></div>
+    <p class="pq__line">Even the lowest-priority group contained errors.</p>
+    <p class="source" id="band-source"></p>
+    <div class="panel challenge" id="challenge">
+      <fieldset class="choice choice--stack" id="challenge-choice">
+        <legend>Say you have time to look closely at ten finished activities. How would you choose them?</legend>
+        <label><input type="radio" name="challenge" value="uniform"><span>Review without prioritising</span></label>
+        <label><input type="radio" name="challenge" value="ranked"><span>Prioritise by task and duration</span></label>
+      </fieldset>
+      <div class="yield" id="yield" aria-live="polite">
+        <p class="yield__empty">Pick one to see what the held-out study found.</p>
+      </div>
+    </div>
+    <p class="caption">Based on the held-out study results, not a test of caregiver behaviour. Computed from the study's summary results; not evidence of improved caregiver decisions or clinical outcomes.</p>
+  </section>
+
+  <section class="section wrap pq__fair" id="baselines" aria-labelledby="fair-title">
+    <h2 id="fair-title">Compared fairly</h2>
+    <p class="pq__found-lede">One finished activity per person, <span data-fig="p.n" data-baked>46</span> people: how often did the first activity reviewed have an error recorded by the study observer?</p>
+    <ul class="fair">
+      <li class="fair__row"><span class="fair__name">A random pick</span><span class="fair__bar" data-fair="p.random_1"><i></i></span><span class="fair__v"><strong data-fig="p.random_1" data-baked>39.9%</strong> <span data-fig="p.random_ci_1" data-baked>[34.6%, 45.5%]</span></span></li>
+      <li class="fair__row"><span class="fair__name">Task type only</span><span class="fair__bar" data-fair="p.t_1"><i></i></span><span class="fair__v"><strong data-fig="p.t_1" data-baked>76.1%</strong> <span data-fig="p.t_ci_1" data-baked>[63.0%, 87.0%]</span></span></li>
+      <li class="fair__row fair__row--ours"><span class="fair__name">Task type and duration <small>this list</small></span><span class="fair__bar" data-fair="p.td_1"><i></i></span><span class="fair__v"><strong data-fig="p.td_1" data-baked>73.9%</strong> <span data-fig="p.td_ci_1" data-baked>[60.9%, 87.0%]</span></span></li>
+    </ul>
+    <p class="pq__fair-note">Task type alone scored slightly higher on this measure: task type and duration minus task type only was <span data-fig="p.td_minus_t" data-baked>−2.17 pp</span> <span data-fig="p.td_minus_t_ci" data-baked>[−10.87, +4.35] pp</span>. Duration is kept because it is what a family member can read and check in each entry, not because it predicts better. In the same study, there was no conclusive evidence that sensor machine learning did better than simple task-and-time baselines.</p>
+    <p class="source">Retrospective laboratory data; points prespecified, intervals added afterwards. Not the same activities as the bars above.</p>
+  </section>
+
+  <section class="section wrap pq__reasons" aria-labelledby="research-title">
+    <h2 id="research-title" class="pg__fold-title">Research behind this list</h2>
+    <details class="textalt">
+      <summary>Ranking accuracy, denominators and what is not shown yet</summary>
+      <p>Across <span data-fig="a.activities" data-baked>460</span> held-out finished activities, ordering by task and full duration separated activities with and without an observer-recorded error with an AUROC of <span data-fig="a.s2_baseline" data-baked>0.760</span>. AUROC measures ranking, not a hit rate.</p>
+      <p>A per-ten comparison with random review (for example “so many more errors for every ten reviewed”) is not shown: it is waiting for the research team to confirm its denominators and uncertainty.</p>
+      <p>Full comparison, including sensor models and language models, in the <a href="evidence.html#q2">Evidence Lab</a>.</p>
+    </details>
+  </section>
+
+  <section class="section about wrap pg__about" aria-labelledby="read-title">
+    <h2 id="read-title">How to read the list</h2>
+    <details class="textalt">
+      <summary>Four things to know about this list</summary>
+      <div class="about__grid">
+        <div>
+          <h3>A prediction, and an observer's record</h3>
+          <p>The order is a model's prediction from task and duration. An error recorded by the study observer is what a researcher noted about an activity. They are different records. The list shows the prediction; it does not show the observer's record for these activities.</p>
+        </div>
+        <div>
+          <h3>Facts, comparisons and interpretations</h3>
+          <p>Each entry separates what was recorded (task, duration, sensor events), how it compares with the usual duration range, and what we cannot tell. The review order is an interpretation made by a model.</p>
+        </div>
+        <div>
+          <h3>Not an emergency system</h3>
+          <p>This list ranks activities after they have ended. It does not detect falls or emergencies and was not tested for that. In the same study, alerts raised during a task caught about one error in four.</p>
+        </div>
+        <div>
+          <h3>Why task and duration</h3>
+          <p>We found no conclusive evidence that sensor-based machine learning improved performance beyond simple task-and-time baselines. The <a href="evidence.html#q2">Evidence Lab</a> shows the comparison.</p>
+        </div>
+      </div>
+      <p class="notice"><strong>Lower review priority does not mean the activity was error-free or that the person was safe.</strong> <span id="routine-figure"></span></p>
+      <p>On <span data-fig="a.activities" data-baked>460</span> finished activities from <span data-fig="a.persons" data-baked>74</span> people the model had not been trained on, <span data-fig="a.with_error" data-baked>133</span> had an error recorded by the study observer. The bars above are the frozen results for each part of the order.</p>
+      <p>Every activity here is over, so its duration is already known; nothing is being predicted about the future. It is a review list, not an alarm: it does not watch in real time, detect falls or emergencies, or judge anyone's health. It does not use the Notice comparisons.</p>
+    </details>
+    <details class="textalt">
+      <summary>About this sample</summary>
+      <p>Laboratory demonstration · scripted tasks in a research apartment, development data. Not a real person's day.</p>
+      <p id="sample-rule"></p>
+      <p id="sample-privacy"></p>
+    </details>
+  </section>
+  <nav class="tour wrap" aria-label="Next step">
+    <p class="tour__links"><a class="btn btn--ghost" href="evidence.html#q2">Evidence Lab</a> <a class="btn btn--ghost" href="limits.html">Limits</a></p>
+  </nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__top">
+    <p class="foot__tag">Help, even when you cannot ask.</p>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="index.html">Home</a><a href="replay.html">Replay</a><a href="notice.html">How was the day?</a><a href="prioritize.html">What should I look at first?</a><a href="explain.html">Why this one?</a><a href="limits.html">Limits</a><a href="evidence.html">Evidence Lab</a><a href="evidence.html#reproduce">Reproduce the results</a><a data-repo="" href="https://github.com/ys3508/Unspoken">Code on GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap">
+    <p>A privacy-conscious research prototype. Not a medical device, not clinically validated, not an emergency service. Held-out figures: one-time evaluation, aggregates only (<code>docs/final-results.md</code>). Review-list items: development data, laboratory demonstration. Data: CASAS smart-home datasets by Diane Cook, Washington State University, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </div>
+</footer>
+
+<script type="module" src="assets/figures.js"></script>
+<script type="module" src="assets/care-review.js"></script>
+<script src="assets/demo-shell.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+{
+ "contract_version": "0.2-provisional",
+ "data_kind": "synthetic_illustration",
+ "label": "Illustrative synthetic scenario",
+ "provenance": "Written by hand in web/scripts/make_notice_synthetic.py to illustrate the display. Not derived from any household record.",
+ "focus_category": "SLEEP",
+ "reference_coverage": 0.8,
+ "episodes": [
+  {
+   "order": 1,
+   "category": "SLEEP",
+   "time_of_day": "night",
+   "recorded_min": 210,
+   "personal": {
+    "lo": 30,
+    "hi": 330
+   },
+   "population": {
+    "lo": 20,
+    "hi": 480
+   }
+  },
+  {
+   "order": 2,
+   "category": "TOILET",
+   "time_of_day": "night",
+   "recorded_min": 4,
+   "personal": {
+    "lo": 2,
+    "hi": 8
+   },
+   "population": {
+    "lo": 1,
+    "hi": 10
+   }
+  },
+  {
+   "order": 3,
+   "category": "SLEEP",
+   "time_of_day": "night",
+   "recorded_min": 150,
+   "personal": {
+    "lo": 30,
+    "hi": 330
+   },
+   "population": {
+    "lo": 20,
+    "hi": 480
+   }
+  },
+  {
+   "order": 4,
+   "category": "PERSONAL_HYGIENE",
+   "time_of_day": "morning",
+   "recorded_min": 15,
+   "personal": {
+    "lo": 5,
+    "hi": 12
+   },
+   "population": {
+    "lo": 3,
+    "hi": 25
+   }
+  },
+  {
+   "order": 5,
+   "category": "COOK",
+   "time_of_day": "morning",
+   "recorded_min": 25,
+   "personal": {
+    "lo": 15,
+    "hi": 45
+   },
+   "population": {
+    "lo": 5,
+    "hi": 60
+   }
+  },
+  {
+   "order": 6,
+   "category": "EAT",
+   "time_of_day": "morning",
+   "recorded_min": 20,
+   "personal": {
+    "lo": 10,
+    "hi": 30
+   },
+   "population": {
+    "lo": 5,
+    "hi": 45
+   }
+  },
+  {
+   "order": 7,
+   "category": "RELAX",
+   "time_of_day": "morning",
+   "recorded_min": 45,
+   "personal": {
+    "lo": 60,
+    "hi": 240
+   },
+   "population": {
+    "lo": 10,
+    "hi": 120
+   }
+  },
+  {
+   "order": 8,
+   "category": "LEAVE_HOME",
+   "time_of_day": "afternoon",
+   "recorded_min": 120,
+   "personal": null,
+   "population": {
+    "lo": 15,
+    "hi": 240
+   }
+  },
+  {
+   "order": 9,
+   "category": "EAT",
+   "time_of_day": "afternoon",
+   "recorded_min": 30,
+   "personal": {
+    "lo": 10,
+    "hi": 30
+   },
+   "population": {
+    "lo": 5,
+    "hi": 45
+   }
+  },
+  {
+   "order": 10,
+   "category": "SLEEP",
+   "time_of_day": "afternoon",
+   "recorded_min": 40,
+   "personal": {
+    "lo": 30,
+    "hi": 330
+   },
+   "population": {
+    "lo": 20,
+    "hi": 480
+   }
+  },
+  {
+   "order": 11,
+   "category": "COOK",
+   "time_of_day": "evening",
+   "recorded_min": 35,
+   "personal": {
+    "lo": 15,
+    "hi": 45
+   },
+   "population": {
+    "lo": 5,
+    "hi": 60
+   }
+  },
+  {
+   "order": 12,
+   "category": "EAT",
+   "time_of_day": "evening",
+   "recorded_min": 25,
+   "personal": {
+    "lo": 10,
+    "hi": 30
+   },
+   "population": {
+    "lo": 5,
+    "hi": 45
+   }
+  },
+  {
+   "order": 13,
+   "category": "BATHE",
+   "time_of_day": "evening",
+   "recorded_min": 25,
+   "personal": null,
+   "population": {
+    "lo": 10,
+    "hi": 40
+   }
+  },
+  {
+   "order": 14,
+   "category": "RELAX",
+   "time_of_day": "evening",
+   "recorded_min": 180,
+   "personal": {
+    "lo": 60,
+    "hi": 240
+   },
+   "population": {
+    "lo": 10,
+    "hi": 120
+   }
+  }
+ ]
+}

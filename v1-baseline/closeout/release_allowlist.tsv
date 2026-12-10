@@ -1,0 +1,222 @@
+path	status	sha256	source	transform
+.gitignore	original	3730cdf0c79e3ccab4a0598b2a53788572a44dff403a93f5ad49a4508fa27e06	main:closeout/public_docs/.gitignore (untracked working tree)	{}
+CANONICAL_REPORTING.json	original	2411d30aedb2ca9369f242376eb8b5ca975e22731b16cf7218980f419655dcae	main:closeout/public_docs/CANONICAL_REPORTING.json (untracked working tree)	{}
+CANONICAL_REPORTING.md	original	bb2c01f88f3d8906eb842d42f54331c387d49f14e119e01927ab1771b6fa62cb	main:closeout/public_docs/CANONICAL_REPORTING.md (untracked working tree)	{}
+LICENSE	original	e14507bbb0a2e64114d51d154866f6058faad25487b80702df66642386659fdd	main:LICENSE@3eeca27	{}
+PRIVACY_DISCLOSURE.md	original	4eeaa988114c1cc8d399de45ad69f84b3bcf711bbd70623baf608ff8cc5cbd76	main:closeout/public_docs/PRIVACY_DISCLOSURE.md (untracked working tree)	{}
+PROVENANCE.md	original	c1da2c812ec46f610006eae9c4d6c4f6e0035028f1673bae349b6ea97fb76e40	main:closeout/public_docs/PROVENANCE.md (untracked working tree)	{}
+README.md	original	56ce71f650f3a734379a5196ad16f7469fc41ff3806c859154fc60bf110817cf	main:closeout/public_docs/README.md (untracked working tree)	{}
+RELEASE_EXCLUSIONS.md	original	7918e5ae9e8b17171f1647bbd31146a329be55f6368dc30c01a6eec01c64efe4	main:closeout/public_docs/RELEASE_EXCLUSIONS.md (untracked working tree)	{}
+REPRODUCIBILITY.md	original	b8b8a5299ca85b0826ec53226ae6032a952803d2242be7a474080942b54b57d7	main:closeout/public_docs/REPRODUCIBILITY.md (untracked working tree)	{}
+data/final/frozen_config.json	original	f17585edacd0fbed1cb0a8bffcc5a7afb863fc661ef4104c69c934089a6d836e	main:data/final/frozen_config.json@3eeca27	{}
+data/final/holdout/internal/llm_merge.json	original	393c81aaada38caa4b20900443b5f4f39fc174f50ef6aacb8a41a246ab34b204	main:data/final/holdout/internal/llm_merge.json@3eeca27	{}
+data/final/holdout/internal/llm_merge_full460.json	public_derivative	3fa366c3d1f993e8abd07dbe1487359cb673bfde4e5bef37d4d47ecdbc7ac8d8	main:data/final/holdout/internal/llm_merge_full460.json@3eeca27	{"provider_batch_id": 2}
+data/final/holdout/results_studyA.json	original	b450105287c221e01be6f0221a015a87df51f1f1056761a0393ac6e0b116a2fa	main:data/final/holdout/results_studyA.json@3eeca27	{}
+data/final/holdout/results_studyB.json	original	d0cdfe2743b5522563c574fb8d412d8d7fd36643232ee8155eee6ff07ad4233f	main:data/final/holdout/results_studyB.json@3eeca27	{}
+data/interface/schema.md	original	db7d93310169fa98e0fbce33377b0d56004340e49c39e722031d53dc7c5189d4	main:data/interface/schema.md@3eeca27	{}
+data/phase2/results.json	original	26fe04bd58665542c4f090a9854e705c04be4e830c8332baa53d40e973cab44e	main:data/phase2/results.json@3eeca27	{}
+data/phase2b/calibration.json	original	a5ac580de57c399ae37403b7375dca6ac77cac1b7e31cf3f0b46be59b8c43dd1	main:data/phase2b/calibration.json@3eeca27	{}
+data/phase2b/diagnostics.json	original	6d9124f8845005bd49af90eb6bd557e315f46efdc67d02a646193673ba56015b	main:data/phase2b/diagnostics.json@3eeca27	{}
+data/phase2c/llm_merge.json	original	a69d5a5cafba686b74d30ef950a150f84323c8a41fb26b007f5808c24fa0f0fd	main:data/phase2c/llm_merge.json@3eeca27	{}
+data/phase2c/results_phase2c.json	original	1818048d0e14c4e3bd7fdc0816c98eac1f5f596d1b83174bafa1851bd343b8e5	main:data/phase2c/results_phase2c.json@3eeca27	{}
+data/phase2d/oracle_audit.json	original	d5b0ab19db80ef6fd927a954993ff24212a8c06c30e4ffb518ad04fdf5ad0ddb	main:data/phase2d/oracle_audit.json@3eeca27	{}
+data/phase2d/partA_results.json	original	58e172f9c643be438d4afd4225d6ef15e7583761bef2b768637280c2b9910e31	main:data/phase2d/partA_results.json@3eeca27	{}
+data/phase2d/partC_results.json	original	b622dd5531058790f8135dd34f30c977de3fe0bc19c45cdc7580fdeaa5a18904	main:data/phase2d/partC_results.json@3eeca27	{}
+data/phase2e/studyb_results.json	original	6945d203fd31085facd139dfcd006f58dc4e8b71da79fb22e197b522393a097e	main:data/phase2e/studyb_results.json@3eeca27	{}
+data/phase3a/results_revised.json	original	fd7a8fbd2f67a4a54705f83df32e7aed0cd9c6182d235d93f620cfdde8e61652	main:data/phase3a/results_revised.json@3eeca27	{}
+data/phase3a/retrospective_table.json	original	b9597f4148386c2ae72f6f91146991ca04d4b16b7e8531f77e7d72009561d165	main:data/phase3a/retrospective_table.json@3eeca27	{}
+docs/alternative-endpoints-feasibility.md	original	e9d707e36f5498d5fca436e54ca2946d11fdb8df53cc705e88e50fd869598cd0	main:docs/alternative-endpoints-feasibility.md@3eeca27	{}
+docs/data-audit.md	public_derivative	ae914b33bcdfa7d06240e3c219cb70ee5f3787491dc4008920a9b0bbb6ea5a78	main:docs/data-audit.md@3eeca27	{"bare_holdout_ids": 1, "casas_participant_id": 3, "ce_participant_id": 10, "holdout_id_list": 1}
+docs/data-manifest.md	original	8b1b5f496a28df6457aad0ae71cd23f579ba88eb2c63ed983eb07bbe81407727	main:docs/data-manifest.md@3eeca27	{}
+docs/errata.md	original	9bfa6c53aecf0d0ade2a98b68de276b0c7e6e60ead75b04706a4c9c55528ff86	main:docs/errata.md (untracked working tree)	{}
+docs/feasibility-matrix.md	original	734bc0b4e845bafe7cd96a6c997c2dfd984a0d10833c33bc31e6567c29bc272c	main:docs/feasibility-matrix.md@3eeca27	{}
+docs/final-evaluation-checklist.md	original	b66408538779151a9cf6e6edb0dc28801fb361216a043e1a2957fe3baf8124e9	main:docs/final-evaluation-checklist.md@3eeca27	{}
+docs/final-results.md	public_derivative	5c62a4df329a751ea6493644ba1deec926997b974b24fd7f49e0aba9264f8252	main:docs/final-results.md@3eeca27	{"provider_batch_id": 3}
+docs/freeze-log.md	original	ed6de1eacad812d5665c7d7de90419d44a5898f7ce5e61efdeb76f8d17d4c976	main:docs/freeze-log.md@3eeca27	{}
+docs/open-questions.md	public_derivative	ef0bfd1ae346c1c801ded47a28d24826e421c717792248c33836b186d9fdef06	main:docs/open-questions.md@3eeca27	{"casas_participant_id": 12, "ce_participant_id": 4, "example_rows": 5}
+docs/phase2-report.md	original	c5c9f59e7e37d44707f0e25da6ce022202418383740009d2af6d5d4afd9cecb8	main:docs/phase2-report.md@3eeca27	{}
+docs/phase2b-diagnostics.md	original	b2815f6ecf7a5e0e0f245c31e4c6d5b6590f6815992148402e427a3914db9121	main:docs/phase2b-diagnostics.md@3eeca27	{}
+docs/phase2c-report.md	public_derivative	1a41e40af7efef430151539f2e58a36b6150bf5587b7a38a5c0837cae7abd387	main:docs/phase2c-report.md@3eeca27	{"local_path": 1, "provider_batch_id": 1}
+docs/phase2d-report.md	original	ad201727c3def4cd1b3576b24f334d185031081e55fc14521354da8bc0f1685c	main:docs/phase2d-report.md@3eeca27	{}
+docs/phase2e-report.md	original	23976da59ad9a3131f1efd5872096869e2366c855f77e5a5e0dac3935e1a4f6e	main:docs/phase2e-report.md@3eeca27	{}
+docs/phase3a-report.md	original	284b8ff09eb7dd7920b9d678dcfdaf00c6263da08f2dc8be0fb2206a347f54cf	main:docs/phase3a-report.md@3eeca27	{}
+docs/protocol-amendment-1.md	original	8f684aa525992505bfa9e0a90e08631084074904657fa720a2f11b76ddce5170	main:docs/protocol-amendment-1.md@3eeca27	{}
+docs/protocol-amendment-2.md	original	1f18015b2dd4bf8477f108d7c296644e9a26d697c26585852b39ad15d4b15f85	main:docs/protocol-amendment-2.md@3eeca27	{}
+docs/protocol-amendment-3.md	original	d16d104f2b4678cfec8fb1f6784b6bfaf1ede2a3de86e83c599a0a1542649c87	main:docs/protocol-amendment-3.md@3eeca27	{}
+docs/protocol-amendment-4.md	original	b62a7f1fbf8c7b9e64ed866dcfe717c1bf53d975df93ec8cff66a7e2409e4a99	main:docs/protocol-amendment-4.md@3eeca27	{}
+docs/protocol-amendment-5.md	public_derivative	9d0c5bb9f334bbd9f40752af17355898186005f617787b29a439f7fc1770fb52	main:docs/protocol-amendment-5.md@3eeca27	{"provider_batch_id": 2}
+docs/protocol-changes.md	original	fabf076f2e0ed72b4ece378f63af8f36c80f2ee5841635d78fe868317d064e1f	main:docs/protocol-changes.md@3eeca27	{}
+docs/protocol.md	public_derivative	339564a3c57ffbf85af0d1732a078eee3ef52288c8e73c7e15321663320856fe	main:docs/protocol.md@3eeca27	{"casas_participant_id": 10, "ce_participant_id": 5}
+docs/redistribution-review.md	original	f98805d0e379d5cb07e9d733abad321bc83fa252d8cf31b4951206acb2fce929	main:docs/redistribution-review.md@3eeca27	{}
+docs/timeline.md	public_derivative	a8c7d12bc443ae31421d920b7702356f7f87046003c5d02b256b4852cc344c6c	main:docs/timeline.md@3eeca27	{"casas_participant_id": 4, "ce_participant_id": 2, "linkage_tie_wording": 1}
+docs/trace/protocol-amendment-6-trace.md	original	b643a39f33fa65ee9c2a9582fa647c62276775d595a88f06f0cad4a4d07563f7	trace:docs/protocol-amendment-6-trace.md@03aeb9a	{}
+docs/trace/trace-architecture.md	original	3fa87ad4cfc8ad3af85c010996c23f70b1f6bddd0a5d5e4b303876448f5344cb	trace:docs/trace-architecture.md@03aeb9a	{}
+docs/trace/trace-display.schema.json	original	bca868a8cf005dd2c989d0a11e654c6274f94128719581c3fd6efb331901b3cf	trace:docs/trace-display.schema.json@03aeb9a	{}
+docs/trace/trace-handover.md	original	b249f19ab11db92fefb4ba3f052f820c36142c8c50e081c4da7094c5bcaf4b6e	trace:docs/trace-handover.md@03aeb9a	{}
+docs/trace/trace-human-audit.md	original	651c94c8a915df7abb50cea3a45bf9a6d76135fc63f5cd0e1a16dc7126a18b8c	trace:docs/trace-human-audit.md@03aeb9a	{}
+docs/trace/trace-local-evaluation.md	original	f53c4389ff8169f2c4c28154e96fe74f632d61e08b21125ec1b374dfc19ec7d2	trace:docs/trace-local-evaluation.md@03aeb9a	{}
+docs/trace/trace-payload-inventory.md	original	8a49fd469ae5121750bed9aadbfea19a7fbd553cbaa56fa585d87819f0300ce4	trace:docs/trace-payload-inventory.md@03aeb9a	{}
+docs/trace/trace-related-work.md	original	0dd53e3089dcfe39fc47a0819364206060a9ab7e9eb9c87fce1f46f84ece04c0	trace:docs/trace-related-work.md@03aeb9a	{}
+docs/trace/trace-report.md	original	7eb50bebe91f81c06a6363e19e9228c86942fe7d09fd67c88e783fa03f18677b	trace:docs/trace-report.md@03aeb9a	{}
+docs/trace/trace-reproduction.md	original	3518e8122f7aca0f689b1c2829d40414d59a488971893eda0c40792b94960351	trace:docs/trace-reproduction.md@03aeb9a	{}
+docs/trace/trace-suite-authoring.md	original	bd5aff8d9a2b1d42f6e93ce1c4b1865867615f87932fed0cf09f717776cb1f1a	trace:docs/trace-suite-authoring.md@03aeb9a	{}
+longitudinal/.python-version	original	a3c1031631e89bddd65ef22311f8268e239bee1939a1d9a033e834d4540b4ad9	main:external/casas_longitudinal/.python-version@3eeca27	{}
+longitudinal/PROTOCOL.md	original	8357d73e0e88dff9f54055cd4bce0570dd63ec6938947737b139f08f01002e91	main:external/casas_longitudinal/PROTOCOL.md@3eeca27	{}
+longitudinal/analysis.py	original	0cfae372e440a9fd2610672dffb7ad0c2cf402430c3e123c09b475349af5aba7	main:external/casas_longitudinal/analysis.py@3eeca27	{}
+longitudinal/config.yaml	original	dd6f89ee24d0a1741e1947c64dd2ba91e0f8e2745bde6a000a98204ede2c7679	main:external/casas_longitudinal/config.yaml@3eeca27	{}
+longitudinal/fetch.py	original	c7d43fc38839ee888289c2bd2a200addc2b89dda4b33daac3da82c08728c1662	main:external/casas_longitudinal/fetch.py@3eeca27	{}
+longitudinal/freeze.json	original	42d328ec9f79d8460be610bbdcb5e172fafcc9c11f439cfd8bd1cb7d90c6a80a	main:external/casas_longitudinal/freeze.json@3eeca27	{}
+longitudinal/inventory.py	original	cfb45b28f729af97d36c53a4f68b5954fd4750756b4bfea1a0cfc7cce0032626	main:external/casas_longitudinal/inventory.py@3eeca27	{}
+longitudinal/mapping.csv	original	9b4266eb0bbe1a7eb1aee1da03cb2e813f2dcd4ef110d0f63b57719792a06ef9	main:external/casas_longitudinal/mapping.csv@3eeca27	{}
+longitudinal/public/ATTRIBUTION.txt	original	822df342785dd001b97ed3145aee3def30751f9597d3fdf60b0ecdeadfdcc73e	main:external/casas_longitudinal/review_only/longitudinal-website-public-v3.zip!public/ATTRIBUTION.txt	{}
+longitudinal/public/aggregate.json	original	19b434bd4f3be5ada8a82371bcc73bf0fafaff7193a40a38edab885154635a4f	main:external/casas_longitudinal/review_only/longitudinal-website-public-v3.zip!public/aggregate.json	{}
+longitudinal/public/demo.json	original	0ab2cfff60848416a6f6d555059465e7c2cf6abcceac54f52d84fd3388f9fda0	main:external/casas_longitudinal/review_only/longitudinal-website-public-v3.zip!public/demo.json	{}
+longitudinal/requirements.txt	original	9ca0422fdf178da9cb34a8f6755246cdab4e92620a02f44bb59f09273db64373	main:external/casas_longitudinal/requirements.txt@3eeca27	{}
+longitudinal/results_aggregate.json	public_derivative	6c63c18df85a4e373541b422b87b43c48d27ec43089a1edcebfb03d71527cc90	main:external/casas_longitudinal/formal/results.json (untracked)	{"dropped": ["availability", "class_results", "demo", "exclusions_by_home", "home_results", "qc_counts"], "selected_aggregate_keys": 12}
+longitudinal/run.py	original	b4b81a54e15a9b46ee0dc67c59302d52827e5ef4e8f02002b91d3aba8625d201	main:external/casas_longitudinal/run.py@3eeca27	{}
+longitudinal/test_analysis.py	original	12f04740fccde5e4a78f36fa5c7f51bf965329218e286e3049501a762eaeeb9f	main:external/casas_longitudinal/test_analysis.py@3eeca27	{}
+longitudinal/test_inventory.py	original	2cc1f417fa420829edb9e9375448eb17ce3d95d24c05915e6d9900c384bce334	main:external/casas_longitudinal/test_inventory.py@3eeca27	{}
+public_verify/screen_allow.json	original	134302ba5f9bf6af2c8d0980de68fcf81287708f20695811bb5e54d4351915ee	main:closeout/public_tools/screen_allow.json (untracked working tree)	{}
+public_verify/screen_release.py	original	63d90d41d245eea5c874f8892efe49f937046ab3cbb45427ea196aebdb345c63	main:closeout/public_tools/screen_release.py (untracked working tree)	{}
+public_verify/verify_public.py	original	3d64e3137be0ccb99bb40c672546216fc5a26179cb383be2f816b19ffe5740b8	main:closeout/public_tools/verify_public.py (untracked working tree)	{}
+requirements-lock.txt	original	80653daee424b6b669e95ce4a4c18448fe08484bb612c62bbd058b5a92d3ea5d	main:requirements-lock.txt@3eeca27	{}
+requirements.txt	original	7ff8a60e3c8eb41b2ccc5835e438e4cfd5ae6ee1b0d7c26f7e5b18eed2a610eb	main:requirements.txt@3eeca27	{}
+results/prioritize/REPORTING.md	original	1f3f243c0a7afe051ab488b565196f970eb1a2316f91b79222df0179e2448981	main:release-prep/final-research/REPORTING.md (untracked working tree)	{}
+results/prioritize/build_claims.py	original	e0aecef268e0c01b0c3b089a49bb4365ef7b50458124de2ff2e66396ac880e4d	main:release-prep/final-research/build_claims.py (untracked working tree)	{}
+results/prioritize/claims.json	original	0218f6e1d7bec45283732783beb12e5cc45f09e98de268dba47322e6a795bb2d	main:release-prep/final-research/claims.json (untracked working tree)	{}
+results/prioritize/posthoc/analysis.py	original	4445c093368a1c0ca8d19072a9b55eb464e29502241a0414e30582875bb375ad	main:release-prep/final-research/posthoc/analysis.py (untracked working tree)	{}
+results/prioritize/posthoc/config.json	original	1bd758b053e9fe0e5b1248ac5d16efb8e95286dd7f1ce9e5a7ea81e9af33335d	main:release-prep/final-research/posthoc/config.json (untracked working tree)	{}
+results/prioritize/posthoc/results.json	original	830dc3475a2e8c98de733df5c45f4111705865c88f0995e729427cba8c33e9e8	main:release-prep/final-research/posthoc/results.json (untracked working tree)	{}
+results/trace/s2_aggregate.json	public_derivative	59a49c81488f0a9a278a7c85e82ea56dc07b118dc146d63f20256c2143b0e1bf	trace:data/trace/real_test.json@03aeb9a	{"dropped": ["elapsed_seconds"], "selected_aggregate_keys": 9}
+results/trace/synthetic_dev.json	original	ab964e3e73a7d4880b286e163c28f4538152020724270d678f88fa0af0e33964	trace:data/trace/synthetic_dev.json@03aeb9a	{}
+results/trace/synthetic_freeze.json	original	db6b72d08d8cb12e74699c1afd2c3d6a81209fe2e79729c31155d5eff9f10417	trace:data/trace/synthetic_freeze.json@03aeb9a	{}
+results/trace/synthetic_test.json	original	8f3ea3f76864fb5c1cef96b7442ed21cd04c88523fba9b6c1960287ca0080402	trace:data/trace/synthetic_test.json@03aeb9a	{}
+scripts/audit_datasets.py	original	37c54a4d71c02a85186b6ada1617e670e572da2d6010eb683a3bd5b1fd9a1f96	main:scripts/audit_datasets.py@3eeca27	{}
+scripts/evaluate.py	original	e386576abbf4f718a4f20dddfebe8ded77d29db90b6d5640d58a2e9e20f552ce	main:scripts/evaluate.py@3eeca27	{}
+scripts/evaluate_final.py	original	8c2d4cb68d82899ade76431ef5c15ada4493cee5e24d9e75aefba6f6a1e110e6	main:scripts/evaluate_final.py@3eeca27	{}
+scripts/fetch_data.py	original	9f8bdab2f79ad4922157a6252b6d4607c8461f58bcc80b9a0e58c51d61ccd1a9	main:scripts/fetch_data.py@3eeca27	{}
+scripts/final_pipeline.py	original	49e769efa1651cb392d836cdfaed044b583fad76a5cea6c3668e6fd52a091f5e	main:scripts/final_pipeline.py@3eeca27	{}
+scripts/llm_baseline.py	original	3a521b950c51beaad3764159c3f25c56688eb5a44cf112b346de8686ef28aaf3	main:scripts/llm_baseline.py@3eeca27	{}
+scripts/m5_features.py	original	a056a797a872dae7f55fb1d74b64f1bef62b4c582ed7cda4642ae63f05a82e27	main:scripts/m5_features.py@3eeca27	{}
+scripts/make_interface_data.py	original	f7016bbbe0592efcc3edf86f33ee3b313326a941d5341e224859cc5954fbd89b	main:scripts/make_interface_data.py@3eeca27	{}
+scripts/make_split.py	original	8d26a57baafe88baa53c640ea78c147acfa8007aa8c09b2c8f2779070b9788b6	main:scripts/make_split.py@3eeca27	{}
+scripts/oracle_features.py	original	52400be98e9b9153c84433d6f80ea6d1d7a675e1818001dcea9e1871e7347689	main:scripts/oracle_features.py@3eeca27	{}
+scripts/phase1_open_questions.py	original	72957b63122a84e80bdb42e9b5ef1e3bc0fa06560d8eb5473ef55ed1800a9b6d	main:scripts/phase1_open_questions.py@3eeca27	{}
+scripts/phase2_cv.py	original	df9435c63ac5f5de7671b736a70a8b14fd60c3fd3402982c72b0dd72022a3a9f	main:scripts/phase2_cv.py@3eeca27	{}
+scripts/phase2b_diagnostics.py	original	e583b93e23f164cbe11e3f56cbd316516e4c3805f9687443a7da47380f106294	main:scripts/phase2b_diagnostics.py@3eeca27	{}
+scripts/phase2c_analyse.py	original	1cb58e9806200a2d39527b6996b3fb756895fb053e8745c73fb92588b3cdf572	main:scripts/phase2c_analyse.py@3eeca27	{}
+scripts/phase2c_cv.py	original	9f668a0f234fc183496b4f903b00b701a4a3c43ac8df42f54e391df1dea901d8	main:scripts/phase2c_cv.py@3eeca27	{}
+scripts/phase2d_oracle_audit.py	original	6e81a1cae6cc20f8c55d5228632b9f543658c0b6e69e21eb82945a8d87019fd2	main:scripts/phase2d_oracle_audit.py@3eeca27	{}
+scripts/phase2d_partA.py	original	de678b7c2912538242ac4b286ccc65b652d2c18839fded91e270ce72829a3dab	main:scripts/phase2d_partA.py@3eeca27	{}
+scripts/phase2d_partB.py	original	af9bb93c55c90f7aaf401d37bf555fcbd80ccee1171f185a54de11c9c61deee2	main:scripts/phase2d_partB.py@3eeca27	{}
+scripts/phase2d_partC.py	original	d5b9b35b4cf2b7cf93444e1ce8a8d54d548e23423a187526e499c6927e7a135c	main:scripts/phase2d_partC.py@3eeca27	{}
+scripts/phase2d_partD.py	original	4c56492db7e8862ea8409fa80b2552d2c8bd80e067e409f852908e38bf29c74f	main:scripts/phase2d_partD.py@3eeca27	{}
+scripts/phase2e_studyB.py	original	196c69497cf0296e9d222507ab512ac29e851f54dbed630c450f119904f002a4	main:scripts/phase2e_studyB.py@3eeca27	{}
+scripts/phase3a_cv.py	original	fc50da56abae39e136e8d9ba8d6ba9052cdf7b84532773159a7cecb5371252ec	main:scripts/phase3a_cv.py@3eeca27	{}
+scripts/phase3a_retrospective.py	original	3e31223bc32606b94a77c48c3cb4404f971f34d86fee575d15a16295c0d8f185	main:scripts/phase3a_retrospective.py@3eeca27	{}
+scripts/run_llm_baseline.py	original	d942da7d24cfb9804185577975ceaabe9a334cd115f716171c5c5d620fc788a2	main:scripts/run_llm_baseline.py@3eeca27	{}
+scripts/studyb.py	original	27e00e5d489c320690b5979bbb17b5d67c7a4882b68fad40d5db02844cffcb94	main:scripts/studyb.py@3eeca27	{}
+scripts/studyb_eval.py	original	9bf8f96eec854d4e27e24d1e447d9d927ad6cab58a509d2bb7350bc5ea9aa2ea	main:scripts/studyb_eval.py@3eeca27	{}
+scripts/trace_engine/__init__.py	original	b31be27de2551b6e0b9dd0efc4eed9166bc9f185644ecb4dd761d00a32ecd776	trace:scripts/trace_engine/__init__.py@03aeb9a	{}
+scripts/trace_engine/config.py	original	be5ab0f5e4e4012d1cea31bc06fbf9f1c9eb5b4d0261788f21476b62ee74a8ca	trace:scripts/trace_engine/config.py@03aeb9a	{}
+scripts/trace_engine/costs.py	original	1e4dead1f73f400bcd39b38b7ab77a8091a244ef1b93ec51e8cc72e8fffd2141	trace:scripts/trace_engine/costs.py@03aeb9a	{}
+scripts/trace_engine/data.py	original	ce6cefc4cc6e0cf6aa9e3ac92f780d0d7aa189a18d345b1b46148bc81c55f590	trace:scripts/trace_engine/data.py@03aeb9a	{}
+scripts/trace_engine/e0.py	original	e65a460694c08046f3269e4797a4eb252086f42dc834f14f0b63cb2e54895034	trace:scripts/trace_engine/e0.py@03aeb9a	{}
+scripts/trace_engine/interface.py	original	ff8edcbb5af7e1934965714aaaf35b9efc731fd3fee56c8d987527ecd73e2f8a	trace:scripts/trace_engine/interface.py@03aeb9a	{}
+scripts/trace_engine/jsonio.py	original	83d66e30485f410325f60105a066dd2e31af1eb89215c61ef54b1063a06ffcc9	trace:scripts/trace_engine/jsonio.py@03aeb9a	{}
+scripts/trace_engine/ledger.py	original	0dc4cffdf3401cbecf546ed65e8d261cf746e005adb654e6619e18a04caa6976	trace:scripts/trace_engine/ledger.py@03aeb9a	{}
+scripts/trace_engine/prompts.py	original	d12350fa527c2e5d5eb3a5b01351e4b08c97d4b04b7b35d7a78a7fa0d3a91d6e	trace:scripts/trace_engine/prompts.py@03aeb9a	{}
+scripts/trace_engine/references.py	original	83ccd2b514e3763c053ca224ff52c09212a0351bd8ae45ad313da7b3fec0fdb2	trace:scripts/trace_engine/references.py@03aeb9a	{}
+scripts/trace_engine/renderer.py	original	9ac7ee0d432f71d6ed244557addcd4849256cf5fad8d91e82a8fbab8a403fed1	trace:scripts/trace_engine/renderer.py@03aeb9a	{}
+scripts/trace_engine/sampling.py	original	31efafd75a1ca4b45e51866da610ca9af62670f512db42ee475a6550a7f2412f	trace:scripts/trace_engine/sampling.py@03aeb9a	{}
+scripts/trace_engine/schema.py	original	2cc342538e2d3c7650cd9ac150fdbf9d32e2502097399db98f07811e95e1a100	trace:scripts/trace_engine/schema.py@03aeb9a	{}
+scripts/trace_engine/verifier.py	original	38647a144f5ae54f5c282ee4e267eb7e709ff611df690cdd57086971b276bf23	trace:scripts/trace_engine/verifier.py@03aeb9a	{}
+scripts/trace_suite/__init__.py	original	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	trace:scripts/trace_suite/__init__.py@03aeb9a	{}
+scripts/trace_suite/score.py	original	1d8fc916023d20faf9fef97a2e4f0beb5a93c78dc2f73145c64c8e4057ed6fa6	trace:scripts/trace_suite/score.py@03aeb9a	{}
+scripts/trace_suite/synthetic.py	original	0ecb14ceb3a629d5166c64410d52038a31f61de68a313932a303856aa258917c	trace:scripts/trace_suite/synthetic.py@03aeb9a	{}
+scripts/train_final.py	original	4c16aab12ce42e719a47401ff4f447c65eeacd7d9b8d90f6526038476a465c3a	main:scripts/train_final.py@3eeca27	{}
+scripts/unspoken_data.py	original	e974f887c289f9dfdbfb5df65a74f94cb4a08a8601ed3ba9845f42149b1c12cb	main:scripts/unspoken_data.py@3eeca27	{}
+scripts/verify_results.py	original	52be14662bfff7e24ffeb271e1ca9bb40ea29415ff360e7d90cf92d6983771c5	main:scripts/verify_results.py@3eeca27	{}
+tests/test_evaluate.py	original	233c98b40ed95cfb9d6d77416c7561a76d2d6d2080d4d4cb03c8bce90441ae29	main:tests/test_evaluate.py@3eeca27	{}
+tests/test_evaluate_final.py	original	668ebe104f4c1446704becce5e1a828167e33280eff30b9fd2cf9ad67452d186	main:tests/test_evaluate_final.py@3eeca27	{}
+tests/test_final_pipeline.py	original	42760ffbaa95b594f5762b2bbfa56db5b2c680c76dc3465c7f8bce43f9c0b2fd	main:tests/test_final_pipeline.py@3eeca27	{}
+tests/test_holdout_lock.py	original	4882d014a609c01911204117aa5411ee16e64f5f5f4daeee2ef78b67a84910d0	main:tests/test_holdout_lock.py@3eeca27	{}
+tests/test_llm_extension.py	original	eaf206995a01ebe927baae60da4b8b9b8cb5aebf59056ae501d887a3cbfa38ed	main:tests/test_llm_extension.py@3eeca27	{}
+tests/test_m5_causal.py	original	defb54235d71d90e49b173935cc41beeac1eb1021b22de3ebc1b6f6003a47b0e	main:tests/test_m5_causal.py@3eeca27	{}
+tests/test_phase2_causal.py	original	38a08bbde711ea79f13f4b48659e308b601ebd48c0c522bee34665117d134178	main:tests/test_phase2_causal.py@3eeca27	{}
+tests/test_studyb_eval.py	original	f553756bd8306100f150a57886cc9d4c82c69a6befe9babeb06a102739a27289	main:tests/test_studyb_eval.py@3eeca27	{}
+tests/test_trace_core.py	original	48039cac5356936b32fb42746d49570616356d76380537ec5e1708e1c1ba9fa9	trace:tests/test_trace_core.py@03aeb9a	{}
+tests/trace_fixtures/medication.json	original	1413d93120895ddf5e1b81ab41d85bf36190af6414d8d9d0cd28d071699a4b2d	trace:tests/trace_fixtures/medication.json@03aeb9a	{}
+tests/trace_fixtures/proposals.json	original	5f5a954e51ea66daa550cce487759504d5c631450da70274b90dbefe5625cdc8	trace:tests/trace_fixtures/proposals.json@03aeb9a	{}
+trace-synthetic/AMENDMENTS.md	public_derivative	b6807e7f60ebdd0dc4a6f962abdca659e68d78a13c887a581a595a08813e1a30	main:trace-synthetic/AMENDMENTS.md (untracked working tree)	{"provider_batch_id": 1}
+trace-synthetic/CORRECTIVE_PILOT_REPORT.md	public_derivative	aadff99ae154ad0729ec704786d68e49b2b680612fa7fc414496053568d4aae6	main:trace-synthetic/CORRECTIVE_PILOT_REPORT.md (untracked working tree)	{"provider_batch_id": 2}
+trace-synthetic/CORRECTIVE_PILOT_REPORT_ZH.md	public_derivative	9f4be1ac74eb9d944ec021a2168e25f28bf61429f8d12d902aa7ec855d5ac43d	main:trace-synthetic/CORRECTIVE_PILOT_REPORT_ZH.md (untracked working tree)	{"provider_batch_id": 2}
+trace-synthetic/COST.md	original	7bb95ef8eec45e1698eb5d0a0e83f6587b1a74e985033f20f56d6f10e853cce5	main:trace-synthetic/COST.md (untracked working tree)	{}
+trace-synthetic/FREEZE.md	original	ec13396d0dc5debc013c4b727184c6e35c75127aed3fa5fa9f8123707f7ba4dd	main:trace-synthetic/FREEZE.md (untracked working tree)	{}
+trace-synthetic/HUMAN_REVIEW.md	original	9c50525eadc75d03792e3c6e55ffe6a2e49c7a084dc511693607c55768e21f78	main:trace-synthetic/HUMAN_REVIEW.md (untracked working tree)	{}
+trace-synthetic/PILOT_PLAN.md	original	1f431b09ed8a76d3eb3009b474933f764203cbb295e196d46491ef83a7d3cdea	main:trace-synthetic/PILOT_PLAN.md (untracked working tree)	{}
+trace-synthetic/PILOT_RESULTS.md	public_derivative	449b904352cf7474e2413b5b6e49ea0bb6e237a841ef270d666f7adc9be99d3c	main:trace-synthetic/PILOT_RESULTS.md (untracked working tree)	{"provider_batch_id": 1}
+trace-synthetic/PRIVACY_AUDIT.md	original	8ef678b37e02d71ccc7f9a15cccce9a42ad9438412f6a430c83be54ef10874ab	main:trace-synthetic/PRIVACY_AUDIT.md (untracked working tree)	{}
+trace-synthetic/PROTOCOL.md	original	9d26889c2dd874753ea6898c092da8f7fc5e1cf35a936688ddce21139e9c0e6b	main:trace-synthetic/PROTOCOL.md (untracked working tree)	{}
+trace-synthetic/README.md	original	a9ca7dc86df9ed9c7de376c3940f1eba2d11f3eece1ceac8581c91f1a39e7a2a	main:trace-synthetic/README.md (untracked working tree)	{}
+trace-synthetic/RUBRIC.md	original	5a4041af4c7919ad8d293a5c4848a580c955551c6666b9e5f790d6c1de0c9c1e	main:trace-synthetic/RUBRIC.md (untracked working tree)	{}
+trace-synthetic/answers/pilot.json	original	58a600425709b30db31a4bdc89e96bb778e6286a311f48f492a0cfb3dcb63661	main:trace-synthetic/answers/pilot.json (untracked working tree)	{}
+trace-synthetic/config.json	original	27756287f9adf39efacdd31a581580e6795dbc228c84162a9981d4f8a7ecd21e	main:trace-synthetic/config.json (untracked working tree)	{}
+trace-synthetic/core/trace_engine/__init__.py	original	b31be27de2551b6e0b9dd0efc4eed9166bc9f185644ecb4dd761d00a32ecd776	main:trace-synthetic/core/trace_engine/__init__.py (untracked working tree)	{}
+trace-synthetic/core/trace_engine/config.py	original	be5ab0f5e4e4012d1cea31bc06fbf9f1c9eb5b4d0261788f21476b62ee74a8ca	main:trace-synthetic/core/trace_engine/config.py (untracked working tree)	{}
+trace-synthetic/core/trace_engine/data.py	original	a119b919e3c504c0a2cab6c202c961cf6498c56efed95ae85e7647abaad1fa4c	main:trace-synthetic/core/trace_engine/data.py (untracked working tree)	{}
+trace-synthetic/core/trace_engine/e0.py	original	e65a460694c08046f3269e4797a4eb252086f42dc834f14f0b63cb2e54895034	main:trace-synthetic/core/trace_engine/e0.py (untracked working tree)	{}
+trace-synthetic/core/trace_engine/jsonio.py	original	83d66e30485f410325f60105a066dd2e31af1eb89215c61ef54b1063a06ffcc9	main:trace-synthetic/core/trace_engine/jsonio.py (untracked working tree)	{}
+trace-synthetic/core/trace_engine/ledger.py	original	0dc4cffdf3401cbecf546ed65e8d261cf746e005adb654e6619e18a04caa6976	main:trace-synthetic/core/trace_engine/ledger.py (untracked working tree)	{}
+trace-synthetic/core/trace_engine/references.py	original	83ccd2b514e3763c053ca224ff52c09212a0351bd8ae45ad313da7b3fec0fdb2	main:trace-synthetic/core/trace_engine/references.py (untracked working tree)	{}
+trace-synthetic/core/trace_engine/renderer.py	original	9ac7ee0d432f71d6ed244557addcd4849256cf5fad8d91e82a8fbab8a403fed1	main:trace-synthetic/core/trace_engine/renderer.py (untracked working tree)	{}
+trace-synthetic/core/trace_engine/schema.py	original	2cc342538e2d3c7650cd9ac150fdbf9d32e2502097399db98f07811e95e1a100	main:trace-synthetic/core/trace_engine/schema.py (untracked working tree)	{}
+trace-synthetic/core/trace_engine/verifier.py	original	38647a144f5ae54f5c282ee4e267eb7e709ff611df690cdd57086971b276bf23	main:trace-synthetic/core/trace_engine/verifier.py (untracked working tree)	{}
+trace-synthetic/corrective.py	original	441d1aaee7a8dd2dbeeaab8d257a2ec15d191727fda32ca638b2072c941f91e3	main:trace-synthetic/corrective.py (untracked working tree)	{}
+trace-synthetic/locks/authorization_pilot.TEMPLATE.json	original	b09544f8553069e1705c1625b805b5f1a4c89f1065751db01fb0bffbd44c45ca	main:trace-synthetic/locks/authorization_pilot.TEMPLATE.json (untracked working tree)	{}
+trace-synthetic/locks/core.json	original	06689e65e49fc5e406ceb02fac6514504e1822a5969d85bf89fd8b0d9a55ed91	main:trace-synthetic/locks/core.json (untracked working tree)	{}
+trace-synthetic/locks/design_freeze.json	original	a220cd70e3f558eca20618fd3fb81ba421360c4f7cd0e89dff5af2324e3056ac	main:trace-synthetic/locks/design_freeze.json (untracked working tree)	{}
+trace-synthetic/locks/execution_closed.json	public_derivative	883ec6740f756d2a0776a446f56b301e3a43c78f346b8cec355abd74c07b64ed	main:trace-synthetic/locks/execution_closed.json (untracked working tree)	{"provider_batch_id": 2}
+trace-synthetic/locks/scope.json	original	58e02ff5a1d0d869d8d6545029284538f732beb7317f692f30b9e1538dab9618	main:trace-synthetic/locks/scope.json (untracked working tree)	{}
+trace-synthetic/manifests/pilot.json	original	661fb2ab9875d0095d1f7ad262ade87baab388b94634ba65e112bde854bad23b	main:trace-synthetic/manifests/pilot.json (untracked working tree)	{}
+trace-synthetic/pilot_report.py	original	15455e069ac8e0606f17ffa48f7a72cf0f50d7b39eb0976beb5151b42ce741ee	main:trace-synthetic/pilot_report.py (untracked working tree)	{}
+trace-synthetic/receipts/corrective/execution_audit.json	public_derivative	0ee04a639bc95cb1ce3fb4b4132056ea7c4f6471243e1f355d18d4c5f6346ee4	main:trace-synthetic/receipts/corrective/execution_audit.json (untracked working tree)	{"provider_batch_id": 2}
+trace-synthetic/receipts/corrective/first_pilot_preservation.json	original	d0a90a8c2b92ca52352f5e85b5f4060056eb8404eae81aecd1730fcd14a5d85a	main:trace-synthetic/receipts/corrective/first_pilot_preservation.json (untracked working tree)	{}
+trace-synthetic/receipts/corrective/outbound_pilot.jsonl	original	f0462811e6edc79278a6dd89a72c5e7688f97185c0cda20c8e6d9203db42e251	main:trace-synthetic/receipts/corrective/outbound_pilot.jsonl (untracked working tree)	{}
+trace-synthetic/receipts/corrective/privacy_audit.json	original	59a11e8c511723de3c6d0f30df0441b19acd58c7646e1811d95cc7b4a12d420d	main:trace-synthetic/receipts/corrective/privacy_audit.json (untracked working tree)	{}
+trace-synthetic/receipts/cost_estimate.json	original	98240976aba3ccdab5d93a85aa5aed707761078b82ce86db2b2a7c5f3e2abadb	main:trace-synthetic/receipts/cost_estimate.json (untracked working tree)	{}
+trace-synthetic/receipts/outbound_pilot.jsonl	original	bf6053536cf2261a924cc67174f4da7a050e4750272c67edeacd891f3f6c15ea	main:trace-synthetic/receipts/outbound_pilot.jsonl (untracked working tree)	{}
+trace-synthetic/receipts/pilot_preflight.json	public_derivative	740b6adbb47210e2ec2c6aa6629c070b4a117772cfe1e9bed6cddc789e6c66e0	main:trace-synthetic/receipts/pilot_preflight.json (untracked working tree)	{"local_path": 1}
+trace-synthetic/receipts/pilot_preflight_tests.txt	original	83894279558a79872d5ba965bc0bce4dd4eac0917c9fee94701808765fb61ce6	main:trace-synthetic/receipts/pilot_preflight_tests.txt (untracked working tree)	{}
+trace-synthetic/receipts/privacy_audit.json	original	f76a468e960f07537a154b28c2cd5ef5e2129c5da5d2d2d843a0c4f099fe9acb	main:trace-synthetic/receipts/privacy_audit.json (untracked working tree)	{}
+trace-synthetic/receipts/stray_test_marker_pilot_submitted.json	original	241b81707ff4a2b315e37f61f5224edfd2fb80589613ba30069df93782e5a207	main:trace-synthetic/receipts/stray_test_marker_pilot_submitted.json (untracked working tree)	{}
+trace-synthetic/receipts/test_results.txt	original	0a08f84c8fabcc678b6e1bed016f1fe492ddaf7dd7bb56d59db292ed253340ef	main:trace-synthetic/receipts/test_results.txt (untracked working tree)	{}
+trace-synthetic/results/corrective/pilot_arms.json	original	47bd2ef3012ffd5dcaf2e9041953033c2284dcf31b3db7692acaccc95ab21527	main:trace-synthetic/results/corrective/pilot_arms.json (untracked working tree)	{}
+trace-synthetic/results/corrective/pilot_autocheck.json	original	0a6c80cfb1f8cd6845a3c3d9a55e9d0bcd4755ac9cc5e5158d1c895bac7f0799	main:trace-synthetic/results/corrective/pilot_autocheck.json (untracked working tree)	{}
+trace-synthetic/results/corrective/pilot_batch.json	public_derivative	f9947ce700acb1f109884eaa65ccf1ee7fa2dff89610d8c835cbc11b5b7cec42	main:trace-synthetic/results/corrective/pilot_batch.json (untracked working tree)	{"provider_batch_id": 1}
+trace-synthetic/results/corrective/pilot_report.json	public_derivative	518dc69510cee4f1350f0c25f682ab68cb7b297fe0dc6393c2a8442d667165ef	main:trace-synthetic/results/corrective/pilot_report.json (untracked working tree)	{"provider_batch_id": 1}
+trace-synthetic/results/corrective/pilot_responses.jsonl	original	cfb51410fce766232c35019df8809bbe1c4779fcd8cba1d3a79bb9233d9b269f	main:trace-synthetic/results/corrective/pilot_responses.jsonl (untracked working tree)	{}
+trace-synthetic/results/corrective/pilot_submitted.json	public_derivative	572f03c4bf27c5a92aa468678d2826aba3b26b7ba2f0079d51e06bea2645a350	main:trace-synthetic/results/corrective/pilot_submitted.json (untracked working tree)	{"provider_batch_id": 1}
+trace-synthetic/results/corrective/pilot_transport.json	original	72141f0f9ffc1403d6c7533b37bc43c56caf5a6d8520551b5257112dde5856a3	main:trace-synthetic/results/corrective/pilot_transport.json (untracked working tree)	{}
+trace-synthetic/results/pilot_arms.json	original	0f037c9dd095a4e48f7e068f4d8b3fc48ad132730f9edd5424e848bd28601540	main:trace-synthetic/results/pilot_arms.json (untracked working tree)	{}
+trace-synthetic/results/pilot_autocheck.json	original	d70a27d3dc283d9783d1f27a2ba6abd8023f8cf15e1e3fe491e263fac2efe207	main:trace-synthetic/results/pilot_autocheck.json (untracked working tree)	{}
+trace-synthetic/results/pilot_batch_timing.json	public_derivative	7945440534a1f18fa0ee5b37dc7799baf1a8c3499406e5b54a3411afe20be528	main:trace-synthetic/results/pilot_batch_timing.json (untracked working tree)	{"provider_batch_id": 1}
+trace-synthetic/results/pilot_errors.jsonl	public_derivative	de9ee2ae62dcc6d53198408797255ebf7f92684c4ca735d5f2581274f14d7e03	main:trace-synthetic/results/pilot_errors.jsonl (untracked working tree)	{"provider_request_id": 12}
+trace-synthetic/results/pilot_report.json	public_derivative	8eda34ae4372edab3939740504678842120c29ad09352a5f27a8c6432a025dac	main:trace-synthetic/results/pilot_report.json (untracked working tree)	{"provider_batch_id": 1}
+trace-synthetic/results/pilot_responses.jsonl	original	932ef1c44c82d73f8a18bbed9d23372dcd63e14955d6c7e55d6a0a4e1ffc170e	main:trace-synthetic/results/pilot_responses.jsonl (untracked working tree)	{}
+trace-synthetic/results/pilot_submitted.json	public_derivative	e3476c65c040d1849acc5ed2201430797abe195bea8ae77c1fab45a89e9d4936	main:trace-synthetic/results/pilot_submitted.json (untracked working tree)	{"provider_batch_id": 1}
+trace-synthetic/run.py	original	c389a31f1b2e0438fd977aba030cbd0f6e3770ecc264ece81eb0848036ba9218	main:trace-synthetic/run.py (untracked working tree)	{}
+trace-synthetic/tests/test_tsyn.py	original	f1b1ae49c5df01a502b48fa561a8b9a8b69cbfddb329b542c66088024479285c	main:trace-synthetic/tests/test_tsyn.py (untracked working tree)	{}
+trace-synthetic/tsyn/__init__.py	original	d11df049fd94dc17767bfc74f67567259dea3c65cf17473cc73a90352c5617f2	main:trace-synthetic/tsyn/__init__.py (untracked working tree)	{}
+trace-synthetic/tsyn/adapter.py	original	8481903caa8b4302e8ddbb3dba8f1e1348332e37085f9a70c8f1b1375ca28d30	main:trace-synthetic/tsyn/adapter.py (untracked working tree)	{}
+trace-synthetic/tsyn/arms.py	original	6a208cbba07e5e1776b30e6809ea1843099be08ab822672bedbfa01c701bc59c	main:trace-synthetic/tsyn/arms.py (untracked working tree)	{}
+trace-synthetic/tsyn/autocheck.py	original	f484852d8b41cbab903750d9079f4b4c5272dbf34e9d51c5d0bb135acfbfa05f	main:trace-synthetic/tsyn/autocheck.py (untracked working tree)	{}
+trace-synthetic/tsyn/cost.py	original	9fe4164368ac365ce3a91a2b328b74921ecbe70072b936502fef4c5418289cb9	main:trace-synthetic/tsyn/cost.py (untracked working tree)	{}
+trace-synthetic/tsyn/freeze.py	original	f6bb3c3a77390f6832b1c47d3bcd39f3c28feab5a3023a087e4c8b5ec040aa14	main:trace-synthetic/tsyn/freeze.py (untracked working tree)	{}
+trace-synthetic/tsyn/metrics.py	original	e361760009d8948d6cced266ad33ccca863fc4feb9478aa50c077e5a555375d1	main:trace-synthetic/tsyn/metrics.py (untracked working tree)	{}
+trace-synthetic/tsyn/packet.py	original	174536a9d743d1ae1cd74f97fcc871af26a84cac60ebfbd5778fced088f31c4a	main:trace-synthetic/tsyn/packet.py (untracked working tree)	{}
+trace-synthetic/tsyn/preflight.py	original	52bbde3e96e5e148a6f525ac72644ca25e58eb5d57fcdf8e7e151eb351839419	main:trace-synthetic/tsyn/preflight.py (untracked working tree)	{}
+trace-synthetic/tsyn/prompts.py	original	a569b574d6f0a449e3be1891c4f26457814b414c0a2a0ffaa2752150e5dd81b4	main:trace-synthetic/tsyn/prompts.py (untracked working tree)	{}
+trace-synthetic/tsyn/provider.py	original	47e9b6b8a1580fda9700307c470b4829e99b4d6e19468fd1cb6d0b509f80f9d2	main:trace-synthetic/tsyn/provider.py (untracked working tree)	{}
+trace-synthetic/tsyn/requests.py	original	69ad64cf6d727c106bae0ea9cedca164109ceb8dd8c4b3abfad6a03b3ee5d4f1	main:trace-synthetic/tsyn/requests.py (untracked working tree)	{}
+trace-synthetic/tsyn/transport.py	original	c68db21b1b16ccfce6195221cac0d02d1536994717186afab7831769d124e3da	main:trace-synthetic/tsyn/transport.py (untracked working tree)	{}

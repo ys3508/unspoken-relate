@@ -1,0 +1,160 @@
+{
+ "version": "trace-display/1",
+ "origin": "synthetic",
+ "status": "ok",
+ "selector": "E0",
+ "sentences": [
+  {
+   "type": "RANK_REASON",
+   "text": "Review position: review next (next 20% by the ranking score). Listed ranking inputs: the task and the total duration.",
+   "ids": [
+    "752b1e:05"
+   ]
+  },
+  {
+   "type": "DURATION_IS",
+   "text": "The activity lasted 30.0 s.",
+   "ids": [
+    "752b1e:02"
+   ]
+  },
+  {
+   "type": "GAP_IS",
+   "text": "The longest interval with no recorded sensor event was 22.0 s (from 8.0 s to 30.0 s).",
+   "ids": [
+    "752b1e:19"
+   ]
+  },
+  {
+   "type": "CANNOT_CONFIRM_STEP",
+   "text": "Documented step 1 ('retrieves materials from cupboard \"A\"') cannot be confirmed from the sensors: its documented sensor(s) I001, I002, I006, D007 recorded no event. This does not show that the step was skipped. Silence reference: I001: insufficient reference (n=0); I002: insufficient reference (n=0); I006: insufficient reference (n=0); D007: insufficient reference (n=0). Mapping basis: name match to the map's 'Cupboard' (shelf items I01/I02/I06, door D07); the label \"A\" does not appear on the map; mapped I04 and I07 never occur in the recordings.",
+   "ids": [
+    "752b1e:07",
+    "752b1e:12",
+    "752b1e:13",
+    "752b1e:14",
+    "752b1e:11",
+    "752b1e:16",
+    "752b1e:17",
+    "752b1e:18",
+    "752b1e:15"
+   ]
+  },
+  {
+   "type": "CANNOT_CONFIRM_STEP",
+   "text": "Documented step 2 ('reads instructions') cannot be confirmed from the sensors: no sensor is documented for it.",
+   "ids": [
+    "752b1e:08"
+   ]
+  },
+  {
+   "type": "CANNOT_CONFIRM_STEP",
+   "text": "Documented step 3 ('fills dispenser with medication') cannot be confirmed from the sensors: no sensor is documented for it.",
+   "ids": [
+    "752b1e:09"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "id": "752b1e:02",
+   "type": "DURATION",
+   "source": "raw_events",
+   "n": null,
+   "limitation": "Describes the recording, not the person's actions."
+  },
+  {
+   "id": "752b1e:05",
+   "type": "RANK",
+   "source": "supplied_ranking",
+   "n": null,
+   "limitation": "Task and duration only; neither safety nor clinical need."
+  },
+  {
+   "id": "752b1e:07",
+   "type": "STEP_MAP",
+   "source": "documentation+raw_events",
+   "n": null,
+   "limitation": "A documented association cannot establish completion or physical sensor absence."
+  },
+  {
+   "id": "752b1e:08",
+   "type": "STEP_MAP",
+   "source": "documentation+raw_events",
+   "n": null,
+   "limitation": "A documented association cannot establish completion or physical sensor absence."
+  },
+  {
+   "id": "752b1e:09",
+   "type": "STEP_MAP",
+   "source": "documentation+raw_events",
+   "n": null,
+   "limitation": "A documented association cannot establish completion or physical sensor absence."
+  },
+  {
+   "id": "752b1e:11",
+   "type": "SENSOR_SILENT",
+   "source": "raw_events",
+   "n": null,
+   "limitation": "No recorded event in this window does not establish an omitted action."
+  },
+  {
+   "id": "752b1e:12",
+   "type": "SENSOR_SILENT",
+   "source": "raw_events",
+   "n": null,
+   "limitation": "No recorded event in this window does not establish an omitted action."
+  },
+  {
+   "id": "752b1e:13",
+   "type": "SENSOR_SILENT",
+   "source": "raw_events",
+   "n": null,
+   "limitation": "No recorded event in this window does not establish an omitted action."
+  },
+  {
+   "id": "752b1e:14",
+   "type": "SENSOR_SILENT",
+   "source": "raw_events",
+   "n": null,
+   "limitation": "No recorded event in this window does not establish an omitted action."
+  },
+  {
+   "id": "752b1e:15",
+   "type": "SENSOR_SILENT_REF",
+   "source": "training_reference",
+   "n": 0,
+   "limitation": "Reference distribution; not an individual outcome."
+  },
+  {
+   "id": "752b1e:16",
+   "type": "SENSOR_SILENT_REF",
+   "source": "training_reference",
+   "n": 0,
+   "limitation": "Reference distribution; not an individual outcome."
+  },
+  {
+   "id": "752b1e:17",
+   "type": "SENSOR_SILENT_REF",
+   "source": "training_reference",
+   "n": 0,
+   "limitation": "Reference distribution; not an individual outcome."
+  },
+  {
+   "id": "752b1e:18",
+   "type": "SENSOR_SILENT_REF",
+   "source": "training_reference",
+   "n": 0,
+   "limitation": "Reference distribution; not an individual outcome."
+  },
+  {
+   "id": "752b1e:19",
+   "type": "GAP",
+   "source": "raw_events",
+   "n": null,
+   "limitation": "Describes the recording, not the person's actions."
+  }
+ ],
+ "qualification": "Ranking uses task and duration only. Sensor context did not affect the ranking. An activity not ranked high is not confirmed to be fine. These are sensor records, not observations of the person.",
+ "abstention": null
+}

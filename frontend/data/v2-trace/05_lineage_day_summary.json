@@ -1,0 +1,578 @@
+{
+  "contract": "unspoken.read/0.1-provisional",
+  "data": {
+    "edges": [
+      [
+        "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1",
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        [
+          "DEPENDS_ON",
+          "SUMMARISES"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:channel:hall-pir",
+        [
+          "READ_REGISTRY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:channel:kitchen-pir",
+        [
+          "READ_REGISTRY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1",
+        [
+          "COVERAGE_BASIS",
+          "DEPENDS_ON"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:device_status:kitchen-pir-completeness-01-16@1",
+        [
+          "COVERAGE_BASIS",
+          "DEPENDS_ON"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:hall-pir-12-00@1",
+        [
+          "CONTEXT_FOR",
+          "DEPENDS_ON"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:hall-pir-12-01@1",
+        [
+          "CONTEXT_FOR",
+          "DEPENDS_ON"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:hall-pir-12-02@1",
+        [
+          "CONTEXT_FOR",
+          "DEPENDS_ON"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:hall-pir-12-03@1",
+        [
+          "CONTEXT_FOR",
+          "DEPENDS_ON"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-00@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-01@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-02@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-03@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-04@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-05@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-06@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-07@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-08@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-09@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-10@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:observation:kitchen-pir-12-11@1",
+        [
+          "DEPENDS_ON",
+          "SUPPORTED_BY"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:placement:hall-pir-p@1",
+        [
+          "COVERAGE_BASIS",
+          "DEPENDS_ON"
+        ]
+      ],
+      [
+        "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+        "synthetic:mem1:placement:kitchen-pir-p@1",
+        [
+          "COVERAGE_BASIS",
+          "DEPENDS_ON"
+        ]
+      ]
+    ],
+    "horizon_breaches": [],
+    "label": "Feature",
+    "nodes": {
+      "synthetic:mem1:channel:hall-pir": {
+        "depth": 2,
+        "label": "Channel",
+        "logical_id": null,
+        "recorded_at": "2026-02-01T00:00:05.000000Z",
+        "roles": [
+          "registry"
+        ],
+        "state": "present",
+        "version": null
+      },
+      "synthetic:mem1:channel:kitchen-pir": {
+        "depth": 2,
+        "label": "Channel",
+        "logical_id": null,
+        "recorded_at": "2026-02-01T00:00:04.000000Z",
+        "roles": [
+          "registry"
+        ],
+        "state": "present",
+        "version": null
+      },
+      "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1": {
+        "available_at": "2026-03-17T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-17T00:00:00.000000Z",
+        "event_start": "2026-03-01T00:00:00.000000Z",
+        "label": "CoverageWindow",
+        "logical_id": "synthetic:mem1:coverage:kitchen-pir-cov-01-16",
+        "recorded_at": "2026-02-01T00:00:08.000000Z",
+        "roles": [
+          "coverage"
+        ],
+        "state": "present",
+        "status": "verified_available",
+        "version": 1
+      },
+      "synthetic:mem1:device_status:kitchen-pir-completeness-01-16@1": {
+        "available_at": "2026-03-17T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-17T00:00:00.000000Z",
+        "event_start": "2026-03-01T00:00:00.000000Z",
+        "label": "DeviceStatus",
+        "logical_id": "synthetic:mem1:device_status:kitchen-pir-completeness-01-16",
+        "recorded_at": "2026-02-01T00:00:09.000000Z",
+        "roles": [
+          "coverage"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1": {
+        "computed_at": "2026-12-10T16:38:12.847447Z",
+        "cutoff": "2026-03-17T00:00:00.000000Z",
+        "depth": 0,
+        "knowledge_seq": 297,
+        "known_by": "2026-02-01T00:04:57.000000Z",
+        "label": "Feature",
+        "logical_id": "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02",
+        "roles": [],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1": {
+        "computed_at": "2026-12-10T16:38:12.846618Z",
+        "cutoff": "2026-03-17T00:00:00.000000Z",
+        "depth": 1,
+        "knowledge_seq": 297,
+        "known_by": "2026-02-01T00:04:57.000000Z",
+        "label": "ObservationAssessment",
+        "logical_id": "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8",
+        "predicate": "detected_in_scope",
+        "result": "detected",
+        "roles": [
+          "derived_input"
+        ],
+        "state": "present",
+        "status": "supported",
+        "version": 1
+      },
+      "synthetic:mem1:observation:hall-pir-12-00@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:hall-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T07:00:00.000000Z",
+        "event_start": "2026-03-12T07:00:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:hall-pir-12-00",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:03:14.000000Z",
+        "result": "detected",
+        "roles": [
+          "context"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:hall-pir-12-01@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:hall-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T10:07:00.000000Z",
+        "event_start": "2026-03-12T10:07:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:hall-pir-12-01",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:03:15.000000Z",
+        "result": "detected",
+        "roles": [
+          "context"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:hall-pir-12-02@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:hall-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T13:14:00.000000Z",
+        "event_start": "2026-03-12T13:14:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:hall-pir-12-02",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:03:16.000000Z",
+        "result": "detected",
+        "roles": [
+          "context"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:hall-pir-12-03@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:hall-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T16:21:00.000000Z",
+        "event_start": "2026-03-12T16:21:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:hall-pir-12-03",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:03:17.000000Z",
+        "result": "detected",
+        "roles": [
+          "context"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-00@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T06:00:00.000000Z",
+        "event_start": "2026-03-12T06:00:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-00",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:25.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-01@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T07:07:00.000000Z",
+        "event_start": "2026-03-12T07:07:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-01",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:26.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-02@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T08:14:00.000000Z",
+        "event_start": "2026-03-12T08:14:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-02",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:27.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-03@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T09:21:00.000000Z",
+        "event_start": "2026-03-12T09:21:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-03",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:28.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-04@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T10:28:00.000000Z",
+        "event_start": "2026-03-12T10:28:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-04",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:29.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-05@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T11:35:00.000000Z",
+        "event_start": "2026-03-12T11:35:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-05",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:30.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-06@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T12:42:00.000000Z",
+        "event_start": "2026-03-12T12:42:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-06",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:31.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-07@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T13:49:00.000000Z",
+        "event_start": "2026-03-12T13:49:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-07",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:32.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-08@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T14:56:00.000000Z",
+        "event_start": "2026-03-12T14:56:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-08",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:33.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-09@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T15:03:00.000000Z",
+        "event_start": "2026-03-12T15:03:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-09",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:34.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-10@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T16:10:00.000000Z",
+        "event_start": "2026-03-12T16:10:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-10",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:35.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-11@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "event_end": "2026-03-12T17:17:00.000000Z",
+        "event_start": "2026-03-12T17:17:00.000000Z",
+        "label": "Observation",
+        "logical_id": "synthetic:mem1:observation:kitchen-pir-12-11",
+        "quality": "ok",
+        "recorded_at": "2026-02-01T00:01:36.000000Z",
+        "result": "detected",
+        "roles": [
+          "direct_support"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:placement:hall-pir-p@1": {
+        "available_at": "2026-03-01T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:hall-pir",
+        "depth": 2,
+        "label": "Placement",
+        "logical_id": "synthetic:mem1:placement:hall-pir-p",
+        "recorded_at": "2026-02-01T00:02:25.000000Z",
+        "roles": [
+          "coverage"
+        ],
+        "state": "present",
+        "version": 1
+      },
+      "synthetic:mem1:placement:kitchen-pir-p@1": {
+        "available_at": "2026-03-01T00:00:00.000000Z",
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "depth": 2,
+        "label": "Placement",
+        "logical_id": "synthetic:mem1:placement:kitchen-pir-p",
+        "recorded_at": "2026-02-01T00:00:07.000000Z",
+        "roles": [
+          "coverage"
+        ],
+        "state": "present",
+        "version": 1
+      }
+    },
+    "subject": "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1",
+    "unavailable": [],
+    "withheld_outside_scope": 0
+  },
+  "kind": "lineage",
+  "synthetic": true
+}
