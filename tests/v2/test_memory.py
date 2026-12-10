@@ -83,6 +83,20 @@ class Scenarios:
         ch = one(w.memory_of("kitchen-count"), "ChangeRecord")
         self.assertEqual([d["class"] for d in ch["days"] if d["id"] == s["id"]], ["device_failure"])
 
+    def test_m01b_time_without_any_coverage_record_keeps_the_day_partial_and_out_of_comparison(self):
+        """Gate 1 closure: the gap is unknown (no record at all), not a declared outage, so no
+        `unusable` entry protects the day; only completeness does."""
+        recs = M.base(skip={"kitchen-pir": {12}}) + [
+            M.cov("kitchen-pir", 12, b="10:00", tag="a"), M.complete("kitchen-pir", 12, b="10:00", tag="a"),
+            M.cov("kitchen-pir", 12, a="14:00", tag="c"), M.complete("kitchen-pir", 12, a="14:00", tag="c")]
+        w = self.world(recs, [KITCHEN])
+        s = summary(w.memory_of("kitchen-count"), 12)
+        self.assertEqual((s["completeness"], s["eligible"], s["unusable"]), ("partial", False, []))
+        self.assertEqual(s["verified_seconds"], 20 * 3600)
+        self.assertTrue(s["missing"] and all(m[3] != "unavailable" for m in s["missing"]))
+        ch = one(w.memory_of("kitchen-count"), "ChangeRecord")
+        self.assertEqual([d["class"] for d in ch["days"] if d["id"] == s["id"]], ["incomplete_sensing"])
+
     def test_m02_heartbeat_only_is_no_value_not_zero(self):
         recs = M.base(skip={"kitchen-pir": {13}}) + [
             M.complete("kitchen-pir", 13, dimension="communication")]

@@ -206,6 +206,36 @@ class KnowledgeHorizon(unittest.TestCase):
             env.close()
 
 
+class IngestTimesUnderAClockStepBack(unittest.TestCase):
+    """Gate 1 closure (G1-R05): ingest stamps a stored node with `Journal.now()` before it
+    appends the entry. With a clock that repeats or steps back, the store and the journal must
+    still record the same, strictly increasing time; otherwise `known_by` bounds a different
+    prefix in the store than `knowledge_seq` names in the journal."""
+
+    def test_the_store_and_the_journal_record_the_same_increasing_time(self):
+        env = S.Env()
+        env.load()
+        try:
+            base = S.T0 + dt.timedelta(days=30)
+            ticks = iter([base + dt.timedelta(seconds=x) for x in (10, 10, 5, 12, 12, 3)])
+            env.journal._clock = lambda: next(ticks)
+            first = len(env.journal)
+            for i in range(6):                                   # whole-hour windows (hour_window precision)
+                a, b = f"{12 + i:02d}:00:00Z", f"{13 + i:02d}:00:00Z"
+                out = env.ingestor.offer(S.obs(f"skew{i}", a, b, b))
+                self.assertEqual((out.outcome, out.reason), ("accepted", ""))
+            entries = [e for e in env.journal.entries() if e.seq > first]
+            times = [e.recorded_at for e in entries]
+            self.assertEqual(times, sorted(set(times)))                       # strictly increasing
+            nodes = env.store.get(env.engine(), [S.OBS + f"skew{i}@1" for i in range(6)], scope_ids=None)
+            self.assertEqual(len(nodes), 6)
+            for e in entries:
+                n = nodes[S.OBS + f"{e.logical_id.rsplit(':', 1)[1]}@1"]
+                self.assertEqual(n["recorded_at_utc"], e.recorded_at, e.seq)  # the store agrees with the journal
+        finally:
+            env.close()
+
+
 class ApprovalAndActivation(unittest.TestCase):
     """G1-R06 to R08. Approval must name a current candidate of the same household, and the
     producer cannot approve its own output."""

@@ -214,9 +214,15 @@ class FoundationInterfaces(unittest.TestCase):
                 env.store._b._c.execute(f"DROP CONSTRAINT {name}")
             env.store.checkpoint()
             env.store.close()
-            with self.assertRaises(StoreError) as e:
+            # Gate 1 closure: the refusal must be the intended StoreError naming the version; any
+            # other exception (e.g. a constraint self-check failing first) is a failed assertion.
+            try:
                 Store.open("relate", env.path, gateway=env.gw, mode="SYNTHETIC_LAB", store_id="main")
-            self.assertIn("schema='unspoken-graph/1'", str(e.exception))
+                self.fail("a store of another schema version was opened")
+            except StoreError as e:
+                self.assertIn("schema='unspoken-graph/1'", str(e))
+            except Exception as e:                                       # noqa: BLE001
+                self.fail(f"refused with {type(e).__name__} instead of a named schema mismatch: {e}")
             env.store = Store.open("sqlite", env.tmp / "x.db", gateway=env.gw, mode="SYNTHETIC_LAB", store_id="x")
         finally:
             env.close()
