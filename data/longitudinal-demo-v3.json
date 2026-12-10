@@ -1,0 +1,447 @@
+{
+  "focus_category": "SLEEP",
+  "notice": "This duration falls outside the reference range; it does not mean an error or a need for help.",
+  "display_note": "Values are rounded: actual durations and range endpoints are shown in minutes to one decimal place; start times are rounded to the nearest 15 minutes. Marks follow the frozen judgements, and ranges include both endpoints.",
+  "episodes": [
+    {
+      "order": 1,
+      "local_start_approx": "04:45",
+      "category": "SLEEP",
+      "observed_approx": "138.3 min",
+      "m0": {
+        "reference_approx": [
+          "41.2 min",
+          "383.5 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "4.4 min",
+          "411.6 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 2,
+      "local_start_approx": "07:00",
+      "category": "PERSONAL_HYGIENE",
+      "observed_approx": "10.9 min",
+      "m0": {
+        "reference_approx": [
+          "0.3 min",
+          "10.8 min"
+        ],
+        "position": "high"
+      },
+      "m1": {
+        "reference_approx": [
+          "2.7 min",
+          "31.8 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 3,
+      "local_start_approx": "07:15",
+      "category": "TAKE_MEDICINE",
+      "observed_approx": "0.9 min",
+      "m0": {
+        "reference_approx": [
+          "0.3 min",
+          "2.5 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.7 min",
+          "1.1 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 4,
+      "local_start_approx": "07:30",
+      "category": "WORK",
+      "observed_approx": "1.2 min",
+      "m0": {
+        "reference_approx": [
+          "2.0 min",
+          "47.0 min"
+        ],
+        "position": "low"
+      },
+      "m1": {
+        "reference_approx": [
+          "3.3 min",
+          "37.1 min"
+        ],
+        "position": "low"
+      }
+    },
+    {
+      "order": 5,
+      "local_start_approx": "07:30",
+      "category": "TOILET",
+      "observed_approx": "3.4 min",
+      "m0": {
+        "reference_approx": [
+          "0.4 min",
+          "3.9 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.4 min",
+          "4.1 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 6,
+      "local_start_approx": "07:30",
+      "category": "DRESS",
+      "observed_approx": "1.4 min",
+      "m0": {
+        "reference_approx": [
+          "0.5 min",
+          "6.5 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.3 min",
+          "19.5 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 7,
+      "local_start_approx": "07:45",
+      "category": "BATHE",
+      "observed_approx": "45.4 min",
+      "m0": {
+        "reference_approx": [
+          "5.6 min",
+          "21.1 min"
+        ],
+        "position": "high"
+      },
+      "m1": {
+        "reference_approx": [
+          "22.7 min",
+          "46.2 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 8,
+      "local_start_approx": "08:30",
+      "category": "DRESS",
+      "observed_approx": "15.7 min",
+      "m0": {
+        "reference_approx": [
+          "0.5 min",
+          "6.5 min"
+        ],
+        "position": "high"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.7 min",
+          "19.5 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 9,
+      "local_start_approx": "08:45",
+      "category": "TOILET",
+      "observed_approx": "2.6 min",
+      "m0": {
+        "reference_approx": [
+          "0.4 min",
+          "3.9 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.4 min",
+          "4.1 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 10,
+      "local_start_approx": "10:15",
+      "category": "WASH_DISHES",
+      "observed_approx": "6.0 min",
+      "m0": {
+        "reference_approx": [
+          "0.5 min",
+          "9.5 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "4.2 min",
+          "16.7 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 11,
+      "local_start_approx": "10:30",
+      "category": "PERSONAL_HYGIENE",
+      "observed_approx": "19.6 min",
+      "m0": {
+        "reference_approx": [
+          "0.3 min",
+          "10.8 min"
+        ],
+        "position": "high"
+      },
+      "m1": {
+        "reference_approx": [
+          "2.7 min",
+          "31.8 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 12,
+      "local_start_approx": "11:00",
+      "category": "PERSONAL_HYGIENE",
+      "observed_approx": "1.4 min",
+      "m0": {
+        "reference_approx": [
+          "0.3 min",
+          "10.8 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "2.7 min",
+          "31.8 min"
+        ],
+        "position": "low"
+      }
+    },
+    {
+      "order": 13,
+      "local_start_approx": "16:15",
+      "category": "PERSONAL_HYGIENE",
+      "observed_approx": "8.5 min",
+      "m0": {
+        "reference_approx": [
+          "0.3 min",
+          "10.8 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "2.6 min",
+          "31.8 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 14,
+      "local_start_approx": "18:45",
+      "category": "TOILET",
+      "observed_approx": "4.2 min",
+      "m0": {
+        "reference_approx": [
+          "0.4 min",
+          "3.9 min"
+        ],
+        "position": "high"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.4 min",
+          "4.1 min"
+        ],
+        "position": "high"
+      }
+    },
+    {
+      "order": 15,
+      "local_start_approx": "20:15",
+      "category": "TOILET",
+      "observed_approx": "1.2 min",
+      "m0": {
+        "reference_approx": [
+          "0.4 min",
+          "3.9 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.4 min",
+          "4.2 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 16,
+      "local_start_approx": "20:30",
+      "category": "TOILET",
+      "observed_approx": "0.9 min",
+      "m0": {
+        "reference_approx": [
+          "0.4 min",
+          "3.9 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.4 min",
+          "4.2 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 17,
+      "local_start_approx": "20:30",
+      "category": "WASH_DISHES",
+      "observed_approx": "15.1 min",
+      "m0": {
+        "reference_approx": [
+          "0.5 min",
+          "9.5 min"
+        ],
+        "position": "high"
+      },
+      "m1": {
+        "reference_approx": [
+          "4.2 min",
+          "16.7 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 18,
+      "local_start_approx": "21:00",
+      "category": "TOILET",
+      "observed_approx": "2.1 min",
+      "m0": {
+        "reference_approx": [
+          "0.4 min",
+          "3.9 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.4 min",
+          "4.2 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 19,
+      "local_start_approx": "21:15",
+      "category": "DRESS",
+      "observed_approx": "6.9 min",
+      "m0": {
+        "reference_approx": [
+          "0.5 min",
+          "6.5 min"
+        ],
+        "position": "high"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.7 min",
+          "19.5 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 20,
+      "local_start_approx": "21:30",
+      "category": "PERSONAL_HYGIENE",
+      "observed_approx": "31.6 min",
+      "m0": {
+        "reference_approx": [
+          "0.3 min",
+          "10.8 min"
+        ],
+        "position": "high"
+      },
+      "m1": {
+        "reference_approx": [
+          "2.6 min",
+          "31.8 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 21,
+      "local_start_approx": "22:00",
+      "category": "TAKE_MEDICINE",
+      "observed_approx": "1.0 min",
+      "m0": {
+        "reference_approx": [
+          "0.3 min",
+          "2.5 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "0.7 min",
+          "1.1 min"
+        ],
+        "position": "inside"
+      }
+    },
+    {
+      "order": 22,
+      "local_start_approx": "22:15",
+      "category": "SLEEP",
+      "observed_approx": "126.2 min",
+      "m0": {
+        "reference_approx": [
+          "41.2 min",
+          "383.5 min"
+        ],
+        "position": "inside"
+      },
+      "m1": {
+        "reference_approx": [
+          "4.4 min",
+          "400.1 min"
+        ],
+        "position": "inside"
+      }
+    }
+  ]
+}

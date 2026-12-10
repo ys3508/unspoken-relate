@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unspoken — Replay: see how Unspoken sees a home</title>
+<meta name="description" content="Replay one laboratory recording: what the ambient sensors recorded, then reveal what a study observer recorded.">
+<link rel="icon" href="assets/logo-icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/logo-icon-180.png" sizes="180x180" type="image/png">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/theme-linea.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <p class="wordmark"><a href="index.html"><img src="assets/logo-unspoken.png" alt="Unspoken, home" width="360" height="96"></a></p>
+    <p class="masthead__line">Help, even when you cannot ask.</p>
+    <nav class="nav" aria-label="Site">
+      <a href="notice.html">Demo</a>
+      <a href="limits.html">Limits</a>
+      <a href="evidence.html">Evidence Lab</a>
+      <a data-repo="" href="https://github.com/ys3508/Unspoken" class="nav__code">Code</a>
+    </nav>
+  </div>
+</header>
+<div class="ws" role="region" aria-label="Demo">
+  <div class="wrap ws__inner">
+    <nav class="ws__tabs" aria-label="Demo views"><ul><li><a href="notice.html"><span class="ws__name">Notice</span><span class="ws__q">How was the day?</span></a></li><li><a href="prioritize.html"><span class="ws__name">Prioritize</span><span class="ws__q">What should I look at first?</span></a></li><li><a href="explain.html"><span class="ws__name">Explain</span><span class="ws__q">Why this one?</span></a></li><li><a href="replay.html" aria-current="page"><span class="ws__name">Replay</span><span class="ws__q">Behind the scenes</span></a></li></ul></nav>
+    <p class="ws__source"><span class="ws__tag">Research demo</span> <span class="ws__k">Data:</span> One laboratory recording from a separate study of experimenter prompts. Not one of the Prioritize activities.</p>
+  </div>
+</div>
+
+<main id="main">
+  <section class="rp wrap" id="replay" aria-labelledby="intro-title">
+    <div class="rp__head">
+      <p class="eyebrow" id="replay-kicker">Behind the scenes · one laboratory recording</p>
+      <h1 id="intro-title">See how Unspoken sees a home</h1>
+      <p class="rp__lede" id="intro-lede">Watch what the home's sensors recorded during one everyday task: no camera, no microphone. Then reveal what an experimenter saw on video.</p>
+      <ol class="rp__how" id="rp-how" aria-label="How to watch">
+        <li><span class="rp__how-n" aria-hidden="true">1</span> Watch the sensors light up on the floor plan</li>
+        <li><span class="rp__how-n" aria-hidden="true">2</span> Ask what they can and cannot tell you</li>
+        <li><span class="rp__how-n" aria-hidden="true">3</span> Reveal the observer's record and compare</li>
+      </ol>
+      <ul class="rp__facts" id="rp-facts" aria-label="This recording"></ul>
+      <p class="replay-source" id="replay-source"></p>
+      <p class="state state--loading" id="replay-state" role="status">Loading the recording…</p>
+    </div>
+
+    <div class="stage rp__stage">
+      <figure class="plan" aria-labelledby="plan-caption">
+        <div class="plan__frame" id="plan-frame">
+          <svg id="plan" role="img" aria-labelledby="plan-svg-title plan-svg-desc" preserveAspectRatio="xMidYMid meet">
+            <title id="plan-svg-title">Floor plan of the kitchen and living area</title>
+            <desc id="plan-svg-desc">Sensors light up as the recording plays. Only sensors with a location documented on the floor plan are shown on it.</desc>
+          </svg>
+          <p class="plan__observer" id="plan-observer" hidden>
+            <span class="plan__observer-time" id="plan-observer-time"></span><span id="plan-observer-text"></span>
+          </p>
+        </div>
+        <figcaption id="plan-caption" class="plan__caption">
+          Kitchen and living area, CASAS Chinook apartment (published floor plan).
+          <span class="key"><span class="key__dot key__dot--on" aria-hidden="true"></span> sensor active</span>
+        </figcaption>
+      </figure>
+
+      <aside class="readout" aria-labelledby="readout-title">
+        <p class="readout__kicker" id="readout-title">Task <span id="task-no"></span> · <span id="task-title"></span></p>
+        <p class="rp__caption" id="caption" aria-live="off">Press play</p>
+        <p class="readout__clock"><span class="readout__time" id="clock">0:00.0</span> <span class="readout__count"><span id="event-count">0</span> sensor events so far</span></p>
+        <h2 class="readout__log-title">Latest sensor events</h2>
+        <ol class="log" id="log" aria-label="Latest sensor events"></ol>
+        <p class="readout__undoc" id="undoc-note"></p>
+      </aside>
+    </div>
+
+    <div class="transport" role="group" aria-label="Replay controls">
+      <button type="button" class="btn btn--ghost" id="restart">Restart</button>
+      <button type="button" class="btn btn--play" id="play" aria-label="Play">
+        <svg class="icon icon--play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+        <svg class="icon icon--pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>
+        <span class="btn__label" id="play-label">Play</span>
+      </button>
+      <label class="scrub">
+        <span class="visually-hidden">Position in the recording</span>
+        <input type="range" id="scrub" min="0" max="100" step="0.1" value="0">
+      </label>
+      <div class="speed" role="radiogroup" aria-label="Playback speed">
+        <button type="button" class="speed__opt" role="radio" aria-checked="false" data-speed="1">1×</button>
+        <button type="button" class="speed__opt" role="radio" aria-checked="false" data-speed="2">2×</button>
+        <button type="button" class="speed__opt" role="radio" aria-checked="true" data-speed="4">4×</button>
+      </div>
+      <button type="button" class="btn btn--reveal" id="reveal" aria-expanded="false" aria-controls="contrast">Reveal what the observer recorded</button>
+    </div>
+
+    <div class="lanes" aria-label="Timeline">
+      <div class="lane lane--sensor">
+        <p class="lane__name">Sensors <span>What the home recorded</span></p>
+        <div class="lane__track" id="lane-sensor"><span class="lane__head" aria-hidden="true"></span></div>
+      </div>
+      <div class="lane lane--model">
+        <p class="lane__name">Model · <b id="model-name"></b> <span id="model-sub">Baseline from task and elapsed time. It does not read sensor events.</span></p>
+        <div class="lane__track" id="lane-model"><span class="lane__head" aria-hidden="true"></span></div>
+      </div>
+      <div class="lane lane--observer">
+        <p class="lane__name">Observer <span>An experimenter watching on video</span></p>
+        <div class="lane__track" id="lane-observer">
+          <span class="lane__head" aria-hidden="true"></span>
+          <span class="lane__veil" id="observer-veil">Hidden until you reveal it</span>
+        </div>
+      </div>
+    </div>
+    <p class="lane__note" id="model-note"></p>
+    <p class="rp__source" id="rp-source">A development-set laboratory recording from a separate study of experimenter prompts. It is not one of the <span data-fig="sample.n" data-baked>16</span> activities in the demo, and not a clinical assessment.</p>
+    <p class="reveal-row__end" id="end-note" hidden>The recording shown here stops at this moment.</p>
+    <div class="rp__ready" id="rp-ready" hidden role="status">
+      <p>Playback finished. You have seen everything the sensors recorded in this part of the task.</p>
+      <p class="rp__ready-q">What did the person watching on video record?</p>
+    </div>
+
+    <section class="obs" id="observability" aria-labelledby="obs-title" hidden>
+      <h2 id="obs-title">What sensors can and cannot tell</h2>
+      <p class="obs__lede">This is why Unspoken shows some things and not others. Each item is placed where an audit of the available sensor data put it. Observable does not mean medically meaningful.</p>
+      <div class="obs__cols" id="obs-cols"></div>
+      <p class="obs__more"><a href="evidence.html#observability">The full table, with reasons, in the Evidence Lab</a></p>
+    </section>
+
+    <p class="nonote" id="no-observer" hidden>This activity comes from the Prioritize review sample. Its export contains no observer annotation and no live model score, so there is nothing to reveal. Its review priority is a prediction from task and duration, not a record of what happened.</p>
+
+    <section class="contrast" id="contrast" hidden aria-labelledby="contrast-title" tabindex="-1">
+      <h2 id="contrast-title">Three records of the same moment</h2>
+      <div class="contrast__cols contrast__cols--3">
+        <div class="contrast__col contrast__col--sensor">
+          <p class="contrast__who">Sensors · what the home recorded</p>
+          <p class="contrast__big" id="c-sensor-big"></p>
+          <ul class="contrast__list" id="c-sensor-list"></ul>
+        </div>
+        <div class="contrast__col contrast__col--observer">
+          <p class="contrast__who">Observer · what a person saw on video</p>
+          <p class="contrast__big" id="c-observer-big"></p>
+          <p class="contrast__text" id="c-observer-sub"></p>
+        </div>
+        <div class="contrast__col contrast__col--model">
+          <p class="contrast__who">Model · P1 baseline</p>
+          <p class="contrast__big" id="c-model-big"></p>
+          <p class="contrast__text" id="c-model-sub"></p>
+        </div>
+      </div>
+      <p class="contrast__line" id="c-line"></p>
+      <details class="textalt">
+        <summary>More about these records</summary>
+        <p class="contrast__text" id="c-observer-text"></p>
+        <p class="contrast__model" id="c-model"></p>
+        <span id="contrast-span" hidden></span>
+        <ul class="caveats">
+          <li>The experimenter watched on video. They could see what the sensors cannot: what was in a hand, a hesitation, a wrong step. The sensors had no video.</li>
+          <li>The observer's record was not an input to the model or to the review order. It is shown only to compare the two records.</li>
+          <li>A prompt is an action the experimenter recorded. It is not a clinical judgement, and an alert from the model does not predict a clinically established need for help.</li>
+          <li>This is one recording. On held-out participants, the model anticipated about one first prompt in six, all of them in a single task (<a href="#about">details below</a>).</li>
+        </ul>
+      </details>
+    </section>
+  </section>
+
+  <section class="wrap rp__more" id="about" aria-labelledby="about-title">
+    <h2 id="about-title">About this replay</h2>
+    <details class="textalt">
+      <summary>How this recording was chosen</summary>
+      <p id="about-rule"></p>
+      <p>The rule uses only sensor IDs and the observer's record. It never looks at the model's scores or alerts, so the example is not chosen to make the model look good or bad.</p>
+      <p>The observer watched on video; the sensors did not, and cannot see what a person sees. The observer's record was never an input to the model. See <a href="limits.html">Limits</a>.</p>
+    </details>
+    <details class="textalt">
+      <summary>Where the sensors are drawn</summary>
+      <p>A sensor appears on the plan only where the published floor plan documents its location:</p>
+      <ul>
+        <li><strong>Motion sensors</strong> sit where the plan draws them. The plan labels them M01–M51; the data uses M001–M051, so matching them is an inference from naming.</li>
+        <li><strong>Burner and water</strong> are labelled AD1-A, AD1-B and AD1-C on the plan; matching them to A001–A003 is also an inference from naming.</li>
+        <li><strong>Fridge, freezer, microwave and lights</strong> are placed at their text labels on the plan.</li>
+        <li><strong>The kitchen cupboard</strong> sensors appear only in the plan's legend, so they are shown in the legend box, not at a position.</li>
+        <li>Every other sensor has no documented location. Its events are listed, but never placed.</li>
+      </ul>
+    </details>
+    <details class="textalt">
+      <summary>What the model is</summary>
+      <p id="about-model"></p>
+      <p id="about-model-held">On <span data-fig="b.persons" data-baked>49</span> held-out participants, this model anticipated <span data-fig="b.p1" data-baked>16.7%</span> <span data-fig="b.p1_ci" data-baked>[7.5%, 27.3%]</span> of first prompts within 30 seconds, at about <span data-fig="b.p1_alerts" data-baked>9</span> unmatched alerts per 100 unprompted activities. All of its hits were in one task. Adding sensor features did not show a reliable improvement.</p>
+    </details>
+    <details class="textalt">
+      <summary>Data, licence and privacy</summary>
+      <p id="about-provenance"></p>
+      <p>This page shows one genuine development-set recording. It carries no participant identifier, session identifier or diagnosis. The underlying dataset is public, so a recording like this can still be matched to its source record: removing or hashing identifiers is not anonymisation. The complete participant-level exports stay off this site.</p>
+    </details>
+    <details class="allevents textalt" id="allevents">
+      <summary>Every sensor event as text (<span id="allevents-count"></span>)</summary>
+      <div class="scroll">
+        <table>
+          <caption class="visually-hidden">All ambient sensor events in this recording</caption>
+          <thead><tr><th scope="col">Time</th><th scope="col">Sensor</th><th scope="col">Event</th><th scope="col">Location</th></tr></thead>
+          <tbody id="allevents-body"></tbody>
+        </table>
+      </div>
+    </details>
+    <p class="hint">Keyboard: <kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> one second · <kbd>Shift</kbd> + arrow ten seconds · <kbd>Home</kbd> <kbd>End</kbd></p>
+  </section>
+  <nav class="tour wrap" aria-label="Next">
+    <p class="tour__links"><a class="btn btn--ghost" href="evidence.html">Evidence Lab</a> <a class="btn btn--ghost" href="limits.html">Limits</a></p>
+  </nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__top">
+    <p class="foot__tag">Help, even when you cannot ask.</p>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="index.html">Home</a><a href="replay.html">Replay</a><a href="notice.html">How was the day?</a><a href="prioritize.html">What should I look at first?</a><a href="explain.html">Why this one?</a><a href="limits.html">Limits</a><a href="evidence.html">Evidence Lab</a><a href="evidence.html#reproduce">Reproduce the results</a><a data-repo="" href="https://github.com/ys3508/Unspoken">Code on GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap">
+    <p>A privacy-conscious research prototype. Not a medical device, not clinically validated, not an emergency service.</p>
+    <p>Data: CASAS smart-home datasets by Diane Cook, Washington State University (Zenodo 10.5281/zenodo.15717153; floor plan from the same record), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Recordings trimmed to the task window; model scores added.</p>
+    <p>Please also cite: B. Das, D. J. Cook, N. C. Krishnan and M. Schmitter-Edgecombe, “One-class classification-based real-time activity error detection in smart homes,” <i>IEEE Journal of Selected Topics in Signal Processing</i> 10(5), 2016.</p>
+  </div>
+</footer>
+
+<script type="module" src="assets/observability.js"></script>
+<script type="module" src="assets/figures.js"></script>
+<script src="assets/replay.js" defer></script>
+</body>
+</html>

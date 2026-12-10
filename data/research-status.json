@@ -1,0 +1,136 @@
+{
+ "_comment": "Single source of truth for what the site may present. Change a status here, never in page code. Only 'frozen_approved' and 'approved_for_integration' items may be shown publicly as results.",
+ "updated": "2026-12-06",
+ "status_labels": {
+  "frozen_approved": "Frozen and approved",
+  "implemented_not_evaluated": "Implemented but not evaluated",
+  "evaluation_pending": "Evaluation pending",
+  "approved_for_integration": "Approved for integration",
+  "not_supported": "Not supported",
+  "unavailable": "Unavailable"
+ },
+ "items": {
+  "holdout_results": {
+   "status": "frozen_approved",
+   "owner": "research",
+   "note": "One-time evaluation at tag evaluation-v1; docs/final-results.md."
+  },
+  "llm_comparison_302": {
+   "status": "frozen_approved",
+   "owner": "research",
+   "note": "Prespecified primary holdout LLM comparison, docs/final-results.md §5.1."
+  },
+  "llm_extension_460": {
+   "status": "frozen_approved",
+   "owner": "research",
+   "note": "Logged extension (amendment 5), not independent validation."
+  },
+  "review_bands_holdout": {
+   "status": "frozen_approved",
+   "owner": "research",
+   "note": "docs/final-results.md §1.7."
+  },
+  "attention_yield_comparison": {
+   "status": "evaluation_pending",
+   "owner": "research",
+   "note": "Per-ten yield comparison waits for the research team to confirm denominators, sampling assumptions and uncertainty (§1.6 and §1.7 differ by one activity in the top tenth)."
+  },
+  "review_sample_public": {
+   "status": "approved_for_integration",
+   "owner": "owner",
+   "note": "Curated development sample with timelines and the single replay example. Owner approved redistribution review option B on 2026-12-03. The owner authorised deployment of the website on 2026-12-05."
+  },
+  "explanation_e0": {
+   "status": "implemented_not_evaluated",
+   "owner": "TRACE (Devin)",
+   "note": "Deterministic E0 is the selected product default (canonical reporting table). Not evaluated with people; its outputs are not shown on this site."
+  },
+  "explanation_trace_e3": {
+   "status": "implemented_not_evaluated",
+   "owner": "TRACE (Devin)",
+   "note": "Verifier frozen and tested in one locked internal engineering evaluation (TRACE S2) and two synthetic engineering pilots. Experimental execution is closed; the formal 60-scenario synthetic evaluation was not conducted. Outputs are not shown on this site."
+  },
+  "external_validation": {
+   "status": "unavailable",
+   "owner": "research"
+  },
+  "ranking_utility_update": {
+   "status": "unavailable",
+   "owner": "research"
+  },
+  "human_decision_experiment": {
+   "status": "unavailable",
+   "owner": "research"
+  },
+  "caregiver_interviews": {
+   "status": "unavailable",
+   "owner": "owner"
+  },
+  "usability_observations": {
+   "status": "unavailable",
+   "owner": "owner",
+   "note": "Usability questions prepared; no session run."
+  },
+  "canonical_reporting_evidence_lab": {
+   "status": "approved_for_integration",
+   "owner": "owner",
+   "note": "Owner decision 2026-12-04: data/canonical-reporting.json, a byte-identical copy of closeout/public_docs/CANONICAL_REPORTING.json, is approved for the homepage and Evidence Lab. Covers the Prioritize one-activity-per-person top-one hit rates (P-*; points prespecified, intervals post hoc), the TRACE S2 single locked run (T-*; internally authored cases) and the TRACE-Synthetic pilots (S*; invented scenarios, not a formal evaluation). Display only, with each claim's denominator and limitations; deployment itself is still not authorised. Owner decision 2026-12-06: the P-* random / task-only / task + duration comparison may also be shown on the Prioritize page."
+  },
+  "longitudinal_results": {
+   "status": "frozen_approved",
+   "owner": "research",
+   "note": "Longitudinal study complete (tag longitudinal-protocol-v1, commit 3eeca27); no protocol deviation; the fixed offline donor-household population reference is permitted by the frozen protocol. Owner's final integration decision 2026-12-03: only public/aggregate.json and public/ATTRIBUTION.txt of the handoff ZIP are approved; exported to data/longitudinal-results.json. Interval score primary; 12.7% descriptive only."
+  },
+  "notice_demo_day": {
+   "status": "approved_for_integration",
+   "owner": "owner",
+   "note": "Owner's final technical integration decision 2026-12-03: use public/demo.json of longitudinal-website-public-v3.zip (served verbatim as data/longitudinal-demo-v3.json by web/scripts/export_longitudinal.py). The owner accepted the residual linkage risk for project-website display only; not an ethics approval; no third-party API or TRACE processing. All 22 activities in file order, strings as supplied except that the two Chinese display strings are served in English (owner decision 2026-12-05), frozen positions, boundary notes beside their marks, rounding disclosure and attribution shown. Older packages, the ZIP and review_only/ are never served or committed."
+  },
+  "notice_synthetic_scenario": {
+   "status": "approved_for_integration",
+   "owner": "owner",
+   "note": "Owner decision 2026-12-03: a clearly labelled synthetic scenario for the interactive Notice view. Written by hand in web/scripts/make_notice_synthetic.py; not derived from any household record; never presented as observed data or as a result."
+  },
+  "notice_switching_rule": {
+   "status": "implemented_not_evaluated",
+   "owner": "research",
+   "note": "Personal reference where at least 20 earlier same-category activities exist, otherwise population. The study compared the two only where both were available; the combined rule was not evaluated end to end."
+  },
+  "scientific_audit_corrections": {
+   "status": "evaluation_pending",
+   "owner": "research",
+   "note": "A separate session is auditing; integrate approved corrections only."
+  },
+  "rhythm_card_ordinary": {
+   "status": "approved_for_integration",
+   "owner": "owner",
+   "note": "Owner decision 2026-12-06 (docs/product-polish/plan_v1.md, D1/D4): the P2 'ordinary day' timeline card (rhythm-health-v1, branch long-stay-analysis db6c684), exported by web/scripts/export_rhythm.py to data/rhythm-card.json. Timeline only: first movement outside bedroom and bathroom, quiet periods between front-door events. No usual ranges (stop condition), no night bedroom exits, no last-report times, never the most-different day. A different household and day from the Notice example; never combined with it."
+  },
+  "rhythm_p2_results": {
+   "status": "approved_for_integration",
+   "owner": "owner",
+   "note": "Owner decision 2026-12-06 (D2/D3): P2 first-activity interval scores, prespecified (dd8bbe0), household study time hold-out (11 homes) with the 3-home RW transfer shown beside it, and the independent-implementation agreement count. A different measure from the longitudinal study; never combined with it."
+  },
+  "observability_summary": {
+   "status": "approved_for_integration",
+   "owner": "owner",
+   "note": "Owner decision 2026-12-06 (D6): data/observability.json, an English transcription of docs/observability-audit.md section 4 (5860be3). Short summary on Replay, full matrix in the Evidence Lab."
+  },
+  "clinical_effectiveness": {
+   "status": "not_supported",
+   "owner": "research",
+   "note": "Never claimed."
+  }
+ },
+ "explanation": {
+  "_comment": "Product state for the Explain slot (Prioritize and Explain pages). 1 = existing evidence only (deterministic facts and actual ranking information). 2 = approved E0 outputs. 3 = approved TRACE E3 outputs. States 2 and 3 also require their item to be 'approved_for_integration' and an explanations file that passes the contract check.",
+  "state": 1,
+  "e0_file": "data/explanations-e0.json",
+  "e3_file": "data/explanations-e3.json"
+ },
+ "notice": {
+  "_comment": "Notice data. The real day (file: the v3 public demo, verbatim) is used if notice_demo_day is approved and it passes validateV3Demo; otherwise the synthetic scenario (synthetic_file) if notice_synthetic_scenario is approved.",
+  "file": "data/longitudinal-demo-v3.json",
+  "synthetic_file": "data/notice-synthetic.json"
+ }
+}

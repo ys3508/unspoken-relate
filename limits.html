@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unspoken — Know the limits</title>
+<meta name="description" content="What Unspoken cannot do: not an emergency or fall detector, no diagnosis, and a difference from usual is not an error or a need for help.">
+<link rel="icon" href="assets/logo-icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/logo-icon-180.png" sizes="180x180" type="image/png">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/theme-linea.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <p class="wordmark"><a href="index.html"><img src="assets/logo-unspoken.png" alt="Unspoken, home" width="360" height="96"></a></p>
+    <p class="masthead__line">Help, even when you cannot ask.</p>
+    <nav class="nav" aria-label="Site">
+      <a href="notice.html">Demo</a>
+      <a href="limits.html" aria-current="page">Limits</a>
+      <a href="evidence.html">Evidence Lab</a>
+      <a data-repo="" href="https://github.com/ys3508/Unspoken" class="nav__code">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro wrap intro--compact" aria-labelledby="intro-title">
+    <h1 id="intro-title">Know the limits</h1>
+    <p class="final-message">Unspoken defines not only what it can infer, but what it is not allowed to infer.</p>
+  </section>
+
+  <section class="wrap" aria-label="What Unspoken can and cannot establish">
+    <div class="seecant lim2">
+      <div class="can">
+        <h2><span class="lim2__ic" aria-hidden="true">✓</span> What the record can show</h2>
+        <ul>
+          <li>Which ambient sensors fired, and when</li>
+          <li>Which task it was, and how long it took</li>
+          <li>Which finished activities may deserve a closer look first</li>
+        </ul>
+      </div>
+      <div class="cannot">
+        <h2><span class="lim2__ic" aria-hidden="true">✕</span> What it cannot establish</h2>
+        <ul>
+          <li>Whether a step was done, or done well</li>
+          <li>Falls, emergencies, or whether someone is safe</li>
+          <li>Anything about a diagnosis or a person's health</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="charts-title">
+    <h2 id="charts-title" class="visually-hidden">Two limits in pictures</h2>
+    <div class="q5charts">
+      <figure class="qchart sqfig">
+        <p class="split__head">Gaps in what the sensors can document.</p>
+        <div class="sqgrid" role="img" data-squares="steps" aria-label="7 of 53 documented task steps have a documented sensor" data-baked><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <figcaption>One square per documented task step · filled: has a documented sensor</figcaption>
+      </figure>
+      <figure class="qchart split">
+        <p class="split__head"><span data-fig="a.m0_n" data-baked>133</span> activities with an error recorded by the study observer</p>
+        <div class="split__bar" role="img" aria-label="Outcome of the per-task timer for each activity with an error recorded by the study observer">
+          <span class="split__seg split__seg--det" data-share="a.m0.detected" style="--w:24.81%" data-baked></span><span class="split__seg split__seg--early" data-share="a.m0.early" style="--w:3.01%" data-baked></span><span class="split__seg split__seg--none" data-share="a.m0.noalert" style="--w:72.18%" data-baked></span>
+        </div>
+        <ul class="split__legend">
+          <li><i class="split__sw split__sw--det"></i>Detected after onset <strong><span data-fig="a.m0_hits" data-baked>33</span></strong></li>
+          <li><i class="split__sw split__sw--early"></i>Early alert only <strong><span data-fig="a.m0_early_n" data-baked>4</span></strong></li>
+          <li><i class="split__sw split__sw--none"></i>No alert <strong><span data-fig="a.m0_noalert_n" data-baked>96</span></strong></li>
+        </ul>
+        <figcaption>Only <span data-fig="a.m0" data-baked>24.8%</span> were detected after onset. 95% CI <span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span>. Unmatched alerts: <span data-fig="a.m0_alerts" data-baked>8.0</span> per 100 error-free activities.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="list-title">
+    <h2 id="list-title">One by one</h2>
+    <ul class="notbuilt limits-full lim">
+      <li><h3>Not an emergency or fall detector</h3><p>Falls and emergencies were never studied.</p><p class="because">Need help now? Contact the person directly.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: Not an emergency or fall detector</span></summary><p>Unspoken reads activities after they end. Falls and emergencies were never studied. Even during a task, a timer caught only <span data-fig="a.m0" data-baked>24.8%</span> <span data-fig="a.m0_ci" data-baked>[17.5%, 32.2%]</span> of errors, and the median detection came about <span data-fig="a.delay_min" data-baked>6½</span> minutes after the error began.</p></details></li>
+      <li><h3>Different is not wrong</h3><p>A change from usual does not establish an error or a need for help.</p><p class="because">Treat a difference as a reason to check in.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: Different is not wrong</span></summary><p>A change from someone's usual pattern, or a high place in the review list, does not establish an error, an emergency, a diagnosis or a need for help. People have good days, slow days and visitors. Treat a difference as a reason to check in, not as a finding.</p></details></li>
+      <li><h3>Low priority is not "safe"</h3><p><span data-fig="a.routine_rate_1" data-baked>19.6%</span> <span data-fig="a.routine_ci_1" data-baked>[14.7%, 24.3%]</span> of the lowest-priority activities still had an error recorded by the study observer.</p><p class="because">Nothing is ever marked safe.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: Low priority is not safe</span></summary><p>In the held-out study, <span data-fig="a.routine_rate_1" data-baked>19.6%</span> <span data-fig="a.routine_ci_1" data-baked>[14.7%, 24.3%]</span> of activities in the bottom 70% of the order still had an error recorded by the study observer. Nothing is ever marked safe or all clear.</p></details></li>
+      <li><h3>Gaps in what the sensors can document.</h3><p>Only <span data-fig="steps.with_sensor" data-baked>7</span> of <span data-fig="steps.total" data-baked>53</span> documented task steps have a documented sensor. This is a documentation gap, not a measurement of physical sensor coverage.</p><p class="because">Explanations say what the record cannot confirm.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: Gaps in what the sensors can document.</span></summary><p>Ambient sensors cannot see what is in a hand, a hesitation or a wrong step.</p></details></li>
+      <li><h3>No diagnosis, no health judgement</h3><p>Clinical need and diagnosis were never tested.</p><p class="because">No statement is made about anyone's health.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: No diagnosis, no health judgement</span></summary><p>The study never tested clinical need or diagnosis. An observer's prompt in the study was an experimenter's action, not a clinical judgement. Unspoken makes no statement about anyone's health or condition.</p></details></li>
+      <li><h3>Four kinds of information, never blended</h3><p>Recorded, compared, ranked-on and unknown stay apart.</p><p class="because">Qualifications stay with their statement.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: Four kinds of information, never blended</span></summary><p>Every view separates what was recorded or annotated, what was computed against a reference, what the ranking actually used, and what is not known. Sensor context that was not a ranking input is never presented as a reason for the ranking. A sensor that recorded nothing does not show that a step was skipped.</p></details></li>
+      <li><h3>An explanation is not a verdict</h3><p>Generated explanations are not shown on this site. E0 is the selected explanation mechanism; no explanation mechanism has been evaluated with people.</p><p class="because">The reasons explain an order, not what happened.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: An explanation is not a verdict</span></summary><p>Explain shows facts read from the record and plain comparisons. The reasons explain an order. They do not say what happened.</p></details></li>
+      <li><h3>A reference range is not a norm</h3><p>Some durations fall outside the range on ordinary days.</p><p class="because">Compare, then ask.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: A reference range is not a norm</span></summary><p>Notice's reference is expected to hold most durations, not all: some fall outside on ordinary days. Personal references were not better in every case, need <span data-fig="lg.min_history" data-baked>20</span> earlier activities first, and the rule of switching to a reference from other households until then has not been evaluated end to end. Activity boundaries came from annotators, not from the sensors alone.</p></details></li>
+      <li><h3>Kinds of data, never mixed</h3><p>Household and laboratory examples are different people.</p><p class="because">Every view names its data.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: Kinds of data, never mixed</span></summary><p>The review list and replays come from scripted tasks in a research apartment. The evidence for Notice comes from longitudinal household data; the day on Notice is one rounded real day from that study, shown with the owner's approval. None of these is combined into one person's day.</p></details></li>
+      <li><h3>Not clinically validated</h3><p>No external validation or caregiver study has been run.</p><p class="because">A research prototype.</p><details class="lim__more"><summary>More<span class="visually-hidden"> about: Not clinically validated</span></summary><p>No external validation, caregiver study or usability observation has been run yet. Nothing here has been tested as a medical device.</p></details></li>
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="who-title">
+    <h2 id="who-title">Who could be affected</h2>
+    <ul class="who">
+      <li><h3>Unequal burdens</h3><p>Slower individuals may face disproportionate alerts.</p><p class="who__lvl">Development-set observation</p></li>
+      <li><h3>Gradual change</h3><p>A personal reference may adapt to gradual changes.</p><p class="who__lvl">Potential design risk</p></li>
+      <li><h3>Caregiver burden</h3><p>Too much information may create additional work.</p><p class="who__lvl">Not evaluated</p></li>
+      <li><h3>Privacy and autonomy</h3><p>Non-camera sensing does not remove the need for informed consent.</p><p class="who__lvl">Deployment consideration</p></li>
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="see-title">
+    <h2 id="see-title" class="visually-hidden">See it for yourself</h2>
+    <p><a class="cap__link" href="replay.html">Replay the recording, then reveal the observer's record</a></p>
+    <details class="textalt">
+      <summary>Sources and the scope of these limits</summary>
+      <p>These limits apply to everything Unspoken shows: Notice, Prioritize and Explain. They come from what the study tested, and from what it did not.</p>
+      <p>Replay one real recording and compare what the sensors recorded with what a person watching recorded. The difference between the two is the clearest limit of all.</p>
+      <p class="source">Figures: frozen held-out results, <code>docs/final-results.md</code> §1.1, §1.7 and §6. Full limitations, including privacy, are in the <a href="evidence.html#full">Evidence Lab</a>.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__top">
+    <p class="foot__tag">Help, even when you cannot ask.</p>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="index.html">Home</a><a href="replay.html">Replay</a><a href="notice.html">How was the day?</a><a href="prioritize.html">What should I look at first?</a><a href="explain.html">Why this one?</a><a href="limits.html">Limits</a><a href="evidence.html">Evidence Lab</a><a href="evidence.html#reproduce">Reproduce the results</a><a data-repo="" href="https://github.com/ys3508/Unspoken">Code on GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap">
+    <p>A privacy-conscious research prototype. Not a medical device, not clinically validated, not an emergency service. Data: CASAS smart-home datasets by Diane Cook, Washington State University, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </div>
+</footer>
+
+<script type="module" src="assets/figures.js"></script>
+</body>
+</html>

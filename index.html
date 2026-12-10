@@ -1,0 +1,1122 @@
+<!doctype html>
+<!--
+  Free website template by 8B: https://8b.com/templates/linea/
+  Source: https://github.com/8bsite/app-landing-page-template
+  MIT License (code) https://8b.com/ · Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
+  One HTML file, no build step. Notes for people and AI agents: README.md and AGENTS.md.
+  Scroll motion: CSS scroll-driven animations and an inline script, no libraries. A GSAP build of this page: index.gsap.html.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unspoken — Hear what they don’t say</title>
+<meta name="description" content="Unspoken learns the everyday rhythm of one home and shows the family what has changed: no cameras, nothing to wear, nothing to press. A research prototype.">
+<meta name="generator" content="8B Templates">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unspoken — Hear what they don’t say">
+<meta property="og:description" content="Unspoken learns the everyday rhythm of one home and shows the family what has changed: no cameras, nothing to wear, nothing to press. A research prototype.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/logo-icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/logo-icon-180.png" sizes="180x180" type="image/png">
+<script src="assets/legacy-redirect.js"></script>
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Self-hosted, SIL Open Font License 1.1 (assets/fonts/OFL-*.txt). No third-party font requests. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(assets/fonts/inter-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: italic; font-weight: 100 900; font-display: swap; src: url(assets/fonts/inter-latin-wght-italic.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/instrument-serif-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url(assets/fonts/instrument-serif-latin-400-italic.woff2) format("woff2"); }
+</style>
+<style data-8b-part="layers">@layer tokens, base, atoms, layout, sections, scenes;</style>
+<style data-8b-part="tokens">
+@layer tokens {
+:root {
+  --color-1: #1E2420;
+  --color-2: #F6F1E7;
+  --color-3: #E6DCC8;
+  --color-4: #A9BF98;
+  --color-5: #5E665D;
+  --color-6: #24372B;
+  --color-7: #D5DEC9;
+  --color-8: #2A3029;
+  --color-9: #B3B8AC;
+  --font-1: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-2: "Instrument Serif", Georgia, serif;
+  --radius-1: 3.5rem;
+  --radius-2: 1.75rem;
+  --radius-3: 62.5rem;
+  --radius-4: 1.25rem;
+  --shadow-1: 0 1.5rem 3rem -1.5rem color-mix(in srgb, var(--color-1) 60%, transparent);
+  --shadow-2: 0 0.75rem 1.75rem -0.75rem color-mix(in srgb, var(--color-4) 85%, transparent);
+  --space-1: clamp(1.125rem, 4.2vw, 3.5rem);
+  --space-2: clamp(5rem, 10vw, 9rem);
+}
+}
+</style>
+<style data-8b-part="base">
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--color-1); }
+  body { margin: 0; background: var(--color-2); color: var(--color-1); }
+  img, svg { display: block; max-width: 100%; }
+  img { height: auto; }
+  h1, h2, h3, p, ol, ul, figure, blockquote, dl, dd { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  a { color: inherit; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 0.1875rem solid var(--color-1); outline-offset: 0.1875rem; }
+  .on-dark :focus-visible { outline-color: var(--color-2); }
+  ::selection { background: var(--color-4); color: var(--color-1); }
+  .skip-link { position: fixed; z-index: 100; top: 0.75rem; left: 0.75rem; padding: 0.75rem 1rem; border-radius: var(--radius-3); background: var(--color-2); color: var(--color-1); translate: 0 -200%; }
+  .skip-link:focus-visible { translate: 0 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+}
+</style>
+<style data-8b-part="system">
+@layer atoms {
+.m-text { font-family: var(--font-1); font-size: 1.0625rem; font-weight: 400; line-height: 1.55; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-text-2 { font-family: var(--font-2); font-size: clamp(3rem, 6.4vw, 6rem); font-weight: 400; line-height: 0.92; letter-spacing: -0.015em; text-transform: none; font-style: normal; }
+.m-text-3 { font-family: var(--font-2); font-size: clamp(36px, 5.4vw, 5rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.012em; text-transform: none; font-style: normal; }
+.m-text-4 { font-family: var(--font-1); font-size: clamp(1.125rem, 1.35vw, 1.3125rem); font-weight: 400; line-height: 1.45; letter-spacing: -0.01em; text-transform: none; font-style: normal; }
+.m-text-5 { font-family: var(--font-2); font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.005em; text-transform: none; font-style: normal; }
+.m-text-6 { font-family: var(--font-1); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.005em; text-transform: none; font-style: normal; }
+.m-text-7 { font-family: var(--font-1); font-size: 0.8125rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; font-style: normal; color: color-mix(in srgb, currentColor 78%, transparent); }
+.m-text-8 { font-family: var(--font-1); font-size: 1rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; font-style: normal; color: color-mix(in srgb, currentColor 76%, transparent); }
+
+.m-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.875rem 1.625rem; border: 0; border-radius: var(--radius-3); background: var(--color-4); color: var(--color-1); font-family: var(--font-1); font-size: 1rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; text-decoration: none; box-shadow: var(--shadow-2); cursor: pointer; }
+.m-btn-2 { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.875rem 1.625rem; border: 0; border-radius: var(--radius-3); background: var(--color-1); color: var(--color-2); font-family: var(--font-1); font-size: 1rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; text-decoration: none; cursor: pointer; }
+.m-btn-3 { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.625rem 1.25rem; border: 0; border-radius: var(--radius-3); background: var(--color-4); color: var(--color-1); font-family: var(--font-1); font-size: 0.9375rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; text-decoration: none; cursor: pointer; }
+.m-btn__label { display: block; transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.m-btn__wave { position: absolute; top: 50%; right: 1rem; display: flex; align-items: center; gap: 0.125rem; height: 0.875rem; translate: 0 -50%; opacity: 0; transition: opacity 0.3s; }
+.m-btn__wave i { width: 0.1875rem; height: 100%; border-radius: 0.125rem; background: currentColor; transform-origin: 50% 50%; scale: 1 0.35; }
+@media (hover: hover) {
+  .m-btn:hover .m-btn__label, .m-btn-2:hover .m-btn__label, .m-btn-3:hover .m-btn__label { translate: -0.5rem 0; }
+  .m-btn:hover .m-btn__wave, .m-btn-2:hover .m-btn__wave, .m-btn-3:hover .m-btn__wave { opacity: 1; }
+  .m-btn:hover .m-btn__wave i, .m-btn-2:hover .m-btn__wave i, .m-btn-3:hover .m-btn__wave i { animation: m-btn-talk 0.7s ease-in-out infinite alternate; }
+  .m-btn:hover .m-btn__wave i:nth-child(2), .m-btn-2:hover .m-btn__wave i:nth-child(2), .m-btn-3:hover .m-btn__wave i:nth-child(2) { animation-delay: -0.35s; }
+  .m-btn:hover .m-btn__wave i:nth-child(3), .m-btn-2:hover .m-btn__wave i:nth-child(3), .m-btn-3:hover .m-btn__wave i:nth-child(3) { animation-delay: -0.6s; }
+}
+@keyframes m-btn-talk { from { scale: 1 0.3; } to { scale: 1 1; } }
+
+.m-link { color: inherit; font-weight: 600; text-decoration: none; background-image: linear-gradient(currentColor, currentColor), linear-gradient(color-mix(in srgb, currentColor 34%, transparent), color-mix(in srgb, currentColor 34%, transparent)); background-repeat: no-repeat; background-position: 0 100%, 0 100%; background-size: 0% 0.125rem, 100% 0.0625rem; padding-bottom: 0.125rem; transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.m-link-2 { color: inherit; font-weight: 500; text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 0.125rem; padding-bottom: 0.125rem; transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) {
+  .m-link:hover { background-size: 100% 0.125rem, 100% 0.0625rem; }
+  .m-link-2:hover { background-size: 100% 0.125rem; }
+}
+
+.m-icon-btn { position: relative; display: inline-grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0.0625rem solid color-mix(in srgb, var(--color-2) 22%, transparent); border-radius: var(--radius-3); background: transparent; color: var(--color-2); cursor: pointer; overflow: hidden; isolation: isolate; }
+.m-icon-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-4); transform-origin: 50% 100%; scale: 1 0; transition: scale 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.m-icon-btn svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+@media (hover: hover) {
+  .m-icon-btn:hover { color: var(--color-1); }
+  .m-icon-btn:hover::before { scale: 1 1; }
+}
+
+.m-caption { display: inline-flex; align-items: center; gap: 0.625rem; max-width: 100%; padding: 0.625rem 1rem 0.625rem 0.8125rem; border-radius: var(--radius-4) var(--radius-4) var(--radius-4) 0.3125rem; background: var(--color-2); color: var(--color-1); font-family: var(--font-1); font-size: 0.9375rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.005em; box-shadow: var(--shadow-1); }
+.m-caption-2 { display: inline-flex; align-items: center; gap: 0.625rem; max-width: 100%; padding: 0.625rem 1rem 0.625rem 0.8125rem; border-radius: var(--radius-4) var(--radius-4) 0.3125rem var(--radius-4); background: var(--color-4); color: var(--color-1); font-family: var(--font-1); font-size: 0.9375rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.005em; box-shadow: var(--shadow-1); }
+.m-caption__wave { display: inline-flex; flex: none; align-items: center; gap: 0.125rem; height: 0.875rem; }
+.m-caption__wave i { width: 0.1875rem; height: 45%; border-radius: 0.125rem; background: var(--color-4); }
+.m-caption__wave i:nth-child(2) { height: 100%; }
+.m-caption__wave i:nth-child(3) { height: 65%; }
+.m-caption__wave i:nth-child(4) { height: 85%; }
+.m-caption-2 .m-caption__wave i { background: var(--color-1); }
+.m-caption__text { min-width: 0; }
+
+.m-card { display: grid; gap: 0.875rem; align-content: start; padding: 1.5rem 1.5rem 1.375rem; border-radius: var(--radius-2); background: var(--color-3); color: var(--color-1); }
+.m-field { display: grid; gap: 0.5rem; }
+.m-field__label { font-family: var(--font-1); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.005em; }
+.m-field__input { width: 100%; min-height: 3.25rem; padding: 0.875rem 1rem; border: 0.0625rem solid color-mix(in srgb, var(--color-1) 55%, transparent); border-radius: 0.875rem; background: var(--color-2); color: var(--color-1); font-family: var(--font-1); font-size: 1rem; line-height: 1.4; resize: vertical; }
+.m-field__input:focus-visible { border-color: var(--color-1); }
+.m-field__input:user-invalid { border-color: var(--color-4); outline: 0.0625rem solid var(--color-4); outline-offset: -0.125rem; }
+
+.m-band { position: absolute; z-index: 0; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--radius-1)); background: var(--color-2); clip-path: inset(0% 0% 0% 0% round var(--radius-1) var(--radius-1) 0 0); pointer-events: none; }
+.m-band-2 { position: absolute; z-index: 0; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--radius-1)); background: var(--color-3); clip-path: inset(0% 0% 0% 0% round var(--radius-1) var(--radius-1) 0 0); pointer-events: none; }
+.m-band-3 { position: absolute; z-index: 0; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--radius-1)); background: var(--color-6); clip-path: inset(0% 0% 0% 0% round var(--radius-1) var(--radius-1) 0 0); pointer-events: none; }
+.m-band-4 { position: absolute; z-index: 0; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--radius-1)); background: var(--color-1); clip-path: inset(0% 0% 0% 0% round var(--radius-1) var(--radius-1) 0 0); pointer-events: none; }
+}
+</style>
+<style data-8b-part="layout">
+@layer layout {
+  .l-wrap { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: var(--space-1); }
+}
+</style>
+<style data-8b-part="section:nav">
+@layer sections {
+  #nav { position: fixed; z-index: 50; top: 0.875rem; left: 0; right: 0; padding-inline: var(--space-1); color: var(--color-2); pointer-events: none; }
+  #nav .nav__bar { display: flex; align-items: center; gap: 1.75rem; max-width: 84rem; margin-inline: auto; padding: 0.4375rem 0.4375rem 0.4375rem 1.25rem; border: 0.0625rem solid color-mix(in srgb, var(--color-2) 12%, transparent); border-radius: var(--radius-3); background: color-mix(in srgb, var(--color-1) 80%, transparent); backdrop-filter: blur(0.875rem) saturate(1.3); pointer-events: auto; }
+  #nav .nav__brand { display: inline-flex; align-items: center; gap: 0.625rem; text-decoration: none; }
+  #nav .nav__mark { width: 36px; height: 1.5rem; fill: none; stroke-width: 3; stroke-linecap: round; }
+  #nav .nav__mark-a { stroke: var(--color-4); }
+  #nav .nav__mark-b { stroke: var(--color-2); }
+  #nav .nav__logo { display: block; height: 1.875rem; width: auto; filter: brightness(0) invert(95%); }
+  #nav .nav__links { display: flex; gap: 1.75rem; margin-left: auto; }
+  #nav .nav__toggle { display: none; margin-left: auto; }
+  #nav .menu { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 2.5rem; padding: 6.5rem var(--space-1) 2.5rem; overflow-y: auto; background: var(--color-1); color: var(--color-2); pointer-events: auto; }
+  #nav .menu[hidden] { display: none; }
+  #nav .menu__close { position: absolute; top: 1.3125rem; right: var(--space-1); }
+  #nav .menu__links { display: grid; gap: 1rem; }
+  #nav .menu__links a { font-size: clamp(2rem, 9vw, 3rem); letter-spacing: -0.03em; }
+  @media (max-width: 63.99rem) {
+    #nav .nav__links, #nav .nav__cta { display: none; }
+    #nav .nav__toggle { display: inline-grid; }
+  }
+}
+</style>
+<style data-8b-part="section:hero">
+@layer sections {
+  /* Hero (approved direction A, 2026-12-06): the photo carries the feeling; three notes from one real recorded day float on the light. */
+  #hero { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; min-height: max(100svh, 42rem); background: var(--color-6); color: var(--color-2); }
+  #hero .hero__photo { position: absolute; inset: 0 0 0 30%; z-index: -2; }
+  #hero .hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  #hero .hero__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
+    linear-gradient(90deg, var(--color-6) 18%, rgba(36, 55, 43, 0.86) 34%, rgba(36, 55, 43, 0.25) 58%, rgba(36, 55, 43, 0) 75%),
+    linear-gradient(0deg, rgba(36, 55, 43, 0.75), transparent 30%); }
+  #hero .hero__arcs { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+  #hero .hero__arcs path { fill: none; vector-effect: non-scaling-stroke; }
+  #hero .hero__arc { stroke: color-mix(in srgb, var(--color-2) 50%, transparent); stroke-width: 1.25; }
+  #hero .hero__flow { stroke: var(--color-4); stroke-width: 2.2; stroke-dasharray: 2 12; stroke-linecap: round; }
+  #hero .hero__copy { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(1.5rem, 3.2vh, 2.3rem); padding-top: clamp(7rem, 15vh, 9rem); padding-bottom: clamp(4.5rem, 9vh, 6rem); }
+  #hero .hero__title { font-family: var(--font-2); font-weight: 400; font-size: clamp(3.4rem, 8.6vw, 8.75rem); line-height: 0.9; letter-spacing: -0.02em; }
+  #hero .hero__title em { display: block; font-style: italic; color: var(--color-4); }
+  #hero .hero__lead { max-width: 34rem; font-size: clamp(1.25rem, 1.75vw, 1.625rem); line-height: 1.35; font-weight: 450; }
+  #hero .hero__promise { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; font-family: var(--font-2); font-style: italic; font-size: clamp(1.25rem, 1.7vw, 1.5rem); color: var(--color-7); }
+  #hero .hero__promise li + li::before { content: ""; display: inline-block; width: 0.3rem; height: 0.3rem; margin: 0 1.1rem 0.25rem 0; border-radius: 50%; background: var(--color-4); vertical-align: middle; }
+  #hero .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  #hero .hero__actions .m-btn { min-height: 3.5rem; padding-inline: 1.75rem; font-size: 1.0625rem; }
+  #hero .hero__actions .m-link { font-size: 1.0625rem; }
+  #hero .hero__notes { position: absolute; z-index: 1; top: 0; bottom: 0; right: var(--space-1); width: min(25rem, 34vw); }
+  #hero .note { position: absolute; right: 0; display: grid; gap: 0.2rem; padding: 0.875rem 1.125rem 0.875rem 1rem; border-radius: 1.25rem 1.25rem 1.25rem 0.375rem; background: var(--color-2); color: var(--color-1); box-shadow: var(--shadow-1); }
+  #hero .note__head { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; color: var(--color-5); }
+  #hero .note__main { font-family: var(--font-2); font-size: 1.5rem; line-height: 1.1; }
+  #hero .note__sub { font-size: 0.9375rem; line-height: 1.35; color: #3C4540; }
+  #hero .note--1 { top: 22%; right: 9%; }
+  #hero .note--2 { top: 43%; right: 0; }
+  #hero .note--3 { top: 66%; right: 13%; background: var(--color-4); }
+  #hero .note--3 .note__head { color: var(--color-6); }
+  #hero .hero__foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding-bottom: 1.25rem; color: color-mix(in srgb, var(--color-7) 92%, transparent); text-shadow: 0 1px 8px rgba(36, 55, 43, 0.9); }
+  #hero .hero__tag { display: inline-block; margin-right: 0.5rem; padding: 0.125rem 0.625rem; border-radius: var(--radius-3); border: 1px solid color-mix(in srgb, var(--color-7) 45%, transparent); font-weight: 600; color: var(--color-7); }
+  #hero .hero__foot a { color: inherit; text-underline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    #hero .hero__copy { animation: hero-rise 1s cubic-bezier(0.16, 0.84, 0.3, 1) backwards; }
+    #hero .hero__photo img { animation: hero-settle 1.2s cubic-bezier(0.16, 0.84, 0.3, 1) backwards; }
+    #hero .hero__flow { animation: hero-flow 9s linear infinite; }
+    #hero .note { animation: hero-bob 8s ease-in-out infinite alternate; }
+    #hero .note--2 { animation-duration: 9s; animation-delay: -3s; }
+    #hero .note--3 { animation-duration: 7s; animation-delay: -5s; }
+    #hero.is-paused .hero__flow, #hero.is-paused .note { animation-play-state: paused; }
+  }
+  @keyframes hero-rise { from { translate: 0 1.75rem; } }
+  @keyframes hero-settle { from { scale: 1.06; } }
+  @keyframes hero-flow { to { stroke-dashoffset: -140; } }
+  @keyframes hero-bob { from { translate: 0 -5px; } to { translate: 0 5px; } }
+  @media (max-width: 63.99rem) {
+    #hero { min-height: auto; }
+    #hero .hero__photo { inset: auto 0 0 0; height: 58%; }
+    #hero .hero__shade { background: linear-gradient(180deg, var(--color-6) 40%, rgba(36, 55, 43, 0.55) 62%, rgba(36, 55, 43, 0.2) 85%); }
+    #hero .hero__arcs { display: none; }
+    #hero .hero__copy { justify-content: flex-start; padding-top: 6rem; padding-bottom: 1.5rem; gap: 1.125rem; }
+    #hero .hero__title { font-size: clamp(3.1rem, 14.5vw, 5rem); }
+    #hero .hero__lead { font-size: 1.1875rem; }
+    #hero .hero__promise { font-size: 1.1875rem; gap: 0.1rem 0.75rem; }
+    #hero .hero__promise li + li::before { display: none; }
+    #hero .hero__promise li:not(:last-child)::after { content: " ·"; color: var(--color-4); }
+    #hero .hero__actions .m-btn { min-height: 3.25rem; padding-inline: 1.5rem; }
+    #hero .hero__notes { position: relative; right: auto; width: auto; padding: 0.5rem var(--space-1) 1rem; display: grid; gap: 0.625rem; justify-items: start; }
+    #hero .note { position: static; max-width: 21rem; animation: none; }
+    #hero .note--2 { justify-self: end; }
+    #hero .note__main { font-size: 1.3rem; }
+    #hero .hero__foot { position: relative; }
+  }
+}
+</style>
+<style data-8b-part="section:start">
+@layer sections {
+  #start { position: relative; isolation: isolate; color: var(--color-2); padding-block: clamp(3.5rem, 7vw, 6rem); }
+  #start > :not(.start__sheet) { position: relative; z-index: 1; }
+  #start .start__inner { display: grid; }
+  #start .start__window, #start .start__copy { grid-area: 1 / 1; }
+  #start .start__window { position: relative; overflow: hidden; height: min(86vh, 50rem); min-height: 34rem; background: var(--color-8); clip-path: inset(0% 0% 0% 0% round var(--radius-2)); }
+  #start .start__window img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 30%; }
+  #start .start__window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--color-1) 72%, transparent), color-mix(in srgb, var(--color-1) 20%, transparent) 55%, transparent 75%); }
+  #start .start__copy { position: relative; z-index: 2; align-self: end; display: grid; gap: 1.5rem; justify-items: start; max-width: 34rem; padding: clamp(1.75rem, 4.5vw, 4rem); }
+  #start .start__copy .m-text-4 { max-width: 26rem; }
+  #start .start__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  @media (max-width: 47.99rem) {
+    #start .start__window { height: min(88vh, 42rem); }
+    #start .start__window img { object-position: 68% 30%; }
+    #start .start__window::after { background: linear-gradient(0deg, color-mix(in srgb, var(--color-1) 85%, transparent), color-mix(in srgb, var(--color-1) 30%, transparent) 60%, transparent); }
+  }
+}
+</style>
+<style data-8b-part="section:footer">
+@layer sections {
+  #footer { position: relative; isolation: isolate; color: var(--color-2); padding-top: var(--space-2); }
+  #footer > :not(.footer__sheet) { position: relative; z-index: 1; }
+  #footer .footer__inner { background: var(--color-1); }
+  #footer .footer__top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; }
+  #footer .footer__pitch { display: grid; gap: 1.5rem; justify-items: start; max-width: 26rem; }
+  #footer .footer__pitch .m-text-4 { color: var(--color-9); }
+  #footer .footer__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  #footer .footer__col { display: grid; gap: 0.875rem; align-content: start; }
+  #footer .footer__col h2 { color: var(--color-9); }
+  #footer .footer__col ul { display: grid; gap: 0.625rem; }
+  #footer .footer__brand { display: flex; align-items: flex-end; gap: clamp(1rem, 3vw, 3rem); margin-top: clamp(4rem, 9vw, 8rem); overflow: clip; }
+  #footer .footer__wordmark { display: block; width: min(100%, 60rem); height: auto; filter: brightness(0) invert(95%); }
+  #footer .footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: clamp(2rem, 4vw, 3rem); padding-block: 1.5rem 2rem; border-top: 0.0625rem solid color-mix(in srgb, var(--color-2) 14%, transparent); }
+  #footer .footer__legal ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  #footer .footer__note { max-width: 46rem; margin-top: 0; padding-bottom: 2.5rem; }
+  @media (max-width: 47.99rem) {
+    #footer .footer__top { grid-template-columns: 1fr; }
+    #footer .footer__cols { grid-template-columns: 1fr 1fr; }
+  }
+}
+</style>
+<style data-8b-part="section:unspoken">
+@layer sections {
+  [data-video][hidden] { display: none !important; }
+  .m-card { border-radius: var(--radius-4); }
+}
+</style>
+<style data-8b-part="section:v4">
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@layer sections {
+  /* Homepage v4 (2026-12-06): six screens, each with one message. Hero → the quiet changes → see what matters → made for everyday care → built on evidence → closing. */
+  /* The film (2026-12-06): one self-hosted file between "the quiet changes" and "see what matters". Nothing loads until Play. */
+  .film { padding-block: clamp(4rem, 8vw, 7rem); background: var(--color-6); color: var(--color-2); scroll-margin-top: 4.5rem; }
+  .film__head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: 1rem 4rem; margin-bottom: clamp(2rem, 4vw, 3.25rem); }
+  .film__head .kick { grid-column: 1 / -1; color: var(--color-4); }
+  .film__head .sec-title em { color: var(--color-4); }
+  .film__head .sec-lead { color: var(--color-7); }
+  .film__frame { margin: 0; }
+  .film__screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-2); background: #141815; box-shadow: 0 2.5rem 5rem -2rem rgba(10, 14, 11, 0.75), 0 0 0 1px color-mix(in srgb, var(--color-2) 12%, transparent); }
+  .film__screen video { display: block; width: 100%; height: 100%; object-fit: cover; background: #141815; }
+  .film__play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: linear-gradient(180deg, rgba(20, 24, 21, 0.08) 40%, rgba(20, 24, 21, 0.5) 100%); color: var(--color-1); font: inherit; cursor: pointer; }
+  .film__play[hidden] { display: none; }
+  .film__pill { display: inline-flex; align-items: center; gap: 0.875rem; min-height: 4rem; padding: 0.5rem 1.625rem 0.5rem 0.5rem; border-radius: var(--radius-3); background: var(--color-2); font-size: 1.0625rem; font-weight: 600; box-shadow: 0 1rem 2.5rem -0.75rem rgba(10, 14, 11, 0.7); transition: scale 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s; }
+  .film__pill svg { width: 3rem; height: 3rem; padding: 0.95rem 0.85rem 0.95rem 1.05rem; border-radius: 50%; background: var(--color-6); fill: var(--color-2); }
+  .film__pill small { font-size: 0.875rem; font-weight: 500; color: var(--color-5); }
+  .film__play:focus-visible .film__pill { outline: 3px solid var(--color-4); outline-offset: 3px; }
+  @media (hover: hover) { .film__play:hover .film__pill { scale: 1.04; background: #fff; } }
+  .film__note { margin-top: 1.125rem; max-width: 52rem; color: color-mix(in srgb, var(--color-7) 82%, transparent); }
+  [data-video] { display: inline-flex; align-items: center; gap: 0.5rem; }
+  [data-video] svg { width: 0.7em; height: 0.7em; fill: currentColor; flex: none; }
+  .kick { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .wave { display: inline-flex; flex: none; align-items: center; gap: 2px; height: 0.875rem; }
+  .wave i { width: 3px; height: 45%; border-radius: 2px; background: var(--color-4); }
+  .wave i:nth-child(2) { height: 100%; } .wave i:nth-child(3) { height: 70%; }
+  .sec-title { font-family: var(--font-2); font-weight: 400; font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: 0.98; letter-spacing: -0.015em; }
+  .sec-title em { font-style: italic; }
+  .sec-lead { max-width: 34rem; font-size: clamp(1.125rem, 1.45vw, 1.375rem); line-height: 1.45; }
+
+  /* 2 · the quiet changes */
+  .quiet { padding-block: var(--space-2) clamp(3.5rem, 7vw, 6rem); background: var(--color-2); color: var(--color-1); }
+  .quiet__head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: 1.5rem 4rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .quiet__head .sec-title em { color: #4F7144; }
+  .quiet__head .sec-lead { color: #3C4540; }
+  .quiet__photos { display: grid; grid-template-columns: 1.15fr 0.85fr 1.15fr; gap: clamp(0.75rem, 1.6vw, 1.25rem); align-items: start; }
+  .quiet__photo { display: grid; gap: 0.875rem; }
+  .quiet__photo:nth-child(2) { margin-top: clamp(2rem, 6vw, 5rem); }
+  .quiet__photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-2); }
+  .quiet__photo:nth-child(2) img { aspect-ratio: 3 / 4; }
+  .quiet__photo figcaption { font-family: var(--font-2); font-size: clamp(1.375rem, 2vw, 1.875rem); line-height: 1.1; max-width: 18ch; }
+
+  /* 3 · see what matters */
+  .see { padding-block: clamp(4rem, 8vw, 7rem); background: var(--color-3); color: var(--color-1); }
+  .see__title { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .feat { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 2rem clamp(2rem, 6vw, 6rem); padding-block: clamp(1.75rem, 3.5vw, 3rem); border-top: 1px solid color-mix(in srgb, var(--color-1) 14%, transparent); }
+  .feat:nth-of-type(even) .feat__text { order: 2; }
+  .feat__text { display: grid; gap: 1rem; justify-items: start; }
+  .feat__k { color: var(--color-5); }
+  .feat__k b { font-family: var(--font-2); font-weight: 400; font-size: 1.5rem; letter-spacing: 0; text-transform: none; color: var(--color-1); }
+  .feat__h { font-family: var(--font-2); font-weight: 400; font-size: clamp(2.3rem, 4vw, 3.5rem); line-height: 1; }
+  .feat__p { max-width: 28rem; font-size: 1.125rem; line-height: 1.5; color: #353D38; }
+  .feat__note { color: #4A5149; }
+  .talk { display: grid; gap: .8rem; align-content: center; padding: 2rem; }
+  .talk__q { margin: 0; justify-self: start; padding: .7rem 1.3rem; border-radius: 1.4rem 1.4rem 1.4rem .4rem; background: var(--color-2); color: var(--color-1); font-family: var(--font-2); font-size: 1.45rem; line-height: 1.25; }
+  .talk__q:nth-child(2) { justify-self: center; }
+  .talk__q:nth-child(3) { justify-self: end; }
+  .proof__neg { margin: 1.6rem 0 0; max-width: 46rem; color: #353D38; }
+  .panel { padding: clamp(1.125rem, 2vw, 1.5rem); border-radius: var(--radius-2); background: var(--color-6); color: var(--color-2); box-shadow: 0 2rem 4rem -2rem rgba(30, 36, 32, 0.55); }
+  .panel__top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.75rem; }
+  .panel__title { font-family: var(--font-2); font-size: 1.5rem; line-height: 1.1; }
+  .panel__meta { font-size: 0.75rem; color: color-mix(in srgb, var(--color-7) 85%, transparent); }
+  /* Notice panel */
+  .npanel__strip { position: relative; height: 1.75rem; border-bottom: 1px solid color-mix(in srgb, var(--color-2) 18%, transparent); }
+  .npanel__strip i { position: absolute; bottom: 0; width: 2px; height: 0.75rem; border-radius: 1px; background: color-mix(in srgb, var(--color-2) 45%, transparent); translate: -1px 0; }
+  .npanel__strip i.out { width: 4px; height: 1.5rem; background: var(--color-4); translate: -2px 0; }
+  .npanel__axis { display: flex; justify-content: space-between; margin-top: 0.25rem; font-size: 0.6875rem; color: color-mix(in srgb, var(--color-7) 70%, transparent); }
+  .npanel__compare { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.375rem 0.75rem; margin-top: 1rem; font-size: 0.875rem; }
+  .npanel__bar { height: 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--color-2) 12%, transparent); overflow: hidden; }
+  .npanel__bar > span { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--color-2) 55%, transparent); }
+  .npanel__bar--own > span { background: var(--color-4); }
+  .npanel__compare b { font-family: var(--font-2); font-weight: 400; font-size: 1.5rem; line-height: 1; }
+  .npanel__cap { margin-top: 0.25rem; font-size: 0.75rem; color: color-mix(in srgb, var(--color-7) 80%, transparent); }
+  .npanel__rows { display: grid; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--color-2) 14%, transparent); }
+  .nrow { display: grid; gap: 0.375rem; }
+  .nrow__head { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.9375rem; color: color-mix(in srgb, var(--color-7) 85%, transparent); }
+  .nrow__head b { font-weight: 600; color: var(--color-2); }
+  .nrow__verdict { font-weight: 600; color: var(--color-7); white-space: nowrap; }
+  .nrow--look .nrow__verdict { padding: 0 0.5rem; border-radius: 999px; background: var(--color-4); color: var(--color-6); }
+  .nrow__track { position: relative; height: 0.875rem; }
+  .nrow__track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: color-mix(in srgb, var(--color-2) 20%, transparent); }
+  .nrow__pop { position: absolute; top: 1px; bottom: 1px; border: 1px dashed color-mix(in srgb, var(--color-2) 55%, transparent); border-radius: 999px; }
+  .nrow__own { position: absolute; top: 2px; bottom: 2px; border-radius: 999px; background: color-mix(in srgb, var(--color-4) 60%, transparent); }
+  .nrow__now { position: absolute; top: 50%; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--color-2); translate: -50% -50%; box-shadow: 0 0 0 3px var(--color-6); }
+  .nrow--look .nrow__now { background: var(--color-4); box-shadow: 0 0 0 3px var(--color-6), 0 0 0 5px var(--color-4); }
+  .panel__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.875rem; font-size: 0.75rem; color: color-mix(in srgb, var(--color-7) 80%, transparent); }
+  .panel__legend span { display: inline-flex; align-items: center; gap: 0.375rem; }
+  .panel__legend i { width: 1.25rem; height: 0.5rem; border-radius: 999px; }
+  /* Prioritize panel */
+  .plist { display: grid; gap: 0.375rem; }
+  .plist__row { display: grid; grid-template-columns: 2.3rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; border-radius: var(--radius-4); background: color-mix(in srgb, var(--color-2) 7%, transparent); }
+  .plist__row--review-first { background: color-mix(in srgb, var(--color-4) 22%, transparent); box-shadow: inset 3px 0 0 var(--color-4); }
+  .plist__row:nth-child(n+3) { opacity: 0.62; }
+  .plist__rank { font-family: var(--font-2); font-size: 1.5rem; line-height: 1; color: var(--color-7); }
+  .plist__task { font-family: var(--font-2); font-size: 1.25rem; line-height: 1.1; }
+  .plist__task small { display: block; font-family: var(--font-1); font-size: 0.8125rem; color: color-mix(in srgb, var(--color-7) 85%, transparent); }
+  .plist__band { font-size: 0.75rem; font-weight: 600; color: var(--color-7); }
+  .plist__row--review-first .plist__band { color: var(--color-4); }
+  .panel__fact { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.875rem; font-size: 0.9375rem; }
+  .panel__fact strong { font-family: var(--font-2); font-weight: 400; font-size: 2rem; line-height: 1; color: var(--color-4); }
+  /* Explain panel */
+  .evlist { display: grid; }
+  .evlist > div { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.25rem 0.75rem; padding-block: 0.875rem; border-top: 1px solid color-mix(in srgb, var(--color-2) 14%, transparent); }
+  .evlist > div:first-child { border-top: 0; padding-top: 0.25rem; }
+  .evlist__n { font-family: var(--font-2); font-size: 1.5rem; line-height: 1; color: var(--color-4); }
+  .evlist dt { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; color: var(--color-7); }
+  .evlist dd { grid-column: 2; font-family: var(--font-2); font-size: 1.375rem; line-height: 1.15; }
+  .evlist dd small { display: block; margin-top: 0.125rem; font-family: var(--font-1); font-size: 0.8125rem; line-height: 1.4; color: color-mix(in srgb, var(--color-7) 85%, transparent); }
+  .see__note { margin-top: 1.5rem; color: #4A5149; }
+
+  /* 4 · made for everyday care */
+  .care { position: relative; padding-block: clamp(4rem, 8vw, 7rem); background: var(--color-6); color: var(--color-2); overflow: clip; }
+  .care__inner { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; }
+  .care__photo { position: relative; }
+  .care__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px var(--radius-2) var(--radius-2); }
+  .care__title { margin-bottom: clamp(1.5rem, 3vw, 2.3rem); }
+  .care__title em { color: var(--color-4); }
+  .care__list { display: grid; }
+  .care__list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: baseline; gap: 0.25rem 1.5rem; padding-block: 0.875rem; border-top: 1px solid color-mix(in srgb, var(--color-2) 16%, transparent); }
+  .care__list b { font-family: var(--font-2); font-weight: 400; font-size: clamp(1.625rem, 2.5vw, 2.3rem); line-height: 1.05; }
+  .care__list li:nth-child(n+4) b { font-style: italic; color: var(--color-4); }
+  .care__list span { font-size: 1rem; line-height: 1.45; color: color-mix(in srgb, var(--color-7) 92%, transparent); }
+
+  /* 5 · built on evidence */
+  .proof { padding-block: clamp(4rem, 8vw, 7rem); background: var(--color-2); color: var(--color-1); }
+  .proof__head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; gap: 1rem 4rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .proof__head .sec-title em { color: #4F7144; }
+  .proof__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem; }
+  .proof__card { display: grid; align-content: start; gap: 1rem; padding: clamp(1.5rem, 3vw, 2.3rem); border-radius: var(--radius-2); background: var(--color-3); }
+  .proof__card--dark { background: var(--color-1); color: var(--color-2); }
+  .proof__k { color: var(--color-5); }
+  .proof__card--dark .proof__k { color: var(--color-9); }
+  .proof__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
+  .proof__stat { display: grid; gap: 0.25rem; }
+  .proof__num { font-family: var(--font-2); font-size: clamp(3rem, 5.4vw, 5rem); line-height: 0.9; letter-spacing: -0.02em; }
+  .proof__lbl { font-size: 0.9375rem; line-height: 1.35; color: #353D38; }
+  .proof__claim { font-family: var(--font-2); font-size: clamp(1.75rem, 2.6vw, 2.3rem); line-height: 1.05; }
+  .proof__claim span { color: #4F7144; }
+  .proof__small { color: #4A5149; }
+  .proof__card--dark .proof__small { color: var(--color-9); }
+  .proof__bars { display: grid; gap: 1.125rem; }
+  .pbar { display: grid; gap: 0.375rem; }
+  .pbar__top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 0.9375rem; }
+  .pbar__v { font-family: var(--font-2); font-size: clamp(2.5rem, 4.2vw, 3.75rem); line-height: 0.9; }
+  .pbar .hbar__t { height: 1.125rem; background: color-mix(in srgb, var(--color-2) 12%, transparent); }
+  .pbar .hbar__t i { background: var(--color-4); }
+  .pbar--chance .hbar__t i { background: color-mix(in srgb, var(--color-2) 55%, transparent); }
+  .proof__methods { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+  .proof__methods a { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.875rem; border-radius: var(--radius-3); background: color-mix(in srgb, var(--color-1) 7%, transparent); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+  .proof__methods a:hover { background: var(--color-4); }
+  .proof__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.75rem; }
+  .hbar__t { position: relative; height: 0.875rem; border-radius: 999px; background: color-mix(in srgb, var(--color-1) 10%, transparent); }
+  .hbar__t i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v, 0); border-radius: 999px; background: var(--color-1); }
+
+  /* observer test: kept from v3, now after the evidence */
+  .sig { position: relative; padding-block: 0 clamp(4rem, 8vw, 6rem); background: var(--color-2); color: var(--color-1); }
+  .sig__inner { padding-top: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid color-mix(in srgb, var(--color-1) 14%, transparent); }
+  .sig__title { font-family: var(--font-2); font-weight: 400; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1; max-width: 22ch; margin-bottom: 0.75rem; }
+  .sig__lead { max-width: 36rem; margin-bottom: clamp(1.25rem, 2.5vw, 2rem); color: #3C4540; }
+  .sig__panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .sig__panel { display: grid; align-content: start; gap: 0.75rem; min-height: 13rem; padding: clamp(1.25rem, 2.5vw, 2rem); border-radius: var(--radius-2); }
+  .sig__panel--home { background: var(--color-1); color: var(--color-2); }
+  .sig__panel--obs { background: var(--color-7); color: var(--color-1); }
+  .sig__big, .sig__result-big { font-family: var(--font-2); font-size: clamp(1.75rem, 2.8vw, 2.5rem); line-height: 1.05; }
+  .sig__facts { display: grid; gap: 0.375rem; color: color-mix(in srgb, var(--color-2) 82%, transparent); }
+  .sig__veil { display: grid; place-items: center; min-height: 8rem; border-radius: var(--radius-4); border: 0.0625rem dashed color-mix(in srgb, var(--color-1) 35%, transparent); background: repeating-linear-gradient(135deg, transparent 0 0.625rem, color-mix(in srgb, var(--color-1) 6%, transparent) 0.625rem 1.25rem); font-weight: 600; }
+  .sig__result { display: grid; gap: 0.875rem; align-content: start; }
+  .sig__result:focus { outline: none; }
+  .sig [hidden] { display: none !important; }
+  .sig__result-line { font-size: 1.0625rem; line-height: 1.45; }
+  .sig__actions { margin-top: 1.25rem; }
+  .sig__note { margin-top: 0.75rem; }
+  .sig__reveal[aria-expanded="true"] { background: var(--color-1); color: var(--color-2); }
+
+  /* 6 · closing */
+  #start .start__line { max-width: 24rem; color: var(--color-7); }
+  #start .start__window::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(20, 24, 21, 0.86) 0%, rgba(20, 24, 21, 0.72) 42%, rgba(20, 24, 21, 0.25) 75%, rgba(20, 24, 21, 0.1) 100%); }
+  #start .start__copy h2 { text-shadow: 0 2px 18px rgba(20, 24, 21, 0.75), 0 0 2px rgba(20, 24, 21, 0.6); }
+  #footer .footer__credits { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
+  #footer .footer__credits [hidden] { display: none; }
+  #footer .footer__note summary { cursor: pointer; font-weight: 600; }
+  #footer .footer__note p { margin-top: 0.5rem; }
+
+  @media (max-width: 63.99rem) {
+    .quiet__head, .proof__head, .proof__grid, .film__head { grid-template-columns: 1fr; }
+    .feat { grid-template-columns: 1fr; }
+    .feat:nth-of-type(even) .feat__text { order: 0; }
+    .care__inner { grid-template-columns: 1fr; }
+    .care__photo { max-width: 22rem; }
+  }
+  @media (max-width: 47.99rem) {
+    .quiet__photos { grid-template-columns: 1fr 1fr; }
+    .film__screen { border-radius: var(--radius-4); }
+    .film__pill { min-height: 3.25rem; gap: 0.625rem; padding-right: 1.125rem; font-size: 0.9375rem; }
+    .film__pill svg { width: 2.5rem; height: 2.5rem; padding: 0.8rem 0.7rem 0.8rem 0.9rem; }
+    .quiet__photo:nth-child(2) { margin-top: 0; grid-row: span 2; }
+    .quiet__photo:nth-child(3) { grid-column: 1; }
+    .quiet__photo:nth-child(2) img { aspect-ratio: auto; height: 100%; }
+    .quiet__photo figcaption { font-size: 1.25rem; }
+    .care__photo { display: none; }
+    .care__list li { grid-template-columns: 1fr; }
+    .proof__stats { grid-template-columns: 1fr 1fr; }
+    .sig__panels { grid-template-columns: 1fr; }
+    .sig__panel { min-height: 0; }
+    .panel__top { flex-wrap: wrap; gap: 0.25rem 1rem; }
+    .nrow__head { flex-wrap: wrap; gap: 0.125rem 0.75rem; }
+    .nrow__verdict { font-size: 0.8125rem; }
+    #start .start__window::after { background: rgba(20, 24, 21, 0.72); }
+  }
+}
+</style>
+<style data-8b-part="motion">
+@property --motion-ink { syntax: '<number>'; inherits: false; initial-value: 1; }
+@layer scenes {
+[data-8b-live] { --ease-expo-out: linear(0, 0.1587, 0.2915, 0.403, 0.4969, 0.576, 0.6429, 0.6996, 0.7476, 0.7883, 0.8229, 0.8523, 0.8772, 0.8983, 0.9162, 0.9312, 0.9438, 0.9544, 0.9632, 0.9705, 0.9766, 0.9815, 0.9855, 0.9887, 0.9913, 0.9933, 0.9949, 0.9962, 0.9971, 0.9979, 0.9984, 0.9989, 0.9992, 0.9994, 0.9996, 0.9997, 0.9998, 0.9999, 0.9999, 1, 1); }
+[data-8b-live] [data-8b-motion~="captionIn"] .line__in { animation-name: motion-captionin-line-in-translate; animation-duration: 1s; animation-delay: calc(0s + 0.09s * var(--i)); animation-timing-function: var(--ease-expo-out); animation-fill-mode: both; animation-play-state: paused; transform: none; }
+[data-8b-live] [data-8b-motion~="captionIn"].is-in .line__in { animation-play-state: running; }
+@keyframes motion-captionin-line-in-translate { 0% { translate: 0px 108%; } 100% { translate: 0px 0px; } }
+[data-8b-live] [data-8b-motion~="readAlong"] { view-timeline: --motion-read block; }
+[data-8b-live] [data-8b-motion~="readAlong"] .w { color: color-mix(in srgb, currentColor calc(var(--motion-ink) * 100%), transparent); animation-name: motion-read-along; animation-timeline: --motion-read; animation-timing-function: linear; animation-fill-mode: both; animation-range: cover calc(12vh + (100% - 72vh) * var(--i) * 0.12 / (0.48 + 0.12 * var(--n))) cover calc(12vh + (100% - 72vh) * (var(--i) * 0.12 + 0.6) / (0.48 + 0.12 * var(--n))); }
+@keyframes motion-read-along { 0% { --motion-ink: 0.22; } 100% { --motion-ink: 1; } }
+[data-8b-live] [data-8b-motion~="bandRise"] { --motion-band-side: 4%; animation-name: motion-band-rise; animation-timeline: view(block); animation-range: cover 0% cover 75vh; animation-timing-function: linear; animation-fill-mode: both; }
+@media (max-width: 47.99rem) {
+  [data-8b-live] [data-8b-motion~="bandRise"] { --motion-band-side: 2.5%; }
+}
+@keyframes motion-band-rise { 0% { clip-path: inset(0% var(--motion-band-side) 0% var(--motion-band-side) round round(calc(var(--radius-1) * 2.6), 1px) round(calc(var(--radius-1) * 2.6), 1px) 0px 0px); } 100% { clip-path: inset(0% 0% 0% 0% round var(--radius-1) var(--radius-1) 0px 0px); } }
+}
+</style>
+<style data-8b-part="scene:hero">
+@layer scenes {
+[data-8b-live] #hero { view-timeline: --hero-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #hero .hero__photo { animation: hero-photo-scale linear both; animation-timeline: --hero-t1; animation-range: cover calc(100% - 100vh) cover calc(100% - 20vh); transform-origin: 60% 30%; }
+@keyframes hero-photo-scale { 0% { scale: 1; } 100% { scale: 1.08; } }
+}
+</style>
+<style data-8b-part="scene:start">
+@property --start-bar { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer scenes {
+[data-8b-live] #start .start__window, [data-8b-live] #start .start__window > img { animation-timeline: --start-t1; animation-range: cover 8vh cover 90vh; animation-timing-function: linear; animation-fill-mode: both; }
+[data-8b-live] #start .start__window { view-timeline: --start-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #start .start__window > img { animation-name: start-div-start-window-img-scale; transform: none; }
+@keyframes start-div-start-window-clippath-d { 0% { clip-path: inset(15% 31% round 84px); } 99.998% { clip-path: inset(0.003% 0.0062% round 28.0112px); } 100% { clip-path: inset(0% round 28px); } }
+@keyframes start-div-start-window-clippath-m { 0% { clip-path: inset(22% 12% round 84px); } 99.998% { clip-path: inset(0.0044% 0.0024% round 28.0112px); } 100% { clip-path: inset(0% round 28px); } }
+@keyframes start-div-start-window-img-scale { 0% { scale: 1.32; } 100% { scale: 1; } }
+@media (min-width: 48rem) {
+  [data-8b-live] #start .start__window { animation-name: start-div-start-window-clippath-d; }
+}
+@media (max-width: 47.99rem) {
+  [data-8b-live] #start .start__window { animation-name: start-div-start-window-clippath-m; }
+}
+/* The heading is transcribed word by word: --start-bar 1 → 0 per word, staggered 0.16 of 0.5, from its top at 96% of the view to its bottom at 64%. */
+[data-8b-live] #start-title { view-timeline: --start-title block; }
+[data-8b-live] #start-title .w { position: relative; display: inline-block; color: color-mix(in srgb, currentColor calc(100% - var(--start-bar) * 100%), transparent); animation-name: start-bar; animation-timeline: --start-title; animation-timing-function: linear; animation-fill-mode: both; animation-range: cover calc(4vh + (100% - 68vh) * var(--i) * 0.16 / (0.34 + 0.16 * var(--n))) cover calc(4vh + (100% - 68vh) * (var(--i) * 0.16 + 0.5) / (0.34 + 0.16 * var(--n))); }
+[data-8b-live] #start-title .w::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 56%; translate: 0 -50%; border-radius: 0.25rem; background: repeating-linear-gradient(90deg, var(--color-4) 0 0.25rem, transparent 0.25rem 0.5rem); opacity: var(--start-bar); scale: 1 var(--start-bar); }
+@keyframes start-bar { 0% { --start-bar: 1; } 100% { --start-bar: 0; } }
+}
+</style>
+<style data-8b-part="scene:footer">
+@layer scenes {
+[data-8b-live] #footer .footer__brand { view-timeline: --footer-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #footer .footer__wordmark { animation-timeline: --footer-t1; animation-timing-function: linear; animation-fill-mode: both; }
+[data-8b-live] #footer .footer__wordmark { animation-name: footer-p-footer-word-translate; animation-range: cover 0% cover calc(76.9231% - 76.9231vh); transform: none; }
+@keyframes footer-p-footer-word-translate { 0% { translate: 0px 70%; } 100% { translate: 0px 0px; } }
+}
+</style>
+<script data-8b-part="motion-gate">
+if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.supports('animation-timeline: view()')) document.documentElement.setAttribute('data-8b-live', '');
+</script>
+</head>
+<body class="m-text">
+<a class="skip-link m-text-6" href="#main">Skip to content</a>
+
+<!-- navigation: top bar: wordmark, route links, Try-the-demo button; phone menu overlay -->
+<header class="nav on-dark" id="nav" data-8b-section="navigation">
+  <nav class="nav__bar" aria-label="Main">
+    <a class="nav__brand" href="#hero">
+      <img class="nav__logo" src="assets/logo-unspoken.png" alt="Unspoken, back to top" width="360" height="96">
+    </a>
+    <ul class="nav__links m-text-6" data-8b-items=":scope > li">
+      <li><a class="m-link-2" href="notice.html">Demo</a></li>
+      <li><a class="m-link-2" href="evidence.html">Evidence Lab</a></li>
+      <li><a class="m-link-2" href="limits.html">Limits</a></li>
+      <li><a class="m-link-2" data-repo="" href="https://github.com/ys3508/Unspoken">Code</a></li>
+    </ul>
+    <button class="m-icon-btn nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+  </nav>
+  <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+    <button class="m-icon-btn menu__close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <ul class="menu__links m-text-5" data-8b-items=":scope > li">
+      <li><a class="m-link-2" href="notice.html">Demo</a></li>
+      <li><a class="m-link-2" href="evidence.html">Evidence Lab</a></li>
+      <li><a class="m-link-2" href="limits.html">Limits</a></li>
+      <li><a class="m-link-2" data-repo="" href="https://github.com/ys3508/Unspoken">Code</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">
+<!-- 1 · hero (direction A): headline, value, three promises, two doors; three notes from one real recorded day (data/longitudinal-demo-v3.json, episodes 3, 7, 14) -->
+<section class="hero on-dark" id="hero" data-8b-section="hero" aria-labelledby="hero-title">
+  <div class="hero__photo">
+    <img src="images/home/hero-window.jpg" width="1800" height="1350" alt="An older woman with grey hair sits at a table by a sunlit window, seen from behind" fetchpriority="high" decoding="async">
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+  <svg class="hero__arcs" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <path class="hero__arc" d="M430,1000 C600,700 820,520 1000,470"/>
+    <path class="hero__flow" d="M380,1000 C560,640 800,380 1000,300"/>
+  </svg>
+  <div class="hero__copy l-wrap">
+    <h1 class="hero__title" id="hero-title">Hear what they<em>don’t say.</em></h1>
+    <p class="hero__lead">Unspoken learns the everyday rhythm of one home and shows the family what has changed.</p>
+    <ul class="hero__promise"><li>No cameras.</li><li>Nothing to wear.</li><li>Nothing to press.</li></ul>
+    <div class="hero__actions">
+      <a class="m-btn" href="notice.html"><span class="m-btn__label">Experience Unspoken</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></a>
+      <a class="m-link m-text-6" href="evidence.html">Explore the research</a>
+      <a class="m-link m-text-6" data-video href="#film"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>Watch the film</a>
+    </div>
+  </div>
+  <div class="hero__notes" aria-label="Three notes from one real home’s recorded day">
+    <div class="note note--1"><p class="note__head"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>7:15 am</p><p class="note__main">Medicine, as usual.</p></div>
+    <div class="note note--2"><p class="note__head"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>7:45 am · Bath, 45 min</p><p class="note__main">Long for most people.</p><p class="note__sub">Usual for them: 23–46 min.</p></div>
+    <div class="note note--3"><p class="note__head"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>6:45 pm · Bathroom, 4.2 min</p><p class="note__main">A little longer than their usual.</p></div>
+  </div>
+  <div class="hero__foot l-wrap"><p class="m-text-7"><span class="hero__tag">Research prototype</span>The notes come from one real home’s recorded day, rounded. Nothing is live. <a href="#footer-credits">Data credits</a></p></div>
+</section>
+
+<!-- 2 · the quiet changes: why Unspoken exists, in three photographs -->
+<section class="quiet" id="quiet" aria-labelledby="quiet-title">
+  <div class="l-wrap">
+    <div class="quiet__head">
+      <h2 class="sec-title" id="quiet-title">The changes <em>no one mentions.</em></h2>
+      <p class="sec-lead">Families can’t be there every day. And older adults rarely call to say a morning took longer than it used to.</p>
+    </div>
+    <div class="quiet__photos">
+      <figure class="quiet__photo"><img src="images/home/limit-cup.jpg" width="900" height="600" alt="A teacup on its saucer in soft light" loading="lazy" decoding="async"><figcaption>“I’m fine,” on the phone every Sunday.</figcaption></figure>
+      <figure class="quiet__photo"><img src="images/home/limit-teapot.jpg" width="900" height="1350" alt="A teapot on a table by a window" loading="lazy" decoding="async"><figcaption>You can’t be there every day.</figcaption></figure>
+      <figure class="quiet__photo"><img src="images/home/limit-armchair.jpg" width="900" height="600" alt="An empty armchair in a sunlit room" loading="lazy" decoding="async"><figcaption>Small routines shift slowly, and quietly.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- the film: the two-minute story. One self-hosted MP4 (video/), no player from a video platform; the file is requested only after Play. -->
+<section class="film on-dark" id="film" aria-labelledby="film-title">
+  <div class="l-wrap">
+    <div class="film__head">
+      <p class="kick"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>The film</p>
+      <h2 class="sec-title" id="film-title">Unspoken, <em>in two minutes.</em></h2>
+      <p class="sec-lead">Why it exists, what the research found, and how the evidence shaped the product.</p>
+    </div>
+    <figure class="film__frame">
+      <div class="film__screen">
+        <video id="film-video" controls playsinline preload="none" width="1920" height="1080" poster="video/unspoken-film-poster.jpg" aria-label="Unspoken, the film" aria-describedby="film-note">
+          <source src="video/unspoken-film.mp4" type="video/mp4">
+          <track kind="captions" src="video/unspoken-film.en.vtt" srclang="en" label="English">
+          <a href="video/unspoken-film.mp4">Download the film (MP4)</a>
+        </video>
+        <button class="film__play" id="film-play" type="button" hidden><span class="film__pill"><svg viewBox="0 0 10 12" aria-hidden="true" focusable="false"><path d="M0 0l10 6-10 6z"/></svg><span>Watch the film</span><small>1:58</small></span></button>
+      </div>
+      <figcaption class="film__note m-text-7" id="film-note">The opening scene is an AI-generated dramatization, not study participants. The product scenes show this website and its published results. English captions are available in the player.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 3 · see what matters: four uses; the first three with a real product view -->
+<section class="see" id="product" aria-labelledby="see-title">
+  <div class="l-wrap">
+    <h2 class="sec-title see__title" id="see-title">See what matters.</h2>
+
+    <article class="feat" aria-labelledby="f1">
+      <div class="feat__text">
+        <p class="kick feat__k"><b>01</b> Notice</p>
+        <h3 class="feat__h" id="f1">Understand their day, and their normal.</h3>
+        <p class="feat__p">Scattered home records become a day you can read. Each activity is compared with the person’s own history, not an average stranger, so what is normal for them stays quiet.</p>
+        <a class="m-btn" href="notice.html"><span class="m-btn__label">Open the daily journal</span></a>
+      </div>
+      <figure class="panel" aria-label="One recorded day, compared with this person’s usual and with ranges for most people">
+        <div class="panel__top"><p class="panel__title">One day, against their usual</p><p class="panel__meta">One real home · rounded</p></div>
+      <!-- generated from data/longitudinal-demo-v3.json (all 22 activities, frozen positions, rounded as supplied); rows are episodes 14, 7 and 3 -->
+      <div class="npanel__strip" aria-hidden="true"><i style="left:19.79%"></i><i style="left:29.17%"></i><i style="left:30.21%"></i><i class="out" style="left:31.25%"></i><i style="left:31.25%"></i><i style="left:31.25%"></i><i style="left:32.29%"></i><i style="left:35.42%"></i><i style="left:36.46%"></i><i style="left:42.71%"></i><i style="left:43.75%"></i><i class="out" style="left:45.83%"></i><i style="left:67.71%"></i><i class="out" style="left:78.12%"></i><i style="left:84.38%"></i><i style="left:85.42%"></i><i style="left:85.42%"></i><i style="left:87.50%"></i><i style="left:88.54%"></i><i style="left:89.58%"></i><i style="left:91.67%"></i><i style="left:92.71%"></i></div>
+      <p class="npanel__axis" aria-hidden="true"><span>midnight</span><span>6 am</span><span>noon</span><span>6 pm</span><span>midnight</span></p>
+      <div class="npanel__compare">
+        <span>Ranges for most people</span><span class="npanel__bar"><span style="width:40.9%"></span></span><b>9</b>
+        <span>Their own usual</span><span class="npanel__bar npanel__bar--own"><span style="width:13.6%"></span></span><b>3</b>
+      </div>
+      <p class="npanel__cap">activities outside the range, out of 22 that day</p>
+      <div class="npanel__rows">
+        <div class="nrow nrow--look">
+          <p class="nrow__head"><span><b>Bathroom</b> 6:45 pm · 4.2 min</span><span class="nrow__verdict">Longer than their usual</span></p>
+          <p class="nrow__track"><span class="nrow__pop" style="left:8.3%;width:72.5%"></span><span class="nrow__own" style="left:8.3%;width:76.6%"></span><span class="nrow__now" style="left:87.0%"></span></p>
+        </div>
+        <div class="nrow">
+          <p class="nrow__head"><span><b>Bath</b> 7:45 am · 45 min</span><span class="nrow__verdict">Usual for them</span></p>
+          <p class="nrow__track"><span class="nrow__pop" style="left:10.5%;width:29.2%"></span><span class="nrow__own" style="left:42.7%;width:44.2%"></span><span class="nrow__now" style="left:85.5%"></span></p>
+        </div>
+        <div class="nrow">
+          <p class="nrow__head"><span><b>Medicine</b> 7:15 am · 0.9 min</span><span class="nrow__verdict">As usual</span></p>
+          <p class="nrow__track"><span class="nrow__pop" style="left:10.4%;width:76.5%"></span><span class="nrow__own" style="left:24.3%;width:13.9%"></span><span class="nrow__now" style="left:31.3%"></span></p>
+        </div>
+      </div>
+        <p class="panel__legend"><span><i style="background:color-mix(in srgb, var(--color-4) 60%, transparent)"></i>Their usual</span><span><i style="border:1px dashed color-mix(in srgb, var(--color-2) 60%, transparent)"></i>Most people</span></p>
+      </figure>
+    </article>
+
+    <article class="feat" aria-labelledby="f2">
+      <div class="feat__text">
+        <p class="kick feat__k"><b>02</b> Prioritize</p>
+        <h3 class="feat__h" id="f2">Know where to look first.</h3>
+        <p class="feat__p">A transparent review order, so a caregiver can start with a few activities instead of reading every record.</p>
+        <a class="m-link m-text-6" href="prioritize.html">Open Prioritize</a>
+      </div>
+      <figure class="panel" aria-label="A laboratory sample in review order">
+        <div class="panel__top"><p class="panel__title">Review order</p><p class="panel__meta">Laboratory sample</p></div>
+        <ol class="plist">
+<!-- generated from data/review-sample.json (laboratory sample, first four in review order) -->
+          <li class="plist__row plist__row--review-first"><span class="plist__rank">01</span><span class="plist__task">Prepare a cup of soup<small>6 min 1 s</small></span><span class="plist__band">Higher</span></li>
+          <li class="plist__row plist__row--review-first"><span class="plist__rank">02</span><span class="plist__task">Prepare a cup of soup<small>5 min 30 s</small></span><span class="plist__band">Higher</span></li>
+          <li class="plist__row plist__row--routine"><span class="plist__rank">03</span><span class="plist__task">Answer the phone<small>2 min 46 s</small></span><span class="plist__band">Lower</span></li>
+          <li class="plist__row plist__row--routine"><span class="plist__rank">04</span><span class="plist__task">Pick a complete outfit for an interview<small>35 s</small></span><span class="plist__band">Lower</span></li>
+        </ol>
+        <p class="panel__fact"><strong data-fig="sample.review10" data-baked>2</strong> to review first, of <span data-fig="sample.n" data-baked>16</span> finished activities</p>
+      </figure>
+    </article>
+
+    <article class="feat" aria-labelledby="f3">
+      <div class="feat__text">
+        <p class="kick feat__k"><b>03</b> Explain</p>
+        <h3 class="feat__h" id="f3">See the evidence behind every note.</h3>
+        <p class="feat__p">Every item shows what was recorded, what it was compared with, and why it sits where it does.</p>
+        <a class="m-link m-text-6" href="explain.html">Open Explain</a>
+      </div>
+      <figure class="panel" aria-label="Why the first item in the laboratory sample is first">
+        <div class="panel__top"><p class="panel__title" data-fig="sample.top_title" data-baked>Prepare a cup of soup</p><p class="panel__meta">Laboratory sample · first in order</p></div>
+        <dl class="evlist">
+          <div><span class="evlist__n">1</span><dt>What was recorded</dt><dd><span data-fig="sample.top_duration" data-baked>6 min 1 s</span><small>How long this activity took in the record.</small></dd></div>
+          <div><span class="evlist__n">2</span><dt>Compared with usual</dt><dd><span data-fig="sample.top_cmp" data-baked>Within reference range</span><small>Typical range for this task, from error-free development activities.</small></dd></div>
+          <div><span class="evlist__n">3</span><dt>Why it appears first</dt><dd>Most errors of the eight task types<small>Observer-recorded errors in development data: <span data-fig="task.top_share" data-baked>64 / 100</span>.</small></dd></div>
+        </dl>
+      </figure>
+    </article>
+    <article class="feat feat--talk" aria-labelledby="f4">
+      <div class="feat__text">
+        <p class="kick feat__k"><b>04</b> Talk</p>
+        <h3 class="feat__h" id="f4">Start better conversations.</h3>
+        <p class="feat__p">Knowing a little more about the day gives a call somewhere to start, beyond “How are you?”.</p>
+        <p class="m-text-7 feat__note">Intended use. Not yet studied with families. The questions are general suggestions, not health judgements.</p>
+      </div>
+      <figure class="panel talk" aria-label="Example conversation starters">
+        <p class="talk__q">“How was your evening?”</p>
+        <p class="talk__q">“How have you been feeling lately?”</p>
+        <p class="talk__q">“What have you been cooking this week?”</p>
+      </figure>
+    </article>
+    <p class="m-text-7 see__note">The household day is one real home’s record. The review order and explanation use laboratory demonstrations, not a real person's day, from different people.</p>
+  </div>
+</section>
+
+<!-- 4 · made for everyday care -->
+<section class="care on-dark" id="care" aria-labelledby="care-title">
+  <div class="l-wrap care__inner">
+    <div class="care__photo"><img src="images/home/limit-hands.jpg" width="900" height="675" alt="An older person’s hands resting together in their lap" loading="lazy" decoding="async"></div>
+    <div>
+      <h2 class="sec-title care__title" id="care-title">Made for <em>everyday</em> care.</h2>
+      <ul class="care__list">
+        <li><b>No cameras.</b><span>Small motion and door sensors on the walls, not lenses.</span></li>
+        <li><b>Nothing to wear.</b><span>No pendant or watch to charge or remember.</span></li>
+        <li><b>Nothing to press.</b><span>No app to open and no button to push. The home does the noticing.</span></li>
+        <li><b>Personal, not generic.</b><span>Compared with their own history, not with an average person.</span></li>
+        <li><b>Understandable by design.</b><span>Every note says what was recorded and what it was compared with.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · built on evidence: the two headline findings (canonical figures from the data files), the methods, and the doors to the Evidence Lab -->
+<section class="proof" id="research" aria-labelledby="proof-title">
+  <div class="l-wrap">
+    <div class="proof__head">
+      <h2 class="sec-title" id="proof-title">Built on real data. <em>Designed around evidence.</em></h2>
+      <p class="sec-lead">We tested our ideas on real smart-home records before building them in.</p>
+    </div>
+    <div class="proof__grid">
+      <div class="proof__card">
+        <p class="kick proof__k">Personal history matters</p>
+        <div class="proof__stats">
+          <p class="proof__stat"><span class="proof__num" data-fig="lg.activities" data-baked>85,801</span><span class="proof__lbl">activity comparisons</span></p>
+          <p class="proof__stat"><span class="proof__num" data-fig="lg.households" data-baked>28</span><span class="proof__lbl">real households</span></p>
+        </div>
+        <p class="proof__claim">In <span><span data-fig="lg.favouring" data-baked>28</span> of <span data-fig="lg.households" data-baked>28</span></span> households, the estimate favoured a person’s own history.</p>
+        <p class="m-text-7 proof__small">Household-level point estimates. Not every household, or every activity, differs significantly on its own. A second, pre-registered check with a different measure, on records no earlier analysis had used, favoured their own history in <span data-fig="rh.better" data-baked>8</span> of <span data-fig="rh.homes" data-baked>11</span> households. <a class="m-link" href="evidence.html#q1">See the analysis</a></p>
+      </div>
+      <div class="proof__card proof__card--dark">
+        <p class="kick proof__k">The review order works better than chance</p>
+        <div class="proof__bars" role="group" aria-label="Top of the review order against a random pick">
+          <div class="pbar"><p class="pbar__top"><span>Top of Unspoken’s review order</span><span class="pbar__v" data-fig="p.td_1" data-baked>73.9%</span></p><span class="hbar__t has-ci" data-bar="p.td" data-max="100" style="--v:73.91%;--lo:60.87%;--hi:86.96%" data-baked><i></i></span></div>
+          <div class="pbar pbar--chance"><p class="pbar__top"><span>A random pick</span><span class="pbar__v" data-fig="p.random_1" data-baked>39.9%</span></p><span class="hbar__t has-ci" data-bar="p.random" data-max="100" style="--v:39.93%;--lo:34.56%;--hi:45.52%" data-baked><i></i></span></div>
+        </div>
+        <p class="m-text-7 proof__small">Share of people whose first-reviewed activity had an error recorded by the study observer. One finished activity per person, <span data-fig="p.n" data-baked>46</span> people, laboratory data, retrospective; 95% CI <span data-fig="p.td_ci_1" data-baked>[60.9%, 87.0%]</span>. <a class="m-link" href="evidence.html#q2" style="color:inherit">Full comparison</a></p>
+      </div>
+    </div>
+    <p class="proof__neg m-text-6">And what did not work: in the same studies, sensor machine learning and untrained language models did not rank better than a simple task-and-time baseline. <a class="m-link" href="evidence.html#q3">See why</a></p>
+    <p class="proof__methods" aria-label="What we built and tested">
+      <a href="evidence.html#q1">Personal statistical models</a>
+      <a href="evidence.html#q3">Sensor machine learning</a>
+      <a href="evidence.html#llm-panel">LLMs compared with simple baselines</a>
+      <a href="evidence.html#q4">Evidence-linked explanations (TRACE)</a>
+      <a href="evidence.html#reproduce">Published figures re-checked in one command</a>
+    </p>
+    <div class="proof__actions">
+      <a class="m-btn" href="evidence.html"><span class="m-btn__label">Explore the Evidence Lab</span></a>
+      <a class="m-link m-text-6" data-repo="" href="https://github.com/ys3508/Unspoken">Code on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<!-- observer test: what the home recorded beside what the observer recorded, for the Replay example (same data file as replay.html). Click to reveal; scrolling never reveals -->
+<section class="sig" id="signature" aria-labelledby="sig-title">
+  <div class="sig__inner l-wrap">
+    <h2 class="sig__title" id="sig-title">See how Unspoken sees a home.</h2>
+    <p class="sig__lead m-text-8">Behind the scenes, with one laboratory recording: first what the sensors recorded, then what the study observer wrote down.</p>
+    <div class="sig__panels">
+      <div class="sig__panel sig__panel--home">
+        <p class="m-text-6 sig__label">What the home recorded</p>
+        <p class="sig__big"><span data-fig="rp.events" data-baked>33</span> sensor events in <span data-fig="rp.duration" data-baked>1 min 29 s</span></p>
+        <ul class="sig__facts m-text-8">
+          <li data-fig="rp.cupboard" data-baked>Cupboard door: 1 event, first at 0:04.0</li>
+          <li data-fig="rp.burner" data-baked>Burner: 2 events, first at 1:01.2</li>
+        </ul>
+      </div>
+      <div class="sig__panel sig__panel--obs">
+        <p class="m-text-6 sig__label">What the observer recorded</p>
+        <p class="sig__veil" id="sig-veil">Hidden until you reveal it.</p>
+        <div class="sig__result" id="sig-result" hidden tabindex="-1" aria-labelledby="sig-result-big"></div>
+      </div>
+    </div>
+    <p class="sig__actions"><button type="button" class="m-btn sig__reveal" id="sig-reveal" aria-expanded="false" aria-controls="sig-result"><span class="m-btn__label">Reveal what the observer recorded</span></button></p>
+    <p class="m-text-7 sig__note">Development-set laboratory recording. Not a clinical assessment.</p>
+  </div>
+</section>
+
+<!-- 6 · closing: brand line over a photo that opens from a small window to the full band (animation: scene:start) -->
+<section class="start on-dark" id="start" data-8b-section="call-to-action" aria-labelledby="start-title">
+  <div class="start__sheet m-band-4" aria-hidden="true"></div>
+  <div class="start__inner l-wrap">
+    <div class="start__window">
+      <img src="images/home/closing-curtains.jpg" width="1800" height="1200" alt="Sheer curtains glowing in late afternoon sunlight" loading="lazy" decoding="async">
+    </div>
+    <div class="start__copy">
+      <h2 class="m-text-3" id="start-title">Help, even when you cannot ask.</h2>
+      <p class="m-text-4 start__line">Everyday care, a little better informed.</p>
+      <div class="start__actions">
+        <a class="m-btn" href="notice.html"><span class="m-btn__label">Experience Unspoken</span><span class="m-btn__wave" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a class="m-link m-text-6" href="replay.html">See how it sees a home</a>
+        <a class="m-link m-text-6" data-video href="#film"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>Watch the film</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- footer: disclaimer, route links, giant wordmark, the Design: 8B credit, data and photo notes (animation: scene:footer) -->
+<footer class="footer on-dark" id="footer" data-8b-section="footer" aria-labelledby="footer-title">
+  <div class="footer__sheet m-band-4" aria-hidden="true"></div>
+  <div class="footer__inner l-wrap">
+    <div class="footer__top">
+      <div class="footer__pitch">
+        <h2 class="m-text-5" id="footer-title">AI should make uncertainty visible, not hide it.</h2>
+        <p class="m-text-4">A privacy-conscious research prototype. Not a medical device, not clinically validated, not an emergency service.</p>
+        <a class="m-link m-text-6" href="#hero">Back to the top</a>
+      </div>
+      <div class="footer__cols m-text-6" data-8b-items=":scope > .footer__col">
+        <div class="footer__col"><h2 class="m-text-6">Demo</h2><ul><li><a class="m-link-2" href="notice.html">How was the day?</a></li><li><a class="m-link-2" href="prioritize.html">What should I look at first?</a></li><li><a class="m-link-2" href="explain.html">Why this one?</a></li><li><a class="m-link-2" href="replay.html">Replay</a></li></ul></div>
+        <div class="footer__col"><h2 class="m-text-6">Research</h2><ul><li><a class="m-link-2" href="limits.html">Know the limits</a></li><li><a class="m-link-2" href="evidence.html">Evidence Lab</a></li><li><a class="m-link-2" href="evidence.html#reproduce">Reproduce the results</a></li><li><a class="m-link-2" data-repo="" href="https://github.com/ys3508/Unspoken">Code on GitHub</a></li></ul></div>
+        <div class="footer__col"><h2 class="m-text-6">Start</h2><ul><li><a class="m-link-2" href="notice.html">Try the demo</a></li><li><a class="m-link-2" href="#hero">Home</a></li></ul></div>
+      </div>
+    </div>
+    <div class="footer__brand">
+      <img class="footer__wordmark" src="assets/logo-unspoken-large.png" alt="Unspoken" width="1125" height="300" loading="lazy">
+    </div>
+    <p class="footer__credits m-text-7"><span data-author hidden></span><span>AI for Medicine, Open Health AI Collective</span><a class="m-link" data-repo="" href="https://github.com/ys3508/Unspoken">GitHub</a><a class="m-link" data-devpost hidden>Devpost</a><a class="m-link" href="evidence.html#ai-title">How we used AI tools</a></p>
+    <div class="footer__legal m-text-7">
+      <p>unspoken. · a research prototype · Homepage template: Linea by <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></p>
+      <ul data-8b-items=":scope > li"><li><a class="m-link" href="https://creativecommons.org/licenses/by/4.0/">Data licence: CC BY 4.0</a></li><li><a class="m-link" href="https://unsplash.com/license">Photos: Unsplash License</a></li></ul>
+    </div>
+    <details class="footer__note m-text-7" id="footer-credits"><summary>Data and photo credits</summary><p>Data: CASAS smart-home datasets by Diane Cook and the CASAS team, Washington State University (Zenodo 10.5281/zenodo.15717153; longitudinal households 10.5281/zenodo.15708568 and 10.5281/zenodo.17180309), licensed CC BY 4.0. Laboratory demonstrations are trimmed to the task window, with derived model scores added. The Notice day is rounded by the research team (start times to 15 minutes, durations to 0.1 minute). Photographs are illustrative and do not show study participants.</p></details>
+  </div>
+</footer>
+
+<script data-8b-part="section-script:nav">
+(() => {
+  const root = document.getElementById('nav');
+  if (!root) return;
+  const bar = root.querySelector('.nav__bar');
+  const toggle = root.querySelector('.nav__toggle');
+  const menu = root.querySelector('.menu');
+  const close = root.querySelector('.menu__close');
+  window.measureNav = () => {
+    document.documentElement.style.setProperty('--page-nav-h', `${Math.ceil(bar.getBoundingClientRect().bottom + 12)}px`);
+  };
+  window.measureNav();
+  addEventListener('resize', window.measureNav);
+  if (!toggle || !menu || !close) return;
+  const open = () => {
+    menu.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    window.motionKit?.wheel?.stop();
+    close.focus();
+  };
+  const shut = (focusToggle = true) => {
+    menu.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    window.motionKit?.wheel?.start();
+    if (focusToggle) toggle.focus();
+  };
+  toggle.addEventListener('click', open);
+  close.addEventListener('click', () => shut());
+  menu.addEventListener('click', event => { if (event.target.closest('a')) shut(false); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) shut(); });
+})();
+</script>
+<script data-8b-part="section-script:hero">
+(() => {
+  const hero = document.getElementById('hero');
+  if (!hero || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(([entry]) => hero.classList.toggle('is-paused', !entry.isIntersecting)).observe(hero);
+})();
+</script>
+<script data-8b-part="motion-kit">
+(() => {
+const live = document.documentElement.hasAttribute('data-8b-live');
+const measures = new Set();
+let queued = false;
+const run = fn => { try { fn(); } catch (error) { console.error('[motion-kit] measure failed', error); } };
+const remeasure = () => {
+if (queued) return;
+queued = true;
+requestAnimationFrame(() => { queued = false; measures.forEach(run); realign(); });
+};
+const realign = () => document.getAnimations().forEach(animation => {
+if (animation.timeline && animation.timeline !== document.timeline && animation.playState === 'running') { animation.pause(); animation.play(); }
+});
+window.motionKit = {
+live,
+box(element) {
+if (!(element instanceof HTMLElement)) { const r = element.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
+let x = 0, y = 0, node = element;
+while (node) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
+return { x, y, w: element.offsetWidth, h: element.offsetHeight };
+},
+set(element, vars) { for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, String(value)); },
+measure(fn) { if (!live) return; measures.add(fn); run(fn); },
+scene(id, fn) {
+if (!live) return;
+try { fn(); } catch (error) {
+console.error(`[motion-kit] scene ${id} failed; its section stays static`, error);
+document.querySelector(`style[data-8b-part="scene:${id}"]`)?.setAttribute('media', 'not all');
+}
+}
+};
+if (!live) { window.motionReady = Promise.resolve(); return; }
+const number = () => document.querySelectorAll('[data-8b-items]').forEach(group => {
+let items;
+try { items = [...group.querySelectorAll(group.getAttribute('data-8b-items'))]; } catch { return; }
+items.forEach((item, index) => { item.style.setProperty('--i', index); item.style.setProperty('--n', items.length); });
+});
+number();
+measures.add(number);
+requestAnimationFrame(realign);
+new ResizeObserver(remeasure).observe(document.body);
+document.fonts?.ready.then(remeasure);
+addEventListener('load', remeasure);
+window.motionReady = (document.fonts?.ready ?? Promise.resolve()).then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+})();
+(() => {
+const kit = window.motionKit;
+if (!kit.live || !matchMedia('(pointer: fine)').matches) return;
+let target = scrollY, current = scrollY, last = 0, running = false, paused = false;
+const inner = (node, dy) => {
+for (; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY) || node.scrollHeight <= node.clientHeight) continue;
+if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
+}
+return false;
+};
+const step = now => {
+current += (target - current) * (1 - Math.exp(-5.3 * Math.min(0.05, (now - last) / 1000)));
+last = now;
+if (Math.abs(target - current) < 0.5) current = target;
+scrollTo({ top: current, behavior: 'instant' });
+if (current !== target) requestAnimationFrame(step); else running = false;
+};
+addEventListener('wheel', event => {
+if (paused || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
+event.preventDefault();
+if (!running) target = current = scrollY;
+const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
+target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
+if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+}, { passive: false });
+kit.wheel = { stop() { paused = true; }, start() { paused = false; } };
+})();
+(() => {
+const kit = window.motionKit;
+if (!kit.live) return;
+const at = element => {
+const own = /^(\d{1,3}(?:\.\d+)?)%$/.exec((element.getAttribute('data-8b-enter') || '').trim());
+return own && +own[1] <= 100 ? own[1] / 100 : 0.88;
+};
+let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element) }));
+let queued = false;
+const check = () => {
+queued = false;
+pending = pending.filter(item => {
+if (item.y > scrollY + innerHeight * item.at) return true;
+item.element.classList.add('is-in');
+return false;
+});
+};
+const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+kit.measure(() => { pending.forEach(item => { item.y = kit.box(item.element).y; }); queue(); });
+addEventListener('scroll', queue, { passive: true });
+})();
+(() => {
+const kit = window.motionKit;
+if (!kit.live) return;
+const sheet = new CSSStyleSheet();
+sheet.replaceSync('.line{display:block;overflow:clip;padding-block:.12em;margin-block:-.12em}.line:not(:last-child){margin-bottom:0}.line+.line{margin-top:-.24em}.line+.line>.line__in{text-indent:0}:where(h1,h2,h3,h4,h5,h6,p,div,blockquote,figcaption,dd,dt):where([data-8b-split="lines"]:has(>.line)){display:flow-root}.line__in{display:block}.kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+const sources = new WeakMap(), widths = new WeakMap();
+const graphemes = typeof Intl.Segmenter === 'function'
+? text => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(part => part.segment)
+: text => [...text];
+const span = (className, text) => { const element = document.createElement('span'); element.className = className; if (text != null) element.textContent = text; return element; };
+const split = element => {
+const mode = element.getAttribute('data-8b-split');
+if (sources.has(element)) element.innerHTML = sources.get(element); else sources.set(element, element.innerHTML);
+const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), texts = [];
+while (walker.nextNode()) texts.push(walker.currentNode);
+let index = 0;
+for (const node of texts) {
+const fragment = document.createDocumentFragment();
+for (const piece of node.data.split(/(\s+)/)) {
+if (!piece) continue;
+if (/^\s+$/.test(piece)) { fragment.append(piece); continue; }
+const word = span('w');
+if (mode === 'chars') {
+word.setAttribute('aria-hidden', 'true');
+for (const character of graphemes(piece)) { const c = span('c', character); c.style.setProperty('--i', index++); word.append(c); }
+} else {
+word.textContent = piece;
+if (mode === 'words') word.style.setProperty('--i', index++);
+}
+fragment.append(word);
+}
+node.replaceWith(fragment);
+}
+if (mode === 'chars') element.append(span('kit-sr', element.textContent.replace(/\s+/g, ' ').trim()));
+if (mode === 'lines') {
+const lines = [];
+let top = null;
+for (const child of [...element.childNodes]) {
+const probe = child.nodeType === 1 ? child : null;
+const at = probe ? probe.getBoundingClientRect().top : top;
+if (probe && (top === null || Math.abs(at - top) > 2)) { lines.push([]); top = at; }
+if (!lines.length) lines.push([]);
+lines.at(-1).push(child);
+}
+lines.forEach((nodes, i) => {
+const line = span('line'), inner = span('line__in');
+line.style.setProperty('--i', i);
+nodes[0].before(line);
+inner.append(...nodes);
+line.append(inner);
+});
+index = lines.length;
+widths.set(element, element.clientWidth);
+}
+element.style.setProperty('--n', index);
+};
+const pending = [];
+let busy = false;
+const drain = () => {
+if (busy) return;
+const element = pending.shift();
+if (!element) return;
+busy = true;
+setTimeout(() => { try { split(element); } catch (error) { console.error('[motion-kit] split failed', error); } busy = false; drain(); }, 0);
+};
+const near = new IntersectionObserver(entries => entries.forEach(entry => {
+if (!entry.isIntersecting) return;
+near.unobserve(entry.target);
+pending.push(entry.target);
+drain();
+}), { rootMargin: '100% 0px 100% 0px' });
+(document.fonts?.ready ?? Promise.resolve()).then(() => document.querySelectorAll('[data-8b-split]').forEach(element => near.observe(element)));
+kit.measure(() => document.querySelectorAll('[data-8b-split="lines"]').forEach(element => {
+if (sources.has(element) && widths.get(element) !== element.clientWidth) { pending.push(element); drain(); }
+}));
+})();
+(() => {
+if (!window.motionKit.live) return;
+const sheet = new CSSStyleSheet();
+sheet.replaceSync('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+const watch = new IntersectionObserver(entries => entries.forEach(entry => entry.target.toggleAttribute('data-8b-off', !entry.isIntersecting)));
+const watched = new WeakSet();
+const scan = () => document.getAnimations().forEach(animation => {
+const element = animation.effect?.target;
+if (!element || watched.has(element) || animation.effect.getTiming().iterations !== Infinity || animation.timeline !== document.timeline) return;
+watched.add(element);
+watch.observe(element);
+});
+scan();
+addEventListener('load', scan);
+document.addEventListener('animationstart', scan, true);
+})();
+</script>
+<script data-8b-part="section-script:film">
+(() => {
+  const video = document.getElementById('film-video'), play = document.getElementById('film-play'), film = document.getElementById('film');
+  if (!video || !play) return;
+  // Without this script the native controls stay. With it, a single brand button starts the film, then the controls return.
+  const rest = () => { video.removeAttribute('controls'); play.hidden = false; };
+  const start = () => { play.hidden = true; video.setAttribute('controls', ''); const p = video.play(); if (p) p.catch(() => {}); };
+  rest();
+  play.addEventListener('click', () => { start(); video.focus({ preventScroll: true }); });
+  video.addEventListener('ended', () => { video.load(); rest(); });
+  document.querySelectorAll('a[data-video]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    film.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    if (video.paused) start();
+    video.focus({ preventScroll: true });
+  }));
+})();
+</script>
+<script type="module" src="assets/home-linea.js"></script>
+<script type="module" src="assets/figures.js"></script>
+</body>
+</html>
