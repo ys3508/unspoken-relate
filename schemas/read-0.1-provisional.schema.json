@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unspoken.read/0.1-provisional",
+  "title": "Unspoken read-only UI contract (provisional, synthetic development)",
+  "description": "Envelope and the stable parts of each payload. Payload fields not listed are informative and may grow; listed fields and enums are the contract. Generated examples: docs/v2/trace/examples/.",
+  "oneOf": [{"$ref": "#/$defs/envelope"}, {"$ref": "#/$defs/error"}],
+  "$defs": {
+    "freshness": {"enum": ["current", "pending_revision", "stale", "superseded", "not_fit_for_current_use", "unknown"]},
+    "versionId": {"type": "string", "pattern": "^[a-z0-9_-]+:[^:]+:[a-z_]+:[^@]+(@[0-9]+)?$"},
+    "envelope": {
+      "type": "object",
+      "required": ["contract", "kind", "synthetic", "data"],
+      "properties": {
+        "contract": {"const": "unspoken.read/0.1-provisional"},
+        "kind": {"enum": ["capabilities", "observation_assessment", "assessment_history", "explain", "coverage",
+                          "monitoring_summary", "memory_objects", "lineage", "shared_ancestry", "receipt"]},
+        "synthetic": {"type": "boolean", "description": "true for SYNTHETIC_LAB data; the UI must label it"},
+        "data": {}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "receipt"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/receipt"}}}},
+        {"if": {"properties": {"kind": {"const": "lineage"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/lineage"}}}},
+        {"if": {"properties": {"kind": {"const": "memory_objects"}}}, "then": {"properties": {"data": {
+          "type": "object", "additionalProperties": {"$ref": "#/$defs/memoryObject"}}}}}
+      ]
+    },
+    "error": {
+      "type": "object", "required": ["contract", "kind", "error"],
+      "properties": {"contract": {"const": "unspoken.read/0.1-provisional"}, "kind": {"const": "error"},
+                     "error": {"type": "object", "required": ["type"],
+                               "properties": {"type": {"enum": ["access_denied", "not_found", "error"]},
+                                              "code": {"type": ["string", "null"]}}}}
+    },
+    "memoryObject": {
+      "type": "object", "required": ["label", "id", "version", "window", "cutoff", "rule_version"],
+      "properties": {
+        "label": {"enum": ["Feature", "RoutineVersion", "ChangeRecord"]},
+        "id": {"$ref": "#/$defs/versionId"},
+        "freshness": {"$ref": "#/$defs/freshness"},
+        "current_freshness": {"$ref": "#/$defs/freshness"},
+        "historical": {"const": true},
+        "withheld_values": {"type": "object", "description": "present instead of values when not current"}
+      }
+    },
+    "lineageNode": {
+      "type": "object", "required": ["label", "depth", "roles", "state"],
+      "properties": {
+        "roles": {"type": "array", "items": {"enum": ["direct_support", "direct_contradiction", "coverage", "context",
+                                                      "registry", "derived_input", "excluded", "dependency"]}},
+        "state": {"enum": ["present", "stale", "erased"]},
+        "version": {"type": ["integer", "null"]}
+      }
+    },
+    "lineage": {
+      "type": "object", "required": ["subject", "nodes", "edges", "withheld_outside_scope", "unavailable", "horizon_breaches"],
+      "properties": {"nodes": {"type": "object", "additionalProperties": {"$ref": "#/$defs/lineageNode"}},
+                     "withheld_outside_scope": {"type": "integer", "description": "count only; ids never shown"}}
+    },
+    "receipt": {
+      "type": "object",
+      "required": ["receipt_id", "contract", "kind", "subject", "evidence", "missing_disputed_unavailable",
+                   "knowledge_horizon", "configuration", "times", "current_standing", "reproducibility", "lineage_access"],
+      "properties": {
+        "contract": {"const": "unspoken.trace.receipt/0.1-provisional"},
+        "kind": {"enum": ["historical_assessment", "replay"]},
+        "conclusion": {"type": "object", "description": "only when fit for current use"},
+        "historical_conclusion": {"type": "object", "description": "when not current: history, not an answer"},
+        "current_standing": {"type": "object", "required": ["fitness"],
+                             "properties": {"fitness": {"$ref": "#/$defs/freshness"}}},
+        "reproducibility": {"enum": ["reproducible_from_journal_prefix", "not_verified:journal_entries_redacted",
+                                     "not_reproducible:evidence_erased", "unchecked:no_journal"]},
+        "lineage_access": {"enum": ["complete", "incomplete"]},
+        "times": {"type": "object", "required": ["computed_at", "physical_receipt_time"],
+                  "properties": {"physical_receipt_time": {"const": "not_recorded"}}}
+      },
+      "oneOf": [{"required": ["conclusion"]}, {"required": ["historical_conclusion"]}]
+    }
+  }
+}

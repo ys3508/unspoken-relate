@@ -365,3 +365,34 @@ class Parity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MemoryRoleEdges(unittest.TestCase):
+    """Phase 4 (provisional): memory objects carry typed role edges that parallel DEPENDS_ON."""
+
+    def test_role_edges_name_exact_versions_and_are_dependencies_or_named_versions(self):
+        cand = M.base(kitchen={n: 12 for n in range(12, 17)}, skip={"kitchen-pir": {4}}) + [M.memory_request("kc")]
+        # Real graph edges, on Relate. (The SQLite control is replayed and recomputed by the same
+        # code; receipt parity in test_trace compares the roles read back from both.)
+        for kind in ("relate",):
+            w = M.World(cand)
+            try:
+                objs = w.memory_of("kc")
+                dump = w.env.store.dump(w.read, include_labels=False)
+                edges = {(e[0], e[1], e[2]) for e in dump["edges"]}
+                dep = {(s, d) for t, s, d in edges if t == "DEPENDS_ON"}
+                role = lambda name, src: sorted(d for t, s, d in edges if t == name and s == src)
+                ref = next(o for o in objs.values() if o["label"] == "RoutineVersion" and o["stage"] == "reference")
+                self.assertEqual(role("BASELINE_FROM", ref["id"]), sorted(ref["eligible_ids"]), kind)
+                self.assertEqual(role("EXCLUDED", ref["id"]), sorted(x[0] for x in ref["excluded"]), kind)
+                self.assertTrue(role("EXCLUDED", ref["id"]), kind)            # D04 has no coverage
+                ch = next(o for o in objs.values() if o["label"] == "ChangeRecord")
+                self.assertEqual(role("COMPARED_AGAINST", ch["id"]), [ref["id"]], kind)
+                self.assertEqual(role("MONITORED", ch["id"]), sorted(ch["summary_ids"]), kind)
+                for f in (o for o in objs.values() if o["label"] == "Feature"):
+                    self.assertEqual(role("SUMMARISES", f["id"]), sorted(f["assessment_ids"]), kind)
+                for t, s, d in edges:
+                    if t in ("SUMMARISES", "BASELINE_FROM", "EXCLUDED", "COMPARED_AGAINST", "MONITORED"):
+                        self.assertIn((s, d), dep, (kind, t))                 # a role never adds a dependency
+            finally:
+                w.close()

@@ -1,0 +1,144 @@
+{
+  "contract": "unspoken.read/0.1-provisional",
+  "data": {
+    "cutoff": "2026-03-17T00:00:00.000000Z",
+    "evidence": {
+      "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1": {
+        "available_at": "2026-03-17T00:00:00.000000Z",
+        "label": "CoverageWindow"
+      },
+      "synthetic:mem1:device_status:kitchen-pir-completeness-01-16@1": {
+        "available_at": "2026-03-17T00:00:00.000000Z",
+        "label": "DeviceStatus"
+      },
+      "synthetic:mem1:observation:hall-pir-12-00@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:hall-pir-12-01@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:hall-pir-12-02@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:hall-pir-12-03@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-00@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-01@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-02@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-03@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-04@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-05@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-06@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-07@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-08@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-09@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-10@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:observation:kitchen-pir-12-11@1": {
+        "available_at": "2026-03-13T00:00:00.000000Z",
+        "label": "Observation"
+      },
+      "synthetic:mem1:placement:hall-pir-p@1": {
+        "available_at": "2026-03-01T00:00:00.000000Z",
+        "label": "Placement"
+      },
+      "synthetic:mem1:placement:kitchen-pir-p@1": {
+        "available_at": "2026-03-01T00:00:00.000000Z",
+        "label": "Placement"
+      }
+    },
+    "freshness": "current",
+    "id": "synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8@1",
+    "limitations": {
+      "conflicts": [],
+      "declared_missing": 0,
+      "durations_s": {
+        "verified_available": 86400.0
+      },
+      "explicit_negatives": 0,
+      "invalid": 0,
+      "missing_requirements": [],
+      "outside_scope_or_unplaced": 4,
+      "received_detections": 12,
+      "uncertainty_reasons": [],
+      "unusable": 0,
+      "verified_subwindows": [
+        [
+          "2026-03-12T00:00:00.000000Z",
+          "2026-03-13T00:00:00.000000Z"
+        ]
+      ]
+    },
+    "predicate": "detected_in_scope",
+    "roles": {
+      "context_ids": [
+        "synthetic:mem1:observation:hall-pir-12-00@1",
+        "synthetic:mem1:observation:hall-pir-12-01@1",
+        "synthetic:mem1:observation:hall-pir-12-02@1",
+        "synthetic:mem1:observation:hall-pir-12-03@1"
+      ],
+      "contradicting_ids": [],
+      "coverage_basis_ids": [
+        "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1",
+        "synthetic:mem1:device_status:kitchen-pir-completeness-01-16@1",
+        "synthetic:mem1:placement:hall-pir-p@1",
+        "synthetic:mem1:placement:kitchen-pir-p@1"
+      ],
+      "supporting_ids": [
+        "synthetic:mem1:observation:kitchen-pir-12-00@1",
+        "synthetic:mem1:observation:kitchen-pir-12-01@1",
+        "synthetic:mem1:observation:kitchen-pir-12-02@1",
+        "synthetic:mem1:observation:kitchen-pir-12-03@1",
+        "synthetic:mem1:observation:kitchen-pir-12-04@1",
+        "synthetic:mem1:observation:kitchen-pir-12-05@1",
+        "synthetic:mem1:observation:kitchen-pir-12-06@1",
+        "synthetic:mem1:observation:kitchen-pir-12-07@1",
+        "synthetic:mem1:observation:kitchen-pir-12-08@1",
+        "synthetic:mem1:observation:kitchen-pir-12-09@1",
+        "synthetic:mem1:observation:kitchen-pir-12-10@1",
+        "synthetic:mem1:observation:kitchen-pir-12-11@1"
+      ]
+    },
+    "rule_version": "obs/0.1",
+    "status": "supported"
+  },
+  "kind": "explain",
+  "synthetic": true
+}
