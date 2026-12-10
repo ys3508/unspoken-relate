@@ -231,6 +231,7 @@ REV_BASE = [
 LATE_OBS = O.ob("k-0840", "kitchen-pir", "home-a", "08:40", avail="10:00")
 
 
+@S.file_store
 class Revision(unittest.TestCase):
     def setUp(self):
         self.w = O.World(extra=REV_BASE)

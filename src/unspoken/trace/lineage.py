@@ -23,7 +23,8 @@ from ..contracts.jsonio import canon_value
 from ..governance.gateway import AccessDenied, Grant
 
 U = "_utc"
-DERIVED = ("ObservationAssessment", "Feature", "RoutineVersion", "ChangeRecord")
+DERIVED = ("ObservationAssessment", "Feature", "RoutineVersion", "ChangeRecord", "DecisionVersion", "CareCase",
+           "Notification")
 
 # role edge -> how the input contributed (the receipt groups by this)
 ROLE = {
@@ -31,11 +32,16 @@ ROLE = {
     "COVERAGE_BASIS": "coverage", "CONTEXT_FOR": "context", "READ_REGISTRY": "registry",
     "SUMMARISES": "derived_input", "BASELINE_FROM": "derived_input", "APPROVED_FROM": "derived_input",
     "COMPARED_AGAINST": "derived_input", "MONITORED": "derived_input", "EXCLUDED": "excluded",
+    # Phase 5: a decision rests on the input versions behind each action class; a case version
+    # records the decision version it follows, the care event it applied (reported, not
+    # observed) and the grant that authorised the act (cited, never followed).
+    "ACTION_BASIS": "derived_input", "DECIDED_BY": "derived_input", "FOR_DECISION": "derived_input",
+    "APPLIED_EVENT": "reported_event", "AUTHORISED_BY": "authority",
 }
 # Inputs that did not contribute to the conclusion: cited, never followed further.
 # Context, registry and excluded inputs are cited but never traced into: only CONTRIBUTING
 # roles (or a plain dependency) are followed, see _followed().
-CONTRIBUTING = {"direct_support", "direct_contradiction", "coverage", "derived_input"}
+CONTRIBUTING = {"direct_support", "direct_contradiction", "coverage", "derived_input", "reported_event"}
 EDGE_TYPES = ("DEPENDS_ON",) + tuple(ROLE)
 
 

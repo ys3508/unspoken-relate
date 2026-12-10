@@ -100,6 +100,7 @@ class ReadsAreCheckedAgainstWhatTheyFind(Loaded):
                          "scope_not_granted")
 
 
+@S.file_store
 class WithdrawalStopsEveryRead(Loaded):
     """AUD-02, AUD-06, AUD-07. Withdrawn subjects were readable through unscoped reads and
     exports, the withdrawal was not in the journal, and its effect depended on the clock."""
@@ -190,6 +191,7 @@ class GrantsCannotBeEdited(Loaded):
         self.assertEqual(code(self.env.store.select, g, "Observation", [], scope_ids=None), "no_valid_grant")
 
 
+@S.file_store
 class StoreAndJournalMustBelongTogether(Loaded):
     """AUD-09, AUD-10. A store ahead of its journal accepted records and silently dropped them;
     a privacy operation on a store behind its journal skipped other subjects' records."""
@@ -234,6 +236,7 @@ class StoreAndJournalMustBelongTogether(Loaded):
                          "no_valid_grant")
 
 
+@S.file_store
 class ErasureLeavesNoCopyBehind(unittest.TestCase):
     """AUD-04, AUD-05, AUD-19, AUD-23. Canary values in quarantined bodies and torn tails, stale
     comparator stores and caller-held logs."""

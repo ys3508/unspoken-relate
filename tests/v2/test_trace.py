@@ -288,7 +288,7 @@ class ReadContractExamples(unittest.TestCase):
         import json
         import pathlib
         root = pathlib.Path(__file__).parents[2]
-        schema = json.loads((root / "schemas/read-0.1-provisional.schema.json").read_text())["$defs"]
+        schema = json.loads((root / "schemas/read-0.2-provisional.schema.json").read_text())["$defs"]
         files = sorted((root / "docs/v2/trace/examples").glob("*.json"))
         self.assertGreaterEqual(len(files), 18)
         kinds = schema["envelope"]["properties"]["kind"]["enum"]
@@ -296,7 +296,7 @@ class ReadContractExamples(unittest.TestCase):
         fresh = schema["freshness"]["enum"]
         for f in files:
             d = json.loads(f.read_text())
-            self.assertEqual(d["contract"], "unspoken.read/0.1-provisional", f.name)
+            self.assertEqual(d["contract"], "unspoken.read/0.2-provisional", f.name)
             if d["kind"] == "error":
                 self.assertIn(d["error"]["type"], schema["error"]["properties"]["error"]["properties"]["type"]["enum"])
                 continue
@@ -312,6 +312,20 @@ class ReadContractExamples(unittest.TestCase):
                 self.assertEqual(r["times"]["physical_receipt_time"], "not_recorded")
                 # Only a current receipt shows a conclusion.
                 self.assertEqual("conclusion" in r, r["current_standing"]["fitness"] == "current", f.name)
+            if d["kind"] == "care":
+                c = d["data"]
+                for part in [c["decision"], *c["cases"].values(), *c["notifications"].values()]:
+                    if part is None:
+                        continue
+                    st = part.get("freshness") or part.get("current_freshness")
+                    self.assertIn(st, fresh, f.name)
+                    if part.get("freshness") not in (None, "current"):
+                        self.assertNotIn("state", part, f.name)
+                        self.assertNotIn("action_classes", part, f.name)
+                    self.assertEqual(part["policy_status"], "synthetic_development", f.name)
+                for n in c["notifications"].values():
+                    if "channel" in n:
+                        self.assertEqual(n["channel"], "sandbox", f.name)
             if d["kind"] == "memory_objects":
                 for o in d["data"].values():
                     st = o.get("freshness") or o.get("current_freshness")

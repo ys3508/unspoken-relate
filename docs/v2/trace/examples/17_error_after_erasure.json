@@ -1,5 +1,5 @@
 {
-  "contract": "unspoken.read/0.1-provisional",
+  "contract": "unspoken.read/0.2-provisional",
   "error": {
     "code": "consent_withdrawn",
     "type": "access_denied"

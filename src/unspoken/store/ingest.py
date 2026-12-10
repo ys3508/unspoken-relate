@@ -243,6 +243,11 @@ class Ingestor:
                 # A request may ask about the past, never about knowledge it could not yet have:
                 # otherwise a rebuild would see facts the original run had not received.
                 raise _Refuse("cutoff_after_registration")
+        if rec.entity_type == "care_event" and t["available_at"] < t["occurred_at"]:
+            raise _Refuse("available_before_event")      # an action is reported after it happened
+        if rec.entity_type in ("authority_grant", "placement_verification") and p["state"] != "active" \
+                and rec.supersedes_version is None:
+            raise _Refuse("revocation_without_grant")    # a revocation corrects an existing record
         if rec.entity_type == "label" and p["outcome_eligible"] and p["independence"] != "independent":
             raise _Refuse("label_not_independent")
 
@@ -261,6 +266,16 @@ class Ingestor:
                 all(prev.get(b + sfx) == rec.times.get(b) for b in ("window_start", "window_end", "first_cutoff", "monitor_start", "monitor_end"))
             if not prev or prev.get("state") != "active" or rec.payload["state"] != "retired" or not same:
                 raise _Refuse("request_change_not_retirement")
+        if rec.entity_type == "care_event":
+            raise _Refuse("care_event_not_correctable")  # what was done stays recorded; a new event follows
+        if rec.entity_type in ("authority_grant", "placement_verification"):
+            # The only change a grant or a verification admits is its revocation, from its own
+            # available_at on: what it authorised before stays authorised (as known then).
+            sfx = timebase.suffix(rec.basis)
+            fixed = [k for k in mapping._COPY[rec.entity_type] if k not in ("state", "reason", "availability_basis")]
+            same = prev is not None and all(prev.get(k) == rec.payload.get(k) for k in fixed)
+            if not same or prev.get("state") != "active" or rec.payload["state"] != "revoked":
+                raise _Refuse("change_not_revocation")
         known = prev and prev.get("available_at" + timebase.suffix(rec.basis))
         if known is not None and rec.times["available_at"] < known:
             raise _Refuse("correction_known_before_original")

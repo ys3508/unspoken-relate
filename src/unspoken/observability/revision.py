@@ -36,7 +36,10 @@ class Reviser:
                  worker: str = "obs-reviser", extensions: tuple | list = ()) -> None:
         """`extensions` revise further derived state (temporal memory) in the same transaction
         that completes the change: each has `owns(assessment, requests)`, `revise(change,
-        match)` and `request(change, node)` (see `memory.revision.MemoryHandler`)."""
+        match)` and `request(change, node)` (see `memory.revision.MemoryHandler`). An extension that
+        rests on what the others produce (care decisions) also has `after(change, scope, nodes)`:
+        it is called last, with the versions written so far in this pass, so a decision and the
+        inputs it was revised from commit in one transaction."""
         self.store, self.engine, self._r, self._w, self.worker = store, engine, read_grant, write_grant, worker
         self.extensions = list(extensions)
         self.log: list[dict] = []
@@ -115,6 +118,11 @@ class Reviser:
                 edges += e
                 extra.update(acc)
                 written += [op.id for op in n]
+            n, e, acc = self._after(change, m.scope, nodes)
+            nodes += n
+            edges += e
+            extra.update(acc)
+            written += [op.id for op in n]
             if nodes:
                 self.store.apply(self._w, Batch(seq=0, nodes=tuple(nodes), edges=tuple(edges)), done_change=cid)
             else:
@@ -128,6 +136,18 @@ class Reviser:
             self.log.append({"change": cid, "subject": subject, "failed": type(e).__name__, "queue": status,
                              "stale": [t["id"] for t in targets]})
 
+    def _after(self, change: dict, scope: str | None, nodes: list) -> tuple[list, list, dict]:
+        out_n, out_e, acc = [], [], {}
+        if scope is None:
+            return out_n, out_e, acc
+        for x in self.extensions:
+            if hasattr(x, "after"):
+                n, e, a = x.after(change, scope, list(nodes) + out_n)
+                out_n += n
+                out_e += e
+                acc.update(a)
+        return out_n, out_e, acc
+
     def _request(self, change: dict) -> None:
         from .requests import window_request
         cid, subject = change["id"], change["subject_id"]
@@ -137,12 +157,20 @@ class Reviser:
                 got = x.request(change, node) if node is not None else None
                 if got is not None:
                     n, e, acc = got
+                    n2, e2, acc2 = self._after(change, node.get("scope_id"), n)
+                    n, e, acc = n + n2, e + e2, {**acc, **acc2}
                     if n:
                         self.store.apply(self._w, Batch(seq=0, nodes=tuple(n), edges=tuple(e)), done_change=cid)
                     else:
                         self.store.queue_complete(self._w, cid)
                     self.log.append({"change": cid, "subject": subject, **acc})
                     return
+            if node is not None and node.get("request_kind") != "observation_assessment":
+                # Not an observation question and no extension took it (e.g. a care event in a
+                # world without the care handler): nothing for observability to compute.
+                self.store.queue_complete(self._w, cid)
+                self.log.append({"change": cid, "subject": subject, "request": "no_handler"})
+                return
             if node is None or node["state"] != "active" or node["version"] != 1:
                 # Retired (or erased since): nothing new to compute; its answers stop being revised.
                 self.store.queue_complete(self._w, cid)
@@ -151,12 +179,15 @@ class Reviser:
             req = window_request(node, knowledge_seq=change_seq(cid))
             a = self.engine.evaluate(req, self._r)
             batch, props = self.engine.batch_for(a, trigger=f"change:request:{subject}", request_id=subject)
-            if batch is not None:
-                self.store.apply(self._w, batch, done_change=cid)
+            n = list(batch.nodes) if batch is not None else []
+            e = list(batch.edges) if batch is not None else []
+            n2, e2, acc2 = self._after(change, node.get("scope_id"), n)
+            if n or n2:
+                self.store.apply(self._w, Batch(seq=0, nodes=tuple(n + n2), edges=tuple(e + e2)), done_change=cid)
             else:
                 self.store.queue_complete(self._w, cid)
             self.log.append({"change": cid, "subject": subject, "request": "answered",
-                             "written": [props["id"]] if batch is not None else []})
+                             "written": [props["id"]] if batch is not None else [], **acc2})
         except Exception as e:                           # noqa: BLE001
             status = self.store.queue_fail(self._w, cid, type(e).__name__)
             self.log.append({"change": cid, "subject": subject, "failed": type(e).__name__, "queue": status})

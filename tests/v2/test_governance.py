@@ -244,6 +244,7 @@ class GatewayRules(unittest.TestCase):
         self.assertNotIn("home-a", json.dumps(last))
 
 
+@S.file_store
 class PrivacyOperations(unittest.TestCase):
     """Owner decision 2: four operations with four different effects."""
 

@@ -12,7 +12,8 @@ PRECISIONS = ("instant", "second", "minute", "hour_window", "day", "period")
 AVAILABILITY_BASES = ("measured", "replay_assumption", "fixture")
 
 ENTITY_TYPES = ("release", "platform", "household", "participant", "channel",
-                "observation", "coverage", "context_fact", "label", "placement", "device_status", "request")
+                "observation", "coverage", "context_fact", "label", "placement", "device_status", "request",
+                "authority_grant", "placement_verification", "care_event")
 SCOPE_KINDS = ("household", "participant", "platform")
 
 OBSERVATION_RESULTS = ("detected", "not_detected", "no_record", "invalid")
@@ -53,7 +54,7 @@ UNCERTAINTY_REASONS = ("coverage_gap", "insufficient_evidence", "conflicting_evi
 # reconstruct what it obliged the system to compute; a one-off historical query is not.
 OBS_PREDICATES = ("detected_in_scope", "resident_inactive", "resident_location_now", "resident_safe",
                   "fall_occurred", "health_concern")
-REQUEST_KINDS = ("observation_assessment", "memory", "baseline_approval")
+REQUEST_KINDS = ("observation_assessment", "memory", "baseline_approval", "care_decision")
 # Temporal memory (Phase 3). Household sensors give household-level memory only.
 ATTRIBUTIONS = ("household", "resident")
 MEMORY_CONSTRUCTS = ("detection_count", "room_transitions", "time_of_day", "room_share")
@@ -65,3 +66,27 @@ CHANGE_COMPARISONS = ("reference", "approved")
 CHANGE_STATUSES = ("observed_pattern_change", "no_sustained_change", "not_assessable")
 REQUEST_STATES = ("active", "retired")
 FRESHNESS = ("current", "stale", "pending_revision")
+
+# --------------------------------------------------------------------------- Phase 5 (care)
+# Synthetic authority (owner ruling, gate 1 -> Phase 5): who may do what, for which household,
+# from when, until revoked. Nothing here is an authenticated real-world identity.
+ACTOR_ROLES = ("caregiver", "clinician", "operator", "resident", "installer")
+OPERATIONS = ("approve_baseline", "acknowledge", "verify", "record_outcome", "cancel_by_policy",
+              "verify_placement", "record_notification")
+AUTHENTICATION = ("synthetic_unauthenticated",)
+GRANT_STATES = ("active", "revoked")
+# Placement verification provenance. A fixture assumption is labelled as such and never counts
+# as an independently verified fact.
+PLACEMENT_VERIFICATION_METHODS = ("on_site_inspection", "installer_commissioning_record", "photo_review",
+                                  "synthetic_fixture_assumption")
+# Care decision engine (Spec v0.2 §10; lifecycle review L1-L11). Four separate state spaces.
+ACTION_CLASSES = ("RECORD", "REVIEW", "URGENT_VERIFY", "COVERAGE_LOST", "ABSTAIN")
+CARE_STATES = ("OPEN", "ACKNOWLEDGED", "VERIFYING", "RESOLVED", "REOPENED", "SUPERSEDED", "UNRESOLVED",
+               "CANCELLED_BY_POLICY")
+NOTIFICATION_STATES = ("QUEUED", "SENT", "DELIVERED", "FAILED", "ACKNOWLEDGED")
+# Human (or sandbox) care events, journalled. `sensor_activity` and coverage are not care events.
+CARE_EVENTS = ("acknowledge", "start_verification", "verified_outcome", "verification_lapsed", "policy_cancel",
+               "notification_sent", "notification_delivered", "notification_failed", "notification_acknowledged")
+OUTCOME_SOURCES = ("direct_observation", "resident_report", "clinical_confirmation")
+OUTCOMES = ("safe_verified", "concern_confirmed", "no_finding")
+POLICY_STATUSES = ("synthetic_development", "reviewed")

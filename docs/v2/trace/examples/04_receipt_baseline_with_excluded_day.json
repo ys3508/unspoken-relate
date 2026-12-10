@@ -1,5 +1,5 @@
 {
-  "contract": "unspoken.read/0.1-provisional",
+  "contract": "unspoken.read/0.2-provisional",
   "data": {
     "conclusion": {
       "attribution": "household",
@@ -28,8 +28,8 @@
         "validated": false
       },
       "rule_version": "mem/0.1-unvalidated",
-      "schema": "unspoken-graph/2",
-      "schema_version": 2
+      "schema": "unspoken-graph/3",
+      "schema_version": 3
     },
     "contract": "unspoken.trace.receipt/0.1-provisional",
     "current_standing": {
@@ -1490,7 +1490,7 @@
       "version": 1
     },
     "times": {
-      "computed_at": "2026-12-10T16:38:14.002042Z",
+      "computed_at": "2026-12-10T18:30:16.981985Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:request:synthetic:mem1:request:hall@1"

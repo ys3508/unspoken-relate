@@ -32,6 +32,7 @@ def violation(fn, *a, **kw) -> str:
     return "accepted"
 
 
+@S.file_store
 class Loaded(unittest.TestCase):
     def setUp(self):
         self.env = S.Env()
@@ -102,6 +103,7 @@ class DuplicateAndRetry(Loaded):
             self.env.store.apply(g, Batch(seq=self.env.store.applied_seq + 2))
 
 
+@S.file_store
 class SingleOwner(unittest.TestCase):
     """V2-05."""
 
@@ -225,6 +227,7 @@ class LabelSeparation(Loaded):
         self.assertNotEqual(self.env.hash(labels=True), self.env.hash(labels=False))
 
 
+@S.file_store
 class DurabilityAndRecovery(unittest.TestCase):
     """T16 and V2-08. The reference is a run that was never interrupted."""
 

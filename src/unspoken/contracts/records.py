@@ -34,8 +34,11 @@ def _clean_text(v: str) -> bool:
 ID_TYPE = {"release": "release", "platform": "platform", "household": "household",
            "participant": "participant", "channel": "channel", "observation": "observation",
            "coverage": "coverage", "context_fact": "context", "label": "label",
-           "placement": "placement", "device_status": "device_status", "request": "request"}
-VERSIONED = ("observation", "coverage", "context_fact", "label", "placement", "device_status", "request")
+           "placement": "placement", "device_status": "device_status", "request": "request",
+           "authority_grant": "authority", "placement_verification": "placement_verification",
+           "care_event": "care_event"}
+VERSIONED = ("observation", "coverage", "context_fact", "label", "placement", "device_status", "request",
+             "authority_grant", "placement_verification", "care_event")
 
 COMMON_REQUIRED = ("contract", "origin", "dataset_id", "release", "entity_type", "source_key")
 COMMON_OPTIONAL = ("supersedes_version",)
@@ -75,6 +78,21 @@ REQUIRED: dict[str, dict[str, Any]] = {
     # `state=retired`. Kind-specific fields: REQUEST_FIELDS below.
     "request": {"subject_scope": "scope", "request_kind": E.REQUEST_KINDS, "state": E.REQUEST_STATES,
                 "available_at": "time", "availability_basis": E.AVAILABILITY_BASES, "rule_version": "text"},
+    # Phase 5. Synthetic authority: an actor may perform `operations` for the household from
+    # `effective_from` (and until `effective_to`, if given). Revocation is a correction with
+    # state=revoked; it takes effect at its own available_at. Never an authenticated identity.
+    "authority_grant": {"subject_scope": "scope", "actor_id": "part", "actor_role": E.ACTOR_ROLES,
+                        "operations": "partlist", "effective_from": "time", "available_at": "time",
+                        "availability_basis": E.AVAILABILITY_BASES, "authentication": E.AUTHENTICATION,
+                        "state": E.GRANT_STATES},
+    # Who verified that a channel is where a placement says, how, on what evidence, for when.
+    "placement_verification": {"subject_scope": "scope", "placement_key": "part", "channel_key": "part",
+                               "spatial_scope": "part", "method": E.PLACEMENT_VERIFICATION_METHODS,
+                               "verifier_id": "part", "valid_from": "time", "available_at": "time",
+                               "availability_basis": E.AVAILABILITY_BASES, "state": E.GRANT_STATES},
+    # A care event: an authorised human (or the notification sandbox) acting on one care case.
+    "care_event": {"subject_scope": "scope", "case_key": "text", "event": E.CARE_EVENTS, "actor_id": "part",
+                   "occurred_at": "time", "available_at": "time", "availability_basis": E.AVAILABILITY_BASES},
 }
 REQUEST_FIELDS = {
     "observation_assessment": ("property", "spatial_scope", "predicate", "combine", "window_start", "window_end",
@@ -82,7 +100,9 @@ REQUEST_FIELDS = {
     # window_* is the reference period, monitor_* the monitoring period; whole UTC days.
     "memory": ("property", "spaces", "construct", "attribution", "window_start", "window_end", "monitor_start",
                "monitor_end", "first_cutoff"),
-    "baseline_approval": ("target_key", "target_version", "approver_role"),
+    "baseline_approval": ("target_key", "target_version", "approver_role", "approver_id"),
+    # A durable care-decision request: which monitoring requests it reads, under which policy.
+    "care_decision": ("policy_id", "policy_version", "sources", "episode_key", "first_cutoff"),
 }
 OPTIONAL: dict[str, dict[str, Any]] = {
     "release": {"source_uri": "text", "manifest_sha256": "sha256"},
@@ -103,7 +123,12 @@ OPTIONAL: dict[str, dict[str, Any]] = {
                 "combine": E.COMBINE_MODES, "window_start": "time", "window_end": "time", "first_cutoff": "time",
                 "spaces": "partlist", "construct": E.MEMORY_CONSTRUCTS, "attribution": E.ATTRIBUTIONS,
                 "monitor_start": "time", "monitor_end": "time", "target_key": "text", "target_version": "int",
-                "approver_role": E.SOURCE_ROLES, "reason": "text"},
+                "approver_role": E.SOURCE_ROLES, "approver_id": "part", "reason": "text", "policy_id": "part",
+                "policy_version": "part", "sources": "partlist", "episode_key": "part"},
+    "authority_grant": {"effective_to": "time", "reason": "text"},
+    "placement_verification": {"valid_to": "time", "source_evidence": "partlist", "reason": "text"},
+    "care_event": {"verification_scope": "partlist", "source_kind": E.OUTCOME_SOURCES, "outcome": E.OUTCOMES,
+                   "notification_key": "text", "reason": "text"},
 }
 
 
@@ -266,6 +291,20 @@ def validate(obj: Any, basis_lookup: Callable[[str, str], str | None]) -> Ingest
             raise ContractError("missing_key:" + sorted(want - have)[0])
         if have - want - {"reason"}:
             raise ContractError("unknown_key", str(sorted(have - want - {"reason"})))
+    if et == "care_event":
+        need = {"verified_outcome": ("verification_scope", "source_kind", "outcome")}.get(payload["event"], ())
+        if payload["event"].startswith("notification_"):
+            need = ("notification_key",)
+        for k in need:
+            if k not in payload:
+                raise ContractError("missing_key:" + k)
+        extra = {"verification_scope", "source_kind", "outcome", "notification_key"} & set(payload) - set(need)
+        if payload["event"] == "start_verification":
+            extra -= {"verification_scope"}        # the intended scope may be named when starting
+        if extra:
+            raise ContractError("unknown_key", str(sorted(extra)))
+    if et == "authority_grant" and not set(payload["operations"]) <= set(E.OPERATIONS):
+        raise ContractError("bad_type:operations", str(sorted(set(payload["operations"]) - set(E.OPERATIONS))))
     if et == "coverage" and payload["status"] == "verified_available":
         ok = ("device_report", "operator_record") + (("fixture_declared",) if origin == "SYNTHETIC_LAB" else ())
         if payload["basis"] not in ok:

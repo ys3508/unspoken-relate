@@ -135,14 +135,29 @@ def memory_request(key, *, home="home-a", prop="presence", spaces=("kitchen",), 
              availability_basis="fixture")
 
 
-def approval(key, target, version, *, at=17, home="home-a"):
+def approval(key, target, version, *, at=17, home="home-a", approver="clin-1"):
     return r("request", key, subject_scope={"kind": "household", "key": home}, request_kind="baseline_approval",
              state="active", rule_version="mem/0.1-unvalidated", target_key=target, target_version=version,
-             approver_role="clinician", available_at=ts(at, "12:00"), availability_basis="fixture")
+             approver_role="clinician", approver_id=approver, available_at=ts(at, "12:00"),
+             availability_basis="fixture")
+
+
+def grant(actor="clin-1", ops=("approve_baseline",), *, home="home-a", role="clinician", frm=1, at=None,
+          to=None, key=None):
+    """A synthetic authority grant (never an authenticated identity)."""
+    extra = {"effective_to": ts(to)} if to else {}
+    return r("authority_grant", key or f"grant-{actor}-{home}", subject_scope={"kind": "household", "key": home},
+             actor_id=actor, actor_role=role, operations=list(ops), effective_from=ts(frm),
+             available_at=ts(at or frm), availability_basis="fixture", authentication="synthetic_unauthenticated",
+             state="active", **extra)
+
+
+def revoke(g: dict, at: str) -> dict:
+    return {**g, "state": "revoked", "available_at": at, "supersedes_version": 1}
 
 
 class World:
-    def __init__(self, records: list[dict], kind: str = "relate", **env_kw) -> None:
+    def __init__(self, records: list[dict], kind: str = "relate", *, care: bool = False, **env_kw) -> None:
         self.env = S.Env(kind, **env_kw)
         out = self.env.load(S.registry_first(records))
         bad = [(o.outcome, o.reason) for o in out if o.outcome not in ("accepted", "corrected")]
@@ -150,8 +165,15 @@ class World:
         self.read, self.write = self.env.engine(), self.env.engine_write()
         self.obs = Engine(self.env.store, self.read, self.write)
         self.memory = MemoryEngine(self.env.store, self.obs, self.read, self.write)
-        self.reviser = Reviser(self.env.store, self.obs, self.read, self.write,
-                               extensions=[MemoryHandler(self.env.store, self.memory, self.read)])
+        ext = [MemoryHandler(self.env.store, self.memory, self.read)]
+        self.care = None
+        if care:
+            from unspoken.care.engine import CareEngine
+            from unspoken.care.revision import CareHandler
+            self.care = CareEngine(self.env.store, self.obs, self.read, self.write, memory=self.memory)
+            ext.append(CareHandler(self.env.store, self.care, self.read))
+            self.memory.care = self.care          # lets TRACE fitness reach the care read rules
+        self.reviser = Reviser(self.env.store, self.obs, self.read, self.write, extensions=ext)
         self.reviser.run(limit=10_000)
 
     def offer(self, *records) -> list:

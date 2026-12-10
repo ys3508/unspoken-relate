@@ -145,7 +145,7 @@ class Scenarios:
         self.assertTrue(set(ch["summary_ids"]) <= deps)
 
     def test_m06_only_a_journalled_approval_of_the_exact_candidate_approves(self):
-        w = self.world(M.base(kitchen={n: 2 for n in range(12, 17)}), [KITCHEN])
+        w = self.world(M.base(kitchen={n: 2 for n in range(12, 17)}), [KITCHEN, M.grant()])
         cand = one(w.memory_of("kitchen-count"), "RoutineVersion", stage="candidate")
         lid = cand["id"].split("@")[0]
         w.offer(M.approval("approve-wrong", lid, cand["version"] + 1))
@@ -166,7 +166,7 @@ class Scenarios:
         """Owner baseline policy (gate 1): an approval activates exactly the named candidate
         version as a comparison baseline; the reference comparison continues; when the candidate's
         evidence changes, the activation ends and the new candidate is not approved."""
-        w = self.world(M.base(kitchen={n: 2 for n in range(12, 17)}), [KITCHEN])
+        w = self.world(M.base(kitchen={n: 2 for n in range(12, 17)}), [KITCHEN, M.grant()])
         cand = one(w.memory_of("kitchen-count"), "RoutineVersion", stage="candidate")
         w.offer(M.approval("approve", cand["id"].split("@")[0], cand["version"]))
         w.run()

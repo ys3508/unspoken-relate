@@ -1,0 +1,125 @@
+{
+  "contract": "unspoken.read/0.2-provisional",
+  "data": [
+    {
+      "action_class": "URGENT_VERIFY",
+      "applied": true,
+      "basis_ids": [
+        "synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e@2",
+        "synthetic:mem1:observation:help-btn-16-00@1"
+      ],
+      "case_key": "home-a-ep1:URGENT_VERIFY#1",
+      "case_scope": [
+        "bathroom"
+      ],
+      "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+      "event": "open",
+      "event_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+      "id": "synthetic:mem1:care_case:68e7510d8e34604b070f72261129ca97@1",
+      "obligations": [
+        "urgent_verification_open"
+      ],
+      "state": "OPEN",
+      "version": 1
+    },
+    {
+      "action_class": "URGENT_VERIFY",
+      "actor_id": "carer-1",
+      "actor_role": "caregiver",
+      "applied": true,
+      "basis_ids": [
+        "synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e@2",
+        "synthetic:mem1:observation:help-btn-16-00@1"
+      ],
+      "case_key": "home-a-ep1:URGENT_VERIFY#1",
+      "case_scope": [
+        "bathroom"
+      ],
+      "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+      "event": "acknowledge",
+      "event_id": "synthetic:mem1:care_event:ack@1",
+      "from_state": "OPEN",
+      "grant_id": "synthetic:mem1:authority:grant-carer-1-home-a@1",
+      "id": "synthetic:mem1:care_case:68e7510d8e34604b070f72261129ca97@2",
+      "obligations": [
+        "urgent_verification_open"
+      ],
+      "state": "ACKNOWLEDGED",
+      "version": 2
+    },
+    {
+      "action_class": "URGENT_VERIFY",
+      "actor_id": "system",
+      "applied": false,
+      "basis_ids": [
+        "synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e@2",
+        "synthetic:mem1:observation:help-btn-16-00@1"
+      ],
+      "case_key": "home-a-ep1:URGENT_VERIFY#1",
+      "case_scope": [
+        "bathroom"
+      ],
+      "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+      "event": "acknowledge",
+      "event_id": "synthetic:mem1:care_event:ack-sys@1",
+      "from_state": "ACKNOWLEDGED",
+      "id": "synthetic:mem1:care_case:68e7510d8e34604b070f72261129ca97@3",
+      "obligations": [
+        "urgent_verification_open"
+      ],
+      "refusal": "not_authorised:system_cannot_authorise_itself",
+      "state": "ACKNOWLEDGED",
+      "version": 3
+    },
+    {
+      "action_class": "URGENT_VERIFY",
+      "actor_id": "carer-1",
+      "actor_role": "caregiver",
+      "applied": true,
+      "basis_ids": [
+        "synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e@2",
+        "synthetic:mem1:observation:help-btn-16-00@1"
+      ],
+      "case_key": "home-a-ep1:URGENT_VERIFY#1",
+      "case_scope": [
+        "bathroom"
+      ],
+      "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+      "event": "start_verification",
+      "event_id": "synthetic:mem1:care_event:sv@1",
+      "from_state": "ACKNOWLEDGED",
+      "grant_id": "synthetic:mem1:authority:grant-carer-1-home-a@1",
+      "id": "synthetic:mem1:care_case:68e7510d8e34604b070f72261129ca97@4",
+      "obligations": [
+        "urgent_verification_open"
+      ],
+      "state": "VERIFYING",
+      "version": 4
+    },
+    {
+      "action_class": "URGENT_VERIFY",
+      "actor_id": "carer-1",
+      "actor_role": "caregiver",
+      "applied": true,
+      "basis_ids": [
+        "synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e@2",
+        "synthetic:mem1:observation:help-btn-16-00@1"
+      ],
+      "case_key": "home-a-ep1:URGENT_VERIFY#1",
+      "case_scope": [
+        "bathroom"
+      ],
+      "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+      "event": "verified_outcome",
+      "event_id": "synthetic:mem1:care_event:out@1",
+      "from_state": "VERIFYING",
+      "grant_id": "synthetic:mem1:authority:grant-carer-1-home-a@1",
+      "id": "synthetic:mem1:care_case:68e7510d8e34604b070f72261129ca97@5",
+      "obligations": [],
+      "state": "RESOLVED",
+      "version": 5
+    }
+  ],
+  "kind": "care_case_history",
+  "synthetic": true
+}

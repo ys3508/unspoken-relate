@@ -9,6 +9,7 @@ import pathlib
 import sys
 
 sys.path[:0] = [str(pathlib.Path(__file__).parent), str(pathlib.Path(__file__).parents[2] / "src")]
+import _care as C  # noqa: E402
 import _mem as M  # noqa: E402
 from unspoken.governance import privacy  # noqa: E402
 from unspoken.governance.gateway import AccessDenied  # noqa: E402
@@ -71,4 +72,28 @@ except (AccessDenied, LookupError) as e:
     dump("17_error_after_erasure", api.error(e))
 dump("18_receipt_other_household_after_erasure", api.receipt(g, b_day["id"], M.B))
 w.close()
+
+# ---- Phase 5 care reads (synthetic policy synthetic-care@0.1; nothing is sent) ----------------
+URG = C.case_key("URGENT_VERIFY")
+cw = C.world(signal=False, sources=("help-bath", "kc"))
+capi = ReadAPI(cw.env.store, cw.obs, cw.memory, cw.env.journal, clock=CLOCK, care=cw.care)
+req = C.ID + "request:care-a"
+dump("19_capabilities_with_care", capi.capabilities())
+dump("20_care_review_only", capi.care_view(cw.read, req, C.A))
+cw.offer(C.help_signal(avail=M.ts(17, "09:00")))
+dump("21_care_pending_revision", capi.care_view(cw.read, req, C.A))
+cw.run()
+dump("22_care_urgent_verify_open", capi.care_view(cw.read, req, C.A))
+dump("23_care_historical_as_of", capi.care_view(cw.read, req, C.A, as_of=M.ts(17)))
+cw.offer(C.event("ack", URG, "acknowledge", "carer-1", at="10:00"),
+         C.event("ack-sys", URG, "acknowledge", "system", at="10:05"),
+         C.event("sv", URG, "start_verification", "carer-1", at="10:10"),
+         C.event("out", URG, "verified_outcome", "carer-1", at="10:40", verification_scope=["bathroom"],
+                 source_kind="direct_observation", outcome="safe_verified"))
+cw.run()
+dump("24_care_case_history", capi.care_case_history(cw.read, URG, C.A))
+dec = cw.care.read(cw.read, req, C.A)["decision"]
+dump("25_receipt_care_decision", capi.receipt(cw.read, dec["id"], C.A))
+dump("26_care_policy", capi.care_policy("synthetic-care", "0.1"))
+cw.close()
 print("wrote", len(list(OUT.glob("*.json"))), "examples to", OUT)

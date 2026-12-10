@@ -1,0 +1,145 @@
+{
+  "contract": "unspoken.read/0.2-provisional",
+  "data": {
+    "cases": {
+      "home-a-ep1:REVIEW#1": {
+        "action_class": "REVIEW",
+        "applied": true,
+        "basis_ids": [
+          "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+        ],
+        "case_key": "home-a-ep1:REVIEW#1",
+        "case_scope": [
+          "kitchen"
+        ],
+        "computed_at": "2026-12-10T18:30:23.916812Z",
+        "cutoff": "2026-03-17T09:00:00.000000Z",
+        "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "event": "decision_revised",
+        "event_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "freshness": "current",
+        "from_state": "OPEN",
+        "id": "synthetic:mem1:care_case:63ff9677838f656a3dd0477a78c9c28d@2",
+        "label": "CareCase",
+        "obligations": [
+          "human_review_open"
+        ],
+        "policy": "synthetic-care@0.1",
+        "policy_status": "synthetic_development",
+        "state": "OPEN",
+        "version": 2
+      },
+      "home-a-ep1:URGENT_VERIFY#1": {
+        "action_class": "URGENT_VERIFY",
+        "applied": true,
+        "basis_ids": [
+          "synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e@2",
+          "synthetic:mem1:observation:help-btn-16-00@1"
+        ],
+        "case_key": "home-a-ep1:URGENT_VERIFY#1",
+        "case_scope": [
+          "bathroom"
+        ],
+        "computed_at": "2026-12-10T18:30:23.915809Z",
+        "cutoff": "2026-03-17T09:00:00.000000Z",
+        "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "event": "open",
+        "event_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "freshness": "current",
+        "id": "synthetic:mem1:care_case:68e7510d8e34604b070f72261129ca97@1",
+        "label": "CareCase",
+        "obligations": [
+          "urgent_verification_open"
+        ],
+        "policy": "synthetic-care@0.1",
+        "policy_status": "synthetic_development",
+        "state": "OPEN",
+        "version": 1
+      }
+    },
+    "decision": {
+      "abstain_reasons": [],
+      "action_classes": [
+        "REVIEW",
+        "URGENT_VERIFY"
+      ],
+      "actions": {
+        "REVIEW": {
+          "basis_ids": [
+            "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+          ],
+          "rules": [
+            "sustained_change_reference"
+          ],
+          "spaces": [
+            "kitchen"
+          ]
+        },
+        "URGENT_VERIFY": {
+          "basis_ids": [
+            "synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e@2",
+            "synthetic:mem1:observation:help-btn-16-00@1"
+          ],
+          "rules": [
+            "urgent_signal_supported"
+          ],
+          "spaces": [
+            "bathroom"
+          ]
+        }
+      },
+      "computed_at": "2026-12-10T18:30:23.915415Z",
+      "context_ids": [],
+      "cutoff": "2026-03-17T09:00:00.000000Z",
+      "episode_key": "home-a-ep1",
+      "freshness": "current",
+      "id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+      "input_ids": [
+        "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+        "synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e@2"
+      ],
+      "label": "DecisionVersion",
+      "limitations": [],
+      "placement_basis": "not_used",
+      "policy": "synthetic-care@0.1",
+      "policy_status": "synthetic_development",
+      "version": 2
+    },
+    "notifications": {
+      "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1": {
+        "case_key": "home-a-ep1:REVIEW#1",
+        "channel": "sandbox",
+        "computed_at": "2026-12-10T18:30:23.836567Z",
+        "cutoff": "2026-03-17T00:00:00.000000Z",
+        "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
+        "freshness": "current",
+        "id": "synthetic:mem1:notification:609c23d47a89f4b0dcac61b5d79dcf4b@1",
+        "label": "Notification",
+        "notification_key": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1",
+        "policy": "synthetic-care@0.1",
+        "policy_status": "synthetic_development",
+        "recipient_role": "caregiver",
+        "state": "QUEUED",
+        "version": 1
+      },
+      "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2|sandbox|caregiver|home-a-ep1:URGENT_VERIFY#1": {
+        "case_key": "home-a-ep1:URGENT_VERIFY#1",
+        "channel": "sandbox",
+        "computed_at": "2026-12-10T18:30:23.916172Z",
+        "cutoff": "2026-03-17T09:00:00.000000Z",
+        "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "freshness": "current",
+        "id": "synthetic:mem1:notification:a5d8a4a0d421cbdcfc9ba22eb4202a7d@1",
+        "label": "Notification",
+        "notification_key": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2|sandbox|caregiver|home-a-ep1:URGENT_VERIFY#1",
+        "policy": "synthetic-care@0.1",
+        "policy_status": "synthetic_development",
+        "recipient_role": "caregiver",
+        "state": "QUEUED",
+        "version": 1
+      }
+    }
+  },
+  "kind": "care",
+  "synthetic": true
+}

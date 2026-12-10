@@ -62,9 +62,12 @@ def _roles(label: str, content: dict) -> dict[str, list[str]]:
                "EXCLUDED": [x[0] for x in (content.get("excluded") or [])]}
         if content.get("approved_from"):
             out["APPROVED_FROM"] = [content["approved_from"]]
+        if content.get("approval_grant_id"):
+            out["AUTHORISED_BY"] = [content["approval_grant_id"]]    # who was authorised to approve
         return out
     if label == "ChangeRecord":
-        return {"COMPARED_AGAINST": [content["baseline_id"]] if content.get("baseline_id") else [],
+        return {"CONTEXT_FOR": content.get("context_ids") or [],     # Phase 5: cited context, typed
+                "COMPARED_AGAINST": [content["baseline_id"]] if content.get("baseline_id") else [],
                 "MONITORED": content.get("summary_ids") or []}
     return {}
 
@@ -359,9 +362,18 @@ class MemoryEngine:
                 or latest is None or latest["id"] != node["id"] or latest.get("stale"):
             return [], [], {"refused": "approval_target_invalid"}
         if approval.get("approver_role") == "system":
-            # The system that produced the candidate cannot approve it. (Other roles are recorded,
-            # not authenticated: approver authority is a production blocker, not decided here.)
+            # The system that produced the candidate cannot approve it.
             return [], [], {"refused": "approval_by_producer"}
+        # Synthetic authority (Phase 5, owner ruling): the approver must hold approve_baseline for
+        # this household, effective when the approval was made, and not revoked as known then.
+        from ..care.authority import authorise
+        grants = self.store.select(self._r, "ConsentGrant", [("scope_id", "=", req.scope_id)],
+                                   scope_ids=[req.scope_id])
+        grant, why = authorise(grants, actor_id=approval.get("approver_id") or "", operation="approve_baseline",
+                               scope_id=req.scope_id, at=approval["available_at" + U],
+                               known_at=approval["available_at" + U])
+        if grant is None:
+            return [], [], {"refused": "approver_not_authorised:" + why}
         if target in self._pending(req.scope_id):
             # A change that can revise this candidate is still open (pending, in flight or parked):
             # the version named may already be out of date, so it cannot be activated now.
@@ -377,7 +389,8 @@ class MemoryEngine:
         # version and the journalled approval.
         out, n, e = self._node("RoutineVersion", req.oid("mem_baseline", "approved"), req,
                                {**content, "stage": "approved", "status": "established", "approved_from": node["id"],
-                                "approval_id": approval["id"], "activation": "active", "inactive_reason": None},
+                                "approval_id": approval["id"], "activation": "active", "inactive_reason": None,
+                                "approval_grant_id": grant["id"]},
                                window=(node["event_start" + U], node["event_end" + U]), cutoff=cutoff,
                                known_by=known_by, deps=[node["id"]], trigger=trigger, pending=pending, seq=seq)
         e.append(EdgeOp("ANSWERS", out["id"], approval["id"]))

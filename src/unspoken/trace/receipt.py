@@ -36,8 +36,13 @@ CONCLUSION = {
     "RoutineVersion": ("stage", "status", "attribution", "method", "intervals", "support_days", "activation",
                        "inactive_reason"),
     "ChangeRecord": ("comparison", "status", "reasons", "sustained", "alternative_explanations", "cause"),
+    "DecisionVersion": ("action_classes", "actions", "abstain_reasons", "limitations", "placement_basis",
+                        "policy_id", "policy_version", "policy_status", "policy_hash"),
+    "CareCase": ("case_key", "action_class", "state", "from_state", "event", "applied", "refusal", "actor_id",
+                 "actor_role", "case_scope", "obligations", "policy_id", "policy_version"),
+    "Notification": ("notification_key", "case_key", "channel", "recipient_role", "state"),
 }
-JSON_FIELDS = ("values", "intervals", "sustained", "missing", "unusable", "counts", "excluded", "days", "params")
+JSON_FIELDS = ("actions", "values", "intervals", "sustained", "missing", "unusable", "counts", "excluded", "days", "params")
 
 
 def _val(n: dict, k: str):
@@ -58,6 +63,15 @@ def fitness(store, grant: Grant, node: dict, scope_id: str, *, obs=None, mem=Non
         if obs is None:
             return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
         pending = obs._pending([node]).get(node["logical_id"])
+    elif node["label"] in ("DecisionVersion", "CareCase", "Notification"):
+        care = getattr(mem, "care", None) if mem is not None else None
+        if care is None:
+            return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
+        view = care.read(grant, node["request_key"], scope_id)
+        part = (view["decision"] if node["label"] == "DecisionVersion" else
+                view["cases"].get(node.get("case_key")) if node["label"] == "CareCase" else
+                view["notifications"].get(node.get("notification_key")))
+        pending = "care" if part and part.get("freshness") == "pending_revision" else None
     else:
         if mem is None:
             return {"fitness": "unknown", "reason": "no_engine_to_check_pending_changes"}
