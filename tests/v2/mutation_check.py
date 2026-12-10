@@ -5,8 +5,11 @@
 Full mode (default) runs the whole suite per mutant: the gate for phase integration and
 release. `--targeted` runs first the tests mapped to the mutant's area (TARGETS); a mutant they
 do not catch is re-run against the full suite before it is reported MISSED. A run that did not
-execute tests (injection failed, import or syntax error, nothing ran) is INVALID, never CAUGHT.
-Results are printed as each mutant finishes.
+execute tests (injection failed, import or syntax error, nothing ran, or the per-run timeout) is
+INVALID, never CAUGHT. A run whose only failures are test ERRORS (no failed assertion) is not a
+catch either: targeted, it is re-run on the full suite; if that too ends in errors only, the
+mutant is ERROR_ONLY and needs review. Each catch names the failing tests and their assertion.
+Results and running counts are printed as each mutant finishes.
 
 Not a test module (unittest discovery skips it). Each mutant is applied to a private copy of
 the files the tests need (src, tests/v2, fixtures, schemas, the ignore files and .git), never to
@@ -23,19 +26,24 @@ ROOT = pathlib.Path(sys.argv[1]).resolve()
 JOBS = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 4
 ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
 TARGETED = "--targeted" in sys.argv
+TIMEOUT = int(sys.argv[sys.argv.index("--timeout") + 1]) if "--timeout" in sys.argv else 1800   # seconds per run
 # Area of a mutant (first word of its name) -> the test modules that pin that area. Areas
 # without an entry always use the full suite.
 TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability_review"],
            "OBS": ["test_observability", "test_closure", "test_observability_review"],
            "OBS-R": ["test_observability_review", "test_observability"],
            "MEM": ["test_memory"],
-           "G1": ["test_gate1_review", "test_memory"]}
+           "G1": ["test_gate1_review", "test_memory"],
+           # Every other mutant breaks a Phase 0-1 rule (journal, store, governance, contracts).
+           "FOUNDATION": ["test_contracts", "test_governance", "test_journal", "test_store",
+                          "test_foundation_review", "test_repository"]}
 
 
 def _area(name: str) -> str:
     """The mutant's area: its first word, with the audit's numbered ids (OBS-R01 ...) grouped."""
     w = name.split()[0]
-    return "OBS-R" if w.startswith("OBS-R") else "G1" if w.startswith("G1-R") else w
+    a = "OBS-R" if w.startswith("OBS-R") else "G1" if w.startswith("G1-R") else w
+    return a if a in TARGETS else "FOUNDATION"
 PY = sys.executable
 COPY = ("src", "tests/v2", "fixtures", "schemas", ".git", ".gitignore", "var/.gitignore", "pyproject.toml",
         "requirements-v2.txt",
@@ -287,18 +295,45 @@ def copy() -> pathlib.Path:
 INVALID_MARKS = ("ImportError", "ModuleNotFoundError", "SyntaxError", "IndentationError")
 
 
+def _catches(err: str) -> tuple[list[str], list[str]]:
+    """(failed-assertion entries, error entries): 'test (module.Class.test): last traceback line'."""
+    fails, errors, cur, last = [], [], None, ""
+    for line in err.splitlines() + ["====="]:
+        if line.startswith(("FAIL: ", "ERROR: ", "=====")):
+            if cur:
+                (fails if cur[0] == "FAIL" else errors).append(f"{cur[1]}: {last[:220]}")
+            cur = tuple(line.split(": ", 1)) if line.startswith(("FAIL: ", "ERROR: ")) else None
+            last = ""
+        elif line.startswith("-----"):
+            if cur and last:                   # the separator after a traceback ends its block
+                (fails if cur[0] == "FAIL" else errors).append(f"{cur[1]}: {last[:220]}")
+                cur, last = None, ""
+        elif cur and line.strip() and not line.startswith(("Traceback", "  ")):
+            last = line.strip()
+    return fails, errors
+
+
 def _suite(dst, modules) -> tuple[str, str]:
-    """('fail' | 'pass' | 'invalid', last line). Only a run that executed tests and reported
-    failures or errors counts as catching the mutant."""
+    """('fail' | 'error' | 'pass' | 'invalid', detail). 'fail' needs a failed assertion; a run
+    with test errors only is 'error', which is not a catch."""
     cmd = [PY, "-m", "unittest"] + (modules if modules else ["discover", "-s", "tests/v2"])
-    r = subprocess.run(cmd, cwd=dst / "tests/v2" if modules else dst, capture_output=True, text=True,
-                       env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin",
-                            "PYTHONPATH": str(dst / "src") + ":" + str(dst / "tests/v2")})
+    try:
+        r = subprocess.run(cmd, cwd=dst / "tests/v2" if modules else dst, capture_output=True, text=True,
+                           timeout=TIMEOUT, env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin",
+                                                 "PYTHONPATH": str(dst / "src") + ":" + str(dst / "tests/v2")})
+    except subprocess.TimeoutExpired:
+        return "invalid", f"timeout after {TIMEOUT} s"
     out = r.stderr.strip().splitlines() or ["(no output)"]
     ran = [l for l in out if l.startswith("Ran ")]
     if not ran or ran[-1].startswith("Ran 0 ") or any(m in r.stderr for m in INVALID_MARKS):
         return "invalid", out[-1]
-    return ("fail" if r.returncode else "pass"), ran[-1] + "; " + out[-1]
+    fails, errors = _catches(r.stderr)
+    head = ran[-1] + "; " + out[-1]
+    if not r.returncode:
+        return "pass", head
+    if fails:
+        return "fail", head + " | caught by: " + " || ".join(fails[:2])
+    return "error", head + " | errors only: " + " || ".join(errors[:2])
 
 
 def run(mutant) -> tuple[str, str]:
@@ -318,9 +353,11 @@ def run(mutant) -> tuple[str, str]:
                 if verdict == "fail":
                     return "caught", "targeted " + ",".join(targets) + ": " + line
                 if verdict == "invalid":
-                    return "invalid", line
+                    return "invalid", "targeted: " + line
+                # 'pass' or 'error': widen to the full suite.
             verdict, line = _suite(dst, None)
-            return {"fail": "caught", "pass": "missed", "invalid": "invalid"}[verdict], "full suite: " + line
+            return {"fail": "caught", "pass": "missed", "invalid": "invalid",
+                    "error": "error_only"}[verdict], "full suite: " + line
         # The unmutated copy must pass whatever the mutants will be judged by.
         areas = {_area(m[0]) for m in M}
         mods = sorted({t for a in areas for t in TARGETS.get(a, [])}) if TARGETED and areas <= set(TARGETS) else None
@@ -330,6 +367,11 @@ def run(mutant) -> tuple[str, str]:
         shutil.rmtree(dst, ignore_errors=True)
 
 
+head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "src", "tests/v2", "fixtures", "schemas"],
+                       capture_output=True, text=True).stdout.strip()
+print(f"code: {head}{' + UNCOMMITTED CHANGES' if dirty else ' (clean)'}; mutants {len(M)}; jobs {JOBS}; "
+      f"timeout {TIMEOUT} s per run", flush=True)
 if TARGETED:
     unmapped = sorted({_area(m[0]) for m in M} - set(TARGETS))
     print("targeted mode; areas run against the full suite:", unmapped or "none", flush=True)
@@ -337,12 +379,16 @@ state, tail_line = run(None)
 print(("BASELINE OK  " if state == "ok" else "BASELINE FAILED  ") + tail_line, flush=True)
 if state != "ok":
     sys.exit(2)
-tally = {"caught": 0, "missed": 0, "invalid": 0}
+tally = {"caught": 0, "missed": 0, "invalid": 0, "error_only": 0}
 with cf.ThreadPoolExecutor(JOBS) as pool:
     futures = {pool.submit(run, m): m[0] for m in M}
     for fut in cf.as_completed(futures):
         state, detail = fut.result()
         tally[state] += 1
         print(f"{state.upper()} {futures[fut]}  ->  {detail}", flush=True)
-print(f"{tally['caught']}/{len(M)} mutations caught; missed {tally['missed']}; invalid {tally['invalid']}", flush=True)
+        done = sum(tally.values())
+        print(f"  [{done}/{len(M)}] caught {tally['caught']} missed {tally['missed']} invalid {tally['invalid']} "
+              f"error_only {tally['error_only']} remaining {len(M) - done}", flush=True)
+print(f"{tally['caught']}/{len(M)} mutations caught; missed {tally['missed']}; invalid {tally['invalid']}; "
+      f"error_only {tally['error_only']}", flush=True)
 sys.exit(0 if tally["caught"] == len(M) else 1)
