@@ -96,3 +96,28 @@ Mutant "HYPG pending context served as current" was not caught by the targeted m
 - `ReadAPI` did not attach the care engine to `mem.care` for receipt fitness; Phase 6 attaches `mem.hypothesis` itself. For Gate 2 reconciliation.
 - Phase 6 relies on: the revision worker `after` hooks and their extension order; `memory._pending` following `DEPENDS_ON`; `open_changes` status semantics; `care.authority.authorise`; `placement_status`. Any Gate 2 fix to these must be followed by rerunning `test_hypothesis` and the HYPG mutants.
 - Open owner decisions: which Phase 6 states may change a care action; a contract for verified source independence; the evidence-request command for Codex; verifier roles for coverage verification (`verify_coverage` is a synthetic operation).
+
+## 12. After Gate 2 integration (merge of `v2/gate2-integration` at `6ba48a0`)
+
+**Merge.** The merge took Devin's two fixes (G2-C15, G2-T09) and the owner directions: operator requeue, the reopening rule, unresolved urgent obligation, follow-up and synthetic escalation, administrative cancellation and policy `synthetic-care@0.2`. Conflicts were resolved by keeping both sides:
+- `OPERATIONS` holds the Phase 6 and Gate 2 operations;
+- the mutation list keeps both sets;
+- the graph schema is now **`unspoken-graph/5`**, because both branches had used `/4`;
+- the read contract stays **0.3**, and carries the Gate 2 case state and fields.
+
+**Section 11 items now settled.**
+- `ReadAPI` receipts take the care engine (G2-T09).
+- The `independent_direct_sources` wording is still Phase 4's. Phase 6 still reads it only as "no known overlap".
+
+**Cross-layer fix found at the merge.** An `UNRESOLVED` urgent case keeps `urgent_verification_outstanding` (direction 3). `HypothesisEngine._urgent` counted only the open states, so the recommendation would have dropped that obligation. It now includes any urgent case carrying that obligation. Added:
+- test `test_hypothesis.Urgent.test_an_unresolved_urgent_case_keeps_its_obligation_first`;
+- mutant `HYPG unresolved urgent obligation dropped from the recommendation`, caught by that test (91 s).
+
+**Verification on `4d8e731`.**
+- **Full suite:** in-memory Relate, with tests pinned to files run on files: **406 tests, OK** (774 s, 1 process). This is the first complete clean run that includes Phase 6.
+- **Mutant anchors:** all 144 occur exactly once.
+- **Not rerun:** the other 15 HYP/HYPG mutants. Their anchors and catching tests are unchanged, and the only Phase 6 product line changed is `_urgent`.
+
+**Still open for Phase 6.**
+- **Command records:** the evidence-request, acceptance and acquisition commands (section 9).
+- **Care movement by hypotheses:** the owner decision on which Phase 6 states may move a care recommendation (section 6).
