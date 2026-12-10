@@ -196,6 +196,21 @@ class ErasureAndParity(unittest.TestCase):
         finally:
             w.close()
 
+    def test_withdrawn_consent_refuses_receipts_of_that_household_only(self):
+        w = M.World(M.base(("kitchen", "lounge")) + [KC, M.memory_request("lounge", home="home-b", spaces=("lounge",))])
+        try:
+            a_day, b_day = feature(w, 3)["id"], feature(w, 3, key="lounge", scope=M.B)["id"]
+            b_before = rc(w, b_day, scope=M.B)["receipt_id"]
+            admin = w.env.grant("system_engine", "admin", kinds=())
+            privacy.withdraw_consent(w.env.store, w.env.journal, w.env.gw, admin, M.A)
+            with self.assertRaises(AccessDenied) as e:
+                rc(w, a_day)
+            self.assertEqual(e.exception.code, "consent_withdrawn")
+            after = rc(w, b_day, scope=M.B)
+            self.assertEqual((after["receipt_id"], after["current_standing"]), (b_before, {"fitness": "current"}))
+        finally:
+            w.close()
+
     def test_relate_and_sqlite_give_the_same_receipt(self):
         w = M.World(M.base() + [KC])
         try:
