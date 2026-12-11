@@ -1,0 +1,48 @@
+................................................................................................................................................................................................................................................................................................................................................................................................................................................................................FF........................................................s.....................................................E...................................
+======================================================================
+ERROR: test_another_household_cannot_read_a_receipt (test_trace.LineageAndReceipts.test_another_household_cannot_read_a_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/tests/v2/test_trace.py", line 102, in test_another_household_cannot_read_a_receipt
+    rc(self.w, feature(self.w, 3)["id"], scope=M.B)
+    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/tests/v2/test_trace.py", line 37, in rc
+    return receipt(w.env.store, grant or w.read, vid, scope, obs=w.obs, mem=w.memory, journal=w.env.journal)
+  File "<checkout>/src/unspoken/trace/receipt.py", line 131, in receipt
+    lin = lineage(store, grant, version_id, scope_id)
+  File "<checkout>/src/unspoken/trace/lineage.py", line 94, in lineage
+    raise LookupError(f"no derived version {subject_id} in this household")
+LookupError: no derived version synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b@1 in this household
+
+======================================================================
+FAIL: test_two_channels_of_one_device_are_a_shared_source (test_phase7_semantics.DeviceSourceIndependence.test_two_channels_of_one_device_are_a_shared_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/tests/v2/test_phase7_semantics.py", line 157, in test_two_channels_of_one_device_are_a_shared_source
+    p = self.pair(self.world(shared=True))
+                  ~~~~~~~~~~^^^^^^^^^^^^^
+  File "<checkout>/tests/v2/test_phase7_semantics.py", line 145, in world
+    w = M.World(out)
+  File "<checkout>/tests/v2/_mem.py", line 165, in __init__
+    assert not bad, bad[:3]
+           ^^^^^^^
+AssertionError: [('rejected', 'schema:cross_subject_edge'), ('rejected', 'schema:cross_subject_edge'), ('rejected', 'unknown_reference:channel')]
+
+======================================================================
+FAIL: test_two_devices_show_no_known_overlap_and_unknown_devices_are_flagged (test_phase7_semantics.DeviceSourceIndependence.test_two_devices_show_no_known_overlap_and_unknown_devices_are_flagged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/tests/v2/test_phase7_semantics.py", line 168, in test_two_devices_show_no_known_overlap_and_unknown_devices_are_flagged
+    p = self.pair(self.world(shared=False))
+                  ~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<checkout>/tests/v2/test_phase7_semantics.py", line 145, in world
+    w = M.World(out)
+  File "<checkout>/tests/v2/_mem.py", line 165, in __init__
+    assert not bad, bad[:3]
+           ^^^^^^^
+AssertionError: [('rejected', 'schema:cross_subject_edge'), ('rejected', 'schema:cross_subject_edge'), ('rejected', 'unknown_reference:channel')]
+
+----------------------------------------------------------------------
+Ran 612 tests in 3292.902s
+
+FAILED (failures=2, errors=1, skipped=1)

@@ -14,6 +14,10 @@ was produced on synthetic data only.
 | `g3-08-defect-on-eb6d95d.log` | `test_gate3_privacy` run against the `eb6d95d` source: a foreign input counted apart from a nonexistent one; a foreign id refused differently from a missing id; cross-household edge accepted | The same way |
 | `g3-08-devin-probe-before-after.log` | Devin's probe `gate3-probes/g308_foreign_vs_missing.py` (`33fe782`), run on `eb6d95d` (nonexistent classified separately: True) and on this branch (False) | Its `sys.path` line pointed at each tree's `tests/v2` |
 | `g3_targeted_mutants.py`, `g3-targeted-mutants.log` | Eight targeted mutants of the G3-08 and G3-09 fixes, each on a full tree copy: 8/8 caught | `python g3_targeted_mutants.py <work-dir>` |
+| `regression-1-initial-failed.log` | First full V2 run of the correction, before its two fixes: 612 run, 2 failures, 1 error, 1 skipped (paths replaced by `<checkout>`) | `unittest discover` in `tests/v2`, in-memory Relate |
+| `regression-3-final-fae6a2b.log` | Confirming full V2 run on the clean commit `fae6a2b`: 612 run, 611 passed, 1 skipped, OK | The same |
+| `regression-3b-skipped-test-run-separately.log` | The one skipped test (owner sources), run on its own against the owner's local docs: OK; not counted in run 3 | `UNSPOKEN_OWNER_DOCS=<owner>/docs`, `-m unittest -v test_science_registry.OwnerSources` |
+| `g3-targeted-mutants-final-fae6a2b.log` | G3M01–G3M08 rerun on the clean `fae6a2b` tree: 8/8 caught | `python g3_targeted_mutants.py <work-dir>`, with `SRC` set to the checkout |
 | `g3_cross_household_scan.py` | Scans two-household worlds for relationships between households (0 found, at `eb6d95d` and on this branch) | Run from `tests/v2`, like command B |
 | `v1-pass21-eb6d95d.log` | Complete output of the V1 Level-1 public check on `eb6d95d`: PASS 21, exit 0 | See command C |
 | `verify_judge_archive.py` | Independent verifier for the judge archive | See command D |

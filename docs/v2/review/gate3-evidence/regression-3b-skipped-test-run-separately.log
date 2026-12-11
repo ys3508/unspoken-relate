@@ -1,0 +1,9 @@
+# The one test skipped in the full run (owner sources are local, untracked), run on its own
+# against the owner's local docs/ (read-only): UNSPOKEN_OWNER_DOCS=<owner checkout>/docs
+# Not counted in the full run's pass total.
+test_owner_matrix_imports_all_150_cells_with_nothing_approved (test_science_registry.OwnerSources.test_owner_matrix_imports_all_150_cells_with_nothing_approved) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.439s
+
+OK

@@ -442,6 +442,32 @@ only writes that were refused before. In the full run, the only refused writes w
 two `DeviceSourceIndependence` tests. A full rerun on the correction commit is recorded below
 when it completes.
 
+**Final regression on the correction commit `fae6a2b` (clean tree), recorded separately.** Each of
+the three runs below has its own log in `gate3-evidence/`:
+
+| Run | Tree | Result | Log |
+|---|---|---|---|
+| 1. Initial full run | correction, before the two fixes above | `Ran 612`: 2 failures, 1 error, 1 skipped (FAILED) | `regression-1-initial-failed.log` |
+| 2. Corrections | the two fixes above | impact-based reruns (31 OK; G3M04/05 caught) | this section |
+| 3. Confirming full run | `fae6a2b`, clean | `Ran 612 tests in 3862.7s`, `OK (skipped=1)` | `regression-3-final-fae6a2b.log` |
+
+Exact accounting of run 3: **612 run, 611 passed, 0 failures, 0 errors, 1 skipped.**
+- The skipped test is not counted as passing. It is
+  `test_science_registry.OwnerSources.test_owner_matrix_imports_all_150_cells_with_nothing_approved`.
+  It runs only where the owner's local, untracked research sources exist, and this checkout has
+  none.
+- That test was run on its own against the owner's local `docs/` (read-only) and passed. See
+  `regression-3b-skipped-test-run-separately.log`. It is reported apart from run 3 and is not added
+  to its pass total.
+
+**Final targeted mutation evidence.** `g3_targeted_mutants.py` was rerun on the clean `fae6a2b`
+tree. G3M01–G3M08 were all caught, 8/8, each on a full tree copy with the loaded module checked.
+See `g3-targeted-mutants-final-fae6a2b.log`; the earlier pre-commit run stays in
+`g3-targeted-mutants.log`.
+
+This is regression evidence for the G3-08 and G3-09 corrections only. Gate 3 remains a
+**CONDITIONAL PASS**, pending the remaining original probes. Nothing here claims full acceptance.
+
 ### 5.4 Independent verification instructions (Devin)
 
 From a checkout of the correction commit (`v2/gate3-corrections`), with the usual environment
