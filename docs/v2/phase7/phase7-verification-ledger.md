@@ -65,3 +65,9 @@ Recorded in §9 of `gate3-review-boundary.md`. The full regression (533 tests OK
 commit `feae61d`. During the run, `test_science_registry.py` was edited to replace an absolute
 path constant. Discovery had already loaded every module, so that edit could not affect the run.
 The module was rerun after the commit (§5).
+
+## 5. After the path-fix commit
+
+`test_science_registry` on the path-fix commit: OK, with 1 skipped. `OwnerSources` is skipped
+because this worktree does not hold the owner's local sources. With `UNSPOKEN_OWNER_DOCS` pointing
+at the checkout that holds them, it ran: 1 test OK (150 matrix cells, 30 claims, none approved).
