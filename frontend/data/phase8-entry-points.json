@@ -1,0 +1,71 @@
+{
+  "contract": "unspoken.frontend.entry-points/0.1",
+  "generator": "frontend/tools/entry-points.mjs",
+  "basis": "durable request records of the release bundle; no household index read is published (D-02)",
+  "bundle_id": "phase8-synthetic-df0e73a5c10e-83e9fcd2551b",
+  "bundle_code_commit": "f72093acecb1721e5e208d80f6b9f2b12e3d1eea",
+  "fixture": {
+    "id": "phase8-judge-household-df0e73a5c10e",
+    "sha256": "df0e73a5c10eb57cafc617e69565cd71f231fce9ca20c2412fc38ccf4788d63b"
+  },
+  "science": {
+    "registry_hash": "83e9fcd2551b881c4815944dc9709fbd62dc1c32a3fc5f379ad44eca187594c6",
+    "release": "synthetic-sci-s9"
+  },
+  "synthetic": true,
+  "households": {
+    "synthetic:mem1:household:home-a": {
+      "memory": [
+        {
+          "request_id": "synthetic:mem1:request:kc",
+          "property": "presence",
+          "spaces": [
+            "kitchen"
+          ],
+          "construct": "detection_count",
+          "attribution": "household",
+          "reference_window": [
+            "2026-03-01T00:00:00Z",
+            "2026-03-11T00:00:00Z"
+          ],
+          "monitor_window": [
+            "2026-03-11T00:00:00Z",
+            "2026-03-17T00:00:00Z"
+          ],
+          "first_cutoff": "2026-03-17T00:00:00Z"
+        }
+      ],
+      "care": [
+        {
+          "request_id": "synthetic:mem1:request:care-a",
+          "policy_id": "synthetic-care",
+          "policy_version": "0.1",
+          "episode_key": "home-a-ep1",
+          "sources": [
+            "help-bath",
+            "kc"
+          ],
+          "first_cutoff": "2026-03-17T00:00:00Z"
+        }
+      ],
+      "observation": [
+        {
+          "request_id": "synthetic:mem1:request:help-bath",
+          "property": "synthetic_help_signal",
+          "space": "bathroom",
+          "predicate": "detected_in_scope",
+          "window": [
+            "2026-03-16T00:00:00Z",
+            "2026-03-17T00:00:00Z"
+          ],
+          "first_cutoff": "2026-03-17T00:00:00Z"
+        }
+      ]
+    },
+    "synthetic:mem1:household:home-b": {
+      "memory": [],
+      "care": [],
+      "observation": []
+    }
+  }
+}

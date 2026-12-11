@@ -20,6 +20,7 @@ export const ERROR_KINDS = [
   "refused",
   "session_expired",
   "command_conflict",
+  "withdrawn",
 ];
 
 const major = (v) =>
@@ -63,7 +64,7 @@ export function createClient({
     get session() {
       return session;
     },
-    async request(route, { method = "GET", body, query, headers = {} } = {}) {
+    async request(route, { method = "GET", body, query, headers = {}, signal } = {}) {
       if (!contract)
         throw new TransportError(
           "contract_not_bound",
@@ -88,6 +89,10 @@ export function createClient({
         if (v !== undefined && v !== null) url.searchParams.set(k, v);
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), timeoutMs);
+      // An authorisation-context change aborts every request issued under the previous context.
+      const onAbort = () => ctl.abort();
+      if (signal?.aborted) ctl.abort();
+      signal?.addEventListener("abort", onAbort, { once: true });
       let res;
       try {
         res = await fetchImpl(url.toString(), {
@@ -106,12 +111,15 @@ export function createClient({
           },
         });
       } catch (e) {
+        if (signal?.aborted)
+          throw new TransportError("withdrawn", "request withdrawn: authorisation context changed");
         throw new TransportError(
           e?.name === "AbortError" ? "timeout" : "network",
           e?.message || "request failed",
         );
       } finally {
         clearTimeout(timer);
+        signal?.removeEventListener("abort", onAbort);
       }
       let payload = null;
       try {
