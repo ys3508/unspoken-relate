@@ -331,9 +331,23 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
 
 ## Not yet done (blockers and next increments)
 
-- **R43 Linux.** `deploy/Dockerfile` and `deploy/verify-linux.sh` are written. relate-db 1.6.0 publishes
-  manylinux2014 wheels for x86_64 and aarch64. **Linux execution is unverified**, because the build
-  machine has no container runtime. The base image is pinned by tag, not digest.
+- **R43 Linux.** `deploy/ci/phase8-linux.yml`, once copied to `.github/workflows/`, runs on every push to `v2/phase8-backend`, on
+  x86_64 (`ubuntu-24.04`) and arm64 (`ubuntu-24.04-arm`) runners.
+  - It builds `deploy/Dockerfile` from
+    `python:3.14.0-slim-bookworm@sha256:d13fa042…1576`, pinned by its multi-architecture index digest.
+    The actions are pinned by commit.
+  - It runs `deploy/verify-linux.sh`:
+    - a native Relate store written to disk, then reopened read-only with its bytes unchanged;
+    - `test_store` on native file stores;
+    - the Phase 8 service suite, including the persistent-mode SIGKILL drills;
+    - the Gate 3 correction tests.
+  - It then starts the service container and checks `/ready`, `/version`, `/capabilities`, a
+    zoned-window read and `capabilities/availability` over HTTP.
+  - Evidence is uploaded as the `phase8-linux-<runner>` artifacts. The result of the first run is
+    recorded below once it completes.
+  - **Blocker (owner):** the push credential lacks GitHub's `workflow` scope, so the workflow file
+    could not be pushed to `.github/workflows/`. Until it is added there, Linux execution is still
+    unverified.
 - **R44 four-way parity** (engine, product, service and HTTP on one fixed scenario set) is covered by
   the parity tests for reads. It is not yet a single recorded matrix.
 

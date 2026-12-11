@@ -6,12 +6,13 @@
 #       --mode persistent --data /data                                   # persistent synthetic store
 #   docker run --rm --entrypoint /app/deploy/verify-linux.sh unspoken-service   # Linux verification
 #
-# relate-db 1.6.0 publishes manylinux2014 wheels for x86_64 and aarch64. Running it on Linux has
-# NOT been verified yet (no container runtime on the build machine): that is what
-# verify-linux.sh is for.
-# The base image is pinned by tag, not digest: pin the digest once the image has been pulled
-# and verified on the target host.
-FROM python:3.12-slim-bookworm
+# relate-db 1.6.0 publishes manylinux2014 wheels for x86_64 and aarch64. Linux execution is verified
+# by .github/workflows/phase8-linux.yml (both architectures), which builds this image and runs
+# verify-linux.sh, including native (on-disk) Relate stores.
+# The base image is pinned by digest (the multi-architecture index of python:3.14.0-slim-bookworm,
+# resolved from registry-1.docker.io on 2026-12-11), so every build starts from the same bytes.
+# Python 3.14.0 matches the development and test interpreter.
+FROM python:3.14.0-slim-bookworm@sha256:d13fa0424035d290decef3d575cea23d1b7d5952cdf429df8f5542c71e961576
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN useradd --create-home --uid 10001 unspoken
