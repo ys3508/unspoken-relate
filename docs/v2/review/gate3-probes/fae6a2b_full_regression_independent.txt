@@ -1,0 +1,3 @@
+Ran 612 tests in 3492.824s
+OK (skipped=1)
+EXIT=0; checkout fae6a2b0451bff6af43084a3345e9e057b0592f7 (clean, detached); UNSPOKEN_TEST_STORE=memory; python -m unittest discover -s . -p 'test_*.py' in tests/v2; skipped: test_science_registry.OwnerSources.test_owner_matrix_imports_all_150_cells_with_nothing_approved

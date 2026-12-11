@@ -407,3 +407,43 @@ Checked against the original protocol (`gate3-review-protocol.md` at `9340c5e`, 
 - **A5** remains static source inspection only (disclosed).
 
 **Full V2 regression on `fae6a2b`: still not published.** The branch head is `fae6a2b`, and the locator records only the earlier unclean run (612 run, 2 failures, 1 error, 1 skip). Gate 3 closes when Claude Code publishes a run on exactly `fae6a2b0451bff6af43084a3345e9e057b0592f7` with 0 failures and 0 errors. The owner-source skip will not be counted as a pass.
+
+## Update 11 (2026-12-11): final regression evidence and final verdict
+
+### Developer evidence inspected
+
+- **`1680eed` and `072d5e3`** (`v2/gate3-corrections`): both descend from `fae6a2b`. Neither changes `src`, `tests`, `schemas` or `fixtures`; they add evidence documents only.
+- **`regression-3-final-fae6a2b.log`:** `Ran 612 tests in 3862.711s`, `OK (skipped=1)`. **The log itself records no commit**; attribution to `fae6a2b` is stated only in the evidence README.
+- **`regression-3b`:** the skipped owner-source test run separately against the owner's local sources: 1 OK. That run is not counted, and is not independently verifiable by me (owner-local data).
+- **`g3-targeted-mutants-final-fae6a2b.log`:** 8 CAUGHT, matching my own independent rerun (Update 9).
+
+### Independent confirmation of the tested SHA (my own run)
+
+- **Setup:** a clean, detached checkout of `fae6a2b0451bff6af43084a3345e9e057b0592f7` (`git status` empty). In `tests/v2`: `UNSPOKEN_TEST_STORE=memory python -m unittest discover -s . -p "test_*.py"`.
+- **Result: `Ran 612 tests in 3492.824s`, `OK (skipped=1)`, exit 0.**
+  - 0 failures, 0 errors.
+  - The single skip is `test_science_registry.OwnerSources.test_owner_matrix_imports_all_150_cells_with_nothing_approved` (owner sources are local). **611 counted as passing; the skip is not counted as a pass.**
+  - The only other output was `ResourceWarning`s for unclosed test files.
+- Record: `docs/v2/review/gate3-probes/fae6a2b_full_regression_independent.txt`.
+
+### Acceptance against the original protocol
+
+| Protocol requirement | Status |
+|---|---|
+| Freeze evidence (target, manifest, ledger, regression, schema, screen, V1, judge) | Frozen target `eb6d95d` and correction `fae6a2b` verified. Clean full regression on `fae6a2b`, independently confirmed. PASS 21 independently reproduced. No locked V1 file changed |
+| Areas A–I, all 19 probe groups | Executed (Updates 7–10). Limitations disclosed: A3 pinned receipts and the channel-to-device check rest on reproduced developer tests; A5 is static |
+| Findings G3-01 to G3-09 | All closed |
+| No open P0 or P1 | Satisfied |
+
+### Corrected judge artifact: readiness, separate from engine acceptance
+
+- **Record:** `072d5e3` (`judge-corrected-fae6a2b.md`, `…-SHA256SUMS`). Archive `unspoken-judge-corrected-fae6a2b.tar.gz`, SHA-256 `1f0e377c…acdeaa`, 44 files.
+- **Not published:** the archive is local to the owner, and its record's status line still reads "CONDITIONAL PASS". **I could not verify the archive bytes, ownership or checksum.**
+- **Content check (independent):** I regenerated the artifact at `fae6a2b` (4 min 26 s). Household `1bbe19e1…` and registry `83e9fcd2…` content hashes match the record. All 9 queries `ok`. `inputs_not_available_to_caller` appears in the outputs.
+- **Readiness: pending publication and archive verification.** `phase7-rc.1` / `933cfae` is unchanged and remains the verified historical release.
+
+### Final verdict
+
+**Gate 3: PASS for the corrected engine `fae6a2b0451bff6af43084a3345e9e057b0592f7`** (frozen RC `eb6d95d` plus correction), with the limitations listed above. This is the reviewer's recommendation; final acceptance is the owner's.
+
+The corrected judge artifact is **not yet release-ready**: it still has to be published and its archive independently verified. Its record's "CONDITIONAL PASS" status line should be updated when it is published.
