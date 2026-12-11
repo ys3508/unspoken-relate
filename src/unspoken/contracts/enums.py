@@ -89,7 +89,9 @@ OPERATIONS = ("adopt_science_release", "approve_baseline", "acknowledge", "verif
               "escalate", "cancel_administratively", "requeue_change",
               # Phase 6 completion: verify that two sources are independent (scoped), and open,
               # answer or fulfil an evidence request.
-              "verify_independence", "request_evidence", "respond_evidence_request")
+              "verify_independence", "request_evidence", "respond_evidence_request",
+              # Phase 7 R28: run a research-derived investigation over records already held.
+              "run_investigation")
 AUTHENTICATION = ("synthetic_unauthenticated",)
 # Phase 6: competing hypotheses and next best evidence (synthetic development rules).
 HYPOTHESIS_FAMILIES = ("H1", "H2", "H3", "H4", "H5", "H6")
@@ -112,7 +114,8 @@ INDEPENDENCE_SOURCE_KINDS = ("reporter", "channel")
 INDEPENDENCE_VERIFICATION_METHODS = ("documented_separate_provenance", "synthetic_fixture_assumption")
 # Evidence request lifecycle (Phase 6). Journalled events; the derived EvidenceRequest node moves
 # REQUESTED -> ACCEPTED -> FULFILLED, or DECLINED / CANCELLED. A request is never evidence.
-EVIDENCE_REQUEST_EVENTS = ("request", "accept", "decline", "fulfil", "cancel", "unable_to_obtain")
+EVIDENCE_REQUEST_EVENTS = ("request", "accept", "decline", "fulfil", "cancel", "unable_to_obtain", "execute")
+INVESTIGATION_OUTCOMES = ("support", "contradict", "inconclusive")
 EVIDENCE_REQUEST_STATES = ("REQUESTED", "ACCEPTED", "FULFILLED", "DECLINED", "CANCELLED", "UNOBTAINABLE")
 # Care decision engine (Spec v0.2 §10; lifecycle review L1-L11). Four separate state spaces.
 ACTION_CLASSES = ("RECORD", "REVIEW", "URGENT_VERIFY", "COVERAGE_LOST", "ABSTAIN")

@@ -1724,7 +1724,8 @@
               "requeue_change",
               "verify_independence",
               "request_evidence",
-              "respond_evidence_request"
+              "respond_evidence_request",
+              "run_investigation"
             ]
           },
           "maxItems": 32,
@@ -2878,6 +2879,28 @@
               "reason"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "execute"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate_actor": false,
+              "candidate_kind": false,
+              "change_key": false,
+              "evidence_ids": false,
+              "family": false,
+              "recommendation_id": false
+            }
+          }
         }
       ],
       "properties": {
@@ -2933,7 +2956,8 @@
             "decline",
             "fulfil",
             "cancel",
-            "unable_to_obtain"
+            "unable_to_obtain",
+            "execute"
           ]
         },
         "evidence_ids": {

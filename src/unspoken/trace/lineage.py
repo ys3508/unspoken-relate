@@ -24,7 +24,10 @@ from ..governance.gateway import AccessDenied, Grant
 
 U = "_utc"
 DERIVED = ("ObservationAssessment", "Feature", "RoutineVersion", "ChangeRecord", "DecisionVersion", "CareCase",
-           "Notification", "Hypothesis", "EvidenceRecommendation", "EvidenceRequest")
+           "Notification", "Hypothesis", "EvidenceRecommendation", "EvidenceRequest",
+           # Phase 7 R28: an executed investigation's recorded result; it depends on every input
+           # version it read (DEPENDS_ON) and on the journalled execute event.
+           "InvestigationFinding")
 
 # role edge -> how the input contributed (the receipt groups by this)
 ROLE = {

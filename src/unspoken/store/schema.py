@@ -237,6 +237,7 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        "presence_status": (_S, False, E.HYPOTHESIS_STATES), "presence_reason": (_S, False, None),
        "relationship_status": (_S, False, E.HYPOTHESIS_STATES), "relationship_reason": (_S, False, None),
        "relationship_scope": (_S, False, None), "science_context": (_S, False, None),
+       "analytical_findings": (_S, False, None),
        "conflict": (_B, True, None), "spaces": ("strlist", True, None), "requirements": (_S, False, None),
        "gaps": (_S, True, None), "contributions": (_S, True, None), "independence": (_S, True, None),
        "input_ids": ("strlist", True, None)},
@@ -340,6 +341,23 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
         "evidence_ids": ("strlist", False, None), "reason": (_S, False, None),
         "candidate_actor": (_S, False, None), **_AVAIL},
        {"occurred_at": True, "available_at": True}, indexed=("logical_id", "scope_id", "request_key", "available_at")),
+    # Phase 7 R28: the recorded result of one executed research-derived investigation. A derived
+    # analytical finding: it re-reads records already held (DEPENDS_ON every input version), is
+    # never a new source and never independent corroboration; its outcome answers the
+    # investigation's own question, never a hypothesis's state.
+    _L("InvestigationFinding", ("Evidence", "Derived", "Versioned"), {**_HYP,
+       "change_id": (_S, True, None), "change_key": (_S, True, None), "request_key": (_S, True, None),
+       "request_id": (_S, True, None), "event_id": (_S, True, None), "investigation_kind": (_S, True, None),
+       "tests": (_S, True, None), "outcome": (_S, True, E.INVESTIGATION_OUTCOMES), "reason": (_S, True, None),
+       "answer": (_S, True, None),
+       "measures": (_S, True, None), "input_ids": ("strlist", True, None), "input_labels": (_S, True, None),
+       "evidence_class": (_S, True, None), "new_source": (_B, True, None),
+       "independent_corroboration": (_B, True, None), "source_overlap": (_S, True, None),
+       "limitations": (_S, True, None), "config": (_S, True, None), "config_status": (_S, True, None),
+       "config_values": (_S, True, None), "executed_by": (_S, True, None), "grant_id": (_S, True, None),
+       "scientific_narrowing": (_S, False, None), "science_basis": (_S, False, None)},
+       {"event_start": True, "event_end": True, "cutoff": True},
+       indexed=("logical_id", "scope_id", "change_key", "cutoff")),
     # The evidence request itself, one version per event applied or refused. Never evidence for a
     # hypothesis (a request is not acquired evidence); fulfilment names exact evidence versions.
     _L("EvidenceRequest", ("Evidence", "Derived", "Versioned"), {**_HYP,

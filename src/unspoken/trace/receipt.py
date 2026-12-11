@@ -47,11 +47,14 @@ CONCLUSION = {
     "EvidenceRecommendation": ("status", "recommended", "selection", "abstain_reason", "rule_version"),
     "EvidenceRequest": ("request_key", "state", "from_state", "event", "applied", "refusal", "actor_id",
                         "candidate_kind", "family", "fulfilled_by", "rule_version"),
+    "InvestigationFinding": ("investigation_kind", "outcome", "answer", "reason", "measures", "evidence_class", "new_source",
+                             "independent_corroboration", "source_overlap", "limitations", "config", "config_status",
+                             "executed_by", "rule_version"),
 }
 NOT_FITNESS_ROLES = {"acted_on", "fulfilment"}
 JSON_FIELDS = ("actions", "values", "intervals", "sustained", "missing", "unusable", "counts", "excluded", "days", "params",
                "gaps", "contributions", "independence", "recommended", "candidates", "selection", "requirements",
-               "science_context")
+               "science_context", "measures")
 
 
 def _val(n: dict, k: str):

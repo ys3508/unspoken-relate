@@ -139,7 +139,8 @@ EVIDENCE_REQUEST_FIELDS = ("recommendation_id", "candidate_kind", "family", "cha
 EVIDENCE_REQUEST_NEEDS = {"request": ("recommendation_id", "candidate_kind", "change_key"),
                           "decline": ("reason",), "cancel": ("reason",), "fulfil": ("evidence_ids",),
                           "unable_to_obtain": ("reason",)}
-EVIDENCE_REQUEST_MAY = {"request": ("family", "reason", "candidate_actor"), "accept": ("reason",), "fulfil": ("reason",)}
+EVIDENCE_REQUEST_MAY = {"request": ("family", "reason", "candidate_actor"), "accept": ("reason",), "fulfil": ("reason",),
+                        "execute": ("reason",)}
 
 
 def care_event_needs(event: str) -> tuple:

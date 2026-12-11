@@ -34,16 +34,17 @@ class DefaultHousehold(unittest.TestCase):
         got = {k: (c["eligibility"], c["priority_class"], c["unmet_prerequisites"]) for k, c in research(self.rec).items()}
         self.assertEqual(got, {
             "multi_week_trend_review": ("requires_external_availability", 2, [
-                "comparable_history:baseline_days=10<21", "comparable_history:change_days=6<14",
-                "no_fulfilment_contract"]),
+                "comparable_history:baseline_days=10<21", "comparable_history:change_days=6<14"]),
             "seasonal_baseline_comparison": ("requires_external_availability", 2, [
-                "same_season_history:eligible_days=0<14", "no_fulfilment_contract"]),
+                "same_season_history:eligible_days=0<14"]),
             "sensor_health_log_review": ("requires_external_availability", 2, [
-                "device_status_records:none_for_the_channels_behind_the_change", "no_fulfilment_contract"]),
+                "device_status_records:none_for_the_channels_behind_the_change"]),
             "cross_sensor_consistency_check": ("requires_external_availability", 2, [
-                "second_channel:channels_covering_the_spaces=1<2", "no_fulfilment_contract"])})
+                "second_channel:channels_covering_the_spaces=1<2"])})
         for c in research(self.rec).values():
             self.assertEqual(c["reason"], "prerequisite:" + c["unmet_prerequisites"][0])
+            self.assertEqual((c["evidence_class"], c["config"]),
+                             ("request_for_unavailable_records", "nbe-investigation-thresholds@0.1-development"))
             self.assertTrue(c["research_basis"])
 
     def test_a_kind_with_unmet_prerequisites_is_listed_and_never_recommended(self):
@@ -66,28 +67,25 @@ class DefaultHousehold(unittest.TestCase):
 class PrerequisitesFromRecords(unittest.TestCase):
     """Prerequisites follow the household's own records as known at the cut-off."""
 
-    def test_a_second_channel_meets_its_prerequisite_and_leaves_the_missing_fulfilment_contract(self):
+    def test_a_second_channel_meets_its_prerequisite_and_then_needs_authority(self):
         w = H.world([M.channel("kitchen-door", "home-a", "door_open", "contact"),
                      M.place("kitchen-door-p", "kitchen-door", "kitchen")])
         self.addCleanup(w.close)
         c = research(H.view(w)["recommendation"])["cross_sensor_consistency_check"]
-        self.assertEqual((c["eligibility"], c["reason"], c["unmet_prerequisites"]),
-                         ("not_currently_executable", "prerequisite:no_fulfilment_contract", ["no_fulfilment_contract"]))
+        self.assertEqual((c["eligibility"], c["reason"], c["evidence_class"], c["new_source"]),
+                         ("requires_authorization", "no_actor_holds:run_investigation",
+                          "analysis_of_authorised_records", False))
+        self.assertNotIn("unmet_prerequisites", c)
 
-    def test_device_status_already_assessed_is_not_new_evidence(self):
+    def test_existing_telemetry_is_analysable_and_is_not_new_evidence(self):
+        # Device-status records already held do not exclude the review (an analysis of records
+        # already assessed is still useful); it is never a new source.
         w = H.world([M.complete("kitchen-pir", 12, dimension="communication")])
         self.addCleanup(w.close)
         c = research(H.view(w)["recommendation"])["sensor_health_log_review"]
-        self.assertEqual((c["eligibility"], c["reason"], c["priority_class"]),
-                         ("unsupported_or_prohibited", "reanalysis_of_records_already_assessed", 3))
-
-    def test_a_change_with_enough_days_still_needs_an_adequate_baseline(self):
-        w = H.world()
-        self.addCleanup(w.close)
-        cr = max((n for n in w.nodes("ChangeRecord") if n["scope_id"] == H.A), key=lambda n: n["version"])
-        long = {**cr, "days": [{"id": f"d{i}", "class": "departure"} for i in range(14)]}
-        got = w.hyp._prerequisites(H.A, long, known_by=cr["known_by_utc"])["multi_week_trend_review"]
-        self.assertEqual(got, {"unmet": ["comparable_history:baseline_days=10<21"]})
+        self.assertEqual((c["eligibility"], c["evidence_class"], c["new_source"], c["source_overlap"]),
+                         ("requires_authorization", "analysis_of_authorised_records", False,
+                          "analysis_of_existing_device_records"))
 
 
 class ScienceAndAbstention(unittest.TestCase):

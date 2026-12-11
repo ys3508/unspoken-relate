@@ -1117,6 +1117,94 @@
               }
             }
           }
+        },
+        "analytical_findings": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Phase 7 R28: executed research-derived investigations that bear on this family's question. Derived analytical findings: never new evidence, never independent corroboration, never counted toward the hypothesis's state. An entry not fit for current use (change revised, input replaced) is history, not a current answer.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "tests",
+              "outcome",
+              "answer",
+              "reason",
+              "evidence_class",
+              "new_source",
+              "independent_corroboration",
+              "counts_toward_state",
+              "limitations",
+              "config",
+              "fit_for_current_use"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "tests": {
+                "type": "array"
+              },
+              "outcome": {
+                "enum": [
+                  "support",
+                  "contradict",
+                  "inconclusive"
+                ]
+              },
+              "answer": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "evidence_class": {
+                "const": "derived_analytical_finding"
+              },
+              "new_source": {
+                "const": false
+              },
+              "independent_corroboration": {
+                "const": false
+              },
+              "counts_toward_state": {
+                "const": false
+              },
+              "limitations": {
+                "type": "string"
+              },
+              "config": {
+                "type": "string"
+              },
+              "inputs": {
+                "type": "integer"
+              },
+              "fit_for_current_use": {
+                "type": "boolean"
+              },
+              "not_fit_because": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "change_record_revised",
+                    "inputs_superseded"
+                  ]
+                }
+              },
+              "inputs_superseded": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1232,7 +1320,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "Phase 7 R28: research-derived kinds only. Every unmet prerequisite, in order: comparable_history, same_season_history, device_status_records, second_channel, then no_fulfilment_contract. The reason names the first."
+                "description": "Phase 7 R28: research-derived kinds only. Every unmet prerequisite, with its numbers: comparable_history, same_season_history, device_status_records, second_channel."
               },
               "research_basis": {
                 "type": "array",
@@ -1247,6 +1335,25 @@
               },
               "eligibility_before_science": {
                 "$ref": "#/$defs/eligibility"
+              },
+              "evidence_class": {
+                "enum": [
+                  "analysis_of_authorised_records",
+                  "request_for_unavailable_records"
+                ],
+                "description": "Phase 7 R28, research-derived kinds only: an analysis of records the household already holds, or a request for records it does not hold (prerequisite unmet)."
+              },
+              "config": {
+                "type": "string",
+                "description": "The investigation configuration (id@version) the prerequisites were evaluated with; declared development values, unvalidated."
+              },
+              "finding_id": {
+                "type": "string",
+                "description": "already_investigated: the finding recorded for this version of the change."
+              },
+              "previous_finding": {
+                "type": "string",
+                "description": "An earlier finding about an earlier version of the change; history, not a current answer."
               }
             }
           }
@@ -1576,6 +1683,13 @@
               "inconclusive"
             ]
           }
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why the request ended or was declined; for an investigation made UNOBTAINABLE at execution, prerequisite:<the first unmet prerequisite>."
         }
       },
       "allOf": [
@@ -1616,6 +1730,142 @@
           }
         }
       ]
+    },
+    "investigationFinding": {
+      "type": "object",
+      "description": "Phase 7 R28: the recorded result of one executed research-derived investigation (HypothesisEngine.investigation_findings). It re-reads records already held: input_ids names every input version (TRACE lineage follows them). Its outcome answers the investigation's own question (`answer`), never a hypothesis's state.",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "is_new_evidence",
+        "investigation_kind",
+        "outcome",
+        "answer",
+        "reason",
+        "evidence_class",
+        "new_source",
+        "independent_corroboration",
+        "input_ids",
+        "config",
+        "config_status",
+        "executed_by",
+        "limitations",
+        "change_id",
+        "request_key"
+      ],
+      "properties": {
+        "label": {
+          "const": "InvestigationFinding"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "is_new_evidence": {
+          "const": false
+        },
+        "investigation_kind": {
+          "enum": [
+            "multi_week_trend_review",
+            "seasonal_baseline_comparison",
+            "sensor_health_log_review",
+            "cross_sensor_consistency_check"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "support",
+            "contradict",
+            "inconclusive"
+          ]
+        },
+        "answer": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "measures": {
+          "type": "object"
+        },
+        "tests": {
+          "type": "array"
+        },
+        "evidence_class": {
+          "const": "derived_analytical_finding"
+        },
+        "new_source": {
+          "const": false
+        },
+        "independent_corroboration": {
+          "const": false
+        },
+        "source_overlap": {
+          "enum": [
+            "reanalysis_of_existing_observations",
+            "analysis_of_existing_device_records"
+          ]
+        },
+        "input_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "config": {
+          "type": "string"
+        },
+        "config_status": {
+          "type": "string"
+        },
+        "config_values": {
+          "type": "object"
+        },
+        "executed_by": {
+          "type": "string"
+        },
+        "grant_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limitations": {
+          "type": "string"
+        },
+        "change_id": {
+          "type": "string"
+        },
+        "change_key": {
+          "type": "string"
+        },
+        "request_key": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "scientific_narrowing": {
+          "type": "array"
+        },
+        "science_basis": {
+          "type": "object"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "computed_at": {
+          "type": "string"
+        },
+        "rule_version": {
+          "type": "string"
+        }
+      }
     }
   }
 }

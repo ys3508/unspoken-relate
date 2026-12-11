@@ -46,21 +46,25 @@ actor who could provide it (or of nobody yet, when no actor holds the operation)
    They are generated like every other kind, so modality, usefulness, suitability, availability,
    authorisation, urgency and proportionality all apply. Each also declares `prerequisites`, which
    the hypothesis engine evaluates from the household's own records known at the cut-off
-   (`HypothesisEngine._prerequisites`):
+   (`HypothesisEngine._prerequisites`, thresholds in `investigation.CONFIG`):
      comparable_history      enough eligible baseline days and change days (multi-week)
      same_season_history     enough eligible days in the same calendar window one year earlier
-     device_status_records   device-status records for the channels behind the change; if they
-                             exist they are already in the assessment, so the review would be a
-                             reanalysis (excluded: `reanalysis_of_records_already_assessed`)
+     device_status_records   communication-status records for the channels behind the change
+                             (an analysis of records already held, never new evidence)
      second_channel          at least two channels cover the change's spaces
-   Unmet data prerequisites give `requires_external_availability` with the first unmet one as the
-   reason and all of them in `unmet_prerequisites`. A kind with no fulfilment contract (the product
-   cannot yet carry the analysis out and record its result) is then `not_currently_executable`
-   (`no_fulfilment_contract`). Both are priority class 2: listed, never recommended. A kind that
-   reads the household's existing observations is never a new source (`new_source: false`,
-   `source_overlap: reanalysis_of_existing_observations`): its result does not corroborate the
-   evidence it re-reads, and agreement between sensors does not establish source independence.
-   Telemetry establishes communication availability only, never verified sensing coverage.
+   Unmet data prerequisites give `requires_external_availability` (a request for records the
+   household does not hold), with the first unmet one as the reason and all of them in
+   `unmet_prerequisites`. With every prerequisite met, the kind is an analysis of records already
+   held (`evidence_class: analysis_of_authorised_records`). It then goes through authorisation like
+   any kind (operation `run_investigation`) and is fulfilled by execution through the evidence
+   request lifecycle (request, accept, execute; investigation.py), which records a derived
+   finding with its full lineage. A kind already investigated for this version of the change is
+   not offered again (`already_investigated`, with the finding); after the change is revised it is
+   offered again, naming the earlier finding (`previous_finding`).
+   An investigation is never a new source (`new_source: false`): its result re-reads evidence
+   already assessed and does not corroborate it, and agreement between sensors does not
+   establish their independence. Telemetry establishes communication availability only, never
+   verified sensing coverage.
 
 Ordinal levels (burden, privacy, cost, reliability) are declared, unvalidated development values.
 """
@@ -69,6 +73,7 @@ from __future__ import annotations
 import datetime as dt
 
 from ..care import authority as A
+from . import investigation as INV
 from . import rules as R
 
 RULE_VERSION = "nbe/0.1-unvalidated"
@@ -137,7 +142,8 @@ DISCRIMINATION = {
         "cannot_establish": "any explanation: more data from the same sensors repeats the same source and "
                             "cannot observe routine, visitors, environment, health or device placement"},
 }
-OPTIONAL_KEYS = ("relies_on", "answers_construct", "prerequisites", "fulfilment", "reanalysis", "research_basis")
+OPTIONAL_KEYS = ("relies_on", "answers_construct", "prerequisites", "fulfilment", "reanalysis", "research_basis",
+                 "source_overlap")
 CONTRACT_KEYS = ("tests", "operation", "establishes", "source", "burden", "privacy", "cost", "reliability",
                  "support", "contradict", "unresolved", "cannot_establish")
 RELIES_ON = (None, "household_sensing")
@@ -163,19 +169,16 @@ def validate_contracts(extra: dict | None) -> dict:
             if need - set(c.get("answers_construct") or {}):
                 raise ValueError(f"contract_construct_missing:{kind}")
     return {**DISCRIMINATION, **extra}
-# Declared, unvalidated development thresholds for "multi-week" and "same season".
-MIN_BASELINE_DAYS = 21
-MIN_CHANGE_DAYS = 14
-MIN_SEASON_DAYS = 14
-SEASON_HALF_WINDOW_DAYS = 14
+# Thresholds are investigation.CONFIG (declared, versioned, unvalidated development values).
 REANALYSIS = "reanalysis_of_existing_observations"
+INVESTIGATION = {"event": "execute", "executor": "engine_analysis", "rule": INV.RULE_VERSION}
 DISCRIMINATION.update({
     "multi_week_trend_review": {
-        "tests": [("H1", "presence"), ("H2", "presence")], "operation": "run_trend_review",
+        "tests": [("H1", "presence"), ("H2", "presence")], "operation": "run_investigation",
         "establishes": "context_only", "source": "same_sensors", "burden": "low", "privacy": "medium",
         "cost": "low", "reliability": "medium", "relies_on": "household_sensing",
         "answers_construct": {"H1:presence": "diagnosis", "H2:presence": "sustained_activity_change"},
-        "prerequisites": ["comparable_history"], "fulfilment": None, "reanalysis": True,
+        "prerequisites": ["comparable_history"], "fulfilment": INVESTIGATION, "reanalysis": True,
         "research_basis": ["S2:a", "S3:c", "S5:a", "S6:a", "S9:b"],
         "support": "the change persists across weeks against an adequate, comparable personal baseline",
         "contradict": "over weeks the change returns within the personal baseline",
@@ -183,12 +186,12 @@ DISCRIMINATION.update({
         "cannot_establish": "a diagnosis or a functional cause; as a reanalysis of the same sensors it is not "
                             "independent of the evidence behind the change"},
     "seasonal_baseline_comparison": {
-        "tests": [("H1", "presence"), ("H2", "presence"), ("H4", "presence")], "operation": "run_trend_review",
+        "tests": [("H1", "presence"), ("H2", "presence"), ("H4", "presence")], "operation": "run_investigation",
         "establishes": "context_only", "source": "same_sensors", "burden": "low", "privacy": "medium",
         "cost": "low", "reliability": "medium", "relies_on": "household_sensing",
         "answers_construct": {"H1:presence": "diagnosis", "H2:presence": "sustained_activity_change",
                               "H4:presence": "seasonal_pattern"},
-        "prerequisites": ["same_season_history"], "fulfilment": None, "reanalysis": True,
+        "prerequisites": ["same_season_history"], "fulfilment": INVESTIGATION, "reanalysis": True,
         "research_basis": ["S9:b"],
         "support": "the change departs from the same season one year earlier",
         "contradict": "the same season one year earlier shows the same pattern (a seasonal effect)",
@@ -196,24 +199,28 @@ DISCRIMINATION.update({
         "cannot_establish": "a diagnosis; it is a reanalysis of the same household's sensors, not an "
                             "independent source"},
     "sensor_health_log_review": {
-        "tests": [("H5", "presence")], "operation": "review_device_telemetry", "establishes": "context_only",
+        "tests": [("H5", "presence")], "operation": "run_investigation", "establishes": "context_only",
         "source": "technical_check", "burden": "low", "privacy": "low", "cost": "low", "reliability": "medium",
-        "prerequisites": ["device_status_records"], "fulfilment": None, "reanalysis": False,
+        "prerequisites": ["device_status_records"], "fulfilment": INVESTIGATION, "reanalysis": True,
         "research_basis": ["S9:c", "S10:b"],
+        "source_overlap": INV.SOURCE_OVERLAP["sensor_health_log_review"],
         "support": "device-status records show a communication interruption on a channel behind the change",
         "contradict": "device-status records show uninterrupted communication for every channel behind it",
         "unresolved": "no device-status records retained for the interval",
         "cannot_establish": "verified sensing coverage: telemetry establishes communication availability "
                             "only; a powered, connected sensor can still be displaced or occluded"},
     "cross_sensor_consistency_check": {
-        "tests": [("H5", "presence")], "operation": "run_consistency_check", "establishes": "context_only",
+        "tests": [("H5", "presence")], "operation": "run_investigation", "establishes": "context_only",
         "source": "same_sensors", "burden": "low", "privacy": "low", "cost": "low", "reliability": "medium",
         "relies_on": "household_sensing", "answers_construct": {"H5:presence": "coverage_certification"},
-        "prerequisites": ["second_channel"], "fulfilment": None, "reanalysis": True,
+        "prerequisites": ["second_channel"], "fulfilment": INVESTIGATION, "reanalysis": True,
         "research_basis": ["S1:a", "S10:a", "S10:c"],
-        "support": "the silence is confined to the channels behind the change",
-        "contradict": "other channels in the same spaces fell silent at the same time",
-        "unresolved": "no second channel covers the spaces",
+        "support": "never produced: a change confined to some channels does not distinguish a sensing fault "
+                   "from a localised change in activity",
+        "contradict": "every channel in the spaces changed together, and an authorised verification covers "
+                      "their independence",
+        "unresolved": "channels changed differently, rates are not computable, or channel independence is not "
+                      "verified",
         "cannot_establish": "certified coverage, or source independence: agreement between sensors of one "
                             "household system establishes neither"},
 })
@@ -292,36 +299,42 @@ def candidates(assessment: dict, *, grants: list[dict], scope_id: str, now: dt.d
                         "reason": why, "priority_class": 3})
             continue
         if c.get("reanalysis"):
-            base = {**base, "source_overlap": REANALYSIS}
+            base = {**base, "source_overlap": c.get("source_overlap") or REANALYSIS}
         if "prerequisites" in c:
             pre = (prerequisites or {}).get(kind) or {"unmet": ["prerequisites_not_evaluated"]}
-            if pre.get("exclude"):
-                out.append({**base, "actor": None, "eligibility": "unsupported_or_prohibited", "new_source": None,
-                            "reason": pre["exclude"], "research_basis": list(c.get("research_basis") or []),
-                            "priority_class": 3})
+            base = {**base, "research_basis": list(c.get("research_basis") or []),
+                    **({"config": pre["config"]} if pre.get("config") else {}),
+                    **({"previous_finding": pre["previous_finding"]} if pre.get("previous_finding") else {})}
+            if pre.get("investigated"):
+                out.append({**base, "actor": None, "eligibility": "not_currently_executable", "new_source": False,
+                            "evidence_class": "analysis_of_authorised_records", "reason": "already_investigated",
+                            "finding_id": pre["investigated"], "priority_class": 3})
                 continue
             unmet = list(pre.get("unmet") or []) + ([] if c.get("fulfilment") else ["no_fulfilment_contract"])
             if unmet:
                 out.append({**base, "actor": None, "new_source": False if c.get("reanalysis") else None,
                             "eligibility": "requires_external_availability" if pre.get("unmet")
                             else "not_currently_executable",
-                            "reason": f"prerequisite:{unmet[0]}", "unmet_prerequisites": unmet,
-                            "research_basis": list(c.get("research_basis") or []), "priority_class": 2})
+                            "evidence_class": "request_for_unavailable_records" if pre.get("unmet")
+                            else "analysis_of_authorised_records",
+                            "reason": f"prerequisite:{unmet[0]}", "unmet_prerequisites": unmet, "priority_class": 2})
                 continue
+            base = {**base, "evidence_class": "analysis_of_authorised_records"}
+        known = False if c.get("reanalysis") else None     # a reanalysis is never a new source, whoever runs it
         if kind in unavailable:
-            out.append({**base, "actor": None, "eligibility": "requires_external_availability", "new_source": None,
+            out.append({**base, "actor": None, "eligibility": "requires_external_availability", "new_source": known,
                         "reason": "declared_unavailable", "priority_class": 2})
             continue
         actors = _actors(grants, c["operation"], scope_id, now)
         if not actors:
-            out.append({**base, "actor": None, "eligibility": "requires_authorization", "new_source": None,
+            out.append({**base, "actor": None, "eligibility": "requires_authorization", "new_source": known,
                         "reason": f"no_actor_holds:{c['operation']}", "priority_class": 2})
             continue
         for a in actors:
             fams = {t[0] for t in tests}
             new = not c.get("reanalysis") and not any(a in reporters.get(f, set()) for f in fams)
             out.append({**base, "actor": a, "eligibility": "executable_now", "new_source": new,
-                        "source_overlap": None if new else "known_shared_source",
+                        "source_overlap": None if new else base.get("source_overlap") or "known_shared_source",
                         "reason": "tests_open_parts", "priority_class": 1})
     return out
 

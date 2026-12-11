@@ -39,6 +39,7 @@ from ..observability.watch import change_seq, latest
 from ..store.base import Store
 from ..store.ops import EdgeOp, NodeOp
 from . import independence as I
+from . import investigation as INV
 from . import nbe as N
 from . import requests as Q
 from . import rules as R
@@ -46,14 +47,14 @@ from . import rules as R
 U = "_utc"
 HYP_SEMANTIC = ("applicability", "applicability_reason", "factor", "presence_status", "presence_reason",
                 "relationship_status", "relationship_reason", "conflict", "requirements", "gaps", "contributions",
-                "independence", "input_ids", "spaces", "relationship_scope", "science_context")
+                "independence", "input_ids", "spaces", "relationship_scope", "science_context", "analytical_findings")
 REQ_BODY = ("request_key", "state", "from_state", "event", "event_id", "applied", "refusal", "actor_id", "grant_id",
             "change_key", "recommendation_id", "candidate_kind", "family", "fulfilled_by", "reason",
             "candidate_actor", "requested_at_utc", "evidence_assessment", "outcomes")
 REC_SEMANTIC = ("status", "recommended", "candidates", "selection", "hypothesis_ids", "care_case_ids",
                 "abstain_reason", "science_context")
 JSON_FIELDS = ("requirements", "gaps", "contributions", "independence", "recommended", "candidates", "selection",
-               "relationship_scope", "science_context")
+               "relationship_scope", "science_context", "analytical_findings")
 UNAVAILABLE_PREDICATE = "evidence_unavailable"     # value_text names a candidate kind (synthetic availability)
 PART_EDGE = {("presence", "supports"): "FACTOR_SUPPORTED_BY", ("presence", "contradicts"): "FACTOR_CONTRADICTED_BY",
              ("relationship", "supports"): "LINK_SUPPORTED_BY",
@@ -71,6 +72,13 @@ def _norm(v):
 
 def _sem(v) -> str:
     return json.dumps(_norm(v), sort_keys=True, default=canon_value)
+
+
+def _known_derived(rows: list[dict], known_by) -> list[dict]:
+    """Latest version of each derived record known at `known_by`. Derived records carry the
+    journal horizon they were computed at (`known_by_utc`); their `recorded_at_utc` is the
+    runtime clock and is never compared with a journal horizon."""
+    return latest([r for r in rows if known_by is None or (r.get("known_by_utc") or r["recorded_at_utc"]) <= known_by])
 
 
 def _known(rows: list[dict], known_by) -> list[dict]:
@@ -239,6 +247,8 @@ class HypothesisEngine:
         fmap = {f["id"]: f for f in hyp_facts}
         consulted = {fam: sorted(f["id"] for f in hyp_facts if fam in R.families_of(f)) for fam in R.FAMILIES}
         nodes, edges, hyp_nodes = [], [], []
+        findings = self._findings(scope, cr["logical_id"], known_by, pending)
+        fitness = {f["id"]: self._finding_fitness(f, cr, known_by, pending) for f in findings}
         for fam in a["families"]:
             extra = (pl_used + cov_used) if fam["family"] == "H5" else []
             if any(f["predicate"] in R.FACTOR_PREDICATES or f["predicate"] in R.RELATION_PREDICATES
@@ -246,7 +256,8 @@ class HypothesisEngine:
                 extra = extra + ind_read          # read when its facts' reporters are compared
             n, e, node = self._hypothesis(cr, a, fam, fmap, consulted[fam["family"]],
                                           extra, cutoff=cutoff, known_by=known_by,
-                                          seq=seq, trigger=trigger, pending=pending)
+                                          seq=seq, trigger=trigger, pending=pending,
+                                          findings=self._analytical(findings, fam["family"], fitness))
             nodes += n
             edges += e
             hyp_nodes.append(node)
@@ -258,6 +269,7 @@ class HypothesisEngine:
     # ------------------------------------------------------------------ scientific context (7B)
     science = None          # {registry content hash: RegistryStore}, given by the runtime
     nbe_contracts = None    # deployment-added NBE kinds (nbe.validate_contracts), or None
+    investigation_config = None   # deployment thresholds (investigation.validate_config); None: INV.CONFIG
 
     def _science_context(self, scope, cr, change, grants, *, known_by) -> dict | None:
         """The household's adopted registry release as known at `known_by`, or None.
@@ -301,32 +313,89 @@ class HypothesisEngine:
                 "boundary_details": ctx["boundary_details"],
                 "evidence_candidates": sorted(ev, key=lambda e: e["ref"]), "spaces": change["spaces"]}
 
-    def _prerequisites(self, scope: str, cr: dict, *, known_by) -> dict[str, dict]:
-        """The research-derived kinds' prerequisites (nbe.py §7), from the household's own records
-        known at `known_by`. {kind: {"unmet": [...]} or {"exclude": reason}}."""
+    def _get(self, ids_: list[str], scope: str, pending: dict | None) -> dict[str, dict]:
+        """Named versions, this pass's unwritten versions included (they are not stored yet)."""
+        here = {p["id"]: p for p in (pending or {}).values() if p.get("id") in set(ids_)}
+        rest = [i for i in ids_ if i not in here]
+        return {**(self.store.get(self._r, rest, scope_ids=[scope]) if rest else {}), **here}
+
+    def _investigation_data(self, scope: str, cr: dict, *, known_by, cutoff=None, pls=None, pending=None) -> dict:
+        """The household records the research-derived investigations read (investigation.py), as
+        known at `known_by` and available by `cutoff`: the change's days, its baseline, the same
+        series one year earlier, the channels in its spaces, their communication status, and (with
+        two or more channels) their observations. Latest known version of each record only."""
+        cfg = INV.validate_config(self.investigation_config)
+        cutoff = cutoff or cr["cutoff" + U]
         start, end = cr["event_start" + U], cr["event_end" + U]
-        base = self.store.get(self._r, [cr["baseline_id"]], scope_ids=[scope]).get(cr["baseline_id"]) \
-            if cr.get("baseline_id") else None
-        n_base = int((base or {}).get("support_days") or 0)
-        n_change = sum(1 for d in (_norm(cr.get("days")) or []) if isinstance(d, dict))
-        out = {"multi_week_trend_review": {"unmet": (
-            [f"comparable_history:baseline_days={n_base}<{N.MIN_BASELINE_DAYS}"] if n_base < N.MIN_BASELINE_DAYS else [])
-            + ([f"comparable_history:change_days={n_change}<{N.MIN_CHANGE_DAYS}"] if n_change < N.MIN_CHANGE_DAYS else [])}}
-        year, half = dt.timedelta(days=365), dt.timedelta(days=N.SEASON_HALF_WINDOW_DAYS)
+        day = lambda t: t.replace(hour=0, minute=0, second=0, microsecond=0)
+        avail = lambda r: r.get("available_at" + U) is None or r["available_at" + U] <= cutoff
+        base = self._get([cr["baseline_id"]], scope, pending).get(cr["baseline_id"]) if cr.get("baseline_id") else None
+        days = [d for d in (_norm(cr.get("days")) or []) if isinstance(d, dict)]
+        summ = self._get([d["id"] for d in days], scope, pending)
+        change_days = sorted(({"id": d["id"], "class": d["class"], "day": day(summ[d["id"]]["event_start" + U])}
+                              for d in days if d["id"] in summ), key=lambda d: d["day"])
+        ref_ids = list(_norm((base or {}).get("eligible_ids")) or [])
+        ref = self._get(ref_ids, scope, pending)
+        year = dt.timedelta(days=365)
+        half = dt.timedelta(days=cfg["values"]["season_half_window_days"])
         lo, hi = start - year - half, end - year + half
-        season = [f for f in _known(self._sel("Feature", scope), known_by)
-                  if f.get("eligible") and lo <= f["event_start" + U] < hi]
-        n_season = len({f["logical_id"] for f in season})
-        out["seasonal_baseline_comparison"] = {"unmet": [] if n_season >= N.MIN_SEASON_DAYS else
-                                               [f"same_season_history:eligible_days={n_season}<{N.MIN_SEASON_DAYS}"]}
-        chans = sorted({p["channel_id"] for p in getattr(self, "_last_pls", [])})
-        out["cross_sensor_consistency_check"] = {"unmet": [] if len(chans) >= 2 else
-                                                 [f"second_channel:channels_covering_the_spaces={len(chans)}<2"]}
-        status = [s for ch in chans for s in _known(self.store.select(
-            self._r, "DeviceStatus", [("channel_id", "=", ch)], scope_ids=[scope]), known_by)
-            if s.get("dimension") == "communication" and R._overlaps(start, end, s["event_start" + U], s.get("event_end" + U))]
-        out["sensor_health_log_review"] = ({"exclude": "reanalysis_of_records_already_assessed"} if status else
-                                           {"unmet": ["device_status_records:none_for_the_channels_behind_the_change"]})
+        series = (cr.get("spatial_scope"), cr.get("property"), cr.get("construct"))
+        season = sorted(({"id": f["id"], "values": _norm(f.get("values"))}
+                         for f in _known_derived(self._sel("Feature", scope) + [
+                             p for p in (pending or {}).values() if p.get("_label") == "Feature"], known_by)
+                         if f.get("eligible") and (f.get("spatial_scope"), f.get("property"), f.get("construct")) == series
+                         and lo <= f["event_start" + U] < hi), key=lambda f: f["id"])
+        if pls is None:
+            self._placements(scope, list(cr.get("spaces") or []), start, end, cutoff=cutoff, known_by=known_by)
+            pls = self._last_pls
+        chans = sorted({p["channel_id"] for p in pls})
+        statuses = [{"id": s["id"], "channel_id": ch, "state": s["state"], "start": s["event_start" + U],
+                     "end": s.get("event_end" + U) or end}
+                    for ch in chans for s in _known(self.store.select(
+                        self._r, "DeviceStatus", [("channel_id", "=", ch)], scope_ids=[scope]), known_by)
+                    if s.get("dimension") == "communication" and avail(s)
+                    and R._overlaps(start, end, s["event_start" + U], s.get("event_end" + U))]
+        observations, independence = [], {}
+        if len(chans) >= 2:
+            wanted = {d["day"] for d in change_days} | {day(n["event_start" + U]) for n in ref.values()}
+            for ch in chans:
+                observations += [{"id": o["id"], "channel_id": ch, "day": day(o["event_start" + U])}
+                                 for o in _known(self.store.select(self._r, "Observation", [("channel_id", "=", ch)],
+                                                                   scope_ids=[scope]), known_by)
+                                 if avail(o) and o.get("result") == "detected" and day(o["event_start" + U]) in wanted]
+            vers = [v for v in self._sel("IndependenceVerification", scope) if v["recorded_at_utc"] <= known_by]
+            grants = [g for g in self._sel("ConsentGrant", scope) if g["recorded_at_utc"] <= known_by]
+            for k, a in enumerate(chans):
+                for b in chans[k + 1:]:
+                    # Channel verifications name channels by their source key (ingest contract).
+                    independence[f"{a}|{b}"] = A.independence_verification(
+                        "channel", ids.parse(a).key, ids.parse(b).key, start, vers, grants, scope_id=scope,
+                        known_at=cutoff)
+        return {"interval": (start, end), "change_id": cr["id"], "baseline_id": cr.get("baseline_id"),
+                "baseline_days": int((base or {}).get("support_days") or 0), "change_days": change_days,
+                "intervals": _norm((base or {}).get("intervals")) or {}, "sustained": _norm(cr.get("sustained")) or [],
+                "reference_days": sorted({day(n["event_start" + U]) for n in ref.values()}), "season": season,
+                "channels": chans, "statuses": statuses, "observations": observations,
+                "channel_independence": independence}
+
+    def _findings(self, scope: str, change_key: str, known_by, pending: dict | None = None) -> list[dict]:
+        """InvestigationFinding versions for one change known at `known_by`, this pass's included."""
+        rows = _known_derived(self._sel("InvestigationFinding", scope, [("change_key", "=", change_key)]), known_by)
+        rows += [p for p in (pending or {}).values() if p.get("_label") == "InvestigationFinding"
+                 and p.get("change_key") == change_key and p.get("scope_id") == scope]
+        return sorted({r["id"]: r for r in rows}.values(), key=lambda r: r["id"])
+
+    def _prerequisites(self, scope: str, cr: dict, *, known_by, cutoff=None, pending=None) -> dict[str, dict]:
+        """The research-derived kinds' prerequisites (investigation.py) and whether this version
+        of the change was already investigated. {kind: {"unmet", "config", ["investigated" or
+        "previous_finding"]}}."""
+        cfg = INV.validate_config(self.investigation_config)
+        out = INV.prerequisites(self._investigation_data(scope, cr, known_by=known_by, cutoff=cutoff,
+                                                         pls=getattr(self, "_last_pls", None), pending=pending), cfg)
+        for f in self._findings(scope, cr["logical_id"], known_by, pending):
+            k = f["investigation_kind"]
+            if k in out:
+                out[k]["investigated" if f["change_id"] == cr["id"] else "previous_finding"] = f["id"]
         return out
 
     def store_mode(self) -> str:
@@ -383,7 +452,46 @@ class HypothesisEngine:
         return {"pairs": pairs, **I.groups(sorted(ids_), pairs), "circular": circular,
                 "non_fact_inputs": sorted(others)}
 
-    def _hypothesis(self, cr, a, fam, fmap, consulted, pl_used, *, cutoff, known_by, seq, trigger, pending):
+    def _finding_fitness(self, f: dict, cr: dict, known_by, pending: dict | None = None) -> dict:
+        """Whether a finding is fit for current use as known at `known_by`: it must be about this
+        version of the change, and no input may have been replaced by a later version (R30).
+        One read per input label; this pass's unwritten versions count."""
+        replaced = []
+        for label, ids_ in sorted((_norm(f.get("input_labels")) or {}).items()):
+            lids = {i.rsplit("@", 1)[0]: int(i.rsplit("@", 1)[1]) for i in ids_ if "@" in i}
+            newest: dict[str, int] = {}
+            rows = self.store.select(self._r, label, [("logical_id", "in", sorted(lids))],
+                                     scope_ids=[cr["scope_id"]]) if lids else []
+            rows += [p for p in (pending or {}).values() if p.get("_label") == label and p.get("logical_id") in lids]
+            for r in rows:
+                if r["logical_id"] in lids and (r.get("known_by_utc") or r["recorded_at_utc"]) <= known_by:
+                    newest[r["logical_id"]] = max(newest.get(r["logical_id"], 0), r["version"])
+            replaced += sorted(f"{lid}@{v}" for lid, v in lids.items() if newest.get(lid, v) > v)
+        why = (["change_record_revised"] if f["change_id"] != cr["id"] else []) + \
+            (["inputs_superseded"] if replaced else [])
+        return {"fit_for_current_use": not why, **({"not_fit_because": why} if why else {}),
+                **({"inputs_superseded": replaced} if replaced else {})}
+
+    @staticmethod
+    def _analytical(findings: list[dict], family: str, fitness: dict) -> list[dict]:
+        """The executed investigations that bear on one family's question, as listed on its
+        hypothesis. They never count toward its state (a derived finding is not new evidence and
+        an executed investigation resolves nothing). A finding about an earlier version of the
+        change, or resting on a replaced input, is listed as not fit for current use; it keeps its
+        identity and its history (R30)."""
+        out = []
+        for f in findings:
+            tests = [t for t in (_norm(f["tests"]) or []) if t[0] == family]
+            if tests:
+                out.append({"id": f["id"], "kind": f["investigation_kind"], "tests": tests, "outcome": f["outcome"],
+                            "answer": f["answer"], "reason": f["reason"], "evidence_class": f["evidence_class"], "new_source": False,
+                            "independent_corroboration": False, "counts_toward_state": False,
+                            "limitations": f["limitations"], "config": f["config"], "inputs": len(f["input_ids"]),
+                            **fitness[f["id"]]})
+        return out
+
+    def _hypothesis(self, cr, a, fam, fmap, consulted, pl_used, *, cutoff, known_by, seq, trigger, pending,
+                    findings=()):
         scope = cr["scope_id"]
         lid = self._oid(cr, "hypothesis", fam["family"])
         prop = fam.get("proposition")
@@ -407,8 +515,9 @@ class HypothesisEngine:
                    "science_context": self._family_science(fam["family"]),
                    "gaps": gaps, "contributions": contributions,
                    "independence": self._independence(counted, fmap, labels),
-                   "input_ids": sorted({cr["id"], *consulted, *pl_used}),
-                   "spaces": list(cr.get("spaces") or [])}
+                   "input_ids": sorted({cr["id"], *consulted, *pl_used, *(f["id"] for f in findings)}),
+                   "spaces": list(cr.get("spaces") or []),
+                   "analytical_findings": list(findings) or None}
         prev = self._latest("Hypothesis", lid, scope, pending)
         if prev is not None and not prev.get("stale") and prev["change_id"] == cr["id"] and all(
                 _sem(prev.get(k)) == _sem(content[k]) for k in HYP_SEMANTIC):
@@ -447,7 +556,7 @@ class HypothesisEngine:
         unavailable = frozenset(f["value_text"] for f in facts if f["predicate"] == UNAVAILABLE_PREDICATE
                                 and f["valid_from" + U] <= cutoff
                                 and (f.get("valid_to" + U) is None or f["valid_to" + U] > cutoff))
-        prereq = self._prerequisites(scope, cr, known_by=known_by)
+        prereq = self._prerequisites(scope, cr, known_by=known_by, cutoff=cutoff, pending=pending)
         cands = N.candidates(a, grants=grants, scope_id=scope, now=cutoff, facts=fmap, prerequisites=prereq,
                              urgent_cases=[{"case_key": c["case_key"], "case_scope": list(c.get("case_scope") or [])}
                                            for c in urgent], unavailable=unavailable,
@@ -539,8 +648,14 @@ class HypothesisEngine:
                 latest_v[n["logical_id"]] = max([r["version"] for r in rows
                                                  if r["recorded_at_utc"] <= ev["recorded_at_utc"]] or [0])
             change = self._request_change(scope, prev["change_key"], ev["recorded_at_utc"])
+        if ev["event"] == "execute" and prev is not None:
+            change = self._request_change(scope, prev["change_key"], ev["recorded_at_utc"])
         nxt, refusal, assessed = Q.judge(ev, prev, grants, recommendation=rec, evidence=evidence, change=change,
                                          latest=latest_v)
+        finding_ops, finding_edges, unmet = [], [], None
+        if ev["event"] == "execute" and refusal is None:
+            nxt, finding_ops, finding_edges, assessed, unmet = self._execute(ev, prev, rec, grants, seq=seq,
+                                                                             trigger=trigger)
         if prev is None and refusal is not None:
             return [], [], {"evidence_request": None, "refused": refusal}
         g = None
@@ -551,8 +666,8 @@ class HypothesisEngine:
         nid = ids.node_id(lid, version)
         ns, rel = ids.release_of(scope)
         now = self.obs._clock()
-        fulfilled = sorted(ev.get("evidence_ids") or []) if nxt == "FULFILLED" else \
-            list((prev or {}).get("fulfilled_by") or [])
+        fulfilled = ([o.id for o in finding_ops] if ev["event"] == "execute" else sorted(ev.get("evidence_ids") or [])) \
+            if nxt == "FULFILLED" else list((prev or {}).get("fulfilled_by") or [])
         node = {"id": nid, "logical_id": lid, "version": version, "origin": self.store.mode, "dataset_id": ns,
                 "release": rel, "recorded_at_utc": now, "computed_at_utc": now, "scope_id": scope,
                 "scope_kind": "household", "rule_version": Q.RULE_VERSION, "trigger": trigger,
@@ -573,14 +688,75 @@ class HypothesisEngine:
                 **({"refusal": refusal} if refusal else {}),
                 **({"grant_id": g["id"]} if g else {}),
                 **({"family": (prev or ev).get("family")} if (prev or ev).get("family") else {}),
-                **({"reason": ev["reason"]} if ev.get("reason") else {})}
+                **({"reason": f"prerequisite:{unmet[0]}"} if unmet else
+                   {"reason": ev["reason"]} if ev.get("reason") else {})}
         edges = [EdgeOp("DEPENDS_ON", nid, ev["id"]), EdgeOp("APPLIED_REQUEST_EVENT", nid, ev["id"]),
                  EdgeOp("FOR_RECOMMENDATION", nid, rec_id)]
         if prev is not None:
             edges.append(EdgeOp("SUPERSEDES", nid, prev["id"]))
         edges += [EdgeOp("FULFILLED_BY", nid, i) for i in (fulfilled if nxt == "FULFILLED" else [])]
-        return [NodeOp("EvidenceRequest", nid, node)], edges, {"evidence_request": nid, "state": node["state"],
-                                                               "refusal": refusal}
+        for o in finding_ops:
+            o.props["request_id"] = nid
+        return finding_ops + [NodeOp("EvidenceRequest", nid, node)], finding_edges + edges, \
+            {"evidence_request": nid, "state": node["state"], "refusal": refusal,
+             **({"investigation_finding": finding_ops[0].id} if finding_ops else {}),
+             **({"unmet_prerequisites": unmet} if unmet else {})}
+
+    def _execute(self, ev: dict, prev: dict, rec: dict | None, grants: list[dict], *, seq: int, trigger: str):
+        """Run one accepted investigation (investigation.py) at the event's horizon: the records
+        known when the event was recorded and available by its time. Unmet prerequisites:
+        UNOBTAINABLE, no finding. Met: one InvestigationFinding version with every input version.
+        Returns (state, finding nodes, finding edges, assessment, unmet prerequisites)."""
+        scope, kind = ev["scope_id"], prev["candidate_kind"]
+        known_by, cutoff = ev["recorded_at_utc"], ev["available_at" + U]
+        rows = [r for r in self.store.select(self._r, "ChangeRecord", [("logical_id", "=", prev["change_key"])],
+                                             scope_ids=[scope]) if (r.get("known_by_utc") or r["recorded_at_utc"]) <= known_by]
+        cr = max(rows, key=lambda r: r["version"])
+        cfg = INV.validate_config(self.investigation_config)
+        data = self._investigation_data(scope, cr, known_by=known_by, cutoff=cutoff)
+        unmet = INV.prerequisites(data, cfg)[kind]["unmet"]
+        if unmet:
+            return "UNOBTAINABLE", [], [], [], unmet
+        res = INV.analyse(kind, data, cfg)
+        cand = next((c for c in (rec or {}).get("candidates") or [] if c["kind"] == kind
+                     and c.get("actor") == prev.get("candidate_actor")), None) or {}
+        contract = N.DISCRIMINATION[kind]
+        g, _ = A.authorise(grants, actor_id=ev["actor_id"], operation="run_investigation", scope_id=scope,
+                           at=ev["occurred_at" + U], known_at=cutoff)
+        ns, rel = ids.release_of(scope)
+        lid = ids.make(ns, rel, "investigation_finding", content_hash([scope, ev["request_key"]])[:32])
+        fid = ids.node_id(lid, 1)
+        labels: dict[str, list] = {}
+        for n in self.store.get(self._r, res["input_ids"], scope_ids=[scope]).values():
+            labels.setdefault(n["label"], []).append(n["id"])
+        sci = _norm((rec or {}).get("science_context")) or None
+        now = self.obs._clock()
+        node = {"id": fid, "logical_id": lid, "version": 1, "origin": self.store.mode, "dataset_id": ns, "release": rel,
+                "recorded_at_utc": now, "computed_at_utc": now, "scope_id": scope, "scope_kind": "household",
+                "rule_version": INV.RULE_VERSION, "trigger": trigger, "cutoff_utc": cutoff, "known_by_utc": known_by,
+                "knowledge_seq": seq, "event_start_utc": cr["event_start" + U], "event_end_utc": cr["event_end" + U],
+                "change_id": cr["id"], "change_key": cr["logical_id"], "request_key": ev["request_key"],
+                "request_id": None, "event_id": ev["id"], "investigation_kind": kind,
+                "tests": json.dumps(cand.get("tests") or [list(t) for t in contract["tests"]]),
+                "outcome": res["outcome"], "reason": res["reason"],
+                "answer": contract[{"support": "support", "contradict": "contradict"}.get(res["outcome"], "unresolved")],
+                "measures": json.dumps(res["measures"], sort_keys=True, default=canon_value),
+                "input_ids": res["input_ids"], "input_labels": json.dumps({k: sorted(v) for k, v in labels.items()},
+                                                                          sort_keys=True),
+                "evidence_class": INV.EVIDENCE_CLASS, "new_source": False, "independent_corroboration": False,
+                "source_overlap": INV.SOURCE_OVERLAP[kind], "limitations": contract["cannot_establish"],
+                "config": INV.config_ref(cfg), "config_status": cfg["status"],
+                "config_values": json.dumps(cfg["values"], sort_keys=True), "executed_by": ev["actor_id"],
+                "grant_id": g["id"] if g else None,
+                **({"scientific_narrowing": json.dumps(cand["scientific_narrowing"], sort_keys=True)}
+                   if cand.get("scientific_narrowing") else {}),
+                **({"science_basis": json.dumps({k: sci.get(k) for k in ("adoption_id", "registry_hash", "suitability_rule",
+                                                                     "review_basis") if sci.get(k)}, sort_keys=True)}
+                   if sci and sci.get("registry_hash") else {})}
+        edges = [EdgeOp("DEPENDS_ON", fid, i) for i in res["input_ids"]] + [EdgeOp("DEPENDS_ON", fid, ev["id"])]
+        assessed = [{"id": fid, "received": True, "relevant": True, "qualified": True, "outcome": res["outcome"],
+                     "reason": None, "evidence_class": INV.EVIDENCE_CLASS, "new_source": False}]
+        return "FULFILLED", [NodeOp("InvestigationFinding", fid, node)], edges, assessed, None
 
     def _in_scope(self, ids_: list[str], scope: str) -> dict[str, dict]:
         """The named nodes that belong to this household. A node of another household is treated
@@ -648,6 +824,19 @@ class HypothesisEngine:
                                     for v in vs]})
         return out
 
+    def investigation_findings(self, grant: Grant, change_key: str, scope: str, *, as_of=None) -> list[dict]:
+        """The recorded results of executed investigations for one observed change, read with the
+        caller's grant (as_of: those computed by then). Each names its inputs, its configuration
+        and what it cannot establish. A finding is never new evidence (investigation.py)."""
+        from ..memory.engine import _utc
+        cut = _utc(as_of) if as_of is not None else None
+        rows = self.store.select(grant, "InvestigationFinding", [("change_key", "=", change_key)], scope_ids=[scope])
+        return [{"label": "InvestigationFinding", "id": r["id"], "version": r["version"],
+                 "cutoff": canon_value(r["cutoff" + U]), "computed_at": canon_value(r["computed_at_utc"]),
+                 "rule_version": r["rule_version"], "is_new_evidence": False,
+                 **{k: _norm(r[k]) for k in FINDING_BODY if k in r}}
+                for r in sorted(rows, key=lambda r: r["id"]) if cut is None or r["cutoff" + U] <= cut]
+
     # ------------------------------------------------------------------ revision entry point
     def after(self, change: dict, scope: str, nodes: list[NodeOp], *, horizon=None) -> tuple[list, list, dict]:
         """Selective revision after one pass. Which changes are reassessed:
@@ -664,6 +853,9 @@ class HypothesisEngine:
         for p in pending.values():
             if p["_label"] == "ChangeRecord" and p.get("scope_id") == scope:
                 targets[p["logical_id"]] = "change_record_revised"
+        for p in pending.values():
+            if p["_label"] == "InvestigationFinding" and p.get("scope_id") == scope:
+                targets.setdefault(p["change_key"], "investigation_finding_recorded")
         crs = {c["logical_id"]: c for c in self.changes(scope, pending)}
         lbl = (subject or {}).get("label")
         if lbl == "ContextFact" and subject.get("scope_id") == scope and \
@@ -729,7 +921,8 @@ class HypothesisEngine:
                         + (UNAVAILABLE_PREDICATE,)) or n["label"] in ("ConsentGrant", "PlacementVerification",
                                                                       "CoverageVerification",
                                                                       "IndependenceVerification",
-                                                                      "CareAction", "Outcome")
+                                                                      "CareAction", "Outcome") \
+                or (n["label"] == "EvidenceRequestEvent" and n.get("event") == "execute")
             if not relevant:
                 continue
             seq = change_seq(c["id"])
@@ -793,9 +986,13 @@ class HypothesisEngine:
                  **{k: _norm(r[k]) for k in r if k in BODY[r["label"]]}} for r in sorted(rows, key=lambda r: r["version"])]
 
 
+FINDING_BODY = ("change_id", "change_key", "request_key", "request_id", "investigation_kind", "tests", "outcome",
+                "answer", "reason", "measures", "input_ids", "evidence_class", "new_source", "independent_corroboration",
+                "source_overlap", "limitations", "config", "config_status", "config_values", "executed_by", "grant_id",
+                "scientific_narrowing", "science_basis")
 BODY = {"Hypothesis": ("family", "family_key", "applicability", "applicability_reason", "factor", "presence_status",
                        "presence_reason", "relationship_status", "relationship_reason", "conflict", "requirements",
                        "gaps", "contributions", "independence", "input_ids", "spaces", "relationship_scope",
-                       "science_context"),
+                       "science_context", "analytical_findings"),
         "EvidenceRecommendation": ("status", "recommended", "candidates", "selection", "hypothesis_ids",
                                    "care_case_ids", "abstain_reason", "science_context")}

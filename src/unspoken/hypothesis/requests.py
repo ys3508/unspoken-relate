@@ -10,7 +10,13 @@ version, and what was supplied.
 States:   REQUESTED -> ACCEPTED -> FULFILLED | UNOBTAINABLE
           REQUESTED | ACCEPTED -> DECLINED | CANCELLED
 Events:   request (needs request_evidence), cancel (request_evidence),
-          accept / decline / fulfil / unable_to_obtain (respond_evidence_request).
+          accept / decline / fulfil / unable_to_obtain (respond_evidence_request),
+          execute (run_investigation; research-derived investigations only, Phase 7 R28).
+
+Investigations (investigation.py) are fulfilled by `execute`, never by `fulfil`: the engine
+re-reads the records at the event's horizon, re-checks the prerequisites and either records a
+derived finding (FULFILLED by it) or makes the request UNOBTAINABLE with the unmet prerequisite.
+Only the candidate's actor may execute. Supplied evidence never fulfils an investigation.
 
 Fulfilment (Phase 7G) is candidate-specific: `FULFILMENT` names, per candidate kind, the evidence
 label, predicate, authority and channel/space/interval the evidence must match (`match`). Each
@@ -29,18 +35,21 @@ the reads the engine passes in.
 from __future__ import annotations
 
 from ..care import authority as A
+from . import investigation as INV
 
 RULE_VERSION = "evreq/0.2-synthetic"
 OPEN = ("REQUESTED", "ACCEPTED")
 OPERATION = {"request": "request_evidence", "cancel": "request_evidence", "accept": "respond_evidence_request",
              "decline": "respond_evidence_request", "fulfil": "respond_evidence_request",
-             "unable_to_obtain": "respond_evidence_request"}
+             "unable_to_obtain": "respond_evidence_request", "execute": "run_investigation"}
 NEXT = {("request", None): "REQUESTED", ("accept", "REQUESTED"): "ACCEPTED",
         ("decline", "REQUESTED"): "DECLINED", ("decline", "ACCEPTED"): "DECLINED",
         ("cancel", "REQUESTED"): "CANCELLED", ("cancel", "ACCEPTED"): "CANCELLED",
-        ("fulfil", "ACCEPTED"): "FULFILLED", ("unable_to_obtain", "ACCEPTED"): "UNOBTAINABLE"}
+        ("fulfil", "ACCEPTED"): "FULFILLED", ("unable_to_obtain", "ACCEPTED"): "UNOBTAINABLE",
+        ("execute", "ACCEPTED"): "FULFILLED"}     # the engine makes it UNOBTAINABLE if prerequisites fail
 # Labels that can never fulfil a request: derived reasoning, or the request machinery itself.
 NOT_EVIDENCE = ("Hypothesis", "EvidenceRecommendation", "EvidenceRequest", "EvidenceRequestEvent", "DecisionVersion",
+                "InvestigationFinding",
                 "CareCase", "Notification", "ConsentGrant", "MonitorRequest")
 U = "_utc"
 # One refusal for "does not exist" and "exists in another household": a caller must not learn
@@ -178,6 +187,16 @@ def judge(ev: dict, prev: dict | None, grants: list[dict], *, recommendation: di
             return None, "candidate_not_executable_in_recommendation", []
         if ev.get("candidate_actor") and not any(c.get("actor") == ev["candidate_actor"] for c in cands):
             return None, "candidate_actor_not_in_recommendation", []
+    if ev["event"] == "execute":
+        if prev["candidate_kind"] not in INV.KINDS:
+            return None, "candidate_not_an_investigation", []
+        if prev.get("candidate_actor") and ev["actor_id"] != prev["candidate_actor"]:
+            return None, "executor_is_not_the_candidate_actor", []
+        if change is None:
+            return None, f"change_{NOT_FOUND}", []
+        return nxt, None, []
+    if ev["event"] == "fulfil" and prev["candidate_kind"] in INV.KINDS:
+        return None, "investigation_is_fulfilled_by_execution", []
     if ev["event"] == "fulfil":
         if change is None:
             return None, f"change_{NOT_FOUND}", []
