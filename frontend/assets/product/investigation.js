@@ -1,7 +1,7 @@
 // Investigation: competing hypotheses, Next Best Evidence, evidence acquisition and execution,
 // findings. Every status, ranking, eligibility and outcome is the engine's; the browser only lays
 // them out and submits the journalled commands the user chooses.
-import {app, ticket, paint, command, read} from "./app.js";
+import {app, ticket, paint, command, read, post} from "./app.js";
 import {esc, nice, fmtDay, fmtTime, logicalOf, idParts, familyName, toneOf, plural, shortId} from "./format.js";
 import {loading, problem, chip, dl, idChip, receiptLink, graphLink, commandResult, busy, statusStrip, rawDetails, empty} from "./ui.js";
 import {memory, hypotheses, evidenceRequests, findings, selfAudit, clock, advanceClock, invalidate} from "./model.js";
@@ -79,7 +79,24 @@ function detail(h, t) {
       <article class="p-card"><p class="eyebrow">Independence of evidence</p><h3>${ind.independence_claimed ? "Independence verified" : "Not established"}</h3><p>${esc(plural(ind.known_distinct_groups || 0, "known distinct source group"))} · ${esc(plural(ind.verified_pairs?.length || 0, "verified pair"))}${ind.circular?.length ? ` · ${ind.circular.length} circular` : ""}</p><small>Missing relationships are never read as independence.</small></article></div>
     <div class="p-grid2"><article class="p-card"><p class="eyebrow">Supporting and contradicting evidence</p>${contrib.length ? `<ul class="p-list">${contrib.map(c => `<li>${chip(nice(c.role || c.direction || "evidence"), c.role === "contradicting" || c.direction === "contradicts" ? "stop" : "ok")} ${idChip(c.id || c.evidence_id)} <small>${esc(nice(c.part || ""))} ${esc(nice(c.reason || ""))}</small></li>`).join("")}</ul>` : empty("No evidence contributes yet. Absence of evidence is not evidence of absence.")}</article>
       <article class="p-card"><p class="eyebrow">Open gaps</p>${(x.gaps || []).length ? `<ul class="p-list">${x.gaps.map(g => `<li><strong>${esc(nice(g.part))}</strong> ${chip(nice(g.kind), g.addressable ? "info" : "")}<small>${esc(g.requirement)}</small></li>`).join("")}</ul>` : empty("No open gap.")}</article></div>`}
+    <article class="p-card" id="inv-science"><p class="eyebrow">Science that limits what can be claimed</p>${loading()}</article>
     <div class="p-actions">${receiptLink(x.id, "Hypothesis receipt")}${graphLink(x.id, "Trace this hypothesis")}<a class="text-button" href="#history">Version history <span>→</span></a></div>`, t);
+  scienceFor(x, t);
+}
+
+/** Scientific limits next to a hypothesis: the self-audit's current boundaries and any recorded
+ *  science context on the version, with retracted boundaries shown as history only. */
+async function scienceFor(x, t) {
+  const host = $("#inv-science"); if (!host) return;
+  try {
+    const [ctx, audit] = await Promise.all([post("graph_scientific_context", {version_id: x.id}, t).then(e => e.data), selfAudit(t).then(e => e.data)]);
+    const current = audit.unsupported_claims?.by_scientific_boundary || [];
+    const sc = ctx.science_context || {}, retracted = sc.retracted_boundaries || sc.nbe?.retracted_boundaries || [];
+    paint(host, `<p class="eyebrow">Science that limits what can be claimed</p>
+      ${current.length ? `<ul class="p-list" data-current-constraints>${current.map(b => `<li>${chip("enforced now", "warn")} cannot claim <strong>${esc(b.prohibited_promotions.map(nice).join(", "))}</strong> from ${esc(nice(b.modality))} · ${idChip(b.boundary_id)}</li>`).join("")}</ul>` : empty("No scientific constraint is currently enforced for this household.")}
+      ${retracted.length ? `<p class="eyebrow">Retracted · historical references, not restrictions</p><ul class="p-list" data-retracted>${retracted.map(r => `<li>${chip("retracted", "")} ${idChip(r.ref)} <small>${esc(nice(r.review_status))} · scenario ${esc(r.scenario)}</small></li>`).join("")}</ul>` : ""}
+      <small>Recorded science context on this version: ${esc(nice(ctx.status))}. Scientific context never counts as household evidence.</small>`, t);
+  } catch (e) { paint(host, problem(e, "Scientific context"), t); }
 }
 
 function candidateCard(c, rec, opts = {}) {
@@ -133,6 +150,9 @@ async function requestCandidate(b, rec, t) {
         recommendation_id: [rec.id], candidate_kind: kind, change_key: logicalOf(rec.change_id), ...(c?.distinguishes?.length === 1 ? {family: c.distinguishes[0]} : {}), ...(actor ? {candidate_actor: actor} : {})})}, t);
       const reqs = await read("evidence_requests", {change_key: logicalOf(rec.change_id)}, t).catch(() => null);
       const opened = reqs?.data?.find(r => r.request_key === requestKey);
+      if (opened) { const [mm, au] = await Promise.all([memory(t), selfAudit(t).then(e => e.data)]);
+        app.tasks.push({request_key: requestKey, candidate_kind: kind, candidate_actor: actor || null, state: opened.state, window: mm.change?.window,
+          channels: (au.channels || []).filter(x => (mm.request.spaces || []).includes(x.space)).map(x => ({channel_id: x.channel_id, space: x.space, placement: x.placement})) }); }
       paint(out, commandResult(cmd) + (cmd.error ? "" : opened ? `<p class="p-note">Request opened: ${esc(nice(opened.state))}. ${actor ? `Next: ${esc(actor)} accepts or declines.` : ""}</p>`
         : `<p class="p-note p-note--warn" data-request-not-opened>The command was journalled, but the engine did not open a request (no request version exists). The service does not publish the engine's reason (discrepancy D-03).</p>`), t);
       loadRequests(t);
@@ -180,20 +200,37 @@ async function loadRequests(t) {
       ${r.fulfilled_by?.length ? `<p>Fulfilled by ${r.fulfilled_by.map(idChip).join(" ")} · ${graphLink(r.fulfilled_by[0], "Trace the evidence")}</p>` : ""}
       ${requestActions(r, audit)}<div class="p-out" aria-live="polite"></div></article>`).join("") : empty("No evidence requests yet. Choose an eligible candidate above to request evidence."), t);
     host.querySelectorAll(".p-request").forEach(card => wireRequest(card, rows.find(r => r.request_key === card.dataset.requestKey), audit, m, t));
-  } catch (e) { paint(host, problem(e, "Evidence requests"), t); }
+  } catch (e) {
+    paint(host, problem(e, "Evidence requests") + tasksPanel(), t);
+    host.querySelectorAll(".p-request[data-task]").forEach(card => { const task = app.tasks.find(x => x.request_key === card.dataset.requestKey);
+      wireRequest(card, task, {channels: task.channels}, {change: {window: task.window}}, t, task); });
+    return;
+  }
   try {
     const env = await findings(t);
     paint($("#inv-findings"), `<h3 class="p-subhead">Investigation findings <small>${env.data.length}</small></h3>${env.data.length ? env.data.map(f => `<article class="p-card" data-finding="${esc(f.id)}"><p class="eyebrow">${esc(INVESTIGATIONS[f.kind || f.candidate_kind] || nice(f.kind || f.candidate_kind))} · reanalysis</p><h3>${esc(nice(f.outcome || f.status))}</h3>${dl([["Cut-off (availability)", esc(fmtTime(f.cutoff))], ["Known by", esc(fmtTime(f.known_by))], ["Not new independent evidence", "yes"]])}${graphLink(f.id)}</article>`).join("") : empty("No investigation has been executed.")}`, t);
   } catch (e) { paint($("#inv-findings"), problem(e, "Findings"), t); }
 }
 
-function wireRequest(card, r, audit, m, t) {
+/** Requests this session sent, offered to their addressee when household reads are refused. */
+function tasksPanel() {
+  const mine = app.tasks.filter(x => !x.candidate_actor || x.candidate_actor === app.actor?.actor_id);
+  if (!mine.length) return empty("No evidence request in this session is addressed to this actor.");
+  return `<h3 class="p-subhead">Requests addressed to ${esc(app.actor.actor_id)} <small>${mine.length}</small></h3><p class="p-note">This actor may not read household reasoning, so the engine's request state is not shown. These are the requests this session sent; the engine accepts or refuses each response.</p>`
+    + mine.map(r => `<article class="p-request" data-task data-request-key="${esc(r.request_key)}"><header><div><p class="eyebrow">Evidence request · ${esc(r.request_key)}</p><h3>${esc(INVESTIGATIONS[r.candidate_kind] || nice(r.candidate_kind))}</h3></div></header>
+      ${dl([["Interval", esc(r.window ? `${fmtDay(r.window[0])}–${fmtDay(r.window[1])}` : "—")], ["Channels", esc(r.channels.map(c => nice(idParts(c.channel_id).key)).join(", ") || "—")], ["Last state seen by this session", esc(nice(r.state))]])}
+      <div class="p-step-actions"><button type="button" class="button dark small" data-er-event="accept">Accept</button><button type="button" class="button outline small" data-er-event="decline">Decline</button></div>
+      ${r.candidate_kind in INVESTIGATIONS ? `<div class="p-step-actions"><button type="button" class="button dark small" data-er-event="execute">Execute investigation</button></div>` : evidenceForm({...r, state: "ACCEPTED"}, {channels: r.channels})}<div class="p-out" aria-live="polite"></div></article>`).join("");
+}
+
+function wireRequest(card, r, audit, m, t, task = null) {
   const out = card.querySelector(":scope > .p-out");
   const send = async (event, extra = {}, button) => busy(button, async () => {
     const at = R.nextTime(clock()); advanceClock(at);
     try {
       const cmd = await command("evidence_request_command", {record: R.evidenceRequestEvent(app.scope, {requestKey: r.request_key, event, actor: app.actor.actor_id, at, ...extra})}, t);
-      paint(out, commandResult(cmd), t); afterRevision(t);
+      if (task && !cmd.error) task.state = {accept: "ACCEPTED", decline: "DECLINED", fulfil: "FULFILLED", unable_to_obtain: "UNOBTAINABLE", execute: "EXECUTED"}[event] || task.state;
+      paint(out, commandResult(cmd), t); if (!task) afterRevision(t);
     } catch (e) { paint(out, problem(e, `${nice(event)} event`), t); }
   });
   card.querySelectorAll("[data-er-event]").forEach(b => b.addEventListener("click", () => {
@@ -234,5 +271,5 @@ export async function load() {
     nbe(h, t);
     loadRequests(t);
     renderRevisions($("#inv-history"), h, t);
-  } catch (e) { ["#inv-change", "#inv-hyps", "#inv-nbe-top", "#inv-nbe", "#inv-requests"].forEach(s => paint($(s), problem(e, "Investigation"), t)); }
+  } catch (e) { ["#inv-change", "#inv-hyps", "#inv-nbe-top", "#inv-nbe"].forEach(s => paint($(s), problem(e, "Investigation"), t)); loadRequests(t); }
 }

@@ -1,8 +1,8 @@
 // Shared product components. Pure HTML builders plus the evidence-receipt dialog.
-import {esc, nice, shortId, errorText, freshnessPill, fmtTime, idParts} from "./format.js";
+import {esc, nice, cap, shortId, errorText, freshnessPill, fmtTime, idParts} from "./format.js";
 import {stateBadge} from "../platform/states.js";
 import {statusStrip} from "../platform/status.js";
-import {app, read, ticket, paint, StaleResponse} from "./app.js";
+import {app, read, post, ticket, paint, StaleResponse} from "./app.js";
 
 export {statusStrip, stateBadge};
 export const loading = (what = "Asking the engine…") => `<p class="p-loading" role="status"><span class="p-spinner" aria-hidden="true"></span>${esc(what)}</p>`;
@@ -51,42 +51,83 @@ export function commandResult(cmd) {
   </div>`;
 }
 
-// ---------------------------------------------------------------- evidence receipt dialog
-const ROLE = {direct_support: ["Direct support", "support", "✓"], derived_input: ["Derived inputs", "support", "◇"], coverage: ["Coverage basis", "coverage", "◫"],
-  context: ["Context", "context", "≈"], registry: ["Registry", "coverage", "▤"], excluded: ["Excluded", "missing", "–"]};
-/** Missing and unavailable inputs. Inputs of another household and nonexistent inputs are shown as
- *  one "not available to this caller" figure: the browser never splits that count by household
- *  (Gate 3 finding G3-08; the engine still reports `withheld_outside_scope` separately). */
+/** Missing and unavailable inputs. The engine reports one count for inputs this caller cannot
+ *  read (they no longer exist, or they are not this household's; never distinguished, Gate 3
+ *  G3-08). The browser shows that count only, says the record is incomplete, and never says why. */
 export function missingRows(m = {}) {
-  const notAvailable = (m.unavailable_inputs?.length || 0) + (Number(m.withheld_outside_scope) || 0);
+  const notAvailable = Number(m.inputs_not_available_to_caller) || 0;
   const rows = [];
-  if (notAvailable) rows.push(["Not available to this caller", `${notAvailable} input${notAvailable === 1 ? "" : "s"}; the reason is not shown`]);
-  if (m.erased_inputs) rows.push(["Erased inputs", String(m.erased_inputs)]);
-  if (m.reasons?.length) rows.push(["Reasons", m.reasons.map(nice).join(", ")]);
-  for (const [k, v] of Object.entries(m)) if (!["unavailable_inputs", "withheld_outside_scope", "erased_inputs", "reasons"].includes(k) && (Array.isArray(v) ? v.length : v))
+  if (notAvailable) rows.push(["Not available to you", `${notAvailable} input${notAvailable === 1 ? " is" : "s are"} not available to you, so this record is incomplete`]);
+  if (m.erased_inputs) rows.push(["Erased inputs", `${m.erased_inputs} input${m.erased_inputs === 1 ? " was" : "s were"} erased; what they contained cannot be shown`]);
+  if (m.reasons?.length) rows.push(["Limitations", m.reasons.map(nice).join(", ")]);
+  for (const [k, v] of Object.entries(m)) if (!["inputs_not_available_to_caller", "erased_inputs", "reasons"].includes(k) && (Array.isArray(v) ? v.length : v))
     rows.push([nice(k), Array.isArray(v) ? v.map(shortId).join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v)]);
-  return rows.map(([k, v]) => `<li><strong>${esc(k)}</strong><span>${esc(v)}</span></li>`).join("") || "<li><span>None reported by the engine</span></li>";
+  return rows.map(([k, v]) => `<li><strong>${esc(k)}</strong><span>${esc(v)}</span></li>`).join("") || "<li><span>Nothing missing or unavailable was reported</span></li>";
 }
+const REPRO = {reproducible_from_journal_prefix: ["ok", "Reproducible from the household journal"], "not_reproducible:inputs_not_available": ["warn", "Cannot be reproduced by you: some inputs are not available to you"],
+  "not_reproducible:evidence_erased": ["stop", "Cannot be reproduced: evidence was erased"], "not_verified:journal_entries_redacted": ["warn", "Not verified: journal entries were redacted"], "unchecked:no_journal": ["warn", "Not checked: no journal"]};
+/** Plain-language standing of a receipt: lineage access and reproducibility, exactly as reported. */
+export function receiptStanding(r) {
+  const [tone, text] = REPRO[r.reproducibility] || ["warn", nice(r.reproducibility || "reproducibility not reported")];
+  return `<p class="p-receipt-standing" data-lineage-access="${esc(r.lineage_access || "unknown")}" data-reproducibility="${esc(r.reproducibility || "")}">${chip(r.lineage_access === "complete" ? "evidence trail complete" : r.lineage_access === "incomplete" ? "evidence trail incomplete for you" : "evidence trail not reported", r.lineage_access === "complete" ? "ok" : "warn")}${chip(text, tone)}</p>`;
+}
+
+// ---------------------------------------------------------------- judgement explainer (human-readable TRACE)
+// One dialog for any engine judgement: what it says and, from TRACE, what it rests on. Sections are
+// grouped from the receipt's own evidence roles; dependants, revisions and scientific context come
+// from the typed graph operations. Nothing is inferred: an empty section says the engine reported none.
+const ROLE = {direct_support: ["Observations behind it", "support", "✓", "Sensor records that directly support this judgement."],
+  direct_contradiction: ["Contradicting evidence", "missing", "✕", "Records that count against this judgement."],
+  derived_input: ["Supporting reasoning and history", "support", "◇", "Earlier engine results it builds on, including the preserved reference baseline."],
+  coverage: ["Coverage it relied on", "coverage", "◫", "What the sensors could observe while the evidence was recorded."],
+  context: ["Context reports", "context", "≈", "Reports from people about the household."], registry: ["Sensors and registry", "coverage", "▤", "Which sensors exist, as registered."],
+  excluded: ["Left out", "missing", "–", "Records the engine excluded, with its reason."]};
+const PLAIN = {ObservationAssessment: "daily sensing assessment", Feature: "daily household summary", RoutineVersion: "baseline (historical reference)", ChangeRecord: "detected change",
+  Observation: "sensor detection", CoverageWindow: "coverage record", DeviceStatus: "device status", Placement: "sensor placement", Channel: "sensor", Hypothesis: "possible explanation",
+  EvidenceRecommendation: "evidence recommendation", DecisionVersion: "care decision", CareCase: "care case", CoverageVerification: "coverage verification", ContextFact: "context report"};
+const plainLabel = l => PLAIN[l] || nice(l);
+const groupLabels = items => Object.entries(items.reduce((a, i) => (a[i.label] = (a[i.label] || 0) + 1, a), {})).map(([l, n]) => `${n} ${n === 1 ? plainLabel(l) : plainLabel(l).replace(/([^aeiou])y$/, "$1ie") + "s"}`).join(", ");
+
 export async function openReceipt(versionId) {
   const dlg = document.getElementById("receipt-dialog"); if (!dlg) return;
   const t = ticket();
   const summary = dlg.querySelector(".receipt-summary"), groups = dlg.querySelector(".receipt-groups"), tech = dlg.querySelector(".technical-details dl");
-  dlg.querySelector("#receipt-title").textContent = "Why this conclusion?";
-  paint(summary, loading("Reading the exact TRACE receipt…"), t); paint(groups, "", t); paint(tech, "", t);
+  dlg.querySelector("#receipt-title").textContent = "Why does the system say this?";
+  dlg.dataset.subject = versionId;
+  paint(summary, loading("Reading the exact evidence trail…"), t); paint(groups, "", t); paint(tech, "", t);
   if (!dlg.open) dlg.showModal();
   try {
     const env = await read("receipt", {version_id: versionId}, t), r = env.data;
-    const c = r.conclusion || {};
+    const c = r.conclusion || r.historical_conclusion || {};
     const sustained = (c.sustained || []).map(s => `${s.days?.length || 0} days ${nice(s.direction)} for ${nice(s.key)}`).join("; ");
-    paint(summary, `${freshnessPill(r.current_standing?.fitness)}<p><strong>${esc(nice(c.status || r.subject?.label || "Receipt"))}</strong>${sustained ? ` — ${esc(sustained)}` : ""}</p><small>Cause: ${esc(nice(c.cause ?? "not stated"))}. Receipt for ${idChip(versionId)}. Evidence roles come from TRACE, not from the browser.</small>`, t);
-    const contrib = r.evidence?.contributions || {};
-    const missing = r.missing_disputed_unavailable || {};
-    paint(groups, Object.entries(contrib).map(([role, items]) => { const [label, cls, icon] = ROLE[role] || [nice(role), "support", "·"];
-      return `<section><h3><i class="receipt-icon ${cls}">${icon}</i> ${esc(label)} <small>${items.length}</small></h3><ul>${items.slice(0, 6).map(i => `<li><strong>${esc(i.label || idParts(i.id).type)}</strong><span>${idChip(i.id)} · ${esc(nice(i.state || i.status || ""))}</span></li>`).join("")}${items.length > 6 ? `<li><span>+ ${items.length - 6} more exact contributions</span></li>` : ""}</ul></section>`; }).join("")
-      + `<section><h3><i class="receipt-icon missing">?</i> Missing, disputed or unavailable</h3><ul>${missingRows(missing)}</ul></section>`, t);
-    paint(tech, [["Contract", r.contract], ["Fitness", r.current_standing?.fitness], ["Known by", r.knowledge_horizon?.known_by], ["Cutoff", r.knowledge_horizon?.cutoff],
-      ["Knowledge position", r.knowledge_horizon?.knowledge_seq], ["Reproducibility", r.reproducibility], ["Configuration", r.configuration?.rule_version], ["Receipt id", r.receipt_id],
-      ["Scientific context", r.scientific_context ? (r.scientific_context.status || "present") : "none recorded"], ["Engine", env.provenance?.engine]]
-      .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v ?? "—")}</dd></div>`).join(""), t);
-  } catch (e) { paint(summary, problem(e, "Receipt"), t); }
+    const label = r.subject?.label;
+    paint(summary, `<p class="eyebrow">${esc(plainLabel(label))} · version ${esc(r.subject?.version ?? "")}${r.conclusion ? "" : " · historical"}</p>${freshnessPill(r.current_standing?.fitness)}
+      <p><strong>${esc(cap(c.status || c.presence_status || label || "Judgement"))}</strong>${sustained ? ` — ${esc(sustained)}` : ""}${c.cause ? `. Cause: ${esc(nice(c.cause))}` : ""}</p>
+      ${receiptStanding(r)}<small>Every item below comes from the engine's evidence trail for ${idChip(versionId)}. The browser adds no evidence and draws no conclusion.</small>`, t);
+    const contrib = r.evidence?.contributions || {}, m = r.missing_disputed_unavailable || {};
+    const order = ["direct_support", "direct_contradiction", "derived_input", "coverage", "context", "registry"];
+    const sections = order.map(role => { const items = contrib[role] || []; const [title, cls, icon, help] = ROLE[role];
+      if (!items.length && !["direct_contradiction"].includes(role)) return "";
+      return `<section data-role="${role}"><h3><i class="receipt-icon ${cls}">${icon}</i> ${esc(title)} <small>${items.length}</small></h3><p class="p-muted">${esc(help)}</p><ul>${items.length ? `<li><strong>${esc(groupLabels(items))}</strong></li>` + items.slice(0, 4).map(i => `<li><span>${esc(plainLabel(i.label))} ${idChip(i.id)}${i.event_start ? ` · ${esc(fmtTime(i.event_start))}` : ""}${i.status ? ` · ${esc(nice(i.status))}` : ""}</span></li>`).join("") + (items.length > 4 ? `<li><span>+ ${items.length - 4} more</span></li>` : "") : "<li><span>None reported by the engine.</span></li>"}</ul></section>`; }).join("");
+    const excl = r.evidence?.excluded || [];
+    paint(groups, sections + (excl.length ? `<section data-role="excluded"><h3><i class="receipt-icon missing">–</i> Left out <small>${excl.length}</small></h3><ul>${excl.slice(0, 5).map(x => `<li><span>${idChip(x.id || x)} ${esc(nice(x.reason || ""))}</span></li>`).join("")}</ul></section>` : "")
+      + `<section data-role="uncertainty"><h3><i class="receipt-icon missing">?</i> Uncertainty and limits</h3><ul>${missingRows(m)}${c.cause === "not_assessed" ? "<li><strong>Cause</strong><span>Not assessed: the records do not say why the pattern changed.</span></li>" : ""}</ul></section>
+        <section data-role="dependants"><h3><i class="receipt-icon context">↗</i> What depends on it</h3><ul><li><span>${loading()}</span></li></ul></section>
+        <section data-role="revisions"><h3><i class="receipt-icon context">↺</i> Revision history</h3><ul><li><span>${loading()}</span></li></ul></section>
+        <section data-role="science"><h3><i class="receipt-icon coverage">§</i> Scientific references</h3><ul><li><span>${loading()}</span></li></ul></section>
+        <p class="p-actions"><button type="button" class="button dark small" data-open-graph="${esc(versionId)}">Explore this evidence in the graph</button></p>`, t);
+    paint(tech, [["Contract", r.contract], ["Fitness now", r.current_standing?.fitness], ["Known by", r.knowledge_horizon?.known_by], ["Cut-off", r.knowledge_horizon?.cutoff],
+      ["Knowledge position", r.knowledge_horizon?.knowledge_seq], ["Reproducibility", r.reproducibility], ["Lineage access", r.lineage_access], ["Configuration", r.configuration?.rule_version], ["Receipt id", r.receipt_id],
+      ["Engine", env.provenance?.engine]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v ?? "—")}</dd></div>`).join("") + `<div><dt>Exact receipt</dt><dd>${rawDetails(env, "receipt JSON")}</dd></div>`, t);
+    const sec = role => groups.querySelector(`[data-role="${role}"] ul`);
+    post("graph_dependants", {version_id: versionId, depth: 2, fanout: 200}, t).then(e => { const d = e.data, ns = (d.nodes || []).filter(n => n.id !== versionId);
+      paint(sec("dependants"), ns.length ? `<li><strong>${esc(groupLabels(ns))}</strong></li>${ns.slice(0, 4).map(n => `<li><span>${esc(plainLabel(n.label))} ${idChip(n.id)}</span></li>`).join("")}<li><span>${d.complete ? "Complete within two steps." : "Not complete: the engine reports more, or some records are not available to you."}</span></li>` : "<li><span>Nothing depends on it yet.</span></li>", t); })
+      .catch(e => paint(sec("dependants"), `<li>${problem(e)}</li>`, t));
+    post("graph_version_history", {version_id: versionId}, t).then(e => { const vs = e.data.versions || [];
+      paint(sec("revisions"), vs.map(v => `<li><strong>v${esc(v.version)}${v.id === versionId ? " (this one)" : ""}</strong><span>${esc(nice(v.status || v.state))} · known ${esc(fmtTime(v.known_by))}</span></li>`).join("") + (vs.length > 1 ? "<li><span>Earlier versions stay readable as history.</span></li>" : "<li><span>No revision so far.</span></li>"), t); })
+      .catch(e => paint(sec("revisions"), `<li>${problem(e)}</li>`, t));
+    post("graph_scientific_context", {version_id: versionId}, t).then(e => { const d = e.data, sc = d.science_context;
+      paint(sec("science"), sc ? `<li><span>Recorded scientific context (context only, never evidence).</span></li><li><pre class="p-pre">${esc(JSON.stringify(sc, null, 2).slice(0, 1200))}</pre></li>` : `<li><span>No scientific context is recorded on this version. Current constraints for the household are in Research → Self-audit.</span></li>`, t); })
+      .catch(e => paint(sec("science"), `<li>${problem(e)}</li>`, t));
+  } catch (e) { paint(summary, problem(e, "Evidence trail"), t); }
 }

@@ -25,11 +25,26 @@ export function mount(route) {
   });
 }
 
+/** Standing of a scientific boundary, taken only from the engine's own fields (`retracted`,
+ *  `enforced`, `applicability`, `boundary_kind`). A retracted boundary is history, never a restriction. */
+export function boundaryStanding(b) {
+  if (b.retracted) return {key: "retracted", tone: "", label: "Retracted · historical reference only, not an active restriction"};
+  if (b.enforced) return {key: "enforced", tone: "warn", label: "Enforced now for this household's sensing"};
+  if (b.boundary_kind === "product_constraint") return {key: "not_applicable", tone: "", label: b.applicability === "undetermined" ? "Applicability undetermined" : "Not applicable to this household's sensing"};
+  return {key: "context", tone: "info", label: "Context · cited, not enforced"};
+}
+let householdModality = null;
+async function modality(t) {
+  if (householdModality?.epoch === app.epoch) return householdModality.value;
+  const e = await read("science_applicability", {scenario: "S9"}, t);
+  householdModality = {epoch: app.epoch, value: e.data.modalities?.[0] || null};
+  return householdModality.value;
+}
 const reviewTone = s => /APPROVED/.test(s) ? "ok" : /UNREVIEWED|IMPORTED/.test(s) ? "warn" : /RETRACT|SUPERSEDED/.test(s) ? "stop" : "";
 function scienceItem(x) {
   const synthetic = /synthetic/i.test(`${x.source_grade_raw || ""} ${x.text || ""} ${x.id}`);
   return `<article class="p-card p-science" data-science="${esc(x.id)}"><p class="eyebrow">${esc(x.label)} · ${esc(x.scenario_key || "")}${x.layer ? " · " + esc(nice(x.layer)) : ""}</p><h3>${esc(x.text || x.id)}</h3>
-    <p>${chip(nice(x.review_status), reviewTone(x.review_status))}${synthetic ? chip("synthetic fixture — not genuine scientific review", "stop") : ""}${x.enforced !== undefined ? chip(x.enforced ? "enforced" : "not enforced", x.enforced ? "warn" : "") : ""}</p>
+    <p>${chip(nice(x.review_status), reviewTone(x.review_status))}${synthetic ? chip("synthetic fixture — not genuine scientific review", "stop") : ""}${x.kind === "boundary" ? (st => `<span class="p-chip p-chip--${st.tone || "plain"}" data-boundary-standing="${st.key}">${esc(st.label)}</span>`)(boundaryStanding(x)) : ""}</p>
     ${dl([x.evidence_direction && ["Evidence direction", esc(nice(x.evidence_direction))], x.reviewed_strength && ["Reviewed strength", esc(nice(x.reviewed_strength))], x.source_grade_raw && ["Source grade", esc(x.source_grade_raw)],
       x.measurement_boundary && ["Measurement boundary", esc(nice(x.measurement_boundary))], x.boundary_kind && ["Boundary kind", esc(nice(x.boundary_kind))], x.prohibited_promotions && ["Prohibits", esc(x.prohibited_promotions.map(nice).join(", "))],
       x.policy_eligible !== undefined && ["Policy eligible", x.policy_eligible ? "yes" : "no"], x.eligible_uses && ["Eligible uses", esc(x.eligible_uses.map(nice).join(", "))], x.category && ["Category", esc(nice(x.category))], ["Version", esc(x.version)]])}
@@ -49,7 +64,9 @@ async function science(t) {
   const go = async () => {
     const fd = new FormData($("#sci-form")); paint($("#sci-out"), loading(), t);
     try {
-      const env = await read("science_registry", {query: fd.get("query"), scenario: fd.get("scenario"), ...(fd.get("include_unreviewed") ? {include_unreviewed: "1"} : {})}, t);
+      const q = fd.get("query"), mod = q === "boundaries" ? await modality(t).catch(() => null) : null;
+      const env = await read("science_registry", {query: q, scenario: fd.get("scenario"), ...(mod ? {modality: mod} : {}), ...(fd.get("include_unreviewed") ? {include_unreviewed: "1"} : {})}, t);
+      if (q === "boundaries") paint($("#sci-release"), `<p class="p-note">Boundaries are evaluated against this household's sensing (${esc(mod || "modality unknown")}), as the engine reports it. A retracted boundary stays visible as history and restricts nothing.</p>`, t);
       const items = Array.isArray(env.data.result) ? env.data.result : [env.data.result];
       paint($("#sci-out"), items.length ? items.map(scienceItem).join("") : empty("Nothing returned for this scenario."), t);
       $("#sci-out").querySelectorAll("[data-explain]").forEach(b => b.addEventListener("click", async () => {

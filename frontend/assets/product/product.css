@@ -133,3 +133,22 @@ body[data-live="true"] .floorplan-panel>.floorplan{display:none}
 .decision-current .p-dl,.decision-current .p-card .p-dl{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 18px;margin:12px 0;background:none}
 .decision-current .p-dl div{padding:9px 0;background:none}
 .decision-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.p-chip--plain{background:#e4ded2;color:#55524a}
+.p-receipt-standing{margin:8px 0 4px}
+/* guided investigation */
+.p-guided{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.p-guide-rail{position:sticky;top:110px;display:grid;gap:6px;margin:0;padding:18px;list-style:none;border:1px solid var(--line);border-radius:24px;background:#eee7dc}
+.p-guide-rail button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:12px;background:transparent;text-align:left;font-size:13px;font-weight:700}
+.p-guide-rail button span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--paper);font:400 15px var(--serif)}
+.p-guide-rail li.is-current button{background:var(--ink);color:var(--cream)}.p-guide-rail li.is-done button span{background:var(--sage-soft)}.p-guide-rail li.is-locked{opacity:.45}
+.p-guide-step{padding:32px 36px;border:1px solid var(--line);border-radius:30px;background:var(--paper);box-shadow:0 12px 40px rgba(30,36,32,.06)}
+.p-guide-step h2{margin:0 0 18px;font:400 38px/1.1 var(--serif)}
+.p-spark{position:relative;display:flex;align-items:flex-end;gap:5px;height:130px;margin:10px 0 22px;padding:0 4px;border-bottom:1px solid #aaa498}
+.p-spark b{flex:1;min-height:3px;border-radius:5px 5px 1px 1px;background:#68756a}.p-spark b.dep{background:var(--clay)}.p-spark b.inel{background:#c9c0b1}
+.p-spark__band{position:absolute;left:0;right:0;border-top:1px dashed #819271;border-bottom:1px dashed #819271;background:rgba(169,191,152,.18)}
+.p-guide-choice{display:grid;gap:10px}.p-choice{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:16px;cursor:pointer}.p-choice small{display:block;color:var(--muted);font-size:12px}
+.p-guide-tasks{display:grid;gap:10px;padding-left:20px}.p-guide-tasks li{padding:12px 14px;border:1px solid var(--line);border-radius:14px}.p-guide-tasks li.is-done{background:#f1f3ec}.p-guide-tasks li.is-current{border-color:var(--ink)}
+.p-guide-tasks .button{margin-left:10px}.p-guide-options{display:grid;gap:10px;margin:14px 0}.p-guide-options .button{justify-content:flex-start;text-align:left}
+.p-guide-nav{justify-content:flex-end;margin-top:26px}
+.receipt-groups section .p-muted{margin:2px 0 6px}
+@media(max-width:900px){.p-guided{grid-template-columns:1fr}.p-guide-rail{position:static;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.p-guide-step{padding:22px 18px}.p-guide-step h2{font-size:30px}}

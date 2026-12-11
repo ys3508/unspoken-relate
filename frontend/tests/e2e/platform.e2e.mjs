@@ -6,7 +6,8 @@ import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
 import {extname, join, normalize} from "node:path";
 let pw;
-try { pw = await import("playwright"); } catch { console.log("SKIPPED: playwright not installed (npm ci && npx playwright install chromium)"); process.exit(0); }
+// A missing browser runtime is NOT a pass: report NOT RUN and exit non-zero so no caller can count it.
+try { pw = await import("playwright"); } catch { console.log("NOT RUN: playwright not installed (npm ci && npx playwright install chromium). This is not a pass."); process.exit(2); }
 const root = new URL("../..", import.meta.url).pathname;
 const types = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json"};
 const server = createServer(async (req, res) => {

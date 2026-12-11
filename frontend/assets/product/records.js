@@ -51,7 +51,8 @@ export function scienceAdoption(scope, {release, hash, by, at, key}) {
 export function hypotheticalSensor(scope, {key, modality, property, space, from, to, at}) {
   const ch = key || uniqueKey("whatif-sensor");
   return [
-    {...common(scope, "channel", ch), modality, subject_scope: subject(scope), detectable_property: property},
+    // A channel added after the release must say when it became known (OBS-R09).
+    {...common(scope, "channel", ch), modality, subject_scope: subject(scope), detectable_property: property, available_at: z(at), availability_basis: "fixture"},
     {...common(scope, "placement", `${ch}-p`), channel_key: ch, spatial_scope: space, extent: "full", valid_from: z(from), available_at: z(at),
       availability_basis: "fixture", verification_state: "unverified", source_role: "operator"},
     {...common(scope, "coverage", `${ch}-cov`), channel_key: ch, event_start: z(from), event_end: z(to), available_at: z(at),

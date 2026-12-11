@@ -15,13 +15,14 @@ import * as decision from "../product/decision.js";
 import * as whatif from "../product/whatif-view.js";
 import * as research from "../product/research.js";
 import * as diagnostics from "../product/diagnostics.js";
+import * as guided from "../product/guided.js";
 
 const qs = new URLSearchParams(location.search);
 const explicitExample = qs.get("source") === "example";
 const defaultAPI = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://127.0.0.1:8765" : "";
 const baseUrl = qs.get("api") ?? defaultAPI;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const VIEWS = {overview, memory: memoryView, investigation, graph: graphView, history: investigation, decision, whatif, research, diagnostics};
+const VIEWS = {overview, memory: memoryView, investigation, graph: graphView, history: investigation, decision, whatif, research, diagnostics, guided};
 const routeOf = () => { const h = location.hash.slice(1) || "overview"; return h === "graph" ? "graph" : h === "history" ? "history" : VIEWS[h] ? h : "overview"; };
 const loaded = new Set();
 
@@ -44,7 +45,7 @@ function setGlobal(state, message, detail = "") {
 function withholdAll(reason) {
   newEpoch(); loaded.clear(); invalidate();
   $$("[data-live-view]").forEach(v => v.querySelectorAll(".p-out,[aria-live]").forEach(x => x.replaceChildren()));
-  $$("[data-live-view] [id]").forEach(x => { if (x.matches("#ov-floorplan,#ov-change,#ov-known,#ov-obs,#ov-care,#mem-chart,#mem-day,#mem-baselines,#inv-change,#inv-hyps,#inv-nbe-top,#inv-nbe,#inv-requests,#inv-findings,#inv-hyp-detail,#inv-investigations,#inv-history,#g-stage,#g-inspector,#g-status,#dc-decision,#dc-cases,#dc-policy,#dc-notifications,#dc-versions,#wi-out,#rp-science,#rp-reasoning,#rp-audit,#rp-planning,#rp-episodes,#rp-labels,#rp-replay,#dg-caps,#dg-out"))
+  $$("[data-live-view] [id]").forEach(x => { if (x.matches("#ov-floorplan,#ov-change,#ov-known,#ov-obs,#ov-care,#mem-chart,#mem-day,#mem-baselines,#inv-change,#inv-hyps,#inv-nbe-top,#inv-nbe,#inv-requests,#inv-findings,#inv-hyp-detail,#inv-investigations,#inv-history,#g-stage,#g-inspector,#g-status,#dc-decision,#dc-cases,#dc-policy,#dc-notifications,#dc-versions,#wi-out,#rp-science,#rp-reasoning,#rp-audit,#rp-planning,#rp-episodes,#rp-labels,#rp-replay,#dg-caps,#dg-out,#gd-body"))
     x.innerHTML = `<p class="p-withheld" data-withheld>${esc(reason)}</p>`; });
 }
 
@@ -70,6 +71,8 @@ export async function switchActor(id) {
   await loadRoute(true);
 }
 app.switchActor = switchActor;
+// Browser tests read the context through this hook; it is installed only with ?test=1.
+if (qs.get("test") === "1") window.__unspoken = app;
 
 function connectionLost(e) {
   const box = $("#live-connection"); if (!box) return;
@@ -108,6 +111,8 @@ function mountViews() {
   whatif.mount($('[data-route="whatif"]'));
   research.mount($('[data-route="research"]'));
   diagnostics.mount($('[data-route="diagnostics"]'));
+  guided.mount($('[data-route="guided"]'));
+  const demo = $(".demo-link"); if (demo) { demo.href = "#guided"; demo.lastChild.textContent = " Guided investigation"; }
   $$('[data-route] .source-badge.preview').forEach(b => { b.className = "source-badge engine"; b.textContent = "Live engine"; });
   $$('.intro-aside .source-badge').forEach(b => { b.className = "source-badge engine"; b.textContent = "Live engine"; });
   const aside = (route, text) => { const p = $(`[data-route="${route}"] .intro-aside p`); if (p) p.textContent = text; };
@@ -122,7 +127,9 @@ async function begin() {
   if (explicitExample) { setGlobal("snapshot", "Engine-generated example", "Explicit reproducibility mode; no live requests."); $("#diagnostics-link")?.remove(); return; }
   if (!baseUrl) { setGlobal("unavailable", "Application service URL required", "Add ?api=https://service.example. No fallback loaded."); return; }
   try {
-    const c = await connectClient({baseUrl});
+    // What-if branches rebuild the household (about 20–40 s locally), so the per-request limit is generous;
+    // a lost connection still fails at once.
+    const c = await connectClient({baseUrl, timeoutMs: 180000});
     app.client = c.client; app.version = c.version; origRequest(app.client);
     try { app.entry = await (await fetch("data/phase8-entry-points.json")).json(); } catch { app.entry = null; }
     setGlobal("pending", "Building isolated synthetic session", "The service builds a private household for this session (about 10–25 s).");
@@ -142,13 +149,13 @@ async function begin() {
     $("#session-reset").disabled = false; $("#session-end").disabled = false;
     $("#session-reset").onclick = async () => {
       withholdAll("Resetting the session: values withheld."); setGlobal("pending", "Resetting session", "A fresh household is being built.");
-      await app.client.request("session_reset", {method: "POST", body: {}}); app.commandLog = [];
+      await app.client.request("session_reset", {method: "POST", body: {}}); app.commandLog = []; app.tasks = []; guided.resetGuide();
       await selectActor(select.value); await loadRoute(true);
     };
     $("#session-end").onclick = async () => {
       withholdAll("Session ended: live values withheld.");
       await app.client.request("session_end", {method: "DELETE"}).catch(() => {});
-      app.client.setSession(null); app.actor = null;
+      app.client.setSession(null); app.actor = null; app.tasks = []; app.commandLog = []; guided.resetGuide();
       setGlobal("unavailable", "Session ended", "Live values withheld.");
       select.disabled = true; $("#session-reset").disabled = true; $("#session-end").disabled = true;
     };

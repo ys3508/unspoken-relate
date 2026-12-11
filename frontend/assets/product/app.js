@@ -13,6 +13,10 @@ export const app = {
   client: null, tracker: null, version: null, session: null, actor: null, scope: null,
   schemas: {}, entry: null, epoch: 0, ctl: new AbortController(), bus: new EventTarget(),
   commandLog: [],
+  // Evidence requests this session sent: what each request addresses (candidate, actor, interval and
+  // the change's channels). Lets an addressee who may not read household reasoning (an installer)
+  // still answer the request it was sent. Cleared on reset and end.
+  tasks: [],
 };
 
 export function newEpoch() {

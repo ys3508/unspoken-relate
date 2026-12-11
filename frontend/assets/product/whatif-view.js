@@ -43,7 +43,8 @@ async function context(t) {
 }
 
 const opt = (v, l = v, sel = false) => `<option value="${esc(v)}"${sel ? " selected" : ""}>${esc(l)}</option>`;
-const chanOpts = c => c.channels.map(ch => opt(idParts(ch.channel_id).key, `${nice(idParts(ch.channel_id).key)} · ${nice(ch.modality)} · ${nice(ch.space)}`)).join("");
+// The channel behind the current change is offered first.
+const chanOpts = c => [...c.channels].sort((a, b) => Number((c.m.request.spaces || []).includes(b.space)) - Number((c.m.request.spaces || []).includes(a.space))).map(ch => opt(idParts(ch.channel_id).key, `${nice(idParts(ch.channel_id).key)} · ${nice(ch.modality)} · ${nice(ch.space)}`)).join("");
 const recordOpts = (c, filter = () => true) => {
   const groups = {}; for (const n of c.records.filter(filter)) (groups[n.label] ??= []).push(n);
   return Object.entries(groups).map(([label, ns]) => `<optgroup label="${esc(label)} (${ns.length})">${ns.map(n => opt(`${entityOf(n.id)}|${idParts(n.id).key}`, `${idParts(n.id).key}${n.available_at ? " · " + fmtDay(n.available_at) : ""}`)).join("")}</optgroup>`).join("");
@@ -58,7 +59,7 @@ function controls(kind, c) {
   switch (kind) {
     case "baseline": return `<p>Runs the branch with no change. Parity requires the hypothetical result to equal the actual record exactly.</p>`;
     case "additive": return `<fieldset><legend>Evidence to add</legend><label>Type <select name="evidence_type">${opt("detections", "Extra sensor detections")}${opt("context", "Context report")}${opt("coverage_verification", "Coverage verification")}</select></label>
-      <div data-when="detections"><label>Channel <select name="channel">${chanOpts(c)}</select></label><label>Day <input type="date" name="day" value="${esc((win?.[1] || at).slice(0, 10))}"></label><label>Detections that day <input type="number" name="count" min="1" max="48" value="6"></label></div>
+      <div data-when="detections"><label>Channel <select name="channel">${chanOpts(c)}</select></label><label>Day <input type="date" name="day" value="${esc(new Date(Date.parse(win?.[1] || at) - 864e5).toISOString().slice(0, 10))}"></label><label>Detections that day <input type="number" name="count" min="1" max="48" value="6"></label></div>
       <div data-when="context" hidden><label>Report <select name="predicate">${["routine_change", "visitor_present", "household_composition_change", "environment_change", "device_issue"].map(p => opt(p, nice(p))).join("")}</select></label><label>Answer <select name="value">${opt("present", "Yes")}${opt("absent", "No")}</select></label><label>Reported by <select name="by">${(app.session?.actors || []).filter(a => a.scopes.includes(app.scope)).map(a => opt(a.actor_id, a.label)).join("")}</select></label></div>
       <div data-when="coverage_verification" hidden><label>Channel <select name="cv_channel">${chanOpts(c)}</select></label><label>Finding <select name="finding">${opt("coverage_impaired")}${opt("coverage_confirmed")}${opt("coverage_inconclusive")}</select></label></div></fieldset>${atField}`;
     case "scoped_removal": return `<label>Records to remove <select name="keys" multiple size="8" required>${recordOpts(c)}</select></label><p class="p-muted">Records behind the current change, from its engine lineage. Hold ⌘/Ctrl to choose several.</p>`;
@@ -163,14 +164,14 @@ async function runOp(c, t) {
   });
 }
 
-const short = v => Array.isArray(v) ? (v.length > 3 ? `${v.length} items` : v.map(x => typeof x === "object" ? (x.class || x.key || JSON.stringify(x)) : nice(x)).join(", ") || "none") : v && typeof v === "object" ? JSON.stringify(v).slice(0, 80) : nice(v ?? "none");
+const short = v => Array.isArray(v) ? (v.length > 3 ? `${v.length} items` : v.filter(x => x !== null && x !== undefined).map(x => typeof x === "object" ? (Array.isArray(x) ? x.filter(Boolean).join(" ") : x.class || x.key || JSON.stringify(x)) : nice(x)).join(", ") || "none") : v && typeof v === "object" ? JSON.stringify(v).slice(0, 80) : nice(v ?? "none");
 const JUDGEMENT = ["ChangeRecord", "Hypothesis", "EvidenceRecommendation", "DecisionVersion", "CareCase"];
 
 export function report(env, operation) {
   const d = env.data || {}, refused = env.status === "refusal" || d.status === "refused";
   const iso = d.isolation || {};
   const isoHTML = `<div class="p-isolation" data-isolation="${Object.values(iso).every(Boolean) ? "intact" : "breached"}"><strong>Authoritative state</strong>${["store", "journal", "queue", "notifications"].map(k => `<span class="${iso[k] ? "ok" : "bad"}" data-iso="${k}">${esc(k)} ${iso[k] === undefined ? "not reported" : iso[k] ? "unchanged" : "CHANGED"}</span>`).join("")}</div>`;
-  if (refused) return `<section class="p-wi-report" data-whatif-status="refused" data-op="${esc(operation.kind)}">${statusStrip({source: "live", mode: "hypothetical", outcome: "refused"})}<h3>Refused: ${esc(nice(d.reason))}</h3><p>Nothing was simulated. ${d.detail ? esc(typeof d.detail === "string" ? d.detail : JSON.stringify(d.detail)) : ""}</p>${Object.keys(iso).length ? isoHTML : ""}${rawDetails(env, "What-if report (exact)")}</section>`;
+  if (refused) return `<section class="p-wi-report" data-whatif-status="refused" data-op="${esc(operation.kind)}">${statusStrip({source: "live", mode: "hypothetical", outcome: "refused"})}<h3>Refused: ${esc(nice(d.reason))}</h3><p>Nothing was simulated. ${d.detail ? esc(typeof d.detail === "string" ? d.detail : JSON.stringify(d.detail)) : ""}</p>${(d.branch_rejected || []).length ? `<h4 class="p-subhead">Rejected inputs</h4><ul class="p-list" data-rejected>${d.branch_rejected.map(r => `<li>${chip("rejected", "stop")} ${esc((r.key || []).filter(Boolean).join(" "))} — ${esc(nice(r.reason))}</li>`).join("")}</ul>` : ""}${Object.keys(iso).length ? isoHTML : ""}${rawDetails(env, "What-if report (exact)")}</section>`;
   const cmp = d.comparison || {}, changed = Object.entries(cmp.changed || {});
   const judge = changed.filter(([k]) => JUDGEMENT.includes(k.split("|")[0]));
   const rows = Object.entries(cmp.by_label || {});

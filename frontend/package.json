@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/platform.test.mjs tests/platform-dimensions.test.mjs tests/platform-withholding.test.mjs tests/v2-adapter.test.mjs",
-    "test:e2e": "node tests/e2e/platform.e2e.mjs"
+    "test:e2e": "node tests/e2e/platform.e2e.mjs",
+    "test:live": "node tests/e2e/live.e2e.mjs"
   },
   "devDependencies": {
     "playwright": "1.48.2"

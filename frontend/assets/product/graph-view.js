@@ -69,10 +69,19 @@ function statusHTML(op, d, env) {
   const complete = d.complete === true;
   const trunc = (d.truncated || []).map(nice).join(", ");
   return `<div class="p-graph-status">${statusStrip({source: "live", mode: op === "hypothetical_diff" ? "hypothetical" : "actual"})}
-    ${["lineage", "observability_path", "dependants", "expand", "version_history"].includes(op) ? `<span class="p-complete ${complete ? "is-complete" : "is-partial"}" data-complete="${complete}">${complete ? "Complete: the engine reports the whole authorised subgraph" : `Partial subgraph${trunc ? ` · truncated by ${esc(trunc)}` : ""} · not complete`}</span>` : ""}
+    ${["lineage", "observability_path", "dependants", "expand", "version_history"].includes(op) ? completenessHTML(d) : ""}
     ${d.horizon_breaches?.length ? chip(`${d.horizon_breaches.length} knowledge-horizon breaches`, "stop") : ""}
     <span class="p-muted">Subject ${idChip(st.subject)} · ${esc(nice(op))}${d.limits ? ` · limits depth ${esc(d.limits.depth ?? "—")}, fan-out ${esc(d.limits.fanout ?? "—")}` : ""}</span>
     ${d.note ? `<small>${esc(d.note)}</small>` : ""}${rawDetails(env, "Graph response")}</div>`;
+}
+
+/** Completeness in plain language. Complete only when the engine says so; the browser never fills in
+ *  unavailable inputs and never says whether they are missing or belong elsewhere. */
+export function completenessHTML(d) {
+  const na = Number(d.inputs_not_available_to_caller) || 0, trunc = (d.truncated || []).map(nice);
+  const complete = d.complete === true;
+  const why = [na ? `${na} input${na === 1 ? " is" : "s are"} not available to you` : "", trunc.length ? `the view stops at the ${trunc.join(" and ")} limit` : ""].filter(Boolean).join("; ");
+  return `<span class="p-complete ${complete ? "is-complete" : "is-partial"}" data-complete="${complete}" data-not-available="${na}">${complete ? "Complete: the engine returned every connected record you may see" : `Incomplete evidence trail${why ? `: ${esc(why)}` : ""}. Missing parts are not drawn or guessed`}</span>`;
 }
 
 function mergeInto(d) {
@@ -199,8 +208,12 @@ function versionsPanel(d, t) {
 function sciencePanel(d, t) {
   paint(panelHost(), `<div class="p-panel-block"><p class="eyebrow">Scientific context · context only</p>${dl([["Status", esc(nice(d.status))], ["Contributes as evidence", d.contributes ? "yes" : "no — context only"]])}${d.science_context ? `<pre class="p-pre">${esc(JSON.stringify(d.science_context, null, 2))}</pre>` : "<p>No scientific context is recorded on this version.</p>"}</div>`, t);
 }
+const OVERLAP = {independence_unknown: "Independence is unknown: at least one evidence trail is incomplete for you, and an incomplete trail proves nothing.",
+  known_shared_evidence: "They rest on some of the same evidence, so they are not independent confirmations.", known_shared_source: "They rest on the same sensor or device, so they are one source, not two.",
+  shared_coverage_basis: "They share only the coverage records that decide what could be observed.",
+  no_known_overlap: "Nothing shared in complete evidence trails. That is not verified independence."};
 function ancestryPanel(d, t) {
-  paint(panelHost(), `<div class="p-panel-block" data-ancestry><p class="eyebrow">Shared ancestry · engine classification</p>${(d.pairs || []).map(p => `<article class="p-card">${dl([["A", idChip(p.a)], ["B", idChip(p.b)], ["Overlap", `<strong>${esc(nice(p.overlap_status))}</strong>`], ["Independent direct sources", p.independent_direct_sources ? "yes" : "no"], ["Device relation", p.device_relation_unknown ? "unknown — not assumed independent" : "known"], ["Lineage complete", p.lineage_complete ? "yes" : "no — classification limited"]])}
+  paint(panelHost(), `<div class="p-panel-block" data-ancestry><p class="eyebrow">Shared ancestry · engine classification</p>${(d.pairs || []).map(p => `<article class="p-card">${dl([["A", idChip(p.a)], ["B", idChip(p.b)], ["Overlap", `<strong>${esc(nice(p.overlap_status))}</strong>`], ["In plain words", esc(OVERLAP[p.overlap_status] || nice(p.overlap_status))], ["Independent direct sources", p.independent_direct_sources ? "yes" : "no"], ["Device relation", p.device_relation_unknown ? "unknown — not assumed independent" : "known"], ["Evidence trails complete", p.lineage_complete ? "yes" : "no — some inputs are not available to you, so independence is unknown"]])}
     ${Object.entries(p.shared_by_role || {}).map(([r, ids]) => `<details><summary>${esc(nice(r))} · ${ids.length} shared</summary><p>${ids.slice(0, 30).map(idChip).join(" ")}</p></details>`).join("")}</article>`).join("") || "<p>No pairs returned.</p>"}</div>`, t);
   const ids = new Set((d.pairs || []).flatMap(p => Object.values(p.shared_by_role || {}).flat()));
   document.querySelectorAll("#g-svg .p-node").forEach(g => g.classList.toggle("is-shared", ids.has(g.dataset.node)));
