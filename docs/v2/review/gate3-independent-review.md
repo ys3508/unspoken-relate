@@ -81,3 +81,66 @@ No confirmed P0 or P1 implementation defect.
 5. Fix G3-04 on the correction branch.
 
 Scientific limitations: the registry content is synthetic fixtures plus owner-local sources (the owner-source check was skipped here). The thresholds (21, 14 and 14 days, two channels) are provisional synthetic settings, not clinical standards. Synthetic authority is not authentication.
+
+---
+
+# Update 2 (2026-12-11): G3-01 controlled evaluation, independent probes, dispositions
+
+Frozen target unchanged: `eb6d95d`. Correction candidate examined: `v2/gate3-corrections` `3271d04`. It adds only documents (`gate3-implementation-locator.md`, `gate3-evidence/`); `git diff eb6d95d 3271d04 -- src tests schemas fixtures` is empty.
+
+## G3-01: controlled comparison (independent execution)
+
+**Mechanism (source):** `science.reasoning.nbe_suitability` (`reasoning.py:195`) is applied per candidate by its kind contract (`relies_on`, `answers_construct`). Built-in kinds (`hypothesis/nbe.py` `DISCRIMINATION`) and deployment-added kinds go through **the same function**; there is no separate path.
+
+**Controlled run** on the built-in `multi_week_trend_review`, with an added kind that has an identical contract. Inputs held fixed, only the admitted boundaries varied:
+
+| Condition | Built-in tests | Eligibility / class | Added kind identical? | Outcome |
+|---|---|---|---|---|
+| A: no science | H1, H2 | executable_now / 1 | yes | no_admitted_boundary_applies |
+| B: relevant boundary (prohibits `diagnosis` from motion) | **H2** | executable_now / 1 | yes | **narrowed** (H1 part removed) |
+| C: unrelated boundary (`sleep_quality`) | H1, H2 | unchanged | yes | no_admitted_boundary_applies |
+| E: boundary prohibiting every construct | **none** | **unsupported_or_prohibited / 3** | yes | **excluded** |
+| F: boundary withdrawn | H1, H2 | executable_now / 1 | yes | restored on reassessment |
+| Urgent (class 0) candidate under B | unchanged | 0 | — | untouched |
+
+**Engine path (developer tests, reproduced):** `test_nbe_inventory`, `test_science_engine`, `test_selfaudit_capability`, `test_episodes_labels`, `test_whatif`: 63 tests OK, 9 min 59 s, in-memory Relate.
+
+**Disposition:**
+- **Discrimination: demonstrated** on built-in kinds.
+- **Eligibility change: demonstrated as a mechanism for built-in kinds** (E), and through the engine path for added kinds.
+- With the shipped synthetic registry no built-in kind is excluded. That is a property of the registry content, not of the logic.
+- Withdrawing the restriction restores suitability, and urgency is untouched.
+- **Remaining owner ruling:** the design is *narrow-only*. Science can remove parts or exclude, never enable or promote. If the mandate includes enabling or promotion, that is unimplemented scope.
+- **G3-01 is closed as an implementation question, pending the owner's ruling on narrow-only.**
+
+## Independent probes (executed by me, not developer tests)
+
+| Probe | Result |
+|---|---|
+| **G2** label audit across all 7 gateway roles | Only `offline_scorer` allowed. resident and caregiver refused (`no_consent`); researcher, system_ingest and system_engine refused (`label_partition`); device_admin refused (`device_admin_scope`). **Pass** |
+| **D6** exception after both branches were built (injected in the projection) | The exception propagates; no report is issued as success; branch close was called; the authoritative fingerprint (store, journal, queue, notifications) is unchanged. **Pass** |
+| G3-01 (above) | **Pass**, with the owner ruling on narrow-only |
+| A4, F2 | **Not independently executed.** Source located (`science/importer.py:281` ScientificConflict; `capability/planning.py:71`); covered only by developer tests (reproduced OK). Open |
+| A1–A3, A5, D1–D5, E1–E4, F1, G1 | Developer tests reproduced OK (`test_science_registry`, `test_science_engine`, `test_whatif`, `test_whatif_families`, `test_investigation_*`, `test_episodes_labels`); **independent probes not executed** in this update. Open |
+
+## Finding disposition
+
+| ID | Status |
+|---|---|
+| G3-01 | Implementation demonstrated (independent); **owner ruling: narrow-only scope** |
+| G3-02 | Open: the archive is not yet published, so it cannot be verified |
+| G3-03 | Open: the PASS 21 rerun evidence is not in the published correction branch; to verify when published |
+| G3-04, G3-05, G3-06 (and G3-07) | Open: no corrections are published yet (`3271d04` is the handoff only) |
+
+## Verdict
+
+**CONDITIONAL PASS (unchanged).**
+
+Conditions:
+- the owner's narrow-only ruling (G3-01);
+- the published archive verified (G3-02);
+- PASS 21 evidence verified (G3-03);
+- the G3-04 to G3-07 corrections verified on an identified correction candidate;
+- independent probes A1–A5, D1–D5, E1–E4, F1–F2 and G1 executed.
+
+No P0 or P1 implementation defect has been confirmed.
