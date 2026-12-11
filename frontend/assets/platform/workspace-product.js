@@ -34,6 +34,7 @@ function sessionShell() {
   const el = document.createElement("section");
   el.className = "live-session"; el.id = "live-session";
   el.innerHTML = `<div><p class="eyebrow">Phase 8 live application service</p><strong id="live-state">Connecting…</strong><small id="live-detail">No fixture fallback</small></div>
+    <label>Household<select id="scenario-select" disabled title="Each household is a separate synthetic scenario; changing it starts a new session"><option>…</option></select></label>
     <label>Actor<select id="actor-select" disabled><option>Starting session…</option></select></label>
     <div class="live-session__actions"><button id="session-reset" disabled>Reset</button><button id="session-end" disabled>End session</button></div>
     <details id="live-access" class="p-access"><summary>Your access · <span>checking…</span></summary><div class="p-access-body"></div></details>
@@ -113,9 +114,10 @@ function delegate() {
     const r = ev.target.closest("[data-open-receipt-id]"); if (r) { ev.preventDefault(); return openReceipt(r.dataset.openReceiptId); }
     const a = ev.target.closest("[data-switch-actor]"); if (a) { ev.preventDefault(); return switchActor(a.dataset.switchActor); }
     const rf = ev.target.closest("[data-refresh-command]"); if (rf) { const t = ticket(); const box = rf.closest(".p-cmd");
-      try { const c = await app.tracker.refresh(rf.dataset.refreshCommand); if (box) paint(box.parentElement, commandResult(c), t); } catch (e) { if (box) box.insertAdjacentHTML("beforeend", problem(e, "Refresh")); } return; }
+      try { const c = await app.tracker.refresh(rf.dataset.refreshCommand); if (box) paint(box.parentElement, commandResult(c), t); if (!c?.error && t.live()) { invalidate(); loadRoute(true); } } catch (e) { if (box) box.insertAdjacentHTML("beforeend", problem(e, "Refresh")); } return; }
     const rt = ev.target.closest("[data-retry-command]"); if (rt) { const t = ticket(); const box = rt.closest(".p-cmd");
-      try { const c = await app.tracker.retry(rt.dataset.retryCommand); if (box) paint(box.parentElement, commandResult(c), t); invalidate(); } catch (e) { if (box) box.insertAdjacentHTML("beforeend", problem(e, "Retry")); } }
+      // A retried command may have changed engine data: re-read the current view (nothing is patched locally).
+      try { const c = await app.tracker.retry(rt.dataset.retryCommand); if (box) paint(box.parentElement, commandResult(c), t); invalidate(); if (!c?.error && t.live()) setTimeout(() => loadRoute(true), 600); } catch (e) { if (box) box.insertAdjacentHTML("beforeend", problem(e, "Retry")); } }
   });
   addEventListener("hashchange", () => loadRoute());
   addEventListener("offline", () => connectionLost({kind: "network"}));
@@ -125,7 +127,9 @@ function delegate() {
     recover();
   });
   addEventListener("unhandledrejection", ev => { const e = ev.reason; if (e instanceof StaleResponse) { ev.preventDefault(); return; } if (["network", "timeout", "session_expired"].includes(e?.kind)) { ev.preventDefault(); connectionLost(e); } });
-  app.bus.addEventListener("data", () => { const r = routeOf(); loaded.clear(); loaded.add(r); });
+  // Engine data changed: every route is stale and is re-read when next shown. The current view
+  // re-reads itself on its own command paths (and the global retry/refresh re-read it above).
+  app.bus.addEventListener("data", () => loaded.clear());
 }
 
 /** Errors from every view pass through here: a lost connection or session raises the global notice. */
@@ -162,9 +166,25 @@ async function begin() {
     app.client = c.client; app.version = c.version; origRequest(app.client);
     try { app.entry = await (await fetch("data/phase8-entry-points.json")).json(); } catch { app.entry = null; }
     setGlobal("pending", "Building isolated synthetic session", "The service builds a private household for this session (about 10–25 s).");
-    const s = await app.client.request("session", {method: "POST", body: {}});
+    // A household scenario is chosen when the session is created (?scenario=…); changing it starts a
+    // new session, so nothing of one household is ever shown in another.
+    const scenarios = app.version?.data?.bundle?.scenarios || [];
+    const wanted = qs.get("scenario");
+    const s = await app.client.request("session", {method: "POST", body: wanted ? {scenario: wanted} : {}});
     app.session = s.data; app.client.setSession(s.data);
-    if (app.entry && app.entry.fixture?.sha256 !== s.data.fixture?.sha256) app.entry = {mismatch: true, households: {}};
+    // Entry points are pinned to each scenario's fixture hash; a session whose fixture matches none of
+    // them gets no household entry (D-02 still applies: there is no household index read).
+    const sets = app.entry ? [{fixture: app.entry.fixture, households: app.entry.households}, ...Object.values(app.entry.scenarios || {})] : [];
+    const match = sets.find(x => x.fixture?.sha256 && x.fixture.sha256 === s.data.fixture?.sha256);
+    if (app.entry) app.entry = match ? {...app.entry, fixture: match.fixture, households: match.households} : {mismatch: true, households: {}};
+    const scSel = $("#scenario-select");
+    if (scSel && scenarios.length) {
+      const cur = s.data.scenario?.key || scenarios.find(x => x.default)?.key;
+      scSel.innerHTML = scenarios.map(x => `<option value="${esc(x.key)}"${x.key === cur ? " selected" : ""} title="${esc(x.description || "")}">${esc(x.label)}</option>`).join("");
+      scSel.disabled = scenarios.length < 2;
+      scSel.onchange = () => { const u = new URL(location.href); u.searchParams.set("scenario", scSel.value); location.assign(u.toString()); };
+      document.body.dataset.scenario = cur || "";
+    }
     const select = $("#actor-select");
     select.innerHTML = s.data.actors.map(a => `<option value="${a.actor_id}"${a.actor_id === (qs.get("actor") || "analyst-1") ? " selected" : ""}>${esc(a.label)}</option>`).join("");
     select.disabled = false;

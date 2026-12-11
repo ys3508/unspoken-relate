@@ -7,6 +7,15 @@ the science adopter), plus two synthetic operation grants the product needs to e
 commands: `analyst-1` (run_investigation, from the R28 tests) and `ops-1` (requeue_change). The
 registry is the judge's reviewed synthetic release. Store files stay out of git (V2-04): the
 bundle is built into the given directory (container build or local run).
+
+A second scenario, `investigations` (D-04), is the R28 long-history household
+(`_inv.records(prior="normal", door="steady", comms_state="ok")`, as in
+test_investigation_lifecycle): a 21-day reference and 14 monitoring days, the same series one year
+earlier, a second kitchen channel and communication-status records, so all four research-derived
+investigations have their data prerequisites met. Same actors and grants as the default (plus the
+R28 second analyst), same science release. A session chooses it when created; the default is
+unchanged, so the judge household, its fixture hash, the parity matrix and the demonstrations are
+unaffected.
 """
 from __future__ import annotations
 
@@ -56,6 +65,17 @@ def sha(p: pathlib.Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+INVESTIGATIONS = {"key": "investigations", "records": "scenarios/investigations.records.jsonl",
+                  "label": "Long-history household (investigations)",
+                  "description": "Synthetic: 21 reference days, 14 monitoring days, the same season one year "
+                                 "earlier, a second kitchen sensor and device communication records, so the four "
+                                 "research-derived investigations can run. Invented data; no clinical meaning."}
+
+
+def investigation_records() -> list[dict]:
+    return S.registry_first(I.records(prior="normal", door="steady", comms_state="ok", extra=[ADOPTER, OPS]))
+
+
 def build(out: pathlib.Path) -> dict:
     if out.exists():
         raise SystemExit(f"refusing to write into an existing path: {out}")
@@ -63,6 +83,11 @@ def build(out: pathlib.Path) -> dict:
     recs = S.registry_first(H.records(EXTRA))
     with (out / "household.records.jsonl").open("w", encoding="utf-8") as f:
         for r in recs:
+            f.write(json.dumps(r, sort_keys=True) + "\n")
+    (out / "scenarios").mkdir()
+    inv = investigation_records()
+    with (out / INVESTIGATIONS["records"]).open("w", encoding="utf-8") as f:
+        for r in inv:
             f.write(json.dumps(r, sort_keys=True) + "\n")
     man = reviewed_registry(out / "registry" / "registry.rl")
     head = os.environ.get("UNSPOKEN_ENGINE_COMMIT", "")
@@ -74,6 +99,11 @@ def build(out: pathlib.Path) -> dict:
     fixture_id = "phase8-judge-household-" + sha(out / "household.records.jsonl")[:12]
     meta = {"bundle_id": f"phase8-synthetic-{fixture_id[-12:]}-{man['registry_hash'][:12]}", "synthetic": True,
             "fixture_id": fixture_id, "records": len(recs), "actors": ACTORS,
+            "default_scenario": "judge", "default_label": "Judge household",
+            "default_description": "Synthetic: the Phase 7 judge household (10 baseline days; a kitchen change, "
+                                   "a help-button care world and the reviewed synthetic science release).",
+            "scenarios": [{**INVESTIGATIONS, "fixture_id": "phase8-investigations-household-"
+                           + sha(out / INVESTIGATIONS["records"])[:12], "records_count": len(inv)}],
             "clock": {"journal_start": S.T0.isoformat(), "gateway_time": S.T0.isoformat(),
                       "note": "synthetic lab clock: one second per journal entry, as in the test harness"},
             "generator": "tests/v2/make_phase8_bundle.py", "code_commit": head or "unknown",

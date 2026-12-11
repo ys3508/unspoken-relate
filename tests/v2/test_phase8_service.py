@@ -18,8 +18,10 @@ import urllib.request
 from pathlib import Path
 
 import _hyp as H
+import _inv as I
 import _mem as M
 from make_phase8_bundle import build
+from unspoken.hypothesis import investigation as INV
 from test_science_engine import adoption
 
 from unspoken.product import graph as GQ
@@ -858,6 +860,105 @@ class RequestEffect(unittest.TestCase):
         self.assertEqual(e["state"], "REQUESTED")
         self.assertTrue(e["request_version"].endswith("@1"))
         self.assertIsNone(e["refusal"])
+
+
+# ============================================================================ scenarios (D-04)
+class Scenarios(unittest.TestCase):
+    """A session may be built from the bundle's second synthetic household (`investigations`, the
+    R28 long-history world). The default stays the judge household. In the investigations household
+    the four research-derived investigations are executable, and each runs to a recorded finding
+    through ordinary service commands (request, accept, execute), each by its own actor."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.svc = APP.Service(BUNDLE)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.svc.close()
+
+    def test_a_the_default_is_unchanged_and_the_scenarios_are_listed(self):
+        v = self.svc.version()["data"]["bundle"]
+        self.assertEqual([(x["key"], x["default"]) for x in v["scenarios"]], [("judge", True), ("investigations", False)])
+        d = self.svc.create_session()["data"]
+        try:
+            self.assertEqual(d["scenario"]["key"], "judge")
+            self.assertEqual(d["fixture"], self.svc.bundle.fixture())
+            self.assertEqual(d["fixture"]["sha256"], self.svc.bundle.sums["household.records.jsonl"])
+        finally:
+            self.svc.end(d["token"])
+        for bad in ("no-such-scenario", ["investigations"], 7):
+            with self.assertRaises(APP.NotFound) as e:
+                self.svc.create_session(bad)
+            self.assertEqual(e.exception.code, "unknown_scenario")
+
+    def test_b_the_four_investigations_run_through_the_service(self):
+        svc = self.svc
+        env = svc.create_session("investigations")
+        tok, d = env["data"]["token"], env["data"]
+        try:
+            self.assertEqual((d["scenario"]["key"], d["fixture"]["scenario"]), ("investigations", "investigations"))
+            self.assertEqual(env["provenance"]["fixture"]["scenario"], "investigations")
+            h = svc.sessions[tok].host
+            crs = h.call(lambda: [n for n in h.store.select(h.engine_grant(), "ChangeRecord", [], scope_ids=[A])
+                                  if n["event_end_utc"] == I.END])
+            ck = sorted({n["logical_id"] for n in crs})
+            self.assertEqual(len(ck), 1, ck)
+            ck = ck[0]
+            svc.select_actor(tok, "analyst-1")
+            read = svc.read(tok, "hypotheses", {"scope": A, "change_key": ck})
+            self.assertEqual(read["provenance"]["fixture"]["scenario"], "investigations")
+            rec = read["data"]["recommendation"]
+            cands = {c["kind"]: c for c in rec["candidates"] if c["kind"] in INV.KINDS and c.get("actor") in ("analyst-1", None)}
+            self.assertEqual(sorted(cands), sorted(INV.KINDS))
+            for kind, c in cands.items():
+                self.assertEqual((c["eligibility"], c["actor"], c["evidence_class"], c["new_source"]),
+                                 ("executable_now", "analyst-1", "analysis_of_authorised_records", False), kind)
+            at = I.END + dt.timedelta(hours=18)
+            for i, kind in enumerate(sorted(INV.KINDS)):
+                key, t0 = f"scn-inv-{i}", at + dt.timedelta(hours=i)
+                for n, (event, actor, extra) in enumerate((
+                        ("request", "carer-3", {"recommendation_id": [rec["id"]], "candidate_kind": kind,
+                                                "change_key": ck, "candidate_actor": "analyst-1"}),
+                        ("accept", "inst-2", {}), ("execute", "analyst-1", {}))):
+                    svc.select_actor(tok, actor)
+                    cid = f"cmd-{key}-{event}"
+                    r = svc.command(tok, {"command_id": cid, "kind": "evidence_request_command", "record": I.evreq(
+                        cid, key, event, actor, at=t0 + dt.timedelta(minutes=10 * n), **extra)}, wait_ms=120_000)["data"]
+                    self.assertEqual((r["outcome"], r["revision"]), ("accepted", "completed"), (kind, event, r))
+                    self.assertNotEqual(r["revision_detail"].get("note"), "request_not_opened", (kind, event))
+                    self.assertTrue(r["revision_detail"]["request_effect"]["applied"], (kind, event))
+                svc.select_actor(tok, "analyst-1")
+                reqs = [x for x in svc.read(tok, "evidence_requests", {"scope": A, "change_key": ck})["data"]
+                        if x.get("request_key") == key]
+                self.assertEqual(len(reqs), 1, kind)
+                self.assertEqual([(x["event"], x["state"]) for x in reqs[0]["history"]],
+                                 [("request", "REQUESTED"), ("accept", "ACCEPTED"), ("execute", "FULFILLED")], kind)
+            svc.select_actor(tok, "analyst-1")
+            found = svc.read(tok, "investigation_findings", {"scope": A, "change_key": ck})["data"]
+            self.assertEqual(sorted(f["investigation_kind"] for f in found), sorted(INV.KINDS))
+            for f in found:
+                self.assertEqual((f["evidence_class"], f["new_source"], f["executed_by"]),
+                                 ("derived_analytical_finding", False, "analyst-1"), f["investigation_kind"])
+            # a reset rebuilds the same scenario, from its records, with nothing carried over
+            r = svc.reset(tok)["data"]
+            self.assertEqual(r["scenario"]["key"], "investigations")
+            svc.select_actor(tok, "analyst-1")
+            self.assertEqual(svc.read(tok, "investigation_findings", {"scope": A, "change_key": ck})["data"], [])
+        finally:
+            svc.end(tok)
+
+    def test_c_persistent_mode_serves_only_the_default(self):
+        d = Path(tempfile.mkdtemp(prefix="unspoken-scn-"))
+        svc = APP.Service(BUNDLE, mode="persistent", data_dir=d / "data")
+        try:
+            with self.assertRaises(APP.Refused) as e:
+                svc.create_session("investigations")
+            self.assertEqual(e.exception.code, "scenario_not_available_in_persistent_mode")
+            tok = svc.create_session("judge")["data"]["token"]
+            svc.end(tok)
+        finally:
+            svc.close(); shutil.rmtree(d, ignore_errors=True)
 
 
 # ============================================================================ four-way parity (R44)

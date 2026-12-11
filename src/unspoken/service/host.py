@@ -55,12 +55,13 @@ class HostClosed(RuntimeError):
 
 class StoreHost:
     def __init__(self, bundle: Bundle, *, name: str, directory: Path | None = None, provenance=None,
-                 build_timeout: float = 300.0, drain_on_open: bool = True) -> None:
+                 build_timeout: float = 300.0, drain_on_open: bool = True, scenario: str | None = None) -> None:
         """`directory`: persistent mode (file Relate + journal there, reopened if present).
         None: ephemeral (in-memory Relate, journal in a private temporary directory).
         `drain_on_open=False` leaves recovered work queued (for inspection and recovery drills);
         the service always drains."""
         self.bundle, self.name = bundle, name
+        self.scenario = bundle.scenario(scenario)["key"]     # the household journal this host is built from
         self.drain_on_open = drain_on_open
         self.persistent = directory is not None
         self.dir = Path(directory) if directory else Path(tempfile.mkdtemp(prefix="unspoken-session-"))
@@ -144,7 +145,7 @@ class StoreHost:
                                                             self.rt.grant("system_ingest", "write", kinds=ALL_KINDS))
             self.reopened = True
         else:
-            out = self.rt.offer(*b.records())
+            out = self.rt.offer(*b.records(self.scenario))
             bad = [(o.outcome, o.reason) for o in out if o.outcome not in ("accepted", "corrected")]
             if bad:
                 raise RuntimeError(f"bundle fixture not accepted: {bad[:3]}")

@@ -155,8 +155,9 @@ async function requestCandidate(b, rec, t) {
       if (opened) { const [mm, au] = await Promise.all([memory(t), selfAudit(t).then(e => e.data)]);
         app.tasks.push({request_key: requestKey, candidate_kind: kind, candidate_actor: actor || null, state: opened.state, window: mm.change?.window,
           channels: (au.channels || []).filter(x => (mm.request.spaces || []).includes(x.space)).map(x => ({channel_id: x.channel_id, space: x.space, placement: x.placement})) }); }
-      paint(out, commandResult(cmd) + (cmd.error ? "" : opened ? `<p class="p-note">Request opened: ${esc(nice(opened.state))}. ${actor ? `Next: ${esc(actor)} accepts or declines.` : ""}</p>`
-        : `<p class="p-note p-note--warn" data-request-not-opened>The command was journalled, but the engine did not open a request (no request version exists). The service does not publish the engine's reason (discrepancy D-03).</p>`), t);
+      const inv = kind in INVESTIGATIONS;
+      paint(out, commandResult(cmd) + (cmd.error ? "" : opened ? `<p class="p-note">Request opened: ${esc(nice(opened.state))}. ${inv ? `Next: an actor who may respond to evidence requests accepts it; then ${esc(actor || "the candidate actor")} executes it.` : actor ? `Next: ${esc(actor)} accepts or declines.` : ""}</p>`
+        : `<p class="p-note p-note--warn" data-request-not-opened>No request version exists for this command${cmd.revision_detail?.request_effect?.refusal ? ` (engine refusal: <code>${esc(cmd.revision_detail.request_effect.refusal)}</code>)` : ""}.</p>`), t);
       loadRequests(t);
     } catch (e) { paint(out, problem(e, "Evidence request"), t); }
   });
@@ -172,6 +173,9 @@ function requestActions(r, ch) {
   const me = app.actor?.actor_id, inv = r.candidate_kind in INVESTIGATIONS;
   const forActor = r.candidate_actor;
   const sw = id => id && id !== me ? `<button type="button" class="button outline small" data-switch-actor="${esc(id)}">Act as ${esc(id)}</button>` : "";
+  // Accepting an investigation needs respond_evidence_request, not the candidate actor (who executes
+  // it); the engine checks the acting actor and any refusal is shown as returned.
+  if (r.state === "REQUESTED" && inv) return `<div class="p-step-actions"><p>Accepting needs permission to respond to evidence requests; then ${esc(forActor || "the candidate actor")} executes it.</p><button type="button" class="button dark small" data-er-event="accept">Accept</button><button type="button" class="button outline small" data-er-event="decline">Decline</button><button type="button" class="button outline small" data-er-event="cancel">Cancel</button></div>`;
   if (r.state === "REQUESTED") return `<div class="p-step-actions">${forActor && forActor !== me ? `<p>Waiting for ${esc(forActor)} to respond.</p>${sw(forActor)}` : `<button type="button" class="button dark small" data-er-event="accept">Accept</button><button type="button" class="button outline small" data-er-event="decline">Decline</button>`}<button type="button" class="button outline small" data-er-event="cancel">Cancel request</button></div>`;
   if (r.state === "ACCEPTED" && inv) return `<div class="p-step-actions">${forActor && forActor !== me ? `<p>Only ${esc(forActor)} may execute this investigation.</p>${sw(forActor)}` : `<button type="button" class="button dark small" data-er-event="execute">Execute investigation</button>`}</div>`;
   if (r.state === "ACCEPTED") return forActor && forActor !== me ? `<div class="p-step-actions"><p>Waiting for ${esc(forActor)} to provide the evidence.</p>${sw(forActor)}</div>` : evidenceForm(r, ch);
@@ -194,7 +198,7 @@ async function loadRequests(t) {
   try {
     const [env, audit, m] = await Promise.all([evidenceRequests(t), selfAudit(t).then(e => e.data), memory(t)]);
     const rows = env.data || [];
-    paint(host, rows.length ? rows.map(r => `<article class="p-request" data-request-key="${esc(r.request_key)}" data-request-state="${esc(r.state)}">
+    paint(host, rows.length ? rows.map(r => `<article class="p-request" data-request-key="${esc(r.request_key)}" data-request-state="${esc(r.state)}" data-candidate-kind="${esc(r.candidate_kind)}">
       <header><div><p class="eyebrow">${esc(INVESTIGATIONS[r.candidate_kind] ? "Investigation" : "Evidence request")} · ${esc(r.request_key)}</p><h3>${esc(INVESTIGATIONS[r.candidate_kind] || nice(r.candidate_kind))}</h3></div>${stepper(r)}</header>
       ${dl([["Last event by", esc(r.actor_id || "—")], ["Candidate actor", esc(r.candidate_actor || "—")], ["Family", esc(r.family || "—")],
         ["Last event", `${esc(nice(r.event))}${r.applied === false ? ` ${chip("refused: " + nice(r.refusal || "by engine"), "stop")}` : ""}`], ["Requested at", esc(fmtTime(r.requested_at))], ["Freshness", esc(nice(r.freshness))]])}
@@ -216,10 +220,11 @@ async function loadRequests(t) {
 
 /** Requests this session sent, offered to their addressee when household reads are refused. */
 function tasksPanel() {
-  const mine = app.tasks.filter(x => !x.candidate_actor || x.candidate_actor === app.actor?.actor_id);
+  // An investigation request is accepted by a responder, whoever its candidate actor is.
+  const mine = app.tasks.filter(x => !x.candidate_actor || x.candidate_actor === app.actor?.actor_id || x.candidate_kind in INVESTIGATIONS);
   if (!mine.length) return empty("No evidence request in this session is addressed to this actor.");
   return `<h3 class="p-subhead">Requests addressed to ${esc(app.actor.actor_id)} <small>${mine.length}</small></h3><p class="p-note">This actor may not read household reasoning, so the engine's request state is not shown. These are the requests this session sent; the engine accepts or refuses each response.</p>`
-    + mine.map(r => `<article class="p-request" data-task data-request-key="${esc(r.request_key)}"><header><div><p class="eyebrow">Evidence request · ${esc(r.request_key)}</p><h3>${esc(INVESTIGATIONS[r.candidate_kind] || nice(r.candidate_kind))}</h3></div></header>
+    + mine.map(r => `<article class="p-request" data-task data-request-key="${esc(r.request_key)}" data-candidate-kind="${esc(r.candidate_kind)}"><header><div><p class="eyebrow">Evidence request · ${esc(r.request_key)}</p><h3>${esc(INVESTIGATIONS[r.candidate_kind] || nice(r.candidate_kind))}</h3></div></header>
       ${dl([["Interval", esc(r.window ? `${fmtDay(r.window[0])}–${fmtDay(r.window[1])}` : "—")], ["Channels", esc(r.channels.map(c => nice(idParts(c.channel_id).key)).join(", ") || "—")], ["Last state seen by this session", esc(nice(r.state))]])}
       <div class="p-step-actions"><button type="button" class="button dark small" data-er-event="accept">Accept</button><button type="button" class="button outline small" data-er-event="decline">Decline</button></div>
       ${r.candidate_kind in INVESTIGATIONS ? `<div class="p-step-actions"><button type="button" class="button dark small" data-er-event="execute">Execute investigation</button></div>` : evidenceForm({...r, state: "ACCEPTED"}, {channels: r.channels})}<div class="p-out" aria-live="polite"></div></article>`).join("");

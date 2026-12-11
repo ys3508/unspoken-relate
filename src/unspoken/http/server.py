@@ -167,11 +167,12 @@ def make_handler(service: Service, *, allow_origin=None):
                 return s.envelope("metrics", s.metrics_view())
             if rel == "/session":
                 if method == "POST":
-                    return s.create_session()
+                    return s.create_session(self._body().get("scenario"))
                 if method == "DELETE":
                     return s.end(t)
                 if method == "GET":
-                    return s.envelope("session", s._session_view(s.session(t)))
+                    ss = s.session(t)
+                    return s.envelope("session", s._session_view(ss), host=ss.host)
             if method == "POST" and rel == "/session/actor":
                 return s.select_actor(t, self._body().get("actor_id"))
             if method == "POST" and rel == "/session/reset":

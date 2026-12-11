@@ -212,6 +212,7 @@ class Service:
             d = Path(data_dir)
             d.mkdir(parents=True, exist_ok=True)
             self.shared = StoreHost(self.bundle, name="household", directory=d, provenance=self.provenance)
+            # persistent mode serves the default scenario only (one shared household)
             clog = CommandLog(d / "commands.jsonl")
             self._logs[id(self.shared)] = clog
             h = self.shared
@@ -220,13 +221,14 @@ class Service:
             self.recovery = None
 
     # ---------------------------------------------------------------- provenance and discovery
-    def provenance(self) -> dict:
+    def provenance(self, scenario: str | None = None) -> dict:
+        """`scenario`: the household a session's values come from (default: the bundle's default)."""
         return V.provenance(engine=self.engine, science_release=self.bundle.science_release(),
-                            fixture=self.bundle.fixture())
+                            fixture=self.bundle.fixture(scenario))
 
-    def envelope(self, kind: str, data: Any, *, contract: str = V.API) -> dict:
+    def envelope(self, kind: str, data: Any, *, contract: str = V.API, host: StoreHost | None = None) -> dict:
         return {"contract": contract, "kind": kind, "synthetic": True, "identity": IDENTITY, "data": data,
-                "provenance": self.provenance()}
+                "provenance": self.provenance(host.scenario if host is not None else None)}
 
     def version(self) -> dict:
         return self.envelope("version", {**self.provenance(), "mode": self.mode, "bundle": self.bundle.describe()})
@@ -244,7 +246,7 @@ class Service:
         scope = self._scope(a, scope_id)
         return self.envelope("capability_availability", s.host.call(lambda: availability(
             s.host, a, scope, has_registry=self.bundle.has_registry, commands=list(ALL_COMMANDS), mode=self.mode,
-            at=parse_time(at))))
+            at=parse_time(at))), host=s.host)
 
     def health(self) -> dict:
         return {"status": "ok", "uptime_seconds": round(self.now() - self.started, 1)}
@@ -280,29 +282,39 @@ class Service:
                 self._logs.pop(id(s.host), None)
                 s.host.close()
 
-    def _new_host(self) -> StoreHost:
-        h = StoreHost(self.bundle, name="household", provenance=self.provenance)
+    def _new_host(self, scenario: str | None = None) -> StoreHost:
+        key = self.bundle.scenario(scenario)["key"]
+        h = StoreHost(self.bundle, name="household", provenance=lambda: self.provenance(key), scenario=key)
         self._logs[id(h)] = CommandLog(None)
         return h
 
-    def create_session(self) -> dict:
+    def create_session(self, scenario: str | None = None) -> dict:
+        """`scenario`: one of the bundle's synthetic households (`version` lists them); default the
+        bundle's default. Persistent mode serves one shared household, the default."""
         self._sweep()
+        if scenario is not None and (not isinstance(scenario, str) or scenario not in self.bundle.scenarios):
+            raise NotFound("unknown_scenario")
+        if self.shared is not None and scenario not in (None, self.bundle.default_scenario):
+            raise Refused("scenario_not_available_in_persistent_mode")
         with self._lock:
             if len(self.sessions) >= self.max_sessions:
                 raise Unavailable("session_capacity", "too many sessions; retry later")
-        host = self.shared or self._new_host()
+        host = self.shared or self._new_host(scenario)
         t = self.now()
         s = Session(secrets.token_urlsafe(32), t, t + self.ttl, host)
         with self._lock:
             self.sessions[s.token] = s
         self.metrics["sessions_created"] += 1
-        log.info(json.dumps({"event": "session_created", "mode": self.mode, "build_seconds": host.build_seconds}))
-        return self.envelope("session", self._session_view(s) | {"token": s.token})
+        log.info(json.dumps({"event": "session_created", "mode": self.mode, "scenario": host.scenario,
+                             "build_seconds": host.build_seconds}))
+        return self.envelope("session", self._session_view(s) | {"token": s.token}, host=host)
 
     def _session_view(self, s: Session) -> dict:
         return {"expires_at": dt.datetime.fromtimestamp(s.expires, dt.timezone.utc).isoformat(),
                 "actors": [a.public() for a in sorted(self.bundle.actors.values(), key=lambda a: a.actor_id)],
-                "actor": s.actor.public() if s.actor else None, "fixture": self.bundle.fixture(), "mode": self.mode,
+                "actor": s.actor.public() if s.actor else None, "fixture": self.bundle.fixture(s.host.scenario),
+                "scenario": {k: v for k, v in self.bundle.scenario(s.host.scenario).items() if k != "file"},
+                "mode": self.mode,
                 "identity": IDENTITY, "store_build_seconds": s.host.build_seconds}
 
     def session(self, token: str | None) -> Session:
@@ -318,18 +330,18 @@ class Service:
         if a is None:
             raise NotFound("unknown_actor")
         s.actor = a
-        return self.envelope("session", self._session_view(s))
+        return self.envelope("session", self._session_view(s), host=s.host)
 
     def reset(self, token: str) -> dict:
         s = self.session(token)
         if self.mode == "persistent":
             raise Refused("reset_not_available_in_persistent_mode")
         old = s.host
-        s.host = self._new_host()
+        s.host = self._new_host(old.scenario)          # a reset rebuilds the same scenario
         s.actor = None
         self._logs.pop(id(old), None)
         old.close()
-        return self.envelope("session", self._session_view(s))
+        return self.envelope("session", self._session_view(s), host=s.host)
 
     def end(self, token: str) -> dict:
         s = self.session(token)
@@ -372,7 +384,7 @@ class Service:
         if kind == "care_policy":
             return self._call(s, lambda: s.host.product.care_policy(_need(p, "policy_id"), _need(p, "version")))
         if kind == "whatif_schemas":
-            return self.envelope("whatif_schemas", s.host.product.whatif_schemas(), contract=V.PRODUCT)
+            return self.envelope("whatif_schemas", s.host.product.whatif_schemas(), contract=V.PRODUCT, host=s.host)
         scope = self._scope(a, p.pop("scope", None))
         as_of = parse_time(p.pop("as_of", None))
         labels = kind == "label_audit"
@@ -660,7 +672,7 @@ class Service:
         if row.get("outcome") == "rejected":
             raise Invalid("record_rejected", "the ingestor refused the record", refusal=row.get("reason"),
                           command=view)
-        return self.envelope("command", view)
+        return self.envelope("command", view, host=s.host)
 
     def command_status(self, token: str, command_id: str) -> dict:
         s = self.session(token)
@@ -670,7 +682,7 @@ class Service:
         try:
             return self._command_view(s, row, 0, duplicate_request=True)
         except Invalid as e:
-            return self.envelope("command", e.extra.get("command"))
+            return self.envelope("command", e.extra.get("command"), host=s.host)
 
 
 def _need(p: dict, k: str):

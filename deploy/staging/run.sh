@@ -12,9 +12,10 @@ for _ in $(seq 1 120); do
   kill -0 "$SVC" 2>/dev/null || { echo "service exited during start-up" >&2; exit 1; }
   sleep 1
 done
-HOST=0.0.0.0 BACKEND="http://127.0.0.1:${UNSPOKEN_PORT}" START="/workspace.html#guided" node /app/frontend/staging/server.mjs &
+HOST=0.0.0.0 BACKEND="http://127.0.0.1:${UNSPOKEN_PORT}" START="/workspace.html#guided" node "${APP_DIR:-/app}/frontend/staging/server.mjs" &
 GW=$!
-wait -n "$SVC" "$GW"
+# Portable "wait for either" (bash 3.2 has no wait -n): poll both processes.
+while kill -0 "$SVC" 2>/dev/null && kill -0 "$GW" 2>/dev/null; do sleep 2; done
 echo "a staging process exited; stopping the container" >&2
 kill "$SVC" "$GW" 2>/dev/null || true
 exit 1

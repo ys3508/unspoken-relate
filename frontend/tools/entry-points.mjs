@@ -11,11 +11,15 @@ import {join} from "node:path";
 const dir = process.argv[2];
 if (!dir) { console.error("usage: node tools/entry-points.mjs <bundle-dir>"); process.exit(2); }
 const meta = JSON.parse(await readFile(join(dir, "bundle.json"), "utf8"));
-const raw = await readFile(join(dir, "household.records.jsonl"));
-const sha256 = createHash("sha256").update(raw).digest("hex");
 const sums = await readFile(join(dir, "SHA256SUMS"), "utf8");
-if (!sums.includes(`${sha256}  household.records.jsonl`) && !sums.includes(`${sha256} household.records.jsonl`)) {
-  console.error("household.records.jsonl does not match SHA256SUMS"); process.exit(1);
+
+// One entry set per scenario (bundle "scenarios"; the default is household.records.jsonl), each
+// pinned to its own records file's hash. The top-level fields stay the default scenario's.
+async function derive(file) {
+const raw = await readFile(join(dir, file));
+const sha256 = createHash("sha256").update(raw).digest("hex");
+if (!sums.includes(`${sha256}  ${file}`) && !sums.includes(`${sha256} ${file}`)) {
+  console.error(`${file} does not match SHA256SUMS`); process.exit(1);
 }
 const records = raw.toString("utf8").split("\n").filter(Boolean).map(l => JSON.parse(l));
 const households = {};
@@ -36,12 +40,21 @@ for (const r of records) {
     h.observation.push({request_id, property: r.property, space: r.spatial_scope, predicate: r.predicate,
                         window: [r.window_start, r.window_end], first_cutoff: r.first_cutoff});
 }
+return {sha256, households};
+}
+const def = await derive("household.records.jsonl");
+const sha256 = def.sha256, households = def.households;
+const scenarios = {[meta.default_scenario || "judge"]: {fixture: {id: meta.fixture_id, sha256}, households}};
+for (const sc of meta.scenarios || []) {
+  const d = await derive(sc.records.replace(/^\.\//, ""));
+  scenarios[sc.key] = {fixture: {id: sc.fixture_id, sha256: d.sha256}, households: d.households};
+}
 const out = {
-  contract: "unspoken.frontend.entry-points/0.1",
+  contract: "unspoken.frontend.entry-points/0.2",
   generator: "frontend/tools/entry-points.mjs",
   basis: "durable request records of the release bundle; no household index read is published (D-02)",
   bundle_id: meta.bundle_id, bundle_code_commit: meta.code_commit,
   fixture: {id: meta.fixture_id, sha256}, science: meta.science, synthetic: meta.synthetic === true,
-  households,
+  households, scenarios,
 };
 process.stdout.write(JSON.stringify(out, null, 2) + "\n");

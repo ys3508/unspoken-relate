@@ -41,13 +41,19 @@ export function commandResult(cmd) {
   if (!cmd) return "";
   const err = cmd.error ? `<p class="p-cmd__error">${esc(cmd.error.kind)}: ${esc(cmd.error.message)}</p>` : "";
   const rev = cmd.revision ? `<span class="p-rev p-rev--${esc(cmd.revision)}" data-revision="${esc(cmd.revision)}">${esc(nice(cmd.revision))}</span>` : `<span class="p-rev p-rev--none" data-revision="none">no revision state</span>`;
-  const d = cmd.revision_detail || {};
-  return `<div class="p-cmd" data-command="${esc(cmd.id || cmd.command_id)}" data-outcome="${esc(cmd.outcome ?? "none")}">
+  const d = cmd.revision_detail || {}, eff = d.request_effect;
+  // D-03: an evidence-request event the ingestor accepted may still be refused by the engine. The
+  // service reports what the engine did (request_effect); a refusal is never shown as success.
+  const effect = !eff ? "" : eff.applied
+    ? `<p class="p-note" data-request-effect="applied">The engine applied this event: request ${esc(nice((eff.state || "").toLowerCase()))}.</p>`
+    : `<div class="p-problem" role="alert" data-request-effect="refused" data-error-code="${esc(eff.refusal || "not_recorded")}">${stateBadge("refused")}<div><strong>${eff.request_version === null && d.note === "request_not_opened" ? "The engine did not open a request." : "The engine refused this event."}</strong> The command was journalled, but nothing was acquired.
+        <code>${esc(eff.refusal || "reason not recorded")}</code><small>${esc(eff.refusal_source === "revision_log_this_process" ? "Reason from this service process's revision log." : eff.refusal_source === "store" ? "Reason recorded with the request." : "The reason is no longer available (the service restarted); it is not guessed.")}</small></div></div>`;
+  return `<div class="p-cmd" data-command="${esc(cmd.id || cmd.command_id)}" data-outcome="${esc(cmd.outcome ?? "none")}"${eff ? ` data-applied="${eff.applied ? "true" : "false"}"` : ""}>
     <div class="p-cmd__head"><span>Journal outcome <strong data-cmd-outcome>${esc(nice(cmd.outcome ?? (cmd.error ? "not recorded" : "unknown")))}</strong></span><span>Revision ${rev}</span>${cmd.repeated_request ? chip("repeated request · stored outcome", "info") : ""}</div>
     ${dl([["Command id", `<code>${esc(cmd.id || cmd.command_id)}</code>`], cmd.journal_seq ? ["Journal position", esc(cmd.journal_seq)] : null,
       cmd.node_id ? ["Recorded as", idChip(cmd.node_id)] : null, d.by_status ? ["Queued work", esc(Object.entries(d.by_status).map(([k, v]) => `${k} ${v}`).join(" · "))] : null,
       d.note ? ["Note", esc(nice(d.note))] : null, d.parked?.length ? ["Parked", esc(d.parked.join(", "))] : null,
-      cmd.attempts > 1 ? ["Attempts (same id)", esc(cmd.attempts)] : null])}${err}
+      cmd.attempts > 1 ? ["Attempts (same id)", esc(cmd.attempts)] : null])}${effect}${err}
     ${cmd.revision && !["completed", "failed", "superseded"].includes(cmd.revision) ? `<button type="button" class="button outline small" data-refresh-command="${esc(cmd.id)}">Refresh revision state</button>` : ""}
     ${cmd.error && ["network", "timeout"].includes(cmd.error.kind) ? `<button type="button" class="button outline small" data-retry-command="${esc(cmd.id)}">Retry with the same command id</button>` : ""}
   </div>`;

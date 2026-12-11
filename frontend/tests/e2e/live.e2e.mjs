@@ -15,14 +15,19 @@ import {execSync} from "node:child_process";
 
 let pw;
 try { pw = await import("playwright"); } catch { console.log("NOT RUN: playwright not installed. This is not a pass."); process.exit(2); }
-const API = process.env.UNSPOKEN_API || "http://127.0.0.1:8775";
+// STAGING_URL + STAGING_KEY run the same checks through the protected staging gateway, as a reviewer:
+// HTTP Basic with the reviewer key, the page served by the gateway, the API same-origin through it.
+const STAGING = (process.env.STAGING_URL || "").replace(/\/$/, ""), STAGING_KEY = process.env.STAGING_KEY || "";
+if (STAGING && !STAGING_KEY) { console.log("NOT RUN: STAGING_URL needs STAGING_KEY. This is not a pass."); process.exit(2); }
+const basic = STAGING ? {Authorization: `Basic ${Buffer.from(`reviewer:${STAGING_KEY}`).toString("base64")}`} : {};
+const API = STAGING || process.env.UNSPOKEN_API || "http://127.0.0.1:8775";
 const PORT = Number(process.env.E2E_PORT || 4185);
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean);
 const root = new URL("../..", import.meta.url).pathname;
 const repo = new URL("../../..", import.meta.url).pathname;
 const shots = process.env.SHOTS || join(repo, "docs/v2/frontend/screenshots/phase8-complete");
 let version;
-try { version = await (await fetch(`${API}/api/1/version`)).json(); } catch (e) { console.log(`NOT RUN: service ${API} unreachable (${e.message}). This is not a pass.`); process.exit(2); }
+try { version = await (await fetch(`${API}/api/1/version`, {headers: basic})).json(); } catch (e) { console.log(`NOT RUN: service ${API} unreachable (${e.message}). This is not a pass.`); process.exit(2); }
 
 const types = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2", ".jpg": "image/jpeg"};
 const server = createServer(async (req, res) => {
@@ -30,13 +35,19 @@ const server = createServer(async (req, res) => {
   if (!p.startsWith(root)) { res.writeHead(403).end(); return; }
   try { res.writeHead(200, {"Content-Type": types[extname(p)] || "application/octet-stream", "Cache-Control": "no-store"}).end(await readFile(p)); } catch { res.writeHead(404).end(); }
 }).listen(PORT, "127.0.0.1");
-const UI = `http://127.0.0.1:${PORT}`;
+const UI = STAGING || `http://127.0.0.1:${PORT}`;
 const sh = c => { try { return execSync(c, {cwd: repo}).toString().trim(); } catch { return "unknown"; } };
 const run = {started: new Date().toISOString(), frontend_commit: sh("git rev-parse HEAD"), frontend_dirty: sh("git status --porcelain -- frontend") !== "",
   backend_engine: version.data.engine, backend_bundle_commit: version.data.bundle?.code_commit, fixture: version.data.fixture, api: version.data.api, read: version.data.read, product: version.data.product, results: []};
 console.log(`frontend ${run.frontend_commit}${run.frontend_dirty ? "+uncommitted" : ""} · backend ${run.backend_engine} · fixture ${run.fixture?.sha256?.slice(0, 12)}`);
 
 const browser = await pw.chromium.launch();
+if (STAGING) {   // every context authenticates as a reviewer; nothing else about the checks changes
+  const plain = browser.newContext.bind(browser);
+  browser.newContext = (o = {}) => plain({...o, httpCredentials: {username: "reviewer", password: STAGING_KEY, send: "always"}});
+  browser.newPage = async o => (await browser.newContext(o)).newPage();
+}
+run.via = STAGING ? "staging gateway (reviewer key, same-origin API)" : "direct service";
 const record = (id, area, result, detail = "") => { run.results.push({id, area, result, detail}); console.log(`${result.padEnd(7)} ${id} — ${detail}`); };
 const check = (id, area, ok, detail) => record(id, area, ok ? "PASS" : "FAIL", detail);
 async function section(name, fn) {
@@ -44,11 +55,11 @@ async function section(name, fn) {
   console.log(`\n== ${name}`);
   try { await fn(); } catch (e) { record(`${name}:crash`, name, "FAIL", e.message.replace(/\s+/g, " ").slice(0, 900)); }
 }
-async function live(actor = "analyst-1", hash = "overview", {viewport = {width: 1440, height: 1000}, context} = {}) {
+async function live(actor = "analyst-1", hash = "overview", {viewport = {width: 1440, height: 1000}, context, scenario} = {}) {
   const ctx = context || await browser.newContext({viewport});
   const page = await ctx.newPage(); page.errors = [];
   page.on("pageerror", e => page.errors.push(e.message)); page.on("dialog", d => d.accept());
-  await page.goto(`${UI}/workspace.html?test=1&api=${encodeURIComponent(API)}&actor=${actor}#${hash}`);
+  await page.goto(`${UI}/workspace.html?test=1${STAGING ? "" : `&api=${encodeURIComponent(API)}`}&actor=${actor}${scenario ? `&scenario=${scenario}` : ""}#${hash}`);
   await page.waitForFunction(a => window.__unspoken?.actor?.actor_id === a && document.querySelector("#live-state [data-state=live]"), actor, {timeout: 180000});
   return page;
 }
@@ -284,6 +295,42 @@ await section("guided", async () => {
   check("guided.7-whatif", "guided", (await page.locator("#gd-whatif [data-isolation]").getAttribute("data-isolation")) === "intact", await text(page, "#gd-whatif [data-gheadline]"));
   await shot(page, "desktop-guided-7-whatif");
   check("guided.no-script-errors", "guided", page.errors.length === 0, page.errors.join("; ") || "none");
+  await close(page);
+});
+
+// ------------------------------------------------------------------ the four research-derived investigations (D-04)
+// The investigations scenario is the R28 long-history household. Each investigation runs through the
+// product: requested (carer-3), accepted by a responder (inst-2, who may not read household reasoning
+// and so sees the session's task), executed by the candidate actor (analyst-1), finding recorded.
+await section("investigations", async () => {
+  const KINDS = ["multi_week_trend_review", "seasonal_baseline_comparison", "sensor_health_log_review", "cross_sensor_consistency_check"];
+  const page = await live("carer-3", "investigation", {scenario: "investigations"});
+  check("scenario.selected", "scenario", await page.evaluate(() => document.body.dataset.scenario) === "investigations"
+    && await page.evaluate(() => window.__unspoken.session.scenario?.key) === "investigations", "session built from the investigations household (?scenario=investigations)");
+  await page.waitForSelector("#inv-investigations [data-candidate]", {timeout: 120000});
+  const elig = await page.$$eval("#inv-investigations [data-candidate]", cs => Object.fromEntries(cs.map(c => [c.dataset.candidate, c.dataset.eligibility])));
+  check("investigations.executable", "investigations", KINDS.every(k => elig[k] === "executable_now"), JSON.stringify(elig));
+  for (const kind of KINDS) {
+    await asActor(page, "carer-3"); await go(page, "investigation");
+    const btn = `#inv-investigations [data-request-candidate="${kind}"]`;
+    await page.waitForSelector(btn, {timeout: 120000}); await page.click(btn);
+    const card = `#inv-requests .p-request[data-candidate-kind="${kind}"]`;
+    await page.waitForSelector(`${card}[data-request-state=REQUESTED]`, {timeout: 120000});
+    await asActor(page, "inst-2"); await go(page, "investigation");
+    await page.waitForSelector(`${card} [data-er-event=accept]`, {timeout: 120000});
+    await page.click(`${card} [data-er-event=accept]`);
+    await page.waitForSelector(`${card} .p-cmd[data-applied=true]`, {timeout: 120000});
+    await asActor(page, "analyst-1"); await go(page, "investigation");
+    await page.waitForSelector(`${card}[data-request-state=ACCEPTED] [data-er-event=execute]`, {timeout: 120000});
+    await page.click(`${card} [data-er-event=execute]`);
+    await page.waitForSelector(`${card}[data-request-state=FULFILLED]`, {timeout: 120000});
+    check(`investigations.${kind}`, "investigations", true, "requested (carer-3) → accepted (inst-2) → executed (analyst-1) → FULFILLED");
+  }
+  await page.waitForFunction(n => document.querySelectorAll("#inv-findings [data-finding]").length >= n, KINDS.length, {timeout: 120000});
+  const fs = await page.$$eval("#inv-findings [data-finding]", xs => xs.length);
+  check("investigations.findings", "investigations", fs === KINDS.length, `${fs} findings recorded and shown, each a reanalysis (not a new source)`);
+  await shot(page, "desktop-investigations-scenario");
+  check("investigations.no-script-errors", "investigations", page.errors.length === 0, page.errors.join("; ") || "none");
   await close(page);
 });
 

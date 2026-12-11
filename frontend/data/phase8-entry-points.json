@@ -1,9 +1,9 @@
 {
-  "contract": "unspoken.frontend.entry-points/0.1",
+  "contract": "unspoken.frontend.entry-points/0.2",
   "generator": "frontend/tools/entry-points.mjs",
   "basis": "durable request records of the release bundle; no household index read is published (D-02)",
   "bundle_id": "phase8-synthetic-df0e73a5c10e-83e9fcd2551b",
-  "bundle_code_commit": "2e0f93a535285de881a3e5fa77c607b6e4ca6bcb",
+  "bundle_code_commit": "1b506d8ceedc71901ab6e87bf0015ca7b6a31fb7",
   "fixture": {
     "id": "phase8-judge-household-df0e73a5c10e",
     "sha256": "df0e73a5c10eb57cafc617e69565cd71f231fce9ca20c2412fc38ccf4788d63b"
@@ -66,6 +66,148 @@
       "memory": [],
       "care": [],
       "observation": []
+    }
+  },
+  "scenarios": {
+    "judge": {
+      "fixture": {
+        "id": "phase8-judge-household-df0e73a5c10e",
+        "sha256": "df0e73a5c10eb57cafc617e69565cd71f231fce9ca20c2412fc38ccf4788d63b"
+      },
+      "households": {
+        "synthetic:mem1:household:home-a": {
+          "memory": [
+            {
+              "request_id": "synthetic:mem1:request:kc",
+              "property": "presence",
+              "spaces": [
+                "kitchen"
+              ],
+              "construct": "detection_count",
+              "attribution": "household",
+              "reference_window": [
+                "2026-03-01T00:00:00Z",
+                "2026-03-11T00:00:00Z"
+              ],
+              "monitor_window": [
+                "2026-03-11T00:00:00Z",
+                "2026-03-17T00:00:00Z"
+              ],
+              "first_cutoff": "2026-03-17T00:00:00Z"
+            }
+          ],
+          "care": [
+            {
+              "request_id": "synthetic:mem1:request:care-a",
+              "policy_id": "synthetic-care",
+              "policy_version": "0.1",
+              "episode_key": "home-a-ep1",
+              "sources": [
+                "help-bath",
+                "kc"
+              ],
+              "first_cutoff": "2026-03-17T00:00:00Z"
+            }
+          ],
+          "observation": [
+            {
+              "request_id": "synthetic:mem1:request:help-bath",
+              "property": "synthetic_help_signal",
+              "space": "bathroom",
+              "predicate": "detected_in_scope",
+              "window": [
+                "2026-03-16T00:00:00Z",
+                "2026-03-17T00:00:00Z"
+              ],
+              "first_cutoff": "2026-03-17T00:00:00Z"
+            }
+          ]
+        },
+        "synthetic:mem1:household:home-b": {
+          "memory": [],
+          "care": [],
+          "observation": []
+        }
+      }
+    },
+    "investigations": {
+      "fixture": {
+        "id": "phase8-investigations-household-445e62082f27",
+        "sha256": "445e62082f2718fada186f94e8cbeed126c5fa6ac9119cca63d2ee51a2f85336"
+      },
+      "households": {
+        "synthetic:mem1:household:home-a": {
+          "memory": [
+            {
+              "request_id": "synthetic:mem1:request:kc",
+              "property": "presence",
+              "spaces": [
+                "kitchen"
+              ],
+              "construct": "detection_count",
+              "attribution": "household",
+              "reference_window": [
+                "2026-02-10T00:00:00Z",
+                "2026-03-03T00:00:00Z"
+              ],
+              "monitor_window": [
+                "2026-03-03T00:00:00Z",
+                "2026-03-17T00:00:00Z"
+              ],
+              "first_cutoff": "2026-03-17T00:00:00Z"
+            },
+            {
+              "request_id": "synthetic:mem1:request:kc-prev",
+              "property": "presence",
+              "spaces": [
+                "kitchen"
+              ],
+              "construct": "detection_count",
+              "attribution": "household",
+              "reference_window": [
+                "2025-02-17T00:00:00Z",
+                "2025-02-27T00:00:00Z"
+              ],
+              "monitor_window": [
+                "2025-02-27T00:00:00Z",
+                "2025-03-17T00:00:00Z"
+              ],
+              "first_cutoff": "2025-03-17T00:00:00Z"
+            }
+          ],
+          "care": [
+            {
+              "request_id": "synthetic:mem1:request:care-a",
+              "policy_id": "synthetic-care",
+              "policy_version": "0.1",
+              "episode_key": "home-a-ep1",
+              "sources": [
+                "help-bath",
+                "kc"
+              ],
+              "first_cutoff": "2026-03-17T00:00:00Z"
+            }
+          ],
+          "observation": [
+            {
+              "request_id": "synthetic:mem1:request:help-bath",
+              "property": "synthetic_help_signal",
+              "space": "bathroom",
+              "predicate": "detected_in_scope",
+              "window": [
+                "2026-03-16T00:00:00Z",
+                "2026-03-17T00:00:00Z"
+              ],
+              "first_cutoff": "2026-03-17T00:00:00Z"
+            }
+          ]
+        },
+        "synthetic:mem1:household:home-b": {
+          "memory": [],
+          "care": [],
+          "observation": []
+        }
+      }
     }
   }
 }

@@ -64,7 +64,7 @@ store stays the store: there is no SQLite path.
 
 | Route | Effect |
 |---|---|
-| `POST /api/1/session` | Returns `{token, expires_at, actors[{actor_id, role, scopes, purpose, label}], fixture, mode, identity}`. **ephemeral**: the session gets its own in-memory household, built from the bundle in about 9 s. **persistent**: all sessions share one file-backed household |
+| `POST /api/1/session [{scenario}]` | Returns `{token, expires_at, actors[{actor_id, role, scopes, purpose, label}], fixture, scenario, mode, identity}`. `scenario` (optional, D-04) names one of the bundle's synthetic households (`version.bundle.scenarios`); absent, the default (`judge`). An unknown or non-string value is 404 `unknown_scenario`; persistent mode serves only the default (403 `scenario_not_available_in_persistent_mode`). A reset rebuilds the same scenario. Every envelope of the session names its scenario in `provenance.fixture.scenario`. **ephemeral**: the session gets its own in-memory household, built from the bundle in about 9 s. **persistent**: all sessions share one file-backed household |
 | `POST /api/1/session/actor {actor_id}` | Selects one of the bundle's synthetic actors |
 | `POST /api/1/session/reset` | Ephemeral only: a fresh household. Persistent mode answers 403 `reset_not_available_in_persistent_mode` |
 | `DELETE /api/1/session` | Ends the session and discards its store (ephemeral) |
@@ -272,6 +272,15 @@ These change nothing:
   - eleven synthetic actors.
 
   Bundles and store files are never committed.
+- **Scenarios (D-04).** The bundle also carries `scenarios/investigations.records.jsonl`: the R28
+  long-history household (`_inv.records(prior="normal", door="steady", comms_state="ok")`, the
+  settings of `test_investigation_lifecycle`): a 21-day reference, 14 monitoring days, the same
+  series one year earlier, a second kitchen channel and communication records. Its records go
+  through the gateway's ordinary ingest path like the default (any refusal stops the build). The
+  four research-derived investigations are `executable_now` there and run to findings through
+  ordinary commands (`Scenarios`, 3 tests; mutants P8M33–36 caught). The default household, its
+  fixture hash `df0e73a5…`, the registry, the parity matrix and the demonstrations are unchanged.
+  `fixture` objects now also carry `scenario` (additive).
 - Run the service:
   ```
   python -m unspoken.http.server --bundle <dir> [--mode persistent --data <dir>] [--allow-origin <origin>]
