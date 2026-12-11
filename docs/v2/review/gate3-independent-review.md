@@ -341,3 +341,55 @@ Reviewed: frozen target `eb6d95d`; correction candidate `ac8815b`; release `phas
 3. A corrected judge artifact. It is not generated yet; this is separate from engine acceptance, and `phase7-rc.1` / `933cfae` stays the historical release.
 
 The relevant evidence for connected context and provenance (for later presentation) is G3-08/G3-09 above, D1–D6 (counterfactual isolation), and Update 2 F (science-driven narrowing and restoration). No claim of storage-architecture superiority is made.
+
+## Update 9 (2026-12-11): remaining probes on `fae6a2b0451bff6af43084a3345e9e057b0592f7`
+
+**Commands:** `cd <worktree>/tests/v2 && ROOT=<worktree> python docs/v2/review/gate3-probes/fae6a2b_batch1.py` (and `fae6a2b_batch2.py`, `fae6a2b_e2_e3.py`); in-memory Relate. These are probes I designed, unless marked otherwise.
+
+### Probe groups
+
+| Group | Observed (`fae6a2b`) | Method | Result |
+|---|---|---|---|
+| **A1** fixture review and policy approval | non-synthetic depth on synthetic content → `synthetic_fixture_content_takes_only_synthetic_fixture_depth`; policy approval of a synthetic-fixture review (reconciliation items resolved first) → `synthetic_fixture_review_is_not_policy_grade`; approver without the operation → `approver_not_authorised` | runtime | PASS |
+| **A2** governance without authority | `record_correction` by an ungranted actor → `corrector_not_authorised` | runtime | PASS |
+| **A3** superseded versions retrievable | after retraction, claim @1 and @2 both present; @1 explainable with its own status | runtime | PASS |
+| **A4** unresolved conflicts visible | 3 `ScientificConflict` nodes, `IMPORTED_UNREVIEWED`, with `treatment`; `explain_scientific_context` lists `unresolved_reconciliation` and versions; nothing averaged away | runtime (registry and explain) | PASS. Not probed: how conflicts are surfaced in hypothesis output |
+| **A5** no public session mutation | `trace/api.py` imports no governance write path; registry writes need governance functions plus grants | static source inspection | PASS (static) |
+| **E2** request vs evidence vs resolution | request and accept move no hypothesis; fulfilment with unrelated evidence → assessment `qualified: False`, request stays `ACCEPTED`, `is_evidence: False`, H5 stays `unresolved` | runtime | PASS |
+| **E3** physical-device independence | two summaries from one channel → `shared_channels: [kitchen-pir]`, `independent_direct_sources: False`, `device_relation_unknown: True`; shared coverage, completeness and placement listed by role | runtime | PASS (no false independence) |
+| **E4** NBE determinism and abstention | two reads byte-identical (`recommend`); world without authorised actors → `abstain`, `no_useful_authorized_evidence_available` | runtime | PASS |
+| **F1** Self-Audit portion | audit leaves the store hash unchanged; gaps `technical` only; statement "no statement about the resident" | runtime | PASS (F1 now complete) |
+| **F2** planning and What-if capability | audit questions → plan (unresolved `kitchen-pir:coverage_unverified`) → `capability_records` → What-if `capability` `reported`, adds channel, coverage and placement only, placement spaces = planned spaces, authoritative state unchanged | runtime | PASS |
+| **G1** comparable episodes | 9 episodes for home-a; none from another household | runtime | PASS |
+
+### Focused G3-08 and G3-09 checks
+
+| Check | Observed | Method | Result |
+|---|---|---|---|
+| Cross-household data edge (A derived → B observation) | `SchemaViolation cross_subject_edge` | runtime | PASS |
+| Same-household data edge; edge to own household (`MEMORY_OF`) | accepted | runtime | PASS |
+| Channel-to-device relationship | `test_phase7_semantics.DeviceSourceIndependence` with `test_gate3_privacy`: 9 OK | developer tests reproduced | PASS (reproduced) |
+| Unreviewed protective constraints effective | product constraints are `IMPORTED_UNREVIEWED`; S9 (unreviewed) still restricts after S2's retraction (Update 8) | runtime | PASS |
+| Pinned receipts after retraction | `test_science_engine` (`-k test_a_relevant_scientific_correction_revises -k retract`): 4 OK | developer tests reproduced | PASS (reproduced) |
+
+### Mutation and regression evidence
+
+- **Targeted mutants, re-run independently.** I ran Claude Code's runner (`gate3-evidence/g3_targeted_mutants.py`) myself on `fae6a2b`, with only `SRC` and `PY` set: **8/8 caught**, every catch by assertion failures (G3M04 also had 2 errors alongside its failure). The runner checks that the mutated module is the one loaded. 4 min 52 s. Log: `docs/v2/review/gate3-probes/fae6a2b_targeted_mutants_rerun.log`.
+- **Full regression.** The developer's earlier full run is **not clean**: 612 run, 2 failures, 1 error, 1 skip, all caused by the first version of the correction. The impact-based rerun (31 OK) followed the fix. **The confirming full regression on `fae6a2b` is not recorded** (locator §5.3 "recorded below when it completes"; branch head still `fae6a2b`). It remains an acceptance dependency.
+
+### Accounting
+
+- **All 19 original probe groups have been executed.** A1–A4, D1–D6, E1–E4, F1 (both paths), F2, G1 and G2 by runtime probes; A5 by static inspection.
+- **Developer-reproduced only:** the channel-to-device check and pinned receipts after retraction.
+- No new defect found. No locked V1 file changed.
+
+### Final disposition
+
+| ID | Status |
+|---|---|
+| G3-01 to G3-09 | Closed |
+| Release artifact | `phase7-rc.1` / `933cfae` verified (historical). A corrected judge artifact for `fae6a2b` is not generated; release readiness is pending and separate from engine acceptance |
+
+### Verdict
+
+**Corrected engine `fae6a2b`: PASS on every independent review requirement.** **Gate 3 closes as PASS once one dependency is met:** Claude Code publishes the confirming full V2 regression on `fae6a2b` with no failures or errors (the owner-source skip is not a pass). Corrected release-artifact readiness is tracked separately.
