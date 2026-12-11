@@ -26,8 +26,11 @@ async function compare(host, a, b, t) {
 export async function versionTimeline(host, logicalId, title, t = ticket(), historyKind = "hypothesis_history") {
   paint(host, loading(), t);
   try {
-    const env = historyKind ? await read(historyKind, {logical_id: logicalId}, t) : null;
-    let versions = env ? env.data : (await post("graph_version_history", {version_id: logicalId + "@1"}, t)).data.versions;
+    // Knowledge horizons (`known_by`) come from the graph's version history; statuses from the
+    // object's own history read where one exists (hypothesis_history carries no known_by).
+    const [env, gh] = await Promise.all([historyKind ? read(historyKind, {logical_id: logicalId}, t) : null, post("graph_version_history", {version_id: logicalId + "@1"}, t)]);
+    const horizon = Object.fromEntries((gh.data.versions || []).map(v => [v.id, v]));
+    let versions = (env ? env.data : gh.data.versions).map(v => ({...horizon[v.id], ...v, known_by: v.known_by || horizon[v.id]?.known_by}));
     versions = [...versions].sort((x, y) => (y.version || 0) - (x.version || 0));
     paint(host, `<div class="revision-timeline" data-timeline="${esc(logicalId)}">${versions.map((v, i) => `<article class="revision ${i === 0 ? "current-revision" : ""}"><div class="revision-marker"><span>${esc(v.version)}</span></div><div class="revision-card">
       <div class="revision-meta"><span class="status-pill ${i === 0 ? "current" : "historical"}">${i === 0 ? "Latest" : "Superseded · history"}</span><time>${esc(fmtTime(v.known_by))} (knowledge horizon)</time></div>
@@ -35,7 +38,7 @@ export async function versionTimeline(host, logicalId, title, t = ticket(), hist
       <div class="revision-diff">${v.presence_status ? statusChip("presence", v.presence_status) + statusChip("relationship", v.relationship_status) : v.status ? chip(nice(v.status)) : v.state ? chip(nice(v.state)) : ""}</div>
       ${i < versions.length - 1 ? `<button type="button" class="text-button" data-compare="${esc(versions[i + 1].id)}|${esc(v.id)}">Compare with v${esc(versions[i + 1].version)} <span>→</span></button>` : ""}${graphLink(v.id, "Graph")}
       <div class="p-out"></div></div></article>`).join("")}</div>
-      ${versions.length > 1 ? `<form class="p-histcompare"><p class="eyebrow">Historical compare</p><p>Which version was the latest known at two points on the journal's knowledge horizon (the engine's <code>known_by</code> clock, not record availability time)?</p>
+      ${versions.length > 1 && versions.every(v => v.known_by) ? `<form class="p-histcompare"><p class="eyebrow">Historical compare</p><p>Which version was the latest known at two points on the journal's knowledge horizon (the engine's <code>known_by</code> clock, not record availability time)?</p>
         <label>Point A <select name="a">${versions.map(v => `<option value="${esc(v.known_by)}">when v${esc(v.version)} became known</option>`).reverse().join("")}</select></label>
         <label>Point B <select name="b">${versions.map(v => `<option value="${esc(v.known_by)}">when v${esc(v.version)} became known</option>`).join("")}</select></label>
         <button type="submit" class="button outline small">Compare as known</button><div class="p-out"></div></form>` : ""}`, t);

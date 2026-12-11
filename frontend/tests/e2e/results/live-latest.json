@@ -1,0 +1,539 @@
+{
+  "started": "2026-12-11T18:28:51.847Z",
+  "frontend_commit": "63029c4b37dfecab4f25f4989f824369748859f0",
+  "frontend_dirty": false,
+  "backend_engine": "9637e3e36182555488adc217307038dade1ce889",
+  "backend_bundle_commit": "9637e3e36182555488adc217307038dade1ce889",
+  "fixture": {
+    "id": "phase8-judge-household-df0e73a5c10e",
+    "sha256": "df0e73a5c10eb57cafc617e69565cd71f231fce9ca20c2412fc38ccf4788d63b"
+  },
+  "api": "unspoken.api/1",
+  "read": "unspoken.read/0.3-provisional",
+  "product": "unspoken.product/0.1-provisional",
+  "results": [
+    {
+      "id": "discovery.18-capabilities",
+      "area": "discovery",
+      "result": "PASS",
+      "detail": "18/18 available from discovery"
+    },
+    {
+      "id": "discovery.11-whatif-kinds",
+      "area": "discovery",
+      "result": "PASS",
+      "detail": "published What-if schemas"
+    },
+    {
+      "id": "discovery.entry-points-pinned",
+      "area": "discovery",
+      "result": "PASS",
+      "detail": "session fixture df0e73a5c10e = entry points df0e73a5c10e"
+    },
+    {
+      "id": "discovery.no-script-errors",
+      "area": "discovery",
+      "result": "PASS",
+      "detail": "none"
+    },
+    {
+      "id": "observability.household-view",
+      "area": "observability",
+      "result": "PASS",
+      "detail": "2 sensors from channel records; change: Recorded count was lower than the preserved reference"
+    },
+    {
+      "id": "observability.time-window-reads",
+      "area": "observability",
+      "result": "BLOCKED",
+      "detail": "D-01: ambiguous_time:start, ambiguous_time:as_of (observation_assessment, monitoring_summary, assessment_history, coverage)"
+    },
+    {
+      "id": "memory.chart",
+      "area": "memory",
+      "result": "PASS",
+      "detail": "16 daily summaries, 5 departure days, reference band 1"
+    },
+    {
+      "id": "memory.day-detail",
+      "area": "memory",
+      "result": "PASS",
+      "detail": "Eligible for memory"
+    },
+    {
+      "id": "trace.receipt",
+      "area": "trace",
+      "result": "PASS",
+      "detail": "receipt groups: ✓\nObservations behind it\n6 | ✕\nContradicting evidence\n0 | ◇\nSupporting reasoning and history\n1 | ◫\nCoverage it relied on\n3 | ▤\nSensors and registry\n1 | ?\nUncertainty and limits | ↗\nWhat depends on it | ↺\nRevision history | §\nScientific references"
+    },
+    {
+      "id": "hypotheses.six-families",
+      "area": "hypotheses",
+      "result": "PASS",
+      "detail": "Health or functional change, Routine or household change, Visitors or household composition, Environmental change, Sensing limitation, Something outside the model"
+    },
+    {
+      "id": "hypotheses.detail",
+      "area": "hypotheses",
+      "result": "PASS",
+      "detail": "Routine or household change"
+    },
+    {
+      "id": "nbe.candidates",
+      "area": "nbe",
+      "result": "PASS",
+      "detail": "11 candidates, 8 recommended"
+    },
+    {
+      "id": "acquisition.four-investigations-shown",
+      "area": "acquisition",
+      "result": "PASS",
+      "detail": "multi_week_trend_review:requires_external_availability, seasonal_baseline_comparison:requires_external_availability, sensor_health_log_review:requires_external_availability, cross_sensor_consistency_check:requires_external_availability"
+    },
+    {
+      "id": "acquisition.ineligible-investigations-not-requestable",
+      "area": "acquisition",
+      "result": "PASS",
+      "detail": "0 request actions; prerequisites: prerequisite:comparable history:baseline days=10<21 | prerequisite:same season history:eligible days=0<14 | prerequisite:device status records:none for the channels behind the change | prerequisite:second channel:channels covering the spaces=1<2"
+    },
+    {
+      "id": "graph.lineage",
+      "area": "graph",
+      "result": "PASS",
+      "detail": "22 shown nodes; 123 engine nodes\n348 engine edges\nChannel 1\nCoverageWindow 1\nDeviceStatus 1\nRoutineVersion 1\nChangeRecord 1\nFeature 16\nObservationAssessment 16\n"
+    },
+    {
+      "id": "graph.group-expand",
+      "area": "graph",
+      "result": "PASS",
+      "detail": "grouped column expanded on demand"
+    },
+    {
+      "id": "graph.dependants",
+      "area": "graph",
+      "result": "PASS",
+      "detail": "31 dependant nodes"
+    },
+    {
+      "id": "graph.version-history",
+      "area": "graph",
+      "result": "PASS",
+      "detail": "1 versions"
+    },
+    {
+      "id": "graph.scientific-context",
+      "area": "graph",
+      "result": "PASS",
+      "detail": "context only, contributes: no"
+    },
+    {
+      "id": "graph.shared-ancestry",
+      "area": "graph",
+      "result": "PASS",
+      "detail": "known shared evidence"
+    },
+    {
+      "id": "graph.observability-path",
+      "area": "graph",
+      "result": "PASS",
+      "detail": "rendered"
+    },
+    {
+      "id": "a11y.graph-keyboard",
+      "area": "a11y",
+      "result": "PASS",
+      "detail": "Tab focus + Enter selects a node"
+    },
+    {
+      "id": "care.decision-and-case",
+      "area": "care",
+      "result": "PASS",
+      "detail": "REVIEW · case OPEN"
+    },
+    {
+      "id": "care.policy",
+      "area": "care",
+      "result": "PASS",
+      "detail": "synthetic development"
+    },
+    {
+      "id": "science_graph.registry",
+      "area": "science_graph",
+      "result": "PASS",
+      "detail": "3 claims; synthetic labelled"
+    },
+    {
+      "id": "science_graph.boundary-standing",
+      "area": "science_graph",
+      "result": "PASS",
+      "detail": "context, enforced, context (no retracted boundary exists in this release)"
+    },
+    {
+      "id": "science_reasoning.applicability-and-inference",
+      "area": "science_reasoning",
+      "result": "PASS",
+      "detail": "RESULT partially applicable REASON modality and property match population and configuration not established HOUSEHOLD MODALITIES motion_pir · inference: Not allowed REASON prohibited by product constr"
+    },
+    {
+      "id": "self_audit.gaps",
+      "area": "self_audit",
+      "result": "PASS",
+      "detail": "gap classes 13"
+    },
+    {
+      "id": "capability_planning.frontier",
+      "area": "capability_planning",
+      "result": "PASS",
+      "detail": "a frontier is a set of trade-offs, not a ranking; unknown dimensions are not compared · hypothetical capability; not evidence"
+    },
+    {
+      "id": "episodes.comparable-and-historical",
+      "area": "episodes",
+      "result": "PASS",
+      "detail": "no comparable episode in recorded history · historical rows 6"
+    },
+    {
+      "id": "label_audit.refused-for-analyst",
+      "area": "label_audit",
+      "result": "PASS",
+      "detail": "label_partition"
+    },
+    {
+      "id": "a11y.tabs-keyboard",
+      "area": "a11y",
+      "result": "PASS",
+      "detail": "ArrowRight moves the research tab"
+    },
+    {
+      "id": "replay.reconstructed",
+      "area": "replay",
+      "result": "PASS",
+      "detail": "labelled reconstructed_replay"
+    },
+    {
+      "id": "research.workflows",
+      "area": "research",
+      "result": "PASS",
+      "detail": "seven research tools plus the original research record"
+    },
+    {
+      "id": "capabilities.no-script-errors",
+      "area": "capabilities",
+      "result": "PASS",
+      "detail": "none"
+    },
+    {
+      "id": "label_audit.offline-scorer",
+      "area": "label_audit",
+      "result": "PASS",
+      "detail": "label provenance readable by the offline scorer"
+    },
+    {
+      "id": "whatif.baseline",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · baseline · isolation intact · Parity: the branch equals the actual record (semantically identical) · Judgement changes 0"
+    },
+    {
+      "id": "whatif.additive",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · counterfactual · isolation intact · Judgement changes 3"
+    },
+    {
+      "id": "whatif.scoped_removal",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · counterfactual · isolation intact · Judgement changes 3"
+    },
+    {
+      "id": "whatif.substitution",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · counterfactual · isolation intact · Judgement changes 3"
+    },
+    {
+      "id": "whatif.source_ablation",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · counterfactual · isolation intact · Judgement changes 1"
+    },
+    {
+      "id": "whatif.modality_ablation",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · counterfactual · isolation intact · Judgement changes 1"
+    },
+    {
+      "id": "whatif.horizon_replay",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · reconstructed_replay · isolation intact · Judgement changes 0"
+    },
+    {
+      "id": "whatif.coverage_variation",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · counterfactual · isolation intact · Judgement changes 2"
+    },
+    {
+      "id": "whatif.context_variation",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · counterfactual · isolation intact · Judgement changes 2"
+    },
+    {
+      "id": "whatif.request_outcome",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · counterfactual · isolation intact · Judgement changes 2"
+    },
+    {
+      "id": "whatif.capability",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "reported · counterfactual · isolation intact · Judgement changes 10"
+    },
+    {
+      "id": "whatif.substitution-rejected-substitute-refused",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "Source Live engine Mode Hypothetical branch Request Refused Refused: branch record not accepted:hypothetical substitution:rejected:bad enum:status Nothing was s"
+    },
+    {
+      "id": "whatif.no-script-errors",
+      "area": "whatif",
+      "result": "PASS",
+      "detail": "none"
+    },
+    {
+      "id": "acquisition.request",
+      "area": "acquisition",
+      "result": "PASS",
+      "detail": "Journal outcome accepted Revision COMPLETED COMMAND ID c0e1c0d9-b2b8-4f5d-969b-1f7dd9667bac JOURNAL POSITION 111 RECORDED AS evidence_request:ui-er-mxjbvy@1 QUE"
+    },
+    {
+      "id": "acquisition.installer-cannot-read-reasoning",
+      "area": "acquisition",
+      "result": "PASS",
+      "detail": "device_admin_scope; task offered from this session's request"
+    },
+    {
+      "id": "acquisition.accept",
+      "area": "acquisition",
+      "result": "PASS",
+      "detail": "accept journalled"
+    },
+    {
+      "id": "acquisition.fulfilled-and-qualified",
+      "area": "acquisition",
+      "result": "FAIL",
+      "detail": "ACCEPTED · Qualification of the supplied evidence (receipt and qualification are not resolution) Evidence Received Relevant Qualifi"
+    },
+    {
+      "id": "acquisition.fulfilment-not-resolution",
+      "area": "acquisition",
+      "result": "PASS",
+      "detail": "receipt, qualification and resolution kept separate"
+    },
+    {
+      "id": "revision.hypothesis-revised",
+      "area": "revision",
+      "result": "PASS",
+      "detail": "H5 Sensing limitation PRESENCE independently verified RELATIONSHIP independently verified applicable"
+    },
+    {
+      "id": "revision.compare-previous-current",
+      "area": "revision",
+      "result": "PASS",
+      "detail": "Older · v1 unresolved applicability: applicable presence status: unresolved relationship status: unresolved Newer · v2 independently verified applicability: applicable presence status: independently v"
+    },
+    {
+      "id": "lifecycle:crash",
+      "area": "lifecycle",
+      "result": "FAIL",
+      "detail": "page.waitForFunction: Timeout 60000ms exceeded."
+    },
+    {
+      "id": "guided.1-observe",
+      "area": "guided",
+      "result": "PASS",
+      "detail": "Household count was lower than its own reference on 5 eligible days."
+    },
+    {
+      "id": "guided.2-explanations",
+      "area": "guided",
+      "result": "PASS",
+      "detail": "six explanations with their missing evidence"
+    },
+    {
+      "id": "guided.3-choose",
+      "area": "guided",
+      "result": "PASS",
+      "detail": "Verify device coverage by inst-2"
+    },
+    {
+      "id": "guided.4-acquire",
+      "area": "guided",
+      "result": "PASS",
+      "detail": "4/4 lifecycle commands journalled (request, accept, verification, fulfil) with actor switches"
+    },
+    {
+      "id": "guided.5-revision",
+      "area": "guided",
+      "result": "PASS",
+      "detail": "Sensing limitation: revised to version 2"
+    },
+    {
+      "id": "trace.human-readable",
+      "area": "trace",
+      "result": "PASS",
+      "detail": "direct_support, direct_contradiction, derived_input, coverage, registry, uncertainty, dependants, revisions, science"
+    },
+    {
+      "id": "guided.7-whatif",
+      "area": "guided",
+      "result": "PASS",
+      "detail": "In this branch, Sensing limitation would be unresolved instead of independently verified."
+    },
+    {
+      "id": "guided.no-script-errors",
+      "area": "guided",
+      "result": "PASS",
+      "detail": "none"
+    },
+    {
+      "id": "commands.network-loss-retryable",
+      "area": "commands",
+      "result": "PASS",
+      "detail": "outcome unknown after a dropped response; same id offered for retry"
+    },
+    {
+      "id": "commands.retry-same-id-stored-outcome",
+      "area": "commands",
+      "result": "PASS",
+      "detail": "retry returned the stored outcome (repeated_request) — no second journal entry"
+    },
+    {
+      "id": "care.acknowledge",
+      "area": "care",
+      "result": "PASS",
+      "detail": "case ACKNOWLEDGED"
+    },
+    {
+      "id": "session.isolation",
+      "area": "session",
+      "result": "PASS",
+      "detail": "other session's case stays OPEN"
+    },
+    {
+      "id": "commands.conflict",
+      "area": "commands",
+      "result": "PASS",
+      "detail": "command_conflict::command_conflict"
+    },
+    {
+      "id": "care.case-history",
+      "area": "care",
+      "result": "PASS",
+      "detail": "v1 · OPEN after open— · engine | v2 · ACKNOWLEDGED after acknowledge— · carer-1"
+    },
+    {
+      "id": "session.stale-response-withheld",
+      "area": "session",
+      "result": "PASS",
+      "detail": "after switching to the installer: 0 science items rendered; panel shows device_admin_scope"
+    },
+    {
+      "id": "authorisation.installer-refused",
+      "area": "authorisation",
+      "result": "PASS",
+      "detail": "device_admin_scope shown, no values"
+    },
+    {
+      "id": "authorisation.other-household-has-no-entry",
+      "area": "authorisation",
+      "result": "PASS",
+      "detail": "home-b: no entry point published; home-a never requested"
+    },
+    {
+      "id": "authorisation.scope-from-actor-only",
+      "area": "authorisation",
+      "result": "PASS",
+      "detail": "scope always the selected actor's (11 home-a reads before the switch)"
+    },
+    {
+      "id": "network.interruption-withholds",
+      "area": "network",
+      "result": "PASS",
+      "detail": "FAILED Connection to the engine was interrupted. Values are withheld; nothing is shown from memory. Retry"
+    },
+    {
+      "id": "authorisation:crash",
+      "area": "authorisation",
+      "result": "FAIL",
+      "detail": "page.click: Timeout 30000ms exceeded."
+    },
+    {
+      "id": "mobile.overview.no-overflow",
+      "area": "responsive",
+      "result": "PASS",
+      "detail": "0px horizontal overflow at 390px"
+    },
+    {
+      "id": "mobile.memory.no-overflow",
+      "area": "responsive",
+      "result": "PASS",
+      "detail": "0px horizontal overflow at 390px"
+    },
+    {
+      "id": "mobile.investigation.no-overflow",
+      "area": "responsive",
+      "result": "PASS",
+      "detail": "0px horizontal overflow at 390px"
+    },
+    {
+      "id": "mobile.graph.no-overflow",
+      "area": "responsive",
+      "result": "PASS",
+      "detail": "0px horizontal overflow at 390px"
+    },
+    {
+      "id": "mobile.decision.no-overflow",
+      "area": "responsive",
+      "result": "FAIL",
+      "detail": "257px horizontal overflow at 390px"
+    },
+    {
+      "id": "mobile.whatif.no-overflow",
+      "area": "responsive",
+      "result": "PASS",
+      "detail": "0px horizontal overflow at 390px"
+    },
+    {
+      "id": "mobile.research.no-overflow",
+      "area": "responsive",
+      "result": "PASS",
+      "detail": "0px horizontal overflow at 390px"
+    },
+    {
+      "id": "a11y.names-and-labels",
+      "area": "a11y",
+      "result": "PASS",
+      "detail": "{\"unnamed\":0,\"status\":0,\"unlabelled\":0,\"imgs\":0}"
+    },
+    {
+      "id": "a11y.skip-link",
+      "area": "a11y",
+      "result": "PASS",
+      "detail": "first Tab reaches the skip link"
+    }
+  ],
+  "finished": "2026-12-11T18:41:49.030Z",
+  "summary": {
+    "pass": 81,
+    "fail": 4,
+    "blocked": 1,
+    "total": 86
+  }
+}

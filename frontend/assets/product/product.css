@@ -152,3 +152,6 @@ body[data-live="true"] .floorplan-panel>.floorplan{display:none}
 .p-guide-nav{justify-content:flex-end;margin-top:26px}
 .receipt-groups section .p-muted{margin:2px 0 6px}
 @media(max-width:900px){.p-guided{grid-template-columns:1fr}.p-guide-rail{position:static;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.p-guide-step{padding:22px 18px}.p-guide-step h2{font-size:30px}}
+.p-live li,.p-live strong,.p-live code,.p-live dd,.p-live small,.p-live td{overflow-wrap:anywhere}
+.decision-workspace>article,.p-live .p-card,.p-case,.p-request{min-width:0}
+.decision-workspace{min-width:0}

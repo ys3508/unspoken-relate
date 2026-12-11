@@ -60,7 +60,9 @@ async function selectActor(id) {
   const t = ticket();
   const env = await app.client.request("session_actor", {method: "POST", body: {actor_id: id}, signal: t.signal});
   if (!t.live()) throw new StaleResponse();
-  app.actor = env.data.actor; app.scope = app.actor.scopes[0]; app.clock = null;
+  const scope = env.data.actor.scopes[0];
+  if (scope !== app.scope) app.clock = null;          // household knowledge time is per household, not per actor
+  app.actor = env.data.actor; app.scope = scope;
   $("#actor-select").value = id;
   setGlobal("live", app.actor.label, `${app.scope} · ${app.version.data.engine} · synthetic unauthenticated`);
 }
@@ -95,6 +97,8 @@ function delegate() {
   });
   addEventListener("hashchange", () => loadRoute());
   addEventListener("offline", () => connectionLost({kind: "network"}));
+  // Back online: re-read the current route from the engine (nothing is restored from memory).
+  addEventListener("online", async () => { const box = $("#live-connection"); if (box && !box.hidden && !$("#conn-new")) { box.hidden = true; await loadRoute(true); } });
   addEventListener("unhandledrejection", ev => { const e = ev.reason; if (e instanceof StaleResponse) { ev.preventDefault(); return; } if (["network", "timeout", "session_expired"].includes(e?.kind)) { ev.preventDefault(); connectionLost(e); } });
   app.bus.addEventListener("data", () => { const r = routeOf(); loaded.clear(); loaded.add(r); });
 }
@@ -149,7 +153,7 @@ async function begin() {
     $("#session-reset").disabled = false; $("#session-end").disabled = false;
     $("#session-reset").onclick = async () => {
       withholdAll("Resetting the session: values withheld."); setGlobal("pending", "Resetting session", "A fresh household is being built.");
-      await app.client.request("session_reset", {method: "POST", body: {}}); app.commandLog = []; app.tasks = []; guided.resetGuide();
+      await app.client.request("session_reset", {method: "POST", body: {}}); app.clock = null; app.commandLog = []; app.tasks = []; guided.resetGuide();
       await selectActor(select.value); await loadRoute(true);
     };
     $("#session-end").onclick = async () => {

@@ -243,8 +243,8 @@ await section("lifecycle", async () => {
   check("revision.compare-previous-current", "revision", /unresolved/.test(cmp) && /independently verified/.test(cmp), cmp.replace(/\s+/g, " ").slice(0, 200));
   await shot(page, "desktop-revision");
   await page.locator('#inv-history .p-histcompare button').click();
-  await page.waitForFunction(() => /status/i.test(document.querySelector("#inv-history .p-histcompare .p-out")?.innerText || ""), null, {timeout: 60000});
-  check("revision.historical-compare", "revision", true, (await text(page, "#inv-history .p-histcompare .p-out")).replace(/\s+/g, " ").slice(0, 160));
+  await page.waitForSelector("#inv-history .p-histcompare .p-out .p-dl, #inv-history .p-histcompare .p-out .p-problem", {timeout: 60000});
+  check("revision.historical-compare", "revision", (await page.locator("#inv-history .p-histcompare .p-out .p-dl").count()) >= 1, (await text(page, "#inv-history .p-histcompare .p-out")).replace(/\s+/g, " ").slice(0, 200));
   await go(page, "graph"); await page.waitForSelector("#g-svg .p-node", {timeout: 60000});
   check("graph.navigation-from-investigation", "graph", true, "graph opened on the current change");
   check("lifecycle.no-script-errors", "lifecycle", page.errors.length === 0, page.errors.join("; ") || "none");
@@ -346,8 +346,9 @@ await section("authorisation", async () => {
   await off.waitForSelector("#live-connection:not([hidden])", {timeout: 60000});
   check("network.interruption-withholds", "network", (await off.locator("#rp-science .p-science").count()) === 0, (await text(off, "#live-connection")).replace(/\s+/g, " ").slice(0, 120));
   await off.context().setOffline(false);
-  await off.click("#conn-retry"); await off.waitForSelector("#sci-out .p-science", {timeout: 90000});
-  check("network.recovery", "network", true, "retry reloaded the route from the engine");
+  if (await off.locator("#conn-retry").isVisible()) await off.click("#conn-retry").catch(() => {});
+  await off.waitForSelector("#sci-out .p-science", {timeout: 90000});
+  check("network.recovery", "network", true, "back online: the route was re-read from the engine (automatic, or via Retry)");
   await close(off);
 
   const res = await live("resident-a", "overview");
@@ -357,7 +358,7 @@ await section("authorisation", async () => {
   const wOut = await res.locator("#ov-privacy .p-cmd").first().getAttribute("data-outcome");
   await asActor(res, "analyst-1"); await go(res, "memory"); await res.waitForSelector("#mem-chart .p-problem, #mem-chart .bar", {timeout: 90000});
   const wCode = await res.locator("#mem-chart .p-problem").getAttribute("data-error-code").catch(() => null);
-  check("privacy.withdrawal", "privacy", wOut === "accepted" && !!wCode, `withdraw ${wOut}; memory afterwards: ${wCode || "values still shown"}`);
+  check("privacy.withdrawal", "privacy", ["accepted", "applied"].includes(wOut) && !!wCode, `withdraw ${wOut}; memory afterwards: ${wCode || "values still shown"}`);
   await close(res);
   const er = await live("resident-a", "overview");
   await er.waitForSelector("#ov-privacy [data-privacy=erasure]", {timeout: 90000});
@@ -365,7 +366,7 @@ await section("authorisation", async () => {
   const eOut = await er.locator("#ov-privacy .p-cmd").first().getAttribute("data-outcome");
   await asActor(er, "analyst-1"); await go(er, "memory"); await er.waitForSelector("#mem-chart .p-problem, #mem-chart .bar, #mem-chart .p-empty", {timeout: 90000});
   const eState = await er.locator("#mem-chart .p-problem").getAttribute("data-error-code").catch(() => null) || (await er.locator("#mem-chart .p-empty").count() ? "no summaries" : `${await er.locator("#mem-chart .bar").count()} bars`);
-  check("privacy.erasure", "privacy", eOut === "accepted", `erasure ${eOut}; memory afterwards: ${eState}`);
+  check("privacy.erasure", "privacy", ["accepted", "applied"].includes(eOut), `erasure ${eOut}; memory afterwards: ${eState}`);
   await close(er);
 });
 
