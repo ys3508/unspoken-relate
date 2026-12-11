@@ -153,3 +153,21 @@ No P0 or P1 implementation defect has been confirmed.
 - **G3-02 stays open (publication blocker).** No archive could be downloaded, so the SHA-256 (expected `c9ca4571…dcb4a`), tar ownership, contents, stores and queries are unverified from the public release.
 - To resolve it: attach `unspoken-phase7-judge-933cfae.tar.gz` and `SHA256SUMS` (screened replacement only; never the `5e80927` archive). Then I download and verify.
 - The content-level reproduction from Update 1 (household `1bbe19e1…` and registry `83e9fcd2…` hashes match, 9 queries run) still stands.
+
+## Update 4 (2026-12-11): owner ruling, correction candidate `ac8815b`, PASS 21
+
+- **G3-01: closed by owner ruling.** The conservative suitability design (narrowing, exclusion, discrimination changes, restoration after governed withdrawal, no automatic promotion) is approved, and the mechanism was independently demonstrated (Update 2).
+- **Correction candidate `ac8815b`** (`v2/gate3-corrections`). It is **not docs-only**: it also edits `src/unspoken/trace/api.py`, `schemas/read-0.3-provisional.schema.json`, `tests/v2/make_phase7_judge.py`, `tests/v2/test_science_engine.py` and `requirements-v2.txt` (10 lines added, 5 removed in code, tests, schemas and requirements).
+  - I inspected every changed line. All of them are docstrings, the schema `description` text, comments, one descriptive `validation` string, or a requirements comment. **No behavioural change.** The engine semantics reviewed on `eb6d95d` carry over.
+  - The schema file's bytes and hash changed (description only), and so does the judge's `validation` text.
+  - No new local-path or account strings. The three `/Users/` matches in the tree are the pre-existing, unchanged release-screen detector files.
+- **G3-03: closed (independent).** I ran `public_verify/verify_public.py` in my separate V1 environment on the `eb6d95d` product tree: **PASS 21**, exit 0 (NOT_RUN_NEEDS_PUBLIC_DATA 3, NOT_RUN_WITHHELD 1, UNAVAILABLE_PRIVATE 8). The developer log `gate3-evidence/v1-pass21-eb6d95d.log` is published.
+- **G3-04: closed.** `gate3-review-boundary.md` §6 now points to `acceptance-r28-r33.md`.
+- **G3-05: closed.** The `as_of` meaning is now stated in the `investigation_findings` docstring and in `frontend-contract-phase7.md` / `acceptance-r28-r33.md`: it is the finding's availability, not the investigated period.
+- **G3-06: closed (documentation).** `jsonschema` is documented as a test-only dependency (`frontend-integration-handoff.md`); the `dev` extra pins it in `pyproject.toml`.
+- **G3-07: closed (documentation).** The judge text and test comments now state that built-in kinds use the same suitability mechanism.
+- **G3-02: open.** The release `phase7-rc.1` still has **no attached assets** (API `assets: []`, checked again).
+
+**Verdict: CONDITIONAL PASS.** Remaining:
+- G3-02: archive attached and verified;
+- independent probes A1–A5, D1–D5, E1–E4, F1–F2 and G1 not yet executed by me; the developer tests for them pass in reproduction.
