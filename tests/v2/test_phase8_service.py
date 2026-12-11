@@ -138,14 +138,22 @@ class Contracts(unittest.TestCase):
 
 
 class GraphWithholding(unittest.TestCase):
-    """A walk that reaches another household's version counts it and never names it (no store
-    needed: a stub with the store's read semantics, AccessDenied for the other household)."""
+    """Another household's versions are never named or counted, and cannot be inferred from the
+    limits either: a walk gives exactly the result it would give if those cross-household edges
+    did not exist (no store needed: a stub with the store's read semantics, AccessDenied for the
+    other household). History: P8M12 (withheld count zeroed) survived the first mutation run and
+    was then caught by this class's first version, which asserted the count; the Phase 8 graph
+    privacy review then removed the count itself, and this class asserts its absence."""
 
     class Stub:
         NODES = {"a1": {"label": "Hypothesis", "version": 1, "scope": "A"},
                  "a2": {"label": "Observation", "version": 1, "scope": "A"},
-                 "b1": {"label": "Observation", "version": 1, "scope": "B"}}
-        EDGES = [("a1", "a2"), ("a1", "b1")]
+                 "a3": {"label": "Observation", "version": 1, "scope": "A"},
+                 "0b": {"label": "Observation", "version": 1, "scope": "B"},    # sorts before a2
+                 "0c": {"label": "Observation", "version": 1, "scope": "B"}}
+
+        def __init__(self, edges):
+            self.EDGES = edges
 
         def get(self, grant, ids, *, scope_ids):
             from unspoken.governance.gateway import AccessDenied
@@ -154,14 +162,45 @@ class GraphWithholding(unittest.TestCase):
             return {i: dict(self.NODES[i]) for i in ids if i in self.NODES}
 
         def edges_from(self, grant, ids, types, *, scope_ids):
-            return [(s, d) for s, d in self.EDGES if s in ids]
+            self.get(grant, list(ids), scope_ids=scope_ids)
+            return [(s_, d_) for s_, d_ in self.EDGES if s_ in ids]
 
-    def test_other_households_versions_are_counted_not_named(self):
-        out = GQ.expand(self.Stub(), None, "a1", "A", "DEPENDS_ON")
-        self.assertEqual(out["withheld_outside_scope"], 1)
-        self.assertEqual([n["id"] for n in out["nodes"]], ["a1", "a2"])
-        self.assertNotIn("b1", canon(out))
-        self.assertEqual(out["edges"], [{"from": "a1", "to": "a2", "rel": "DEPENDS_ON"}])
+        def edges_to(self, grant, ids, types, *, scope_ids):
+            self.get(grant, list(ids), scope_ids=scope_ids)
+            return [(s_, d_) for s_, d_ in self.EDGES if d_ in ids]
+
+    OWN = [("a1", "a2"), ("a2", "a3")]
+    FOREIGN = [("a1", "0b"), ("a2", "0c"), ("0b", "a3")]
+
+    def walk(self, edges, **kw):
+        return GQ.expand(self.Stub(edges), None, "a1", "A", "DEPENDS_ON", **kw)
+
+    def test_other_households_versions_are_neither_named_nor_counted(self):
+        out = self.walk(self.OWN + self.FOREIGN)
+        self.assertEqual([n["id"] for n in out["nodes"]], ["a1", "a2", "a3"])
+        text = canon(out)
+        for leak in ("0b", "0c", "withheld"):
+            self.assertNotIn(leak, text)
+        self.assertEqual(out, self.walk(self.OWN))
+
+    def test_limits_cannot_reveal_other_households_edges(self):
+        # fan-out 1: the foreign edge sorts first and must not take the slot or mark the result partial
+        self.assertEqual(self.walk(self.OWN + self.FOREIGN, fanout=1), self.walk(self.OWN, fanout=1))
+        self.assertTrue(self.walk(self.OWN + self.FOREIGN, fanout=1)["complete"])
+        # depth 1: a2's only further edges are foreign in the second variant; neither may say "depth"
+        only_foreign_below = [("a1", "a2"), ("a2", "0c")]
+        self.assertEqual(self.walk(only_foreign_below, depth=1), self.walk([("a1", "a2")], depth=1))
+        self.assertTrue(self.walk(only_foreign_below, depth=1)["complete"])
+        # reverse walks (dependants) follow the same rule
+        dep = GQ.dependants(self.Stub(self.OWN + self.FOREIGN), None, "a3", "A")
+        self.assertEqual(dep, GQ.dependants(self.Stub(self.OWN), None, "a3", "A"))
+
+    def test_a_requested_id_of_another_household_is_refused_not_withheld(self):
+        from unspoken.governance.gateway import AccessDenied
+        with self.assertRaises(AccessDenied):            # the service answers this as not_found_in_scope
+            GQ.expand(self.Stub(self.OWN), None, "0b", "A", "DEPENDS_ON")
+        with self.assertRaises(LookupError):
+            GQ.expand(self.Stub(self.OWN), None, "zz", "A", "DEPENDS_ON")
 
 
 # ============================================================================ service (one session)
@@ -256,6 +295,33 @@ class ServiceReads(unittest.TestCase):
         self.as_("carer-b")
         with self.assertRaises(APP.Refused):
             self.svc.post(self.tok, "graph:lineage", {"scope": A, "version_id": hid})
+
+    def test_another_households_id_is_indistinguishable_from_a_missing_one(self):
+        """A version of home A, asked for by home B's caregiver in home B, gets exactly the answer a
+        nonexistent id gets: no existence, no count, no other status or message."""
+        self.as_("clin-1")
+        hid = self.svc.read(self.tok, "hypotheses", {"scope": A, "change_key": self.ck})["data"]["hypotheses"][0]["id"]
+        missing = hid.rsplit(":", 1)[0] + ":ffffffffffffffffffffffffffffffff@1"
+        self.as_("carer-b")
+
+        def answer(call):
+            try:
+                call()
+            except APP.ServiceError as e:
+                return type(e).__name__, e.status, e.code, e.message, e.extra
+            return "answered"
+        posts = [("graph:lineage", {}), ("graph:expand", {"rel": "DEPENDS_ON"}), ("graph:dependants", {}),
+                 ("graph:version_history", {}), ("graph:scientific_context", {}), ("graph:observability_path", {})]
+        for op, extra in posts:
+            got = [answer(lambda v=v: self.svc.post(self.tok, op, {"scope": B, "version_id": v, **extra}))
+                   for v in (hid, missing)]
+            self.assertEqual(got[0], got[1], op)
+            self.assertEqual(got[0][:3], ("NotFound", 404, "not_found_in_scope"), op)
+        for kind in ("lineage", "receipt", "explain"):
+            got = [answer(lambda v=v: self.svc.read(self.tok, kind, {"scope": B, "version_id": v}))
+                   for v in (hid, missing)]
+            self.assertEqual(got[0], got[1], kind)
+            self.assertEqual(got[0][:3], ("NotFound", 404, "not_found_in_scope"), kind)
 
 
 # ============================================================================ commands (own session)

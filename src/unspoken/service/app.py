@@ -79,6 +79,9 @@ class NotFound(ServiceError):
     status, code = 404, "not_found"
 
 
+NOT_FOUND_IN_SCOPE = "not_found_in_scope"   # the engine's own code (hypothesis/requests.py)
+
+
 class Conflict(ServiceError):
     status, code = 409, "command_conflict"
 
@@ -399,14 +402,22 @@ class Service:
             self.metrics["reads"] += 1
             return out
         except AccessDenied as e:
+            if e.code == "scope_not_granted":
+                # The household itself was checked before the call (`_scope`) and the grant names only
+                # it, so this refusal means a requested id belongs to another household. It gets the
+                # same answer as an id that does not exist: neither its existence nor any count leaks.
+                raise NotFound(NOT_FOUND_IN_SCOPE) from None
             self.metrics["refusals"] += 1
             raise Refused(e.code) from None
         except LookupError:
-            raise NotFound("not_found") from None
+            raise NotFound(NOT_FOUND_IN_SCOPE) from None
         except InvalidRequest as e:
             raise BadRequest(e.code) from None
         except ValueError as e:
-            raise BadRequest(getattr(e, "code", "invalid_parameter")) from None
+            code = getattr(e, "code", "invalid_parameter")
+            if str(code).startswith("unknown_reference"):
+                raise NotFound(NOT_FOUND_IN_SCOPE) from None     # a missing id: answered like a foreign one
+            raise BadRequest(code) from None
         finally:
             log.info(json.dumps({"event": "read", "seconds": round(time.perf_counter() - t0, 4)}))
 

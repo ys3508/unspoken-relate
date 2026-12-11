@@ -4,12 +4,17 @@ Each operation runs under the caller's grant and one household scope, over exact
 returns the same graph shape:
 
     {"operation", "subject", "nodes": [{id, label, kind, version, logical_id, state, ...}],
-     "edges": [{from, to, rel}], "withheld_outside_scope": n, "complete": bool,
-     "truncated": [reasons], "limits": {depth, fanout, max_nodes}}
+     "edges": [{from, to, rel}], "complete": bool, "truncated": [reasons],
+     "limits": {depth, fanout, max_nodes}}
 
 - `state` is `present`, `stale`, `erased` (a tombstone: no content) or `unavailable` (an edge names a
   version that no longer exists). Erased and unavailable versions are nodes with a state, never
-  omitted. A version of another household is never read or named: it is only counted.
+  omitted.
+- Another household's versions are never read, named or counted. They are dropped before any
+  limit is applied, so a result (nodes, edges, `complete`, `truncated`) is identical to the one the
+  same household would give if those cross-household edges did not exist. Nothing reveals that they
+  exist or how many there are (Phase 8 graph privacy review). A requested id of another household
+  and a nonexistent id give the same refusal (the service maps both to `not_found_in_scope`).
 - `complete` is true only when no limit cut the traversal. A client must not treat a partial
   graph as complete (Devin's graph.js rule) and must not infer anything from a missing edge.
 - Edges come only from the store. Nothing here writes, revises or infers.
@@ -79,11 +84,11 @@ def _read(store, grant, ids: list[str], scope_id: str) -> tuple[dict[str, dict],
     return L._read(store, grant, ids, scope_id)
 
 
-def _result(op: str, subject, nodes: dict[str, dict], edges: set[tuple[str, str, str]], withheld: int,
+def _result(op: str, subject, nodes: dict[str, dict], edges: set[tuple[str, str, str]],
             lim: dict, truncated: list[str], **extra) -> dict:
     return {"operation": op, "subject": subject, "nodes": [nodes[k] for k in sorted(nodes)],
             "edges": [{"from": a, "to": b, "rel": t} for a, b, t in sorted(edges) if a in nodes and b in nodes],
-            "withheld_outside_scope": withheld, "complete": not truncated, "truncated": sorted(set(truncated)),
+            "complete": not truncated, "truncated": sorted(set(truncated)),
             "limits": lim, **extra}
 
 
@@ -95,50 +100,51 @@ def _walk(store, grant, start: str, scope_id: str, types: tuple[str, ...], lim: 
         raise LookupError(f"no version {start} in this household")
     nodes = {start: _node(start, top[start])}
     edges: set[tuple[str, str, str]] = set()
-    withheld: set[str] = set()
     truncated: list[str] = []
     frontier, seen = [start], {start}
+    outside: set[str] = set()           # another household's versions: dropped before any counting
+
+    def own_pairs(ids: list[str]) -> list[tuple[str, str, str]]:
+        """Typed edges of these nodes whose far end is not another household's version."""
+        pairs: list[tuple[str, str, str]] = []
+        for t in types:
+            found = (store.edges_to if reverse else store.edges_from)(grant, ids, (t,), scope_ids=[scope_id]) \
+                if ids else []
+            pairs += [(s_, d_, t) for s_, d_ in found]
+        far = sorted({(s_ if reverse else d_) for s_, d_, _ in pairs} - seen - outside)
+        got, out = _read(store, grant, far, scope_id)
+        outside.update(out)
+        fetched.update(got)
+        return [p for p in pairs if (p[0] if reverse else p[1]) not in outside]
+
+    fetched: dict[str, dict] = {}
     for _ in range(lim["depth"]):
         if not frontier:
             break
         live = [i for i in frontier if nodes[i]["state"] in ("present", "stale")]
-        pairs: list[tuple[str, str, str]] = []
-        for t in types:
-            found = (store.edges_to if reverse else store.edges_from)(grant, live, (t,), scope_ids=[scope_id]) \
-                if live else []
-            pairs += [(s, d, t) for s, d in found]
         nxt: list[str] = []
         per_node: dict[str, int] = {}
-        for s, d, t in sorted(pairs):
-            near, far = (d, s) if reverse else (s, d)
-            if far in withheld:
-                continue
+        for s_, d_, t in sorted(own_pairs(live)):
+            near, far = (d_, s_) if reverse else (s_, d_)
             per_node[near] = per_node.get(near, 0) + 1
             if per_node[near] > lim["fanout"]:
                 truncated.append("fanout")
                 continue
-            edges.add((s, d, t))
+            edges.add((s_, d_, t))
             if far not in seen:
                 seen.add(far)
                 nxt.append(far)
-        got, outside = _read(store, grant, nxt, scope_id)
-        withheld |= outside
         for i in nxt:
-            if i in outside:
-                continue
-            nodes[i] = _node(i, got.get(i))
+            nodes[i] = _node(i, fetched.get(i))
         if len(nodes) > lim["max_nodes"]:
             truncated.append("max_nodes")
             break
-        frontier = [i for i in nxt if i in nodes]
+        frontier = nxt
     else:
-        if frontier and any(nodes[i]["state"] in ("present", "stale") for i in frontier):
-            more = [i for i in frontier if nodes[i]["state"] in ("present", "stale")]
-            if any((store.edges_to if reverse else store.edges_from)(grant, more, (t,), scope_ids=[scope_id])
-                   for t in types):
-                truncated.append("depth")
-    edges = {(s, d, t) for s, d, t in edges if s not in withheld and d not in withheld}
-    return _result(op, start, nodes, edges, len(withheld), lim, truncated)
+        more = [i for i in frontier if nodes[i]["state"] in ("present", "stale")]
+        if more and own_pairs(more):
+            truncated.append("depth")
+    return _result(op, start, nodes, edges, lim, truncated)
 
 
 # --------------------------------------------------------------------------- operations
@@ -153,7 +159,8 @@ def lineage(store, grant, version_id: str, scope_id: str) -> dict:
     for i in lin["unavailable"]:
         nodes[i] = _node(i, None, "unavailable")
     edges = {(s, d, t) for s, d, ts in lin["edges"] for t in ts}
-    return _result("lineage", version_id, nodes, edges, lin["withheld_outside_scope"],
+    # The engine's own count of other households' inputs is deliberately not carried over.
+    return _result("lineage", version_id, nodes, edges,
                    {"depth": None, "fanout": None, "max_nodes": 20_000}, [],
                    horizon_breaches=lin["horizon_breaches"])
 
@@ -192,7 +199,7 @@ def version_history(store, grant, version_id: str, scope_id: str) -> dict:
     nodes = {r["id"]: _node(r["id"], r) for r in rows}
     edges = {(s, d, "SUPERSEDES") for s, d in store.edges_from(grant, sorted(nodes), ("SUPERSEDES",),
                                                                 scope_ids=[scope_id])}
-    out = _result("version_history", version_id, nodes, edges, 0,
+    out = _result("version_history", version_id, nodes, edges,
                   {"depth": None, "fanout": None, "max_nodes": MAX_NODES}, [])
     out["versions"] = sorted((x for x in out["nodes"]), key=lambda x: (x.get("version") or 0))
     out["logical_id"] = n["logical_id"]
@@ -240,7 +247,6 @@ def revision_compare(store, grant, version_a: str, version_b: str, scope_id: str
             "trigger": newer.get("trigger"),
             "lineage_only_in_older": sorted((na if older is a else nb) - (nb if older is a else na)),
             "lineage_only_in_newer": sorted((nb if older is a else na) - (na if older is a else nb)),
-            "withheld_outside_scope": la["withheld_outside_scope"] + lb["withheld_outside_scope"],
             "authority": "engine"}
 
 

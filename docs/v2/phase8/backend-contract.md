@@ -93,7 +93,17 @@ These change nothing:
 
   Graph limits: depth 4 by default, 12 at most; fan-out 200 by default, 1000 at most; 5000 nodes.
   An out-of-range limit or an unknown relation returns 400.
-  Every result reports `withheld_outside_scope` (a count, never ids), `complete` and `truncated`.
+  Every result reports `complete` and `truncated`. Another household's versions are never named
+  **or counted**: they are dropped before any limit applies, so nodes, edges, `complete` and
+  `truncated` are exactly what the walk would give if those cross-household edges did not exist.
+  A requested id of another household and a nonexistent id get the identical answer:
+  404 `not_found_in_scope`, with the same message and no other fields (graph operations and the
+  `lineage`, `receipt` and `explain` reads). Requesting a household the actor holds no grant for is
+  still 403 `scope_not_granted`, as in the engine, and is the same for real and unknown households.
+  *Engine reads served unchanged:* the engine's `lineage`, `receipt` and `shared_ancestry` reads
+  (frozen at Gate 3) still carry the engine's own `withheld_outside_scope` count and
+  `lineage_complete` / `lineage_access` flags. That is reported to the Gate 3 review as an engine
+  observation; it is not altered here, because doing so would break engine parity and receipt ids.
   Nodes carry the state `present | stale | erased | unavailable`.
 
 ## Commands (R35, R38, ADR-03, ADR-08)
@@ -182,7 +192,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 24 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 27 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;
@@ -206,8 +216,19 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 Targeted mutants (P8M01–P8M12): 12/12 caught. They remove the service scope check,
 idempotency hash, record-actor check, command scope check, privacy role check, persistent-reset
 refusal, durable command log, major-version negotiation, the transport's 406, What-if schema
-errors, the manifest's missing-registry listing, and the graph's withheld count. P8M12 survived
-the first run; `GraphWithholding` was added and catches it.
+errors, the manifest's missing-registry listing, and the graph's withheld count. **P8M12 survived
+the first run** (11/12 caught on the first pass); the assertion-based `GraphWithholding` test was then
+added and caught it on the re-run. The later graph privacy review (increment 2) removed the
+withheld count itself, so P8M12's target no longer exists; `GraphWithholding` now asserts that no
+count, name or limit effect of another household's versions appears.
+
+Increment 2 targeted mutants (graph privacy only; no broad rerun): P8M13 keeps another household's
+edges until after the fan-out count; P8M14 answers another household's id with 403 instead of the
+not-found answer. Both were caught (P8M13 by 2 `GraphWithholding` assertions, P8M14 by
+`test_another_households_id_is_indistinguishable_from_a_missing_one`). A first invocation reported
+both as passing, but it had loaded the unmutated tree: `tests/v2/_support.py` puts the
+worktree's own `src` first on `sys.path`. That run is void and not counted as a survival. The
+valid run used a full copy of the tree, and confirmed the mutated module was the one loaded.
 
 ## Not yet done (blockers and next increments)
 
