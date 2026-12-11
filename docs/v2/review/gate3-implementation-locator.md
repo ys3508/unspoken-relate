@@ -144,6 +144,69 @@ R28 kinds do (`nbe.py:176-225`). The statements are:
 Behaviour is unaffected, but the text could mislead a reviewer. Correct it on this branch, without
 regenerating the frozen archive.
 
+### 1.6 What "narrow-only" means in the frozen implementation (owner question, 2026-12-11)
+
+**Owner ruling:** built-in discrimination changes and added-kind eligibility changes are accepted
+as implementation evidence. No fabricated recommendation change is required.
+
+1. **One mechanism for built-in and added kinds.**
+   - `nbe_suitability()` (`science/reasoning.py:195`) receives `N.validate_contracts(self.nbe_contracts)`
+     (`hypothesis/engine.py:569`).
+   - `validate_contracts()` merges the deployment additions into the built-in table
+     (`hypothesis/nbe.py:170`, `return {**DISCRIMINATION, **extra}`); an addition may not replace a
+     built-in kind.
+   - Suitability is decided only by each contract's `relies_on` and `answers_construct`
+     (`reasoning.py:204-210`), whatever the kind's origin.
+2. **Suitability is recomputed, never persisted.** Every recommendation version is computed by these
+   steps, in order:
+   - `candidates()` builds the candidates from the unmodified contracts, with authority, prerequisites,
+     availability and urgency (`engine.py:559-562`);
+   - `select()` runs;
+   - only then, `nbe_suitability()` applies the boundaries of the release that is **currently**
+     adopted as known at the cut-off (`engine.py:274` `_science_context`, latest active adoption;
+     `reasoning.py:106` `context_for_change`).
+
+   No earlier narrowing is read back. Adoption changes trigger revision (`engine.py:898-903`).
+   Earlier recommendation versions keep their narrowing as history.
+3. **Science cannot grant or override.**
+   - Suitability runs after eligibility is decided.
+   - It only removes tested parts, or excludes a candidate (class 3).
+   - It leaves urgent obligations (class 0), actors, authorisation, availability, prerequisites,
+     burden, privacy and cost untouched (`reasoning.py:195-205`; `test_science_engine.py:447`).
+   - It never changes care-policy decisions (care is a separate engine; science is
+     `contributes: false`).
+4. **Restoration after a governed correction: demonstrated, with one exception.** This was run on
+   `eb6d95d` with existing synthetic fixtures (`gate3-evidence/g3_science_restoration_check.py`;
+   output in `g3-science-restoration-eb6d95d.json`). Three releases:
+   - **A**: the fixture;
+   - **C**: A plus a governed `record_correction` that changes the motion product constraint's
+     `prohibited_promotions` to `[baseline_replacement]`;
+   - **R**: A plus a governed **retraction** of the same constraint.
+
+   Adoptions were switched A → C → A → R:
+
+   | Adopted | Boundary version in the release | `multi_week_trend_review` tests | `seasonal_baseline_comparison` tests |
+   |---|---|---|---|
+   | none | — | H1, H2 | H1, H2, H4 |
+   | A | `IMPORTED_UNREVIEWED`, prohibits diagnosis | H2 (narrowed) | H2, H4 (narrowed) |
+   | C (corrected) | `NEEDS_RECONCILIATION`, prohibits baseline_replacement only | **H1, H2 (restored)** | **H1, H2, H4 (restored)** |
+   | A again | as A | H2 (narrowed again) | H2, H4 (narrowed again) |
+   | **R (retracted)** | `RETRACTED_OR_SUPERSEDED`, still lists diagnosis | **H2 (still narrowed)** | **H2, H4 (still narrowed)** |
+
+   **Remaining semantic limitation (identified; code not modified):**
+   - **What happens.** A governed retraction of a product-constraint boundary does not lift its
+     restriction.
+   - **Where.** `science/registry.py:45-61` `get_boundaries()` enforces product constraints
+     "whatever their review status", using the latest version. `science/reasoning.py:119-125`
+     `context_for_change()` adds every latest product constraint for the household's modality to
+     `boundary_details`, without excluding `RETRACTED_OR_SUPERSEDED`.
+   - **Design intent.** Enforcing *unreviewed* constraints is deliberate: they are conservative
+     restrictions. Enforcing *retracted* ones is not stated anywhere as intended.
+   - **Wider reach.** The same rows also feed the H5 boundary citations and `blocked_promotions`.
+   - **Status.** A candidate defect, for Devin's independent confirmation and the owner's decision
+     on whether a retracted constraint should stop restricting. It is not fixed in the frozen target
+     or on this branch.
+
 ## 2. Review areas A, D, E, F, G: locator
 
 All modules are under `src/unspoken/` and all tests under `tests/v2/` at `eb6d95d`.
@@ -215,9 +278,9 @@ Devin can already reproduce the content hashes at `eb6d95d` with `make_phase7_ju
 | **Current execution (new)** | **Rerun today on `eb6d95d`**: `RESULT: PUBLIC LEVEL-1 CHECKS PASSED; LEVEL 2/3 CHECKS LISTED ABOVE WERE NOT EXECUTED`, exit 0. Summary `{"PASS": 21, "NOT_RUN_NEEDS_PUBLIC_DATA": 3, "NOT_RUN_WITHHELD": 1, "UNAVAILABLE_PRIVATE": 8}`. Full output: `gate3-evidence/v1-pass21-eb6d95d.log` (no local paths) |
 | Environment | A new venv in a scratch directory, separate from the V2 venv and from the private archive: `python3.14 -m venv <dir> && <dir>/bin/python -m pip install -r requirements-lock.txt`, then `<dir>/bin/python public_verify/verify_public.py` from the root of the `eb6d95d` checkout. macOS 15 arm64, Python 3.14.0. No V1 file was modified |
 
-## 5. G3-04 to G3-06 (and G3-07): corrections needed
+## 5. G3-04 to G3-07: corrections (applied on `v2/gate3-corrections`; `eb6d95d` unchanged)
 
-These are not yet applied. They will go on `v2/gate3-corrections`; `eb6d95d` stays unchanged.
+Applied in the commit after `3271d04`. The V1-locked `REPRODUCIBILITY.md` and `requirements-lock.txt` are unchanged. The version-versus-hash wording is corrected in `README.md` and `requirements-v2.txt`.
 
 | ID | Document : line at `eb6d95d` | Correction |
 |---|---|---|
@@ -226,12 +289,32 @@ These are not yet applied. They will go on `v2/gate3-corrections`; `eb6d95d` sta
 | G3-06 | `README.md:38` (`pip install -e .`, without the extra) and `:51`; dependency declared in `pyproject.toml:15` (`dev = ["jsonschema==4.26.0"]`) and `requirements-v2-dev.txt` | Install with `pip install -e '.[dev]'` (or `-r requirements-v2-dev.txt`). `jsonschema` is imported by `test_science_engine`, `test_gate2_gaps`, `test_phase6_completion` and `test_investigation_lifecycle` (`:14`) |
 | G3-07 (proposed, P3) | `tests/v2/test_science_engine.py:360`; `tests/v2/make_phase7_judge.py:166` | Remove the false statement that no built-in kind relies on household sensing (§1.5). The frozen archive is not regenerated |
 
+### 5.1 Engine observation for review (G3-08, not corrected)
+
+Found during the Phase 8 graph privacy review. The engine's lineage read reports
+`withheld_outside_scope` as a **count** of inputs that belong to another household:
+- `src/unspoken/trace/lineage.py:132`;
+- the receipt carries it at `src/unspoken/trace/receipt.py:170`, and it sets `lineage_access` at `:218`;
+- shared ancestry turns it into `lineage_complete` at `lineage.py:265`.
+
+**Why it may matter.** Edge validation (`store/writer.py:121`) forbids edges between namespaces
+(releases), not between households, so within one dataset a cross-household input is structurally
+possible. Where it occurs, the count discloses how many such relationships exist. The
+`lineage_complete` / `lineage_access` flags are needed: without them independence would be claimed
+from incomplete lineage. But they also combine erased and unavailable inputs, so they do not
+isolate the cause.
+
+**Disposition.** Phase 8 graph queries now drop the count (`v2/phase8-backend` `02d4a6f`). The
+engine reads are served unchanged, to keep engine parity and receipt ids. Whether the engine count
+should become a boolean, or be removed, is for Devin's review and the owner's decision.
+
 ## 6. Summary
 
 | Finding / area | Source path | Function | Test path and method | Command | Expected evidence | Remaining gap |
 |---|---|---|---|---|---|---|
 | G3-01 discrimination | `science/reasoning.py:195`; `hypothesis/engine.py:565-572` | `nbe_suitability` | `test_nbe_inventory.py:117`; `test_investigation_lifecycle.py:342` | §1.2 | built-in `tests` narrowed (§1.3) | none for discrimination |
-| G3-01 eligibility | same; `hypothesis/nbe.py:152` | `nbe_suitability`, `validate_contracts` | `test_science_engine.py:391` | §1.2 | `executable_now` → `unsupported_or_prohibited`, class 1 → 3, selection changed (added kinds) | **no built-in eligibility change; narrow-only. Owner ruling needed** |
+| G3-01 eligibility | same; `hypothesis/nbe.py:152` | `nbe_suitability`, `validate_contracts` | `test_science_engine.py:391` | §1.2 | `executable_now` → `unsupported_or_prohibited`, class 1 → 3, selection changed (added kinds) | accepted by owner ruling (§1.6) |
+| G3-01 restoration | `science/registry.py:45-61`; `science/reasoning.py:119-125` | `get_boundaries`, `context_for_change` | `gate3-evidence/g3_science_restoration_check.py` | §1.6 | corrected boundary → restored; retracted → still narrowed | **retracted product constraint stays enforced (candidate defect)** |
 | G3-01 controls | `hypothesis/engine.py:898-903`, `:274` | revision trigger, `_science_context` | `test_science_engine.py:254`, `:296`, `:440`, `:247` | §1.2 | unrelated update changes nothing; relevant correction revises | — |
 | A1–A5 | §2 | §2 | §2 | `python -m unittest test_science_registry test_science_engine` | — | A4 test, A5 HTTP (Phase 8) |
 | D1–D6 | `whatif/engine.py`, `whatif/branch.py` | `what_if`, `apply` | `test_whatif`, `test_whatif_families` | `python -m unittest test_whatif test_whatif_families` | — | D6 exception injection |
@@ -240,4 +323,5 @@ These are not yet applied. They will go on `v2/gate3-corrections`; `eb6d95d` sta
 | G1–G2 | `memory/episodes.py`, `audit/labels.py` | `comparable_episodes`, `label_audit` | `test_episodes_labels` | `python -m unittest test_episodes_labels` | — | G2 roles not enumerated |
 | G3-02 | — | — | `verify_judge_archive.py` | §3 | 9/9 identical, neutral ownership | publish the pre-release (owner) |
 | G3-03 | `public_verify/verify_public.py` | — | — | §4 | PASS 21 (rerun today) | none on `eb6d95d` |
-| G3-04–07 | §5 | — | — | — | — | not applied yet |
+| G3-04–07 | §5 | — | — | — | — | applied on this branch |
+| G3-08 (observation) | `trace/lineage.py:132`; `trace/receipt.py:170`, `:218` | `lineage`, `receipt` | — | — | — | engine count of other households' inputs; decision open |

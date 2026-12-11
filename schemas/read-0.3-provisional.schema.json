@@ -1754,7 +1754,7 @@
     },
     "investigationFinding": {
       "type": "object",
-      "description": "Phase 7 R28: the recorded result of one executed research-derived investigation (HypothesisEngine.investigation_findings). It re-reads records already held: input_ids names every input version (TRACE lineage follows them). Its outcome answers the investigation's own question (`answer`), never a hypothesis's state. Current read: `pending_revision` (values withheld) while the change's hypotheses await revision, else `current` with fit_for_current_use. Historical read (as_of): `historical` with today's current_fit_for_use alongside.",
+      "description": "Phase 7 R28: the recorded result of one executed research-derived investigation (HypothesisEngine.investigation_findings). It re-reads records already held: input_ids names every input version (TRACE lineage follows them). Its outcome answers the investigation's own question (`answer`), never a hypothesis's state. Current read: `pending_revision` (values withheld) while the change's hypotheses await revision, else `current` with fit_for_current_use. Historical read (as_of): `historical` with today's current_fit_for_use alongside. A historical read (`as_of`) selects the findings whose execution was known by `as_of`: a finding's `cutoff` is its execute event's `available_at` and its `known_by` the event's `recorded_at`. `as_of` does not select by the investigated observation period, which lies earlier (for example the weeks a multi-week trend compares).",
       "required": [
         "label",
         "id",

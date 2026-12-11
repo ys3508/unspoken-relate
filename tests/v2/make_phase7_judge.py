@@ -163,7 +163,8 @@ def suitability_example() -> dict:
         pick = lambda r: [{k: c.get(k) for k in ("kind", "actor", "tests", "eligibility", "reason", "priority_class",
                                                  "scientific_narrowing", "eligibility_before_science")}
                           for c in r["candidates"] if c["kind"].startswith("synthetic_ambient")]
-        return {"validation": "synthetic deployment kinds; no built-in kind relies on household sensing",
+        return {"validation": "synthetic deployment kinds, through the same suitability mechanism as the "
+                              "built-in kinds that rely on household sensing (see candidates_narrowed_by_science)",
                 "added_kinds_before_adoption": pick(before), "added_kinds_after_adoption": pick(after),
                 "recommended_before": before["recommended"], "recommended_after": after["recommended"],
                 "suitability": after["science_context"]["suitability"],

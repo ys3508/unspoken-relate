@@ -208,7 +208,7 @@ narrowing and the scientific basis, and does not reach H1. Cross-sensor answers
 - `HypothesisEngine.apply_request_event` (the revision worker runs it for a journalled event);
 - `ReadAPI.investigation_findings` (read kind `investigation_findings`, listed in capabilities).
   It withholds values while the change's hypotheses await revision, gives fitness for current
-  use, labels historical reads, and refuses other households;
+  use, labels historical reads, and refuses other households. A historical read (`as_of`) selects the findings whose execution was known by `as_of`: a finding's `cutoff` is its execute event's `available_at` and its `known_by` the event's `recorded_at`. `as_of` does not select by the investigated observation period, which lies earlier (for example the weeks a multi-week trend compares). (Gate 3 G3-05);
 - `analytical_findings` in the hypothesis read;
 - TRACE lineage and receipts;
 - engine-generated examples `46`–`53` in `docs/v2/trace/examples`, all schema-valid.

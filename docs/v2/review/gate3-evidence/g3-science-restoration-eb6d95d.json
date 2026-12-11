@@ -1,0 +1,198 @@
+[
+ {
+  "adopted": "none",
+  "science_status": null,
+  "boundary_in_release": [],
+  "candidates": {
+   "multi_week_trend_review": {
+    "tests": [
+     [
+      "H1",
+      "presence"
+     ],
+     [
+      "H2",
+      "presence"
+     ]
+    ],
+    "narrowed": false
+   },
+   "seasonal_baseline_comparison": {
+    "tests": [
+     [
+      "H1",
+      "presence"
+     ],
+     [
+      "H2",
+      "presence"
+     ],
+     [
+      "H4",
+      "presence"
+     ]
+    ],
+    "narrowed": false
+   }
+  }
+ },
+ {
+  "adopted": "A",
+  "science_status": "applied",
+  "boundary_in_release": [
+   {
+    "id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+    "review_status": "IMPORTED_UNREVIEWED",
+    "prohibited_promotions": [
+     "diagnosis",
+     "baseline_replacement"
+    ]
+   }
+  ],
+  "candidates": {
+   "multi_week_trend_review": {
+    "tests": [
+     [
+      "H2",
+      "presence"
+     ]
+    ],
+    "narrowed": true
+   },
+   "seasonal_baseline_comparison": {
+    "tests": [
+     [
+      "H2",
+      "presence"
+     ],
+     [
+      "H4",
+      "presence"
+     ]
+    ],
+    "narrowed": true
+   }
+  }
+ },
+ {
+  "adopted": "C",
+  "science_status": "applied",
+  "boundary_in_release": [
+   {
+    "id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@2",
+    "review_status": "NEEDS_RECONCILIATION",
+    "prohibited_promotions": [
+     "baseline_replacement"
+    ]
+   }
+  ],
+  "candidates": {
+   "multi_week_trend_review": {
+    "tests": [
+     [
+      "H1",
+      "presence"
+     ],
+     [
+      "H2",
+      "presence"
+     ]
+    ],
+    "narrowed": false
+   },
+   "seasonal_baseline_comparison": {
+    "tests": [
+     [
+      "H1",
+      "presence"
+     ],
+     [
+      "H2",
+      "presence"
+     ],
+     [
+      "H4",
+      "presence"
+     ]
+    ],
+    "narrowed": false
+   }
+  }
+ },
+ {
+  "adopted": "A",
+  "science_status": "applied",
+  "boundary_in_release": [
+   {
+    "id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+    "review_status": "IMPORTED_UNREVIEWED",
+    "prohibited_promotions": [
+     "diagnosis",
+     "baseline_replacement"
+    ]
+   }
+  ],
+  "candidates": {
+   "multi_week_trend_review": {
+    "tests": [
+     [
+      "H2",
+      "presence"
+     ]
+    ],
+    "narrowed": true
+   },
+   "seasonal_baseline_comparison": {
+    "tests": [
+     [
+      "H2",
+      "presence"
+     ],
+     [
+      "H4",
+      "presence"
+     ]
+    ],
+    "narrowed": true
+   }
+  }
+ },
+ {
+  "adopted": "R",
+  "science_status": "applied",
+  "boundary_in_release": [
+   {
+    "id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@2",
+    "review_status": "RETRACTED_OR_SUPERSEDED",
+    "prohibited_promotions": [
+     "diagnosis",
+     "baseline_replacement"
+    ]
+   }
+  ],
+  "candidates": {
+   "multi_week_trend_review": {
+    "tests": [
+     [
+      "H2",
+      "presence"
+     ]
+    ],
+    "narrowed": true
+   },
+   "seasonal_baseline_comparison": {
+    "tests": [
+     [
+      "H2",
+      "presence"
+     ],
+     [
+      "H4",
+      "presence"
+     ]
+    ],
+    "narrowed": true
+   }
+  }
+ }
+]

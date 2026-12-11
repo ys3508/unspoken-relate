@@ -35,7 +35,9 @@ One constraint is already fixed. Participant-level and household-level records w
 **V2 foundation (synthetic data only):** Python 3.11 or later.
 
 ```bash
-python3 -m venv .venv && .venv/bin/python -m pip install -e .     # installs relate-db==1.6.0
+python3 -m venv .venv && .venv/bin/python -m pip install -e '.[dev]'   # relate-db==1.6.0, plus jsonschema==4.26.0 for the tests
+# (or: pip install -r requirements-v2-dev.txt). The test suite needs the `dev` extra: test_science_engine,
+# test_gate2_gaps, test_phase6_completion and test_investigation_lifecycle import jsonschema.
 .venv/bin/python -m unittest discover -s tests/v2                 # 218 tests (126 foundation, 52 observability, 20 closure, 20 memory)
 .venv/bin/python tests/v2/mutation_check.py . --jobs 4            # 68 mutants, full suite per mutant (integration gates)
 .venv/bin/python tests/v2/mutation_check.py . --targeted --only MEM   # mapped tests first, full suite on a miss
@@ -64,6 +66,11 @@ Judge artifact: [docs/v2/phase7/judge-artifact.md](docs/v2/phase7/judge-artifact
 python3.14 -m venv .venv && .venv/bin/python -m pip install -r requirements-lock.txt
 .venv/bin/python public_verify/verify_public.py
 ```
+
+`requirements-lock.txt` pins package **versions** (`==`), not package hashes: it has no `--hash` entries,
+so `pip install --require-hashes` does not apply. The file itself is locked by its SHA-256 in
+`RELEASE_MANIFEST.json`. Last run: PASS 21 on the Gate 3 target `eb6d95d` (2026-12-11, Python 3.14.0,
+macOS arm64, a fresh environment from this lock); output in `docs/v2/review/gate3-evidence/v1-pass21-eb6d95d.log`.
 
 Expected ending: `RESULT: PUBLIC LEVEL-1 CHECKS PASSED; LEVEL 2/3 CHECKS LISTED ABOVE WERE NOT EXECUTED`. This was run on the baseline commit on 2026-12-09, and again after the V2 foundation review, and ended with that line both times (21 checks passed; the rest are listed by the script as not run or unavailable, with reasons). It reports "235 files" for the manifest's 236 entries, a counting quirk in the locked script; all 236 match.
 

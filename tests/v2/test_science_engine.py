@@ -356,8 +356,10 @@ class Adoption(unittest.TestCase):
 
 
 
-# R28: a deployment-added kind whose answer relies on the household's own sensing. Synthetic
-# validation only: no built-in kind relies on household sensing for a tested part.
+# R28: a deployment-added kind whose answer relies on the household's own sensing (synthetic
+# validation). Built-in kinds also rely on household sensing: multi_week_trend_review,
+# seasonal_baseline_comparison and cross_sensor_consistency_check (nbe.py), through the same
+# suitability mechanism (corrected, Gate 3 G3-07).
 AMBIENT = {"tests": [("H1", "presence"), ("H2", "presence")], "operation": "report_context",
            "establishes": "context_only", "source": "same_sensors", "burden": "low", "privacy": "low",
            "cost": "low", "reliability": "medium", "relies_on": "household_sensing",

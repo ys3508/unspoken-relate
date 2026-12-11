@@ -81,11 +81,11 @@ The categories below are kept apart.
 3. Whether the synthetic registry fixtures are an acceptable public stand-in for the owner's
    Biomni sources, which stay local. Fixture approvals carry review depth `SYNTHETIC_FIXTURE`. They
    are not presented as full-text scientific review, and no genuine reviewer approval exists.
-4. **R28–R33.** The owner asked for "the outstanding R28–R33 acceptance requirements". No readable
-   repository document or authorization text defines R28–R33. They may be in the owner's
-   `docs/v2_update/`, but a search there was denied by the session's permission policy and was not
-   worked around. The owner needs to supply or point to their text. Until then they are unaddressed,
-   not claimed met.
+4. **R28–R33.** *Corrected on `v2/gate3-corrections` (Gate 3 finding G3-04).* This item was written
+   before the R28–R33 text was available and is superseded: R28–R33 are defined, implemented and
+   verified in [acceptance-r28-r33.md](acceptance-r28-r33.md). The earlier wording said that no
+   readable document defined them and that they were unaddressed; that was true when written and is
+   no longer the state of the release candidate.
 
 ## 9. Verification ledger (actual final runs)
 

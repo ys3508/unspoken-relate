@@ -99,7 +99,8 @@ is returned.
 9. An executed investigation is an `InvestigationFinding` (read kind `investigation_findings`,
    `ReadAPI.investigation_findings`) and an entry in a hypothesis's `analytical_findings`. In that
    read, `pending_revision` withholds values: show nothing of the finding until it is current. A
-   historical read labels each finding `historical`, with `current_fit_for_use` alongside. Show its `answer` text with the outcome, and its
+   historical read labels each finding `historical`, with `current_fit_for_use` alongside. A historical read (`as_of`) selects the findings whose execution was known by `as_of`: a finding's `cutoff` is its execute event's `available_at` and its `known_by` the event's `recorded_at`. `as_of` does not select by the investigated observation period, which lies earlier (for example the weeks a multi-week trend compares).
+   Label the date as when the result became available, not as the period investigated. Show its `answer` text with the outcome, and its
    limitations. Never show it as new evidence, as corroboration, or as changing the hypothesis
    (`counts_toward_state: false`). An entry with `fit_for_current_use: false` is history; show
    `not_fit_because`. A candidate `already_investigated` links to its `finding_id`; one with

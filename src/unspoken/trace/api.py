@@ -144,7 +144,9 @@ class ReadAPI:
         """Phase 7 R28: the recorded results of executed research-derived investigations for one
         observed change, with their inputs, configuration and limitations. `is_new_evidence` is
         always false: a finding is derived from records already held. Pending revision withholds
-        values; a historical read (`as_of`) labels its findings historical. (0.3, additive.)"""
+        values; a historical read (`as_of`) labels its findings historical. `as_of` refers to when
+        the execute-derived finding became available (the execute event's `available_at` and
+        `recorded_at`), not to the observation period it investigated. (0.3, additive.)"""
         return self._env("investigation_findings",
                          self.hypothesis.investigation_findings(grant, change_key, scope_id, as_of=as_of))
 

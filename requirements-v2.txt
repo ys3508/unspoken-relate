@@ -1,2 +1,3 @@
-# V2 runtime dependency. The V1 requirements files are hash-pinned and stay unchanged.
+# V2 runtime dependency. The V1 requirements files are locked by their file SHA-256 in RELEASE_MANIFEST.json
+# and stay unchanged; their packages are pinned by version (==), not by package hash.
 relate-db==1.6.0
