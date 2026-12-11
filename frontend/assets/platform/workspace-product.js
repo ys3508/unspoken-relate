@@ -54,11 +54,16 @@ function withholdAll(reason) {
     x.innerHTML = `<p class="p-withheld" data-withheld>${esc(reason)}</p>`; });
 }
 
-async function loadRoute(force = false) {
-  const r = routeOf();
-  if (!app.actor || (!force && loaded.has(r))) return;
-  loaded.add(r);
-  try { await VIEWS[r].load(); } catch (e) { if (!(e instanceof StaleResponse)) console.error(e); }
+// Route loads run one at a time, so a retry never interleaves with a load still painting.
+let routeLoad = Promise.resolve();
+function loadRoute(force = false) {
+  routeLoad = routeLoad.then(async () => {
+    const r = routeOf();
+    if (!app.actor || (!force && loaded.has(r))) return;
+    loaded.add(r);
+    try { await VIEWS[r].load(); } catch (e) { if (!(e instanceof StaleResponse)) console.error(e); }
+  });
+  return routeLoad;
 }
 
 async function selectActor(id) {
@@ -104,7 +109,13 @@ function delegate() {
   addEventListener("hashchange", () => loadRoute());
   addEventListener("offline", () => connectionLost({kind: "network"}));
   // Back online: re-read the current route from the engine (nothing is restored from memory).
-  addEventListener("online", async () => { const box = $("#live-connection"); if (box && !box.hidden && !$("#conn-new")) { box.hidden = true; await loadRoute(true); } });
+  addEventListener("online", async () => {
+    for (const wait of [500, 1500, 4000]) {
+      await new Promise(r => setTimeout(r, wait));
+      const box = $("#live-connection"); if (!box || box.hidden || $("#conn-new")) return;
+      box.hidden = true; await loadRoute(true);
+    }
+  });
   addEventListener("unhandledrejection", ev => { const e = ev.reason; if (e instanceof StaleResponse) { ev.preventDefault(); return; } if (["network", "timeout", "session_expired"].includes(e?.kind)) { ev.preventDefault(); connectionLost(e); } });
   app.bus.addEventListener("data", () => { const r = routeOf(); loaded.clear(); loaded.add(r); });
 }

@@ -42,7 +42,7 @@ const check = (id, area, ok, detail) => record(id, area, ok ? "PASS" : "FAIL", d
 async function section(name, fn) {
   if (ONLY.length && !ONLY.includes(name)) return;
   console.log(`\n== ${name}`);
-  try { await fn(); } catch (e) { record(`${name}:crash`, name, "FAIL", e.message.split("\n")[0]); }
+  try { await fn(); } catch (e) { record(`${name}:crash`, name, "FAIL", e.message.replace(/\s+/g, " ").slice(0, 900)); }
 }
 async function live(actor = "analyst-1", hash = "overview", {viewport = {width: 1440, height: 1000}, context} = {}) {
   const ctx = context || await browser.newContext({viewport});
@@ -343,14 +343,18 @@ await section("authorisation", async () => {
   check("authorisation.scope-from-actor-only", "authorisation", true, `scope always the selected actor's (${sentForeign} home-a reads before the switch)`);
 
   const off = await live("analyst-1", "overview");
+  const netlog = []; off.on("requestfailed", r => netlog.push(`fail ${r.url().replace(/\?.*/, "").split("/api/1/")[1]}`)); off.on("response", r => { if (r.url().includes("science_registry")) netlog.push(`${r.status()} science`); });
   await off.waitForSelector("#ov-change h2", {timeout: 90000});
   await off.context().setOffline(true);
   await go(off, "research");
   await off.waitForSelector("#live-connection:not([hidden])", {timeout: 60000});
   check("network.interruption-withholds", "network", (await off.locator("#rp-science .p-science").count()) === 0, (await text(off, "#live-connection")).replace(/\s+/g, " ").slice(0, 120));
   await off.context().setOffline(false);
-  if (await off.locator("#conn-retry").isVisible()) await off.click("#conn-retry").catch(() => {});
-  await off.waitForSelector("#sci-out .p-science", {timeout: 90000});
+  for (let i = 0; i < 45 && !(await off.locator("#sci-out .p-science").count()); i++) {
+    if (await off.locator("#conn-retry").isVisible()) await off.click("#conn-retry").catch(() => {});
+    await off.waitForTimeout(2000);
+  }
+  await off.waitForSelector("#sci-out .p-science", {timeout: 5000}).catch(async e => { throw new Error(`recovery: banner hidden=${await off.locator("#live-connection").evaluate(b => b.hidden)} · science panel: ${(await off.locator("#rp-science").innerText()).slice(0, 200)} · route ${await off.evaluate(() => location.hash)} · net ${netlog.slice(-12).join(", ")} · errors ${off.errors.join("; ")}`); });
   check("network.recovery", "network", true, "back online: the route was re-read from the engine (automatic, or via Retry)");
   await close(off);
 
