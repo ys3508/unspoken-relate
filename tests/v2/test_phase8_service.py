@@ -23,6 +23,7 @@ import _mem as M
 from make_phase8_bundle import build
 from unspoken.hypothesis import investigation as INV
 from test_science_engine import adoption
+from test_science_engine import adoption
 
 from unspoken.product import graph as GQ
 from unspoken.product import manifest as MF
@@ -879,7 +880,7 @@ class Scenarios(unittest.TestCase):
 
     def test_a_the_default_is_unchanged_and_the_scenarios_are_listed(self):
         v = self.svc.version()["data"]["bundle"]
-        self.assertEqual([(x["key"], x["default"]) for x in v["scenarios"]], [("judge", True), ("investigations", False)])
+        self.assertEqual([(x["key"], x["default"]) for x in v["scenarios"]], [("judge", True), ("investigations", False), ("retraction", False)])
         d = self.svc.create_session()["data"]
         try:
             self.assertEqual(d["scenario"]["key"], "judge")
@@ -959,6 +960,64 @@ class Scenarios(unittest.TestCase):
             svc.end(tok)
         finally:
             svc.close(); shutil.rmtree(d, ignore_errors=True)
+
+
+class ScienceRetraction(unittest.TestCase):
+    """D-10: the `retraction` scenario's science release contains one governed correction that
+    retracted the S9 motion-PIR product constraint. Through the service: the registry shows the
+    constraint as retracted and not enforced (the default release does not); after the household
+    adopts that release (sci-1, an ordinary command), the engine's recommendation cites it only as
+    history (`science_context.retracted_boundaries`). Semantics are the engine's (Gate 3)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.svc = APP.Service(BUNDLE)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.svc.close()
+
+    def s9_motion(self, tok):
+        self.svc.select_actor(tok, "clin-1")
+        rows = self.svc.read(tok, "science_registry", {"scope": A, "query": "boundaries", "scenario": "S9",
+                                                       "modality": "motion_pir"})["data"]["result"]
+        return [b for b in rows if b["boundary_kind"] == "product_constraint" and b.get("modality") == "motion_pir"]
+
+    def adopt_and_read(self, tok):
+        env = self.svc._session_view(self.svc.sessions[tok])
+        rel = self.svc.provenance(self.svc.sessions[tok].host.scenario)["science_release"]
+        self.svc.select_actor(tok, "sci-1")
+        r = self.svc.command(tok, {"command_id": f"cmd-adopt-{env['scenario']['key']}", "kind": "science_adoption",
+                                   "record": {**adoption(rel["registry_hash"]), "registry_release": rel["release"]}},
+                             wait_ms=120_000)["data"]
+        self.assertEqual((r["outcome"], r["revision"]), ("accepted", "completed"), r)
+        h = self.svc.sessions[tok].host
+        self.svc.select_actor(tok, "clin-1")
+        return self.svc.read(tok, "hypotheses", {"scope": A, "change_key": change_key(h)})["data"]["recommendation"]
+
+    def test_the_retraction_is_history_not_a_restriction(self):
+        svc = self.svc
+        d = svc.create_session("retraction")
+        tok = d["data"]["token"]
+        base = svc.create_session()["data"]["token"]
+        try:
+            rel, default_rel = d["provenance"]["science_release"], svc.provenance()["science_release"]
+            self.assertEqual(rel["release"], "synthetic-sci-s9-retraction")
+            self.assertNotEqual(rel["registry_hash"], default_rel["registry_hash"])
+            self.assertEqual(d["data"]["fixture"]["sha256"], svc.bundle.fixture()["sha256"])   # the same household
+            mine, theirs = self.s9_motion(tok), self.s9_motion(base)
+            self.assertEqual([(b["retracted"], b["enforced"], b["review_status"]) for b in mine],
+                             [(True, False, "RETRACTED_OR_SUPERSEDED")])
+            self.assertEqual([b["retracted"] for b in theirs], [False])
+            rec = self.adopt_and_read(tok)
+            ctx = rec.get("science_context") or {}
+            self.assertEqual([x["scenario"] for x in ctx.get("retracted_boundaries", [])], ["S9"])
+            self.assertEqual(ctx["retracted_boundaries"][0]["ref"], mine[0]["id"])
+            rec0 = self.adopt_and_read(base)
+            self.assertNotIn("retracted_boundaries", rec0.get("science_context") or {})
+            self.assertIn("science_context", rec0)
+        finally:
+            svc.end(tok); svc.end(base)
 
 
 # ============================================================================ four-way parity (R44)

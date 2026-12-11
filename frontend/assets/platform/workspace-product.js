@@ -172,6 +172,8 @@ async function begin() {
     const wanted = qs.get("scenario");
     const s = await app.client.request("session", {method: "POST", body: wanted ? {scenario: wanted} : {}});
     app.session = s.data; app.client.setSession(s.data);
+    // The science release this session's household runs with (a scenario may carry its own).
+    app.scienceRelease = s.provenance?.science_release || app.version?.data?.science_release || null;
     // Entry points are pinned to each scenario's fixture hash; a session whose fixture matches none of
     // them gets no household entry (D-02 still applies: there is no household index read).
     const sets = app.entry ? [{fixture: app.entry.fixture, households: app.entry.households}, ...Object.values(app.entry.scenarios || {})] : [];

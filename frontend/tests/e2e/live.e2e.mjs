@@ -354,6 +354,32 @@ await section("investigations", async () => {
   await close(page);
 });
 
+// ------------------------------------------------------------------ governed scientific retraction (D-10)
+// The retraction scenario: the judge household with a science release in which an authorised
+// corrector retracted the S9 motion-PIR product constraint. The registry shows it as retracted
+// history; once the household adopts that release, the engine cites it only as history.
+await section("retraction", async () => {
+  const page = await live("clin-1", "research", {scenario: "retraction"});
+  await page.waitForSelector("#sci-form select[name=query]", {timeout: 120000});
+  await page.selectOption("#sci-form select[name=query]", "boundaries"); await page.click("#sci-form button[type=submit]");
+  await page.waitForSelector("#sci-out [data-boundary-standing]", {timeout: 120000});
+  const standings = await page.$$eval("#sci-out [data-boundary-standing]", xs => xs.map(x => x.dataset.boundaryStanding));
+  check("retraction.registry-shows-retracted", "retraction", standings.includes("retracted") && !standings.includes("enforced"), `S9 boundaries: ${standings.join(", ")}`);
+  await shot(page, "desktop-retraction-registry");
+  await asActor(page, "sci-1"); await go(page, "research");
+  await page.click("[data-rtab=reasoning]"); await page.waitForSelector("#adopt", {timeout: 120000});
+  const rel = await page.evaluate(() => window.__unspoken.scienceRelease?.release);
+  await page.click("#adopt"); await page.waitForSelector("#adopt-out .p-cmd", {timeout: 120000});
+  const adopted = await page.locator("#adopt-out .p-cmd").getAttribute("data-outcome");
+  check("retraction.adopted", "retraction", adopted === "accepted" && rel === "synthetic-sci-s9-retraction", `adopted ${rel}: ${adopted} · ${(await text(page, "#adopt-out")).replace(/\s+/g, " ").slice(0, 300)}`);
+  await asActor(page, "clin-1"); await go(page, "investigation");
+  const seen = await page.waitForSelector("#inv-nbe-top [data-rec-science] [data-retracted] li", {timeout: 180000}).then(() => true, () => false);
+  check("retraction.cited-as-history", "retraction", seen, seen ? (await text(page, "#inv-nbe-top [data-retracted]")).replace(/\s+/g, " ").slice(0, 160) : await text(page, "#inv-nbe-top"));
+  await shot(page, "desktop-retraction-history");
+  check("retraction.no-script-errors", "retraction", page.errors.length === 0, page.errors.join("; ") || "none");
+  await close(page);
+});
+
 // ------------------------------------------------------------------ care lifecycle, session isolation, retries and conflicts
 await section("care", async () => {
   const ctxA = await browser.newContext({viewport: {width: 1440, height: 1000}}), ctxB = await browser.newContext({viewport: {width: 1440, height: 1000}});

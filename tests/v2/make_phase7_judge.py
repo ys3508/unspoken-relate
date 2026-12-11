@@ -75,9 +75,11 @@ def envelope(kind: str, data, *, status="example_snapshot", note=""):
             **({"note": note} if note else {}), "data": data}
 
 
-def reviewed_registry(path: pathlib.Path) -> dict:
+def reviewed_registry(path: pathlib.Path, *, amend=None, release_id: str | None = None) -> dict:
     """The synthetic registry (S8 rows re-keyed to S9) in a file store, with one reviewed S9
-    template and one reviewed evidence candidate after SE-R11 is resolved; then released."""
+    template and one reviewed evidence candidate after SE-R11 is resolved; then released.
+    `amend(store)` (Phase 8 scenarios) runs governed operations before the release; it and
+    `release_id` default to nothing, so the judge registry is unchanged."""
     st = registry(path)
     G.grant_authority(st, release=REL, actor_id="reviewer-1", operations=["review_scientific_claim"],
                       effective_from="2026-01-01")
@@ -91,7 +93,9 @@ def reviewed_registry(path: pathlib.Path) -> dict:
         G.review(st, subject_id=subject, reviewer_id="reviewer-1", conclusion="approved_for_scope",
                  eligible_uses=["candidate_reasoning"], sections=["synthetic §1"], review_depth="SYNTHETIC_FIXTURE",
                  limitations="synthetic", at="2026-06-01", release=REL)
-    man = st.release(REL, path.with_name("registry.manifest.json"))
+    if amend is not None:
+        amend(st)
+    man = st.release(release_id or REL, path.with_name("registry.manifest.json"))
     st.close()
     return man
 

@@ -223,7 +223,7 @@ class Service:
     # ---------------------------------------------------------------- provenance and discovery
     def provenance(self, scenario: str | None = None) -> dict:
         """`scenario`: the household a session's values come from (default: the bundle's default)."""
-        return V.provenance(engine=self.engine, science_release=self.bundle.science_release(),
+        return V.provenance(engine=self.engine, science_release=self.bundle.science_release(scenario),
                             fixture=self.bundle.fixture(scenario))
 
     def envelope(self, kind: str, data: Any, *, contract: str = V.API, host: StoreHost | None = None) -> dict:
@@ -313,7 +313,7 @@ class Service:
         return {"expires_at": dt.datetime.fromtimestamp(s.expires, dt.timezone.utc).isoformat(),
                 "actors": [a.public() for a in sorted(self.bundle.actors.values(), key=lambda a: a.actor_id)],
                 "actor": s.actor.public() if s.actor else None, "fixture": self.bundle.fixture(s.host.scenario),
-                "scenario": {k: v for k, v in self.bundle.scenario(s.host.scenario).items() if k != "file"},
+                "scenario": {k: v for k, v in self.bundle.scenario(s.host.scenario).items() if k not in ("file", "registry")},
                 "mode": self.mode,
                 "identity": IDENTITY, "store_build_seconds": s.host.build_seconds}
 

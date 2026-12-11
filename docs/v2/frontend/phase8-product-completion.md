@@ -165,7 +165,8 @@ Screenshots: `docs/v2/frontend/screenshots/phase8-complete/` (desktop, mobile, g
 | D-07 | Contract question | Installers hold `respond_evidence_request` but cannot read `evidence_requests` (403 `device_admin_scope`) | Requests sent in this session are offered to their addressee as tasks, clearly labelled |
 | D-08 | Data | `hypothesis_history` rows carry no `known_by` | Horizons are joined from `graph_version_history` |
 | D-09 | Info | What-if takes about 20–40 s locally; session build takes about 10–25 s | Per-request limit of 180 s; pending states are explicit |
-| D-10 | Data | No hypothesis or recommendation in this bundle records a `science_context`, no boundary is retracted, and the service has no governed retraction command | The retraction display is verified by unit tests only |
+| D-10 | **Resolved** (integration branch) — was: data. No hypothesis or recommendation in this bundle records a `science_context`, no boundary is retracted, and the service has no governed retraction command | Now: the `retraction` scenario carries a release with a governed retraction. Live section `retraction` 4/4: the registry shows the S9 constraint retracted; sci-1 adopts the release in the product; the recommendation's scientific context lists it as history only |
+| D-12 | **Fixed** (integration branch) | `science_adoption` and `baseline_approval` sent their record as `request`; the service reads `record`, so both always failed (400 `record_required`) | Both now send `record`. Adoption verified live (`retraction.adopted`); baseline approval has no live check yet |
 | D-11 | Clarity | A `boundaries` query without `modality` reports product constraints as not enforced (applicability `undetermined`) | The frontend passes the household modality reported by `science_applicability` |
 
 ## 8. Startup

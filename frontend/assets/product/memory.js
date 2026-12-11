@@ -67,7 +67,7 @@ function baselines(m, t) {
   $("#mem-approve")?.addEventListener("click", ev => busy(ev.currentTarget, async () => {
     const at = new Date($("#mem-approve-at").value + "Z").toISOString(); advanceClock(at);
     try {
-      const cmd = await command("baseline_approval", {request: baselineApproval(app.scope, {target: logicalOf(m.candidate.id), version: m.candidate.version, approver: app.actor.actor_id, at})}, t);
+      const cmd = await command("baseline_approval", {record: baselineApproval(app.scope, {target: logicalOf(m.candidate.id), version: m.candidate.version, approver: app.actor.actor_id, at})}, t);
       paint($("#mem-approve-out"), commandResult(cmd), t);
       setTimeout(() => load(), 300);
     } catch (e) { paint($("#mem-approve-out"), problem(e, "Approval"), t); }

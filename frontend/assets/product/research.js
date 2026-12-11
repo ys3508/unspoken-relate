@@ -83,7 +83,7 @@ async function reasoning(t) {
   paint(host, loading(), t);
   let promotions = [], scen = [];
   try { const b = await read("science_registry", {query: "boundaries"}, t); promotions = [...new Set(b.data.result.flatMap(x => x.prohibited_promotions || []))]; scen = [...new Set(b.data.result.map(x => x.scenario_key))].sort(); } catch (e) { return paint(host, problem(e, "Science"), t); }
-  const sr = app.version?.data?.science_release || {};
+  const sr = app.scienceRelease || app.version?.data?.science_release || {};   // the session's own release
   paint(host, `<div class="p-grid3">
     <article class="p-card"><p class="eyebrow">Applicability</p><h3>Does a scenario apply to this household's actual sensing?</h3><form class="p-stack" id="app-form"><label>Scenario <select name="scenario">${scen.map(s => `<option>${esc(s)}</option>`).join("")}</select></label><label>Property <select name="property"><option>presence</option><option>activity</option><option>synthetic_help_signal</option></select></label><button class="button dark small">Check</button></form><div class="p-out" id="app-out"></div></article>
     <article class="p-card"><p class="eyebrow">Inference check</p><h3>May the system claim this from its sensing?</h3><form class="p-stack" id="inf-form"><label>Claim <input name="promotion" list="inf-list" value="${esc(promotions[0] || "diagnosis")}"><datalist id="inf-list">${promotions.map(p => `<option>${esc(p)}</option>`).join("")}</datalist></label><label>Property <select name="property"><option>presence</option><option>activity</option></select></label><button class="button dark small">Check</button></form><div class="p-out" id="inf-out"></div></article>
@@ -95,7 +95,7 @@ async function reasoning(t) {
     try { const e = await read("inference_check", {promotion: fd.get("promotion"), property: fd.get("property")}, t), r = e.data.result; paint($("#inf-out"), `<p class="p-verdict ${r.allowed ? "ok" : "stop"}">${r.allowed ? "Allowed" : "Not allowed"}</p>${dl([["Reason", esc(nice(r.reason))], ["Boundaries", (r.boundaries || []).map(idChip).join(" ") || "—"]])}`, t); } catch (e) { paint($("#inf-out"), problem(e, "Inference check"), t); } });
   $("#adopt").addEventListener("click", ev => busy(ev.currentTarget, async () => {
     const at = nextTime(clock()); advanceClock(at);
-    try { const cmd = await command("science_adoption", {request: scienceAdoption(app.scope, {release: sr.release, hash: sr.registry_hash, by: app.actor.actor_id, at})}, t); paint($("#adopt-out"), commandResult(cmd), t); } catch (e) { paint($("#adopt-out"), problem(e, "Adoption"), t); }
+    try { const cmd = await command("science_adoption", {record: scienceAdoption(app.scope, {release: sr.release, hash: sr.registry_hash, by: app.actor.actor_id, at})}, t); paint($("#adopt-out"), commandResult(cmd), t); } catch (e) { paint($("#adopt-out"), problem(e, "Adoption"), t); }
   }));
 }
 

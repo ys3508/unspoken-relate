@@ -281,6 +281,18 @@ These change nothing:
   ordinary commands (`Scenarios`, 3 tests; mutants P8M33–36 caught). The default household, its
   fixture hash `df0e73a5…`, the registry, the parity matrix and the demonstrations are unchanged.
   `fixture` objects now also carry `scenario` (additive).
+- **Retraction scenario (D-10).** `scenarios/retraction.records.jsonl` is the judge household
+  itself, with its own science release `synthetic-sci-s9-retraction` (`scenarios/retraction/`).
+  It is the judge's reviewed registry plus one governed correction before release:
+  `record_correction` authority granted to `corrector-1`, which retracts the current S9 motion-PIR
+  product constraint (`governance.record_correction(retract=True)`, a new version; the earlier
+  version stays). A scenario's own registry, when present, is the session's registry and science
+  release in `provenance.science_release`; the default registry (`83e9fcd2…`) is unchanged.
+  Retraction semantics are the engine's (Gate 3), unchanged. Test: `ScienceRetraction` (the
+  registry shows the constraint retracted and not enforced, the default does not; after sci-1
+  adopts the release the recommendation's `science_context.retracted_boundaries` cites it; the
+  default adoption has none). Mutants P8M37–39 caught. `make_phase7_judge.reviewed_registry` gained
+  optional `amend` and `release_id` (defaults unchanged).
 - Run the service:
   ```
   python -m unspoken.http.server --bundle <dir> [--mode persistent --data <dir>] [--allow-origin <origin>]

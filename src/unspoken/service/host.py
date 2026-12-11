@@ -130,7 +130,7 @@ class StoreHost:
         self.journal = Journal(jpath, clock=StepClock(b.clock_start, n))
         self.registry = None
         science = None
-        reg_paths = b.registry_paths()
+        reg_paths = b.registry_paths(self.scenario)
         if reg_paths is not None:
             from ..science.store import RegistryStore
             self.registry = RegistryStore.open_release(*reg_paths)
@@ -155,7 +155,7 @@ class StoreHost:
                          "in_flight_changes_requeued": self.store.recovered_changes,
                          "changes_drained_on_open": drained if self.reopened else 0}
         from ..product.api import ProductAPI
-        self.product = ProductAPI(self.rt, registry=self.registry, registry_release=b.science_release(),
+        self.product = ProductAPI(self.rt, registry=self.registry, registry_release=b.science_release(self.scenario),
                                   provenance=self._provenance)
         self.build_seconds = round(time.perf_counter() - t0, 3)
         self.built_at = time.time()

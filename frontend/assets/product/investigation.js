@@ -116,13 +116,24 @@ function candidateCard(c, rec, opts = {}) {
   </article>`;
 }
 
+/** The science release this recommendation was computed under, as the engine recorded it. A
+ * retracted constraint is listed as history only: it restricts nothing (Gate 3 semantics). */
+function recScience(rec) {
+  const sc = rec.science_context; if (!sc) return "";
+  const retracted = sc.retracted_boundaries || [];
+  return `<div class="p-note" data-rec-science><p class="eyebrow">Scientific context of this recommendation</p>
+    ${sc.registry_release || sc.release ? `<p>Release ${esc(sc.registry_release || sc.release)}${sc.registry_hash ? ` · <code>${esc(String(sc.registry_hash).slice(0, 12))}…</code>` : ""}</p>` : ""}
+    ${retracted.length ? `<p class="eyebrow">Retracted · historical references, not restrictions</p><ul class="p-list" data-retracted>${retracted.map(r => `<li>${chip("retracted", "")} ${idChip(r.ref)} <small>${esc(nice(r.review_status))} · scenario ${esc(r.scenario)}</small></li>`).join("")}</ul>` : `<p class="p-muted" data-no-retraction>No retracted constraint bears on this recommendation.</p>`}
+    <small>Science narrows or excludes candidates; it is never counted as household evidence.</small></div>`;
+}
+
 function nbe(h, t) {
   const rec = h.recommendation;
   if (!rec) { paint($("#inv-nbe-top"), empty("No recommendation returned."), t); paint($("#inv-nbe"), "", t); return; }
   const top = rec.recommended?.[0] && rec.candidates.find(c => c.kind === rec.recommended[0].kind && c.actor === rec.recommended[0].actor);
   paint($("#inv-nbe-top"), `${statusStrip({source: "live", mode: "actual", freshness: rec.freshness})}<p class="p-lede">Engine status: <strong>${esc(nice(rec.status))}</strong> · ${esc(plural(rec.recommended?.length || 0, "recommended request"))}</p>
     ${top ? candidateCard(top, rec, {action: true}) : empty(rec.status === "abstain" ? "The engine abstains: no useful authorised evidence." : "No recommended candidate.")}
-    <a class="text-button" href="#inv-nbe-band">All ${esc(rec.candidates.length)} candidates <span>↓</span></a>`, t);
+    <a class="text-button" href="#inv-nbe-band">All ${esc(rec.candidates.length)} candidates <span>↓</span></a>${recScience(rec)}`, t);
   const groups = [["Can be requested now", c => c.eligibility === "executable_now" && c.operation !== "run_investigation"],
     ["Needs something this household lacks", c => c.eligibility === "requires_external_availability" && c.operation !== "run_investigation"],
     ["Not supported by this sensing", c => c.eligibility === "unsupported_or_prohibited"],

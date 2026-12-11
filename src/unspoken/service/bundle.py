@@ -15,7 +15,9 @@ Scenarios: `household.records.jsonl` is the default scenario (`bundle.json` `def
 offered through the gateway's ordinary ingest path when a session is built from it (StoreHost),
 exactly like the default. A session names its scenario when it is created; the household, its
 actors' grants and its science release stay what the scenario's records say. Every scenario file
-must be listed in SHA256SUMS.
+must be listed in SHA256SUMS. A scenario may name its own science release (`registry`: a
+directory holding registry.rl and registry.manifest.json, both listed); otherwise it uses the
+bundle's registry.
 
 Every file is checked against SHA256SUMS when the bundle is opened; a mismatch refuses the bundle.
 Store files are never committed to git (V2-04): a bundle is built by
@@ -100,14 +102,21 @@ class Bundle:
         self.default_scenario = self.meta.get("default_scenario", "judge")
         self.scenarios = {self.default_scenario: {
             "key": self.default_scenario, "file": "household.records.jsonl", "fixture_id": self.meta["fixture_id"],
-            "label": self.meta.get("default_label", "Judge household"), "description": self.meta.get("default_description", "")}}
+            "label": self.meta.get("default_label", "Judge household"), "description": self.meta.get("default_description", ""),
+            "registry": None}}
         for sc in self.meta.get("scenarios", []):
             key, rel = sc["key"], sc["records"].lstrip("./")
             if key in self.scenarios or not key.replace("-", "").replace("_", "").isalnum():
                 raise BundleError(f"bad or duplicate scenario key {key!r}")
             if rel not in listed or not rel.startswith("scenarios/"):
                 raise BundleError(f"scenario {key} records file is not a listed scenarios/ file: {rel}")
-            self.scenarios[key] = {"key": key, "file": rel, "fixture_id": sc["fixture_id"],
+            reg = None
+            if sc.get("registry"):
+                d = sc["registry"].strip("./").rstrip("/")
+                reg = (f"{d}/registry.rl", f"{d}/registry.manifest.json")
+                if not d.startswith("scenarios/") or not all(n in listed for n in reg):
+                    raise BundleError(f"scenario {key} registry files are not listed scenarios/ files: {d}")
+            self.scenarios[key] = {"key": key, "file": rel, "fixture_id": sc["fixture_id"], "registry": reg,
                                    "label": sc.get("label", key), "description": sc.get("description", "")}
         self.clock_start = dt.datetime.fromisoformat(self.meta["clock"]["journal_start"])
         self.gateway_time = dt.datetime.fromisoformat(self.meta["clock"]["gateway_time"])
@@ -126,10 +135,13 @@ class Bundle:
         with (self.root / self.scenario(scenario)["file"]).open(encoding="utf-8") as f:
             return [json.loads(line) for line in f if line.strip()]
 
-    def registry_paths(self) -> tuple[Path, Path] | None:
-        if not self.has_registry:
-            return None
-        return self.root / REGISTRY[0], self.root / REGISTRY[1]
+    def _registry(self, scenario: str | None) -> tuple[str, str] | None:
+        own = self.scenario(scenario).get("registry")
+        return own or (REGISTRY if self.has_registry else None)
+
+    def registry_paths(self, scenario: str | None = None) -> tuple[Path, Path] | None:
+        reg = self._registry(scenario)
+        return None if reg is None else (self.root / reg[0], self.root / reg[1])
 
     def fixture(self, scenario: str | None = None) -> dict:
         sc = self.scenario(scenario)
@@ -137,14 +149,15 @@ class Bundle:
 
     def scenarios_public(self) -> list[dict]:
         return [{"key": k, "label": v["label"], "description": v["description"], "default": k == self.default_scenario,
-                 "fixture": self.fixture(k)} for k, v in self.scenarios.items()]
+                 "fixture": self.fixture(k), "science_release": self.science_release(k)} for k, v in self.scenarios.items()]
 
-    def science_release(self) -> dict | None:
-        if not self.has_registry:
+    def science_release(self, scenario: str | None = None) -> dict | None:
+        reg = self._registry(scenario)
+        if reg is None:
             return None
-        man = json.loads((self.root / REGISTRY[1]).read_text(encoding="utf-8"))
+        man = json.loads((self.root / reg[1]).read_text(encoding="utf-8"))
         return {"release": man.get("registry_release"), "registry_hash": man.get("registry_hash"),
-                "manifest_sha256": self.sums[REGISTRY[1]]}
+                "manifest_sha256": self.sums[reg[1]]}
 
     def describe(self) -> dict:
         return {"bundle_id": self.meta["bundle_id"], "fixture": self.fixture(), "science_release": self.science_release(),
