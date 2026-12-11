@@ -447,3 +447,51 @@ Checked against the original protocol (`gate3-review-protocol.md` at `9340c5e`, 
 **Gate 3: PASS for the corrected engine `fae6a2b0451bff6af43084a3345e9e057b0592f7`** (frozen RC `eb6d95d` plus correction), with the limitations listed above. This is the reviewer's recommendation; final acceptance is the owner's.
 
 The corrected judge artifact is **not yet release-ready**: it still has to be published and its archive independently verified. Its record's "CONDITIONAL PASS" status line should be updated when it is published.
+
+---
+
+# Artifact review: `judge-corrected.1` (separate from the closed engine Gate 3)
+
+Gate 3 (engine `fae6a2b`) is closed by owner acceptance of the PASS recommendation (review commit `35e4c5a`). The disclosed limitations stand: the owner-source skip; A3 pinned receipts and the channel-to-device check rest on reproduced developer tests; A5 is static only.
+
+**Release** `judge-corrected.1` (pre-release, not a draft). Assets were downloaded from Release Assets on 2026-12-11.
+
+| Check | Result |
+|---|---|
+| Tag target | `judge-corrected.1` → `fae6a2b0451bff6af43084a3345e9e057b0592f7` (the accepted engine) |
+| Assets | `unspoken-judge-corrected-fae6a2b.tar.gz` (359,135 bytes); `SHA256SUMS.txt` (4,644 bytes, 45 entries) |
+| Archive SHA-256 (full) | `1f0e377cde9eac0532359d921a7d3878980c3a73455f49836f73a164e8acdeaa`, equal to `SHA256SUMS.txt` and to the `072d5e3` record |
+| Metadata | 44 members, all uid/gid 0 `root`/`root`, mode 0644; no PAX headers; no absolute, `..` or link entries; gzip header mtime 0, no stored filename |
+| Inner checksums | 44/44 OK |
+| Privacy screen | no `/Users/`, account name, email, `/home/` or Windows user path anywhere in the decompressed tree, binaries included |
+| Native Relate stores | `household.rl` and `registry.rl` reopened with `relate.connect(read_only=True)` from a copy; every store file byte-identical afterwards |
+| Executable queries | **9/9** rows identical to `queries.json`: 8, 4, 9, 7, 1, 2, 4, 5, 3 |
+| Store content preservation | `manifest.json` content hashes household `1bbe19e1…` and registry `83e9fcd2…` equal my independent regeneration at `fae6a2b` (Update 11) and the `phase7-rc.1` content. `code.commit = fae6a2b…`, `uncommitted_changes: false` |
+| Historical `phase7-rc.1` | tag still → `933cfae1d6e07c118c0f8493992f7170b4975a2a`; archive re-downloaded: SHA-256 `c9ca45719e75a7f21743f7eb8160bed2b7411d28e1eec208454a4553e33dcb4a`, unchanged |
+
+**One P3 note:** `ARTIFACT-NOTE.txt` inside the immutable archive says "Gate 3 is a CONDITIONAL PASS", which was true when it was generated. It should be read with the release notes and this record. Changing it would change the archive checksum.
+
+**Artifact verdict: ACCEPTED** (recommendation). `judge-corrected.1` is the verified release artifact of the accepted engine `fae6a2b`. `phase7-rc.1` stays intact as the historical artifact.
+
+# Gate 4 preparation: independence disclosure
+
+**I cannot confirm that I made no implementation contributions to the integrated product.** Verified with `git branch -r --contains` and `git log`:
+
+1. **This session authored the frontend platform layer:** commits `19c7628`, `0ce80c4` and `2f7e134` on `v2/frontend-integration`, which created `frontend/assets/platform/` (states, status, transport, commands, capabilities, What-if definitions and forms, graph, cache, components, workspace mount) and its tests.
+   - All three commits are ancestors of `codex/phase8-live-frontend`, `v2/frontend-product-completion` and **`v2/phase8-product-integration` (`6309f2f`)**.
+   - All 12 platform files are present there, later extended by +1,893/−165 lines.
+   - Product views import them (`assets/product/graph-view.js`, `ui.js`, `whatif-view.js`, `diagnostics.js`, `format.js`).
+2. **Another Devin session** (assigned Phase 8 frontend product engineering, the same agent product) authored a further series on `v2/phase8-product-integration`: `fee9486`, `63029c4`, `021acaf`, `5e4f629`, `2911050`, `b18fb26` and `7d718f2` (the last being a WIP checkpoint handed to Claude Code).
+3. Earlier review fixes of mine (Gate 1 and Gate 2) are in the engine ancestry. Those were accepted under their gates and are not new Phase 8 work.
+
+**Consequence for Gate 4:**
+- I must not be the independent acceptance reviewer for the frontend platform layer or for modules built on it.
+- I also recommend not treating another Devin session's product code as independently reviewed by Devin.
+- I can review the parts implemented by Claude Code (application service, HTTP, sessions, persistence, deployment), with this disclosure attached.
+- **Owner decision needed:** who independently accepts the frontend and integrated-product modules.
+
+**Remaining Gate 4 dependencies:**
+- a frozen, published Phase 8 integration target (commit), with its backend and frontend parts identified;
+- the owner's decision on frontend acceptance ownership (above);
+- the agreed `unspoken.api/1` route table and schemas, as frozen in the target;
+- the target's own verification evidence (full regression, end-to-end browser and live-parity runs, deployment and Linux evidence) for independent inspection.
