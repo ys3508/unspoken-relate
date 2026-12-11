@@ -346,7 +346,8 @@ class Engine:
 
     def explain(self, version_id: str, grant: Grant, scope_id: str) -> dict:
         """The exact evidence an assessment version used, by role, and nothing else."""
-        node = self.store.get(grant, [version_id], scope_ids=[scope_id]).get(version_id)
+        # another household's id is answered exactly like a nonexistent one (Gate 3, G3-08)
+        node = self.store.get_in_scope(grant, [version_id], scope_id).get(version_id)
         if node is None or node["label"] != "ObservationAssessment":
             raise ContractError("unknown_reference:assessment", version_id)
         deps = sorted(d for _, d in self.store.edges_from(grant, [version_id], ("DEPENDS_ON",), scope_ids=[scope_id]))

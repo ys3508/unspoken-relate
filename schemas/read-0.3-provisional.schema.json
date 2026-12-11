@@ -323,8 +323,7 @@
         "subject",
         "nodes",
         "edges",
-        "withheld_outside_scope",
-        "unavailable",
+        "inputs_not_available_to_caller",
         "horizon_breaches"
       ],
       "properties": {
@@ -334,9 +333,10 @@
             "$ref": "#/$defs/lineageNode"
           }
         },
-        "withheld_outside_scope": {
+        "inputs_not_available_to_caller": {
           "type": "integer",
-          "description": "count only; ids never shown"
+          "minimum": 0,
+          "description": "Inputs named by edges of returned nodes that the caller cannot read in this household: an input that no longer exists and an input of another household are one category, with no ids and no split (Gate 3, G3-08). Greater than 0 means the lineage is incomplete for this caller."
         }
       }
     },
@@ -390,6 +390,7 @@
             "reproducible_from_journal_prefix",
             "not_verified:journal_entries_redacted",
             "not_reproducible:evidence_erased",
+            "not_reproducible:inputs_not_available",
             "unchecked:no_journal"
           ]
         },

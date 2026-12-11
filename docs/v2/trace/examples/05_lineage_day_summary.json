@@ -570,8 +570,7 @@
       }
     },
     "subject": "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1",
-    "unavailable": [],
-    "withheld_outside_scope": 0
+    "inputs_not_available_to_caller": 0
   },
   "kind": "lineage",
   "synthetic": true

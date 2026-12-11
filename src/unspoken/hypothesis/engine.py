@@ -311,6 +311,7 @@ class HypothesisEngine:
                 "scenarios": ctx["scenarios"], "boundaries": [b["object_id"] for b in ctx["boundaries"]],
                 "blocked_promotions": ctx["blocked_promotions"], "families": ctx["families"],
                 "boundary_details": ctx["boundary_details"],
+                **({"retracted_boundaries": ctx["retracted_boundaries"]} if ctx.get("retracted_boundaries") else {}),
                 "evidence_candidates": sorted(ev, key=lambda e: e["ref"]), "spaces": change["spaces"]}
 
     def _get(self, ids_: list[str], scope: str, pending: dict | None) -> dict[str, dict]:
@@ -407,7 +408,7 @@ class HypothesisEngine:
         if sci is None:
             return None
         out = {k: v for k, v in sci.items() if k not in ("families", "evidence_candidates", "spaces",
-                                                          "boundary_details")}
+                                                          "boundary_details", "retracted_boundaries")}
         if sci["status"] == "applied":
             f = sci["families"][family]
             from ..science import reasoning as SR

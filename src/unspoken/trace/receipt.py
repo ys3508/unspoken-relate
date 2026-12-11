@@ -166,8 +166,8 @@ def receipt(store, grant: Grant, version_id: str, scope_id: str, *, obs=None, me
         "conclusion" if current else "historical_conclusion": conclusion,
         "evidence": {"lineage_nodes": len(lin["nodes"]) - 1, "contributions": contributions,
                      "excluded": excluded},
-        "missing_disputed_unavailable": gaps | {"unavailable_inputs": lin["unavailable"],
-                                                 "withheld_outside_scope": lin["withheld_outside_scope"],
+        # one category for inputs the caller cannot read, whatever the reason (Gate 3, G3-08)
+        "missing_disputed_unavailable": gaps | {"inputs_not_available_to_caller": lin["inputs_not_available_to_caller"],
                                                  "erased_inputs": len(erased)},
         "knowledge_horizon": {"knowledge_seq": node.get("knowledge_seq"),
                               "known_by": canon_value(node.get("known_by" + U)),
@@ -209,13 +209,14 @@ def receipt(store, grant: Grant, version_id: str, scope_id: str, *, obs=None, me
                                       | ({"superseded_inputs"} if superseded else set())
                                       | ({"erased_inputs"} if erased else set())
                                       | ({"horizon_breach"} if lin["horizon_breaches"] else set()))}
-    reproducible = ("not_reproducible:evidence_erased" if erased or lin["unavailable"]
+    reproducible = ("not_reproducible:evidence_erased" if erased
+                    else "not_reproducible:inputs_not_available" if lin["inputs_not_available_to_caller"]
                     else "not_verified:journal_entries_redacted" if redacted
                     else "unchecked:no_journal" if journal is None
                     else "reproducible_from_journal_prefix")
     clock = clock or (lambda: dt.datetime.now(dt.timezone.utc))
     return {"receipt_id": rid, **body, "current_standing": standing, "reproducibility": reproducible,
-            "lineage_access": "complete" if not (lin["withheld_outside_scope"] or lin["unavailable"] or erased)
+            "lineage_access": "complete" if not (lin["inputs_not_available_to_caller"] or erased)
             else "incomplete", "generated_at": canon_value(clock())}
 
 

@@ -7,9 +7,10 @@ over the stored graph:
   each input did. No traversal here writes anything, and nothing here revises anything.
 - Every node is an exact version id. Nothing is resolved by logical id, so a newer version of
   an input never appears in an older version's lineage.
-- Reads use the caller's grant, limited to the subject's household. A node of another
-  household is never read or named; it is counted as withheld. A node that no longer exists is
-  `unavailable`. A tombstone (the trace of an erasure) is `erased`, and its content is not shown.
+- Reads use the caller's grant, limited to the subject's household. An input the caller cannot
+  read there (it no longer exists, or it is not this household's) is never read, named or
+  traversed, and the two reasons are one category: `inputs_not_available_to_caller`, a single
+  count (Gate 3, G3-08). A tombstone (the trace of an erasure) is `erased`, and its content is not shown.
 - The knowledge horizon is checked. Each evidence node's journal ordering time must lie
   within the subject's `known_by`, which G1-R05 makes equivalent to the journal position
   `knowledge_seq`. Evidence that contributed must also be available by the subject's cut-off.
@@ -20,7 +21,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..contracts.jsonio import canon_value
-from ..governance.gateway import AccessDenied, Grant
+from ..governance.gateway import Grant
 
 U = "_utc"
 DERIVED = ("ObservationAssessment", "Feature", "RoutineVersion", "ChangeRecord", "DecisionVersion", "CareCase",
@@ -63,40 +64,39 @@ EDGE_TYPES = ("DEPENDS_ON",) + tuple(ROLE)
 
 
 def _read(store, grant: Grant, ids: list[str], scope_id: str) -> tuple[dict[str, dict], set[str]]:
-    """(readable nodes, ids withheld as another household's). Withheld ids are only counted
-    by callers, never shown."""
+    """(readable nodes of the caller's household, ids not available to the caller). An id of another
+    household and an id that does not exist are the same thing here: not available, never
+    distinguished, never named to the caller. (Gate 3, G3-08.)"""
     if not ids:
         return {}, set()
-    try:
-        return store.get(grant, ids, scope_ids=[scope_id]), set()
-    except AccessDenied:
-        pass
-    found, withheld = {}, set()
-    for i in ids:
-        try:
-            found.update(store.get(grant, [i], scope_ids=[scope_id]))
-        except AccessDenied:
-            withheld.add(i)
-    return found, withheld
+    found = store.get_in_scope(grant, ids, scope_id)
+    return found, {i for i in ids if i not in found}
 
 
 def lineage(store, grant: Grant, subject_id: str, scope_id: str, *, max_nodes: int = 20_000) -> dict[str, Any]:
     """The exact lineage of one derived version.
 
     Returns `subject`, `nodes` (id -> {label, version, roles, depth, state, ...}), `edges`
-    ([parent, child, [edge types]]), `withheld_outside_scope` (a count), `unavailable` (ids an
-    edge names that no longer exist) and `horizon_breaches`."""
-    # The subject itself is read directly: a caller without access gets the refusal
-    # (AccessDenied), not a silent "not found". Only inputs are classified as withheld.
-    top = store.get(grant, [subject_id], scope_ids=[scope_id])
+    ([parent, child, [edge types]], between returned nodes only), `inputs_not_available_to_caller`
+    and `horizon_breaches`.
+
+    `inputs_not_available_to_caller` counts the inputs that edges of returned nodes name but the
+    caller cannot read in this household: an input that no longer exists and an input of another
+    household are one category, with no ids and no split (Gate 3, G3-08). Neither is traversed, so
+    neither changes depth, node limits or anything else returned. Any such input makes the lineage
+    incomplete for this caller: receipts and shared ancestry say so, without saying why."""
+    # The subject is read in the caller's household: a caller without access to that household gets
+    # the refusal (AccessDenied); a version of another household is answered exactly like one that
+    # does not exist (Gate 3, G3-08). The store also admits no edge between two households
+    # (`Store._check_subjects`), so engine-written lineage never reaches another household at all.
+    top = store.get_in_scope(grant, [subject_id], scope_id)
     if subject_id not in top or top[subject_id]["label"] not in DERIVED:
         raise LookupError(f"no derived version {subject_id} in this household")
     subject = top[subject_id]
     raw: dict[str, dict] = {subject_id: subject}
     depth_of: dict[str, int] = {subject_id: 0}
     edges: dict[tuple[str, str], set[str]] = {}
-    withheld: set[str] = set()
-    unavailable: set[str] = set()
+    not_available: set[str] = set()
     expanded: set[str] = set()
     frontier = [subject_id]
     depth = 0
@@ -112,10 +112,9 @@ def lineage(store, grant: Grant, subject_id: str, scope_id: str, *, max_nodes: i
             for src, dst in store.edges_from(grant, frontier, (t,), scope_ids=[scope_id]):
                 edges.setdefault((src, dst), set()).add(t)
         named = sorted({d for (s, d) in edges if s in frontier})
-        new = [c for c in named if c not in raw and c not in withheld and c not in unavailable]
-        got, outside = _read(store, grant, new, scope_id)
-        withheld |= outside
-        unavailable |= {c for c in new if c not in got and c not in outside}
+        new = [c for c in named if c not in raw and c not in not_available]
+        got, missing = _read(store, grant, new, scope_id)
+        not_available |= missing
         for c, n in got.items():
             raw[c] = n
             depth_of[c] = depth
@@ -129,7 +128,7 @@ def lineage(store, grant: Grant, subject_id: str, scope_id: str, *, max_nodes: i
     return {"subject": subject_id, "label": subject["label"], "nodes": nodes,
             "edges": sorted([s, d, sorted(ts)] for (s, d), ts in edges.items()
                             if s in raw and d in raw),
-            "withheld_outside_scope": len(withheld), "unavailable": sorted(unavailable),
+            "inputs_not_available_to_caller": len(not_available),
             "horizon_breaches": _breaches(subject, raw, nodes)}
 
 
@@ -205,7 +204,7 @@ def overlap_status(pair: dict) -> str:
     """What the graph shows about one pair, in order of precedence. Never independence: graph
     separation is not source independence, and an incomplete lineage proves nothing.
 
-        independence_unknown    a lineage is incomplete (unavailable or withheld inputs)
+        independence_unknown    a lineage is incomplete (an input not available to the caller, or erased)
         known_shared_evidence   shared raw evidence (any role) or a shared derived object
         known_shared_source     a shared channel or a shared device (platform) behind two
                                 channels: one physical source, however many records
@@ -262,7 +261,7 @@ def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) 
             ddev = sorted(set(src[a]["direct_devices"]) & set(src[b]["direct_devices"]))
             direct_ev = [e for r in ("direct_support", "direct_contradiction") for e in roles.get(r, [])]
             # Erased evidence makes a lineage incomplete too: what it was cannot be compared.
-            complete = all(not lins[s]["unavailable"] and not lins[s]["withheld_outside_scope"]
+            complete = all(not lins[s]["inputs_not_available_to_caller"]
                            and not any(n["state"] == "erased" for n in lins[s]["nodes"].values()) for s in (a, b))
             pairs.append({"a": a, "b": b, "shared_evidence": ev,
                           "shared_by_role": {r: v for r, v in roles.items() if v},

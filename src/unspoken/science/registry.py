@@ -34,6 +34,9 @@ def _latest_all(store: RegistryStore, label: str, where: dict | None = None) -> 
     return sorted(best.values(), key=lambda n: n["id"])
 
 
+RETRACTED = "RETRACTED_OR_SUPERSEDED"
+
+
 def get_boundaries(store: RegistryStore, *, modality: str | None = None, prop: str | None = None,
                    scenario: str | None = None) -> list[dict]:
     """Product constraints for a modality/property, and the scenario's source prohibitions and
@@ -42,8 +45,13 @@ def get_boundaries(store: RegistryStore, *, modality: str | None = None, prop: s
       partially_applicable    the modality matches but the property differs or was not given
       not_applicable          another modality
       undetermined            no modality was given
-    Product constraints restrict, so they are enforced whatever their review status. Source
-    prohibitions and open questions are context: they are cited, not enforced."""
+    Product constraints restrict, so they are enforced whatever their review status (unreviewed or
+    awaiting reconciliation included: a protective constraint stays on until governance removes it),
+    with one exception: a constraint whose current version was retracted by a governed correction
+    (`RETRACTED_OR_SUPERSEDED`) is `retracted` and not enforced. Its history is kept (earlier versions,
+    the correction, every pinned receipt); it is no longer a current scientific basis. Only the latest
+    version of each boundary is considered, so superseded versions never act. Source prohibitions
+    and open questions are context: they are cited, not enforced. (Gate 3 retraction semantics.)"""
     out = []
     for b in _latest_all(store, "InferenceBoundary"):
         if scenario and b["scenario_key"] != scenario:
@@ -59,7 +67,9 @@ def get_boundaries(store: RegistryStore, *, modality: str | None = None, prop: s
                 appl = "partially_applicable"
             if appl == "not_applicable" and scenario is None:
                 continue
-            out.append({**_view(b), "applicability": appl, "enforced": appl in ("applicable", "partially_applicable")})
+            retracted = b.get("review_status") == RETRACTED
+            out.append({**_view(b), "applicability": appl, "retracted": retracted,
+                        "enforced": appl in ("applicable", "partially_applicable") and not retracted})
         elif scenario is not None or modality is None:
             out.append({**_view(b), "applicability": "undetermined", "enforced": False})
     return out

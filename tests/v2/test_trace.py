@@ -98,9 +98,17 @@ class LineageAndReceipts(unittest.TestCase):
         with self.assertRaises(AccessDenied) as e:                       # a refusal, not "not found"
             rc(self.w, feature(self.w, 3)["id"], scope=M.A, grant=g)
         self.assertEqual(e.exception.code, "scope_not_granted")
-        with self.assertRaises(AccessDenied) as e:                       # named under the wrong household
-            rc(self.w, feature(self.w, 3)["id"], scope=M.B)
-        self.assertEqual(e.exception.code, "scope_not_granted")
+        # Named under a household the caller may read, but not the record's own: answered exactly as
+        # for an id that does not exist, so the answer does not confirm it exists (Gate 3, G3-08).
+        # (Until the G3-08 correction this was a scope_not_granted refusal carrying a count.)
+        fid = feature(self.w, 3)["id"]
+        missing = fid.rsplit(":", 1)[0] + ":0000000000000000000000000000dead@1"
+        answers = []
+        for i in (fid, missing):
+            with self.assertRaises(LookupError) as e:
+                rc(self.w, i, scope=M.B)
+            answers.append((type(e.exception), str(e.exception).replace(i, "<id>")))
+        self.assertEqual(answers[0], answers[1])
 
     def test_a_replay_is_labelled_as_a_replay(self):
         from unspoken.observability.engine import WindowRequest
