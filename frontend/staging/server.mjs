@@ -1,0 +1,74 @@
+// Reviewable staging gateway for the Phase 8 product. One origin serves the frontend and proxies the
+// real application service (unspoken.api/1), so the browser talks to the actual engine with no CORS
+// opening and no fixture fallback. Access needs a shared reviewer key (never committed):
+//   - open  https://<host>/?key=<KEY>  once: an HttpOnly cookie is set and the key leaves the URL;
+//   - or send HTTP Basic auth with any user name and the key as password.
+// Everything else gets 401. The service itself stays bound to localhost.
+// Usage: ACCESS_KEY=<key> BACKEND=http://127.0.0.1:8775 PORT=4190 node staging/server.mjs
+import {createServer, request as httpRequest} from "node:http";
+import {readFile} from "node:fs/promises";
+import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
+import {extname, join, normalize} from "node:path";
+
+const KEY = process.env.ACCESS_KEY;
+if (!KEY || KEY.length < 16) { console.error("ACCESS_KEY (16+ characters) is required"); process.exit(2); }
+const BACKEND = new URL(process.env.BACKEND || "http://127.0.0.1:8775");
+const PORT = Number(process.env.PORT || 4190);
+const ROOT = new URL("..", import.meta.url).pathname;
+const START = process.env.START || "/workspace.html#guided";
+const SECRET = randomBytes(32);
+const cookieValue = createHmac("sha256", SECRET).update(KEY).digest("hex");
+const TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm"};
+const API = /^\/(api\/1\/|health$|ready$)/;
+
+const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
+function allowed(req) {
+  const c = /(?:^|;\s*)unspoken_staging=([a-f0-9]{64})/.exec(req.headers.cookie || "");
+  if (c && same(c[1], cookieValue)) return true;
+  const b = /^Basic\s+(.+)$/i.exec(req.headers.authorization || "");
+  if (b) { const pass = Buffer.from(b[1], "base64").toString().split(":").slice(1).join(":"); if (same(pass, KEY)) return true; }
+  return false;
+}
+const secure = req => req.headers["x-forwarded-proto"] === "https" || /trycloudflare|https/.test(req.headers["cf-visitor"] || "");
+const headers = extra => ({"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "X-Robots-Tag": "noindex, nofollow", ...extra});
+const log = (req, status) => console.log(JSON.stringify({t: new Date().toISOString(), m: req.method, p: req.url.split("?")[0], s: status}));
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, "http://staging");
+  if (url.pathname === "/healthz") { res.writeHead(200, headers({"Content-Type": "text/plain"})).end("ok"); return; }
+  const key = url.searchParams.get("key");
+  if (key !== null) {
+    if (!same(key, KEY)) { log(req, 401); res.writeHead(401, headers({"Content-Type": "text/plain"})).end("Invalid reviewer key."); return; }
+    log(req, 302);
+    res.writeHead(302, headers({"Set-Cookie": `unspoken_staging=${cookieValue}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secure(req) ? "; Secure" : ""}`, Location: url.pathname === "/" ? START : url.pathname}));
+    res.end(); return;
+  }
+  if (!allowed(req)) {
+    log(req, 401);
+    res.writeHead(401, headers({"Content-Type": "text/html; charset=utf-8", "WWW-Authenticate": 'Basic realm="Unspoken Phase 8 staging (any user name, reviewer key as password)"'}));
+    res.end(`<!doctype html><meta charset="utf-8"><title>Unspoken staging</title><body style="font:16px system-ui;max-width:40rem;margin:4rem auto;padding:0 1rem"><h1>Unspoken Phase 8 · reviewer staging</h1><p>This synthetic research preview needs a reviewer key. Open the link you were given (it ends in <code>?key=…</code>), or sign in with any user name and the key as password.</p></body>`);
+    return;
+  }
+  if (API.test(url.pathname)) return proxy(req, res);
+  if (url.pathname === "/") { res.writeHead(302, headers({Location: START})).end(); return; }
+  const p = normalize(join(ROOT, decodeURIComponent(url.pathname)));
+  if (!p.startsWith(ROOT) || /\/(node_modules|tests|staging|tools)\//.test(p)) { log(req, 404); res.writeHead(404, headers()).end(); return; }
+  try {
+    let body = await readFile(p);
+    if (p.endsWith("workspace.html")) body = Buffer.from(body.toString().replace("<head>", '<head>\n  <meta name="unspoken-api" content="same-origin">'));
+    res.writeHead(200, headers({"Content-Type": TYPES[extname(p)] || "application/octet-stream", "Cache-Control": "no-store"})).end(body);
+  } catch { res.writeHead(404, headers()).end(); }
+});
+
+function proxy(req, res) {
+  const out = httpRequest({hostname: BACKEND.hostname, port: BACKEND.port, method: req.method, path: req.url,
+    headers: Object.fromEntries(Object.entries(req.headers).filter(([k]) => !["host", "cookie", "connection"].includes(k)))}, up => {
+    log(req, up.statusCode);
+    const h = {...up.headers}; delete h["access-control-allow-origin"];
+    res.writeHead(up.statusCode, headers(h)); up.pipe(res);
+  });
+  out.setTimeout(240000, () => out.destroy(new Error("upstream timeout")));
+  out.on("error", e => { log(req, 502); if (!res.headersSent) res.writeHead(502, headers({"Content-Type": "application/json"})); res.end(JSON.stringify({error: {code: "service_unavailable", message: "the application service is not reachable"}})); });
+  req.pipe(out);
+}
+server.listen(PORT, "127.0.0.1", () => console.log(`staging gateway on http://127.0.0.1:${PORT} → ${BACKEND.origin}`));

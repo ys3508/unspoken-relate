@@ -16,11 +16,15 @@ import * as whatif from "../product/whatif-view.js";
 import * as research from "../product/research.js";
 import * as diagnostics from "../product/diagnostics.js";
 import * as guided from "../product/guided.js";
+import * as availability from "../product/availability.js";
 
 const qs = new URLSearchParams(location.search);
 const explicitExample = qs.get("source") === "example";
 const defaultAPI = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://127.0.0.1:8765" : "";
-const baseUrl = qs.get("api") ?? defaultAPI;
+// A deployment that serves the service on the same origin says so with
+// <meta name="unspoken-api" content="same-origin"> (the staging gateway injects it).
+const sameOrigin = document.querySelector('meta[name="unspoken-api"]')?.content === "same-origin";
+const baseUrl = qs.get("api") ?? (sameOrigin ? location.origin : defaultAPI);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const VIEWS = {overview, memory: memoryView, investigation, graph: graphView, history: investigation, decision, whatif, research, diagnostics, guided};
 const routeOf = () => { const h = location.hash.slice(1) || "overview"; return h === "graph" ? "graph" : h === "history" ? "history" : VIEWS[h] ? h : "overview"; };
@@ -32,6 +36,7 @@ function sessionShell() {
   el.innerHTML = `<div><p class="eyebrow">Phase 8 live application service</p><strong id="live-state">Connecting…</strong><small id="live-detail">No fixture fallback</small></div>
     <label>Actor<select id="actor-select" disabled><option>Starting session…</option></select></label>
     <div class="live-session__actions"><button id="session-reset" disabled>Reset</button><button id="session-end" disabled>End session</button></div>
+    <details id="live-access" class="p-access"><summary>Your access · <span>checking…</span></summary><div class="p-access-body"></div></details>
     <div id="live-connection" class="p-connection" role="alert" hidden></div>`;
   document.querySelector(".topbar").after(el);
 }
@@ -65,6 +70,7 @@ async function selectActor(id) {
   app.actor = env.data.actor; app.scope = scope;
   $("#actor-select").value = id;
   setGlobal("live", app.actor.label, `${app.scope} · ${app.version.data.engine} · synthetic unauthenticated`);
+  availability.load();
 }
 export async function switchActor(id) {
   withholdAll("Changing actor: values of the previous actor are withheld.");

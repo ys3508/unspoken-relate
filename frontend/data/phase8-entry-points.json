@@ -3,7 +3,7 @@
   "generator": "frontend/tools/entry-points.mjs",
   "basis": "durable request records of the release bundle; no household index read is published (D-02)",
   "bundle_id": "phase8-synthetic-df0e73a5c10e-83e9fcd2551b",
-  "bundle_code_commit": "9637e3e36182555488adc217307038dade1ce889",
+  "bundle_code_commit": "2e0f93a535285de881a3e5fa77c607b6e4ca6bcb",
   "fixture": {
     "id": "phase8-judge-household-df0e73a5c10e",
     "sha256": "df0e73a5c10eb57cafc617e69565cd71f231fce9ca20c2412fc38ccf4788d63b"

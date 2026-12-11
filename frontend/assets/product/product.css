@@ -156,3 +156,6 @@ body[data-live="true"] .floorplan-panel>.floorplan{display:none}
 .decision-workspace>article,.p-live .p-card,.p-case,.p-request{min-width:0}
 .decision-workspace{min-width:0}
 .p-group>summary{cursor:pointer;list-style-position:inside}
+.p-access{flex-basis:100%;font-size:12px}.p-access>summary{cursor:pointer;font-weight:750}.p-access .u-table{margin-top:8px;font-size:12px;background:var(--paper)}
+.p-access-body{max-height:420px;overflow:auto}
+.live-session .p-access,.live-session .p-connection{grid-column:1/-1}
