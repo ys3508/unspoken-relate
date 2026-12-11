@@ -64,6 +64,30 @@ Affected endpoints for the 404 rule: `read/lineage`, `read/receipt`, `read/expla
   Send zoned ISO times; `+01:00` may be sent unencoded. A time without a zone is 400
   `time_without_zone`; an inverted window is 400 `bad_window`.
 
+## Current backend for integration (`2e0f93a`)
+
+Integrate against `v2/phase8-backend` at `2e0f93a535285de881a3e5fa77c607b6e4ca6bcb`. Since
+`9637e3e`, the changes are the two additions above plus evidence. No other response field changed.
+
+**Four-way parity: the browser leg.** Each row of `docs/v2/phase8/parity/parity-matrix.json` has an
+`http` request (method, path, body).
+- To pass, the frontend replays every row against one live session (actor as given) and hashes
+  what it received. It removes `generated_at` everywhere, serialises with sorted keys, and takes the
+  SHA-256 of `data`; for the two science rows, of `data.result`. That hash must equal the
+  service's answer to the same request in the same session.
+- Hashes are per session. Derived records carry `computed_at`, so compare within a session, not
+  against the recorded hashes.
+- Report a mismatch with the row's `scenario`; do not patch the data.
+
+**Demonstrations.** `docs/v2/phase8/demos/` holds seven recorded interactions, with requests and
+answers, that the UI can present.
+- Each is labelled `authoritative`, `hypothetical` or `historical`. Keep the label visible. A
+  hypothetical result must never be shown as the household's state.
+- `not_supported` lists comparisons the engine does not offer. Do not build them in the browser.
+
+**The Gate 3 judge artifact is not a frontend input.** The corrected judge archive (`fae6a2b`) is
+local and unpublished. The UI reads only the service.
+
 ## Not allowed in the frontend
 
 - Rebuilding unavailable nodes, ids or edges from other reads, caches or earlier sessions.

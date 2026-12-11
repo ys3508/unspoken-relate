@@ -352,5 +352,13 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
   ProductAPI, service and HTTP in one session. Recorded: `docs/v2/phase8/parity/parity-matrix.json`
   (all agree, engine `4e88180`). Test: `Parity`. The browser layer replays the recorded requests on
   the frontend side (see `parity/README.md`).
-
+- **Demonstrations (supported operations only).** `docs/v2/phase8/demos/`, from
+  `tests/v2/make_phase8_demos.py`: seven comparisons through the service. Relationship-only
+  ablation and "without the graph store" are listed as not supported and are not simulated.
+- **Public backend deployment: blocker (owner).** The image and its verification exist, but no
+  hosting target, account or domain has been chosen. Deploying needs that decision and the owner's
+  credentials. Nothing has been deployed.
+- **Durable revision lifecycle.** The six revision states, two-phase CommandLog recovery and the
+  SIGKILL drills are implemented and tested (`RevisionStates`, `CrashRecovery`). No further gap is
+  known. Recovery has been verified on macOS only, until the Linux workflow runs.
 - Frontend acceptance needs a reviewer other than Devin (owner decision).
