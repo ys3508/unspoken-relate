@@ -1,0 +1,194 @@
+{
+ "candidates_changed": {
+  "multi_week_trend_review|None": {
+   "before": {
+    "tests": [
+     [
+      "H1",
+      "presence"
+     ],
+     [
+      "H2",
+      "presence"
+     ]
+    ],
+    "distinguishes": [
+     "H1",
+     "H2"
+    ],
+    "eligibility": "requires_external_availability",
+    "reason": "prerequisite:comparable_history:baseline_days=10<21",
+    "priority_class": 2,
+    "scientific_narrowing": null,
+    "eligibility_before_science": null
+   },
+   "after": {
+    "tests": [
+     [
+      "H2",
+      "presence"
+     ]
+    ],
+    "distinguishes": [
+     "H2"
+    ],
+    "eligibility": "requires_external_availability",
+    "reason": "prerequisite:comparable_history:baseline_days=10<21",
+    "priority_class": 2,
+    "scientific_narrowing": [
+     {
+      "boundary_refs": [
+       "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+      ],
+      "construct": "diagnosis",
+      "part": [
+       "H1",
+       "presence"
+      ]
+     }
+    ],
+    "eligibility_before_science": null
+   }
+  },
+  "seasonal_baseline_comparison|None": {
+   "before": {
+    "tests": [
+     [
+      "H1",
+      "presence"
+     ],
+     [
+      "H2",
+      "presence"
+     ],
+     [
+      "H4",
+      "presence"
+     ]
+    ],
+    "distinguishes": [
+     "H1",
+     "H2",
+     "H4"
+    ],
+    "eligibility": "requires_external_availability",
+    "reason": "prerequisite:same_season_history:eligible_days=0<14",
+    "priority_class": 2,
+    "scientific_narrowing": null,
+    "eligibility_before_science": null
+   },
+   "after": {
+    "tests": [
+     [
+      "H2",
+      "presence"
+     ],
+     [
+      "H4",
+      "presence"
+     ]
+    ],
+    "distinguishes": [
+     "H2",
+     "H4"
+    ],
+    "eligibility": "requires_external_availability",
+    "reason": "prerequisite:same_season_history:eligible_days=0<14",
+    "priority_class": 2,
+    "scientific_narrowing": [
+     {
+      "boundary_refs": [
+       "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+      ],
+      "construct": "diagnosis",
+      "part": [
+       "H1",
+       "presence"
+      ]
+     }
+    ],
+    "eligibility_before_science": null
+   }
+  }
+ },
+ "candidates_unchanged": 12,
+ "recommended_before": [
+  {
+   "actor": "carer-1",
+   "kind": "clarify_environment"
+  },
+  {
+   "actor": "carer-2",
+   "kind": "clarify_environment"
+  },
+  {
+   "actor": "carer-1",
+   "kind": "clarify_household_composition"
+  },
+  {
+   "actor": "carer-2",
+   "kind": "clarify_household_composition"
+  },
+  {
+   "actor": "carer-1",
+   "kind": "clarify_routine_change"
+  },
+  {
+   "actor": "carer-2",
+   "kind": "clarify_routine_change"
+  },
+  {
+   "actor": "inst-1",
+   "kind": "verify_device_coverage"
+  }
+ ],
+ "recommended_after": [
+  {
+   "actor": "carer-1",
+   "kind": "clarify_environment"
+  },
+  {
+   "actor": "carer-2",
+   "kind": "clarify_environment"
+  },
+  {
+   "actor": "carer-1",
+   "kind": "clarify_household_composition"
+  },
+  {
+   "actor": "carer-2",
+   "kind": "clarify_household_composition"
+  },
+  {
+   "actor": "carer-1",
+   "kind": "clarify_routine_change"
+  },
+  {
+   "actor": "carer-2",
+   "kind": "clarify_routine_change"
+  },
+  {
+   "actor": "inst-1",
+   "kind": "verify_device_coverage"
+  }
+ ],
+ "selection_changed_by_science": false,
+ "suitability": [
+  [
+   "additional_ambient_observation",
+   "tests_nothing_before_suitability"
+  ],
+  [
+   "multi_week_trend_review",
+   "narrowed"
+  ],
+  [
+   "seasonal_baseline_comparison",
+   "narrowed"
+  ],
+  [
+   "cross_sensor_consistency_check",
+   "no_admitted_boundary_applies"
+  ]
+ ]
+}

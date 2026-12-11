@@ -1,0 +1,37 @@
+[L1] PASS                       release manifest: every file present with its recorded SHA-256  235 files
+[L1] PASS                       public derivatives are labelled with their source and original SHA-256  24 derivatives
+[L1] PASS                       canonical reporting table: every value re-read from its aggregate source  40 claims
+[L1] PASS                       Study A M0: 33 detected + 4 early + 96 no alert = 133; not detected 100/133 = 75.2%  
+[L1] PASS                       review bands: 46 + 92 + 322 = 460 activities, 30 + 40 + 63 = 133 errors, rates = counts  
+[L1] PASS                       Prioritize six estimates: exact fractions, denominators (46), paired differences, CI ordering  bootstrap draws need the private score file (Level 3)
+[L1] PASS                       TRACE S2: group denominators sum to 746; Wilson upper bounds recomputed from counts  
+[L1] PASS                       synthetic pilot cost recomputed from returned usage (results)  $0.2915 (estimate, not billing)
+[L1] PASS                       synthetic pilot cost recomputed from returned usage (corrective)  $0.4305 (estimate, not billing)
+[L1] PASS                       corrective pilot E3: 80 proposed = 80 accepted + 0 rejected; 5 caveats  
+[L1] PASS                       estimated total API spend 7.55 + pilots  $8.2720
+[L1] PASS                       longitudinal: 28 homes, primary CI entirely negative (favours M1), 28/28 homes  
+[L1] PASS                       TRACE verifier/renderer/schema tests (synthetic fixtures)  Ran 7 tests in 13.635s OK
+[L1] PASS                       longitudinal analysis/inventory tests (synthetic)  Ran 9 tests in 0.013s OK
+[L1] NOT_RUN_WITHHELD           TRACE-Synthetic suite tests/test_tsyn.py  imports tsyn/world.py and tsyn/oracle.py, which regenerate the locked 60-scenario evaluation answer keys and are withheld; private archive result: 30/30 OK with network denied (2026-12-04)
+[L1] PASS                       research unit tests test_evaluate.py  Ran 14 tests in 0.094s OK
+[L3] UNAVAILABLE_PRIVATE        research unit tests test_evaluate_final.py  Ran 16 tests in 0.130s FAILED (errors=2, skipped=1); errors only from withheld artefacts: data/final/holdout_fold_assignment.csv, frozen model/threshold/manifest artefacts
+[L1] PASS                       research unit tests test_final_pipeline.py  Ran 3 tests in 0.000s OK (skipped=2) (includes skips: see -v)
+[L1] PASS                       research unit tests test_holdout_lock.py  Ran 8 tests in 0.040s OK (skipped=1) (includes skips: see -v)
+[L1] PASS                       research unit tests test_llm_extension.py  Ran 10 tests in 0.046s OK
+[L3] UNAVAILABLE_PRIVATE        research unit tests test_m5_causal.py  Ran 0 tests in 0.001s FAILED (errors=1); errors only from withheld artefacts: data/phase2/ticks_dev.npz
+[L1] PASS                       research unit tests test_phase2_causal.py  Ran 3 tests in 0.000s OK
+[L1] PASS                       research unit tests test_studyb_eval.py  Ran 8 tests in 0.002s OK
+[L2] NOT_RUN_NEEDS_PUBLIC_DATA  CASAS archives present and checksummed  run `python scripts/fetch_data.py --meta` (about 56 MB from Zenodo), then rerun this script
+[L2] NOT_RUN_NEEDS_PUBLIC_DATA  development pipeline and final models (README Level 2 table)  documented commands; about 75 min; hashed IDs differ without the private salt
+[L2] NOT_RUN_NEEDS_PUBLIC_DATA  longitudinal formal run (longitudinal/run.py --download)  also needs longitudinal/timezone_sources.csv (household-level source metadata, withheld pending owner decision)
+[L3] PASS                       frozen artefacts present here match their frozen SHA-256  15 of 80
+[L3] UNAVAILABLE_PRIVATE        frozen artefacts not in this tree  65 of 80 (models, thresholds, manifests, split/fold files) are kept in the private archive
+[L3] UNAVAILABLE_PRIVATE        holdout per-activity outputs and scores (verify_results.py §4a–4b)  original participant-level artefact in the private archive
+[L3] UNAVAILABLE_PRIVATE        LLM tables recomputed from cached responses (verify_results.py §4c)  original participant-level artefact in the private archive
+[L3] UNAVAILABLE_PRIVATE        Prioritize bootstrap draws (posthoc/analysis.py on retro_scores.npz)  original participant-level artefact in the private archive
+[L3] UNAVAILABLE_PRIVATE        TRACE S2 re-scoring on the participant-linked suite  original participant-level artefact in the private archive
+[L3] UNAVAILABLE_PRIVATE        longitudinal per-home outputs (formal/SHA256SUMS)  original participant-level artefact in the private archive
+
+SUMMARY {"NOT_RUN_NEEDS_PUBLIC_DATA": 3, "NOT_RUN_WITHHELD": 1, "PASS": 21, "UNAVAILABLE_PRIVATE": 8}
+RESULT: PUBLIC LEVEL-1 CHECKS PASSED; LEVEL 2/3 CHECKS LISTED ABOVE WERE NOT EXECUTED
+verify exit 0

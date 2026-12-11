@@ -1,0 +1,17 @@
+test_added_contracts_are_validated (test_science_engine.ScientificSuitability.test_added_contracts_are_validated) ... ok
+test_an_admitted_boundary_narrows_or_excludes_household_sensing_candidates_only (test_science_engine.ScientificSuitability.test_an_admitted_boundary_narrows_or_excludes_household_sensing_candidates_only) ... ok
+test_suitability_keeps_authorisation_and_never_widens (test_science_engine.ScientificSuitability.test_suitability_keeps_authorisation_and_never_widens) ... ok
+test_without_an_admitted_release_nothing_is_narrowed (test_science_engine.ScientificSuitability.test_without_an_admitted_release_nothing_is_narrowed) ... ok
+test_an_unrelated_scientific_update_changes_no_reasoning (test_science_engine.Adoption.test_an_unrelated_scientific_update_changes_no_reasoning)
+Two releases that differ only in an S1 review (another scenario): adopting either gives ... ok
+test_a_relevant_scientific_correction_revises_the_measurement_requirement_it_informed (test_science_engine.Adoption.test_a_relevant_scientific_correction_revises_the_measurement_requirement_it_informed)
+R28 / 7C: release A has the kitchen scenario's measurement claim reviewed for ... ok
+test_reviewed_templates_expand_candidates_and_inform_nbe_without_changing_selection (test_science_engine.Adoption.test_reviewed_templates_expand_candidates_and_inform_nbe_without_changing_selection)
+Science informs the questions (candidate propositions) and the NBE rationale; the ... ok
+test_without_an_adoption_nothing_changes (test_science_engine.Adoption.test_without_an_adoption_nothing_changes) ... ok
+test_the_finding_answers_only_the_suitable_question (test_investigation_lifecycle.ScientificQualification.test_the_finding_answers_only_the_suitable_question) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 54.132s
+
+OK
