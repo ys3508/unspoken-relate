@@ -190,6 +190,15 @@ These change nothing:
     `journal_seq` and no new journal entry. The revision is `completed`. The queue has no pending,
     in-flight, failed or duplicated change, and `/ready` is true.
 
+- **Scientific retraction (Gate 3 G3-09, `fae6a2b`)** reaches the product API and HTTP unchanged.
+  `science_registry?query=boundaries` reports a retracted product constraint as
+  `retracted: true, enforced: false`, and `inference_check` no longer blocks on it. Recorded science
+  contexts list retractions under `retracted_boundaries` (history), apart from the current basis.
+  Test: `ServiceReads.test_a_retracted_boundary_is_served_as_history_not_as_a_restriction`.
+- Frontend compatibility for both Gate 3 corrections: `docs/v2/phase8/frontend-compatibility-handoff.md`.
+  (The commit message of `9637e3e` says 32 tests; at that commit the file held 31. History is not
+  rewritten; this document carries the counts.)
+
 ## Errors
 
 `{error:{code, message, ...}, request_id}` with these statuses:
@@ -247,7 +256,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 31 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 32 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;

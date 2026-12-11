@@ -283,6 +283,28 @@ class ServiceReads(unittest.TestCase):
         self.assertEqual(claims["data"]["release"]["release"], "synthetic-sci-s9")
         self.assertTrue(claims["data"]["result"])
 
+    def test_a_retracted_boundary_is_served_as_history_not_as_a_restriction(self):
+        """Gate 3 G3-09 (fae6a2b) through ProductAPI and HTTP: the registry read reports a retracted
+        product constraint as `retracted`, not `enforced`, and the inference check no longer blocks
+        on it. The engine decides; the service only carries its answer."""
+        from test_science_engine import RetractionSemantics as RS
+        self.as_("researcher-1")
+        reg = self.host.call(lambda: RS.release([("S9", "retract")]))    # opened on the store's owner thread
+        self.addCleanup(lambda: self.host.call(reg.close))
+        live = self.svc.read(self.tok, "science_registry", {"scope": A, "query": "boundaries", "scenario": "S9", "modality": "motion_pir"})
+        cur = [b for b in live["data"]["result"] if b.get("boundary_kind") == "product_constraint"]
+        self.assertTrue(cur and all(b["enforced"] and not b["retracted"] for b in cur))
+        old, self.host.product.registry = self.host.product.registry, reg
+        self.addCleanup(setattr, self.host.product, "registry", old)
+        out = self.svc.read(self.tok, "science_registry", {"scope": A, "query": "boundaries", "scenario": "S9", "modality": "motion_pir"})
+        pcs = [b for b in out["data"]["result"] if b.get("boundary_kind") == "product_constraint"]
+        self.assertTrue(pcs)
+        self.assertTrue(all(b["retracted"] and not b["enforced"] for b in pcs))
+        self.assertTrue(all(b["review_status"] == "RETRACTED_OR_SUPERSEDED" for b in pcs))
+        chk = self.svc.read(self.tok, "inference_check", {"scope": A, "property": "activity",
+                                                         "promotion": "diagnosis", "modalities": "motion"})
+        self.assertTrue(chk["data"]["result"]["allowed"])
+
     def test_whatif_runs_isolated_and_refuses_invalid_and_foreign_operations(self):
         self.as_("carer-1")
         before = self.host.call(lambda: len(self.host.journal))
@@ -346,6 +368,13 @@ class ServiceReads(unittest.TestCase):
                for v in (hid, missing)]
         self.assertEqual(got[0], got[1], "revision_compare")
         self.assertEqual(got[0][:3], ("NotFound", 404, "not_found_in_scope"), "revision_compare")
+        other = [("graph:historical_compare", lambda v: {"version_id": v, "as_of_a": "2026-03-10T00:00:00Z",
+                                                          "as_of_b": "2026-03-18T00:00:00Z"}),
+                 ("graph:shared_ancestry", lambda v: {"version_ids": [v, v]})]
+        for op, body in other:
+            got = [answer(lambda v=v: self.svc.post(self.tok, op, {"scope": B, **body(v)})) for v in (hid, missing)]
+            self.assertEqual(got[0], got[1], op)
+            self.assertEqual(got[0][:3], ("NotFound", 404, "not_found_in_scope"), op)
         for kind in ("lineage", "receipt", "explain"):
             got = [answer(lambda v=v: self.svc.read(self.tok, kind, {"scope": B, "version_id": v}))
                    for v in (hid, missing)]
