@@ -42,9 +42,12 @@ const run = {started: new Date().toISOString(), frontend_commit: sh("git rev-par
 console.log(`frontend ${run.frontend_commit}${run.frontend_dirty ? "+uncommitted" : ""} · backend ${run.backend_engine} · fixture ${run.fixture?.sha256?.slice(0, 12)}`);
 
 const browser = await pw.chromium.launch();
-if (STAGING) {   // every context authenticates as a reviewer; nothing else about the checks changes
-  const plain = browser.newContext.bind(browser);
-  browser.newContext = (o = {}) => plain({...o, httpCredentials: {username: "reviewer", password: STAGING_KEY, send: "always"}});
+const plainContext = browser.newContext.bind(browser);
+if (STAGING) {   // every context signs in as a reviewer through the key link (HttpOnly cookie); nothing else changes
+  browser.newContext = async (o = {}) => { const ctx = await plainContext(o);
+    const r = await ctx.request.get(`${STAGING}/?key=${encodeURIComponent(STAGING_KEY)}`, {maxRedirects: 0});
+    if (r.status() !== 302) throw new Error(`staging sign-in failed: HTTP ${r.status()}`);
+    return ctx; };
   browser.newPage = async o => (await browser.newContext(o)).newPage();
 }
 run.via = STAGING ? "staging gateway (reviewer key, same-origin API)" : "direct service";
@@ -295,6 +298,23 @@ await section("guided", async () => {
   check("guided.7-whatif", "guided", (await page.locator("#gd-whatif [data-isolation]").getAttribute("data-isolation")) === "intact", await text(page, "#gd-whatif [data-gheadline]"));
   await shot(page, "desktop-guided-7-whatif");
   check("guided.no-script-errors", "guided", page.errors.length === 0, page.errors.join("; ") || "none");
+  await close(page);
+});
+
+// ------------------------------------------------------------------ staging access protection (STAGING_URL only)
+if (STAGING) await section("staging-access", async () => {
+  const code = async (path, init = {}) => (await fetch(`${STAGING}${path}`, {redirect: "manual", ...init})).status;
+  const wrong = {Authorization: `Basic ${Buffer.from("reviewer:not-the-key").toString("base64")}`};
+  check("staging.no-key-refused", "staging", await code("/workspace.html") === 401 && await code("/api/1/version") === 401, "page and API: 401 without a key");
+  check("staging.wrong-key-refused", "staging", await code("/workspace.html", {headers: wrong}) === 401 && await code("/?key=not-the-key") === 401, "wrong key by Basic or link: 401");
+  check("staging.metrics-not-exposed", "staging", await code("/api/1/metrics", {headers: basic}) === 404, "/api/1/metrics is not proxied");
+  check("staging.internals-not-served", "staging", (await Promise.all(["/staging/server.mjs", "/tests/e2e/live.e2e.mjs", "/tools/entry-points.mjs"].map(p => code(p, {headers: basic})))).every(c => c === 404), "gateway, tests and tools are not served");
+  // A real browser signing in with HTTP Basic: challenge, credentials, then the app's own Bearer calls.
+  const ctx = await plainContext({viewport: {width: 1280, height: 900}, httpCredentials: {username: "reviewer", password: STAGING_KEY}});
+  const page = await ctx.newPage(); page.errors = []; page.on("pageerror", e => page.errors.push(e.message));
+  await page.goto(`${STAGING}/workspace.html?test=1&actor=carer-1#overview`);
+  const ok = await page.waitForFunction(() => window.__unspoken?.actor?.actor_id === "carer-1" && document.querySelector("#live-state [data-state=live]"), null, {timeout: 180000}).then(() => true, () => false);
+  check("staging.basic-sign-in-works", "staging", ok, ok ? "Basic sign-in reached a live session (cookie issued for the app's Bearer calls)" : await text(page, "#live-state"));
   await close(page);
 });
 

@@ -26,13 +26,17 @@ const API = /^\/(api\/1\/|health$|ready$)/;
 const BLOCKED = /^\/api\/1\/metrics\/?$/;
 
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
+// "cookie", "basic" or false. The workspace sends its own `Authorization: Bearer <session>` on API
+// calls, which replaces the browser's Basic credentials, so a Basic sign-in also receives the
+// session cookie (below); otherwise its first authenticated API call would be refused.
 function allowed(req) {
   const c = /(?:^|;\s*)unspoken_staging=([a-f0-9]{64})/.exec(req.headers.cookie || "");
-  if (c && same(c[1], cookieValue)) return true;
+  if (c && same(c[1], cookieValue)) return "cookie";
   const b = /^Basic\s+(.+)$/i.exec(req.headers.authorization || "");
-  if (b) { const pass = Buffer.from(b[1], "base64").toString().split(":").slice(1).join(":"); if (same(pass, KEY)) return true; }
+  if (b) { const pass = Buffer.from(b[1], "base64").toString().split(":").slice(1).join(":"); if (same(pass, KEY)) return "basic"; }
   return false;
 }
+const sessionCookie = req => `unspoken_staging=${cookieValue}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secure(req) ? "; Secure" : ""}`;
 const secure = req => req.headers["x-forwarded-proto"] === "https" || /trycloudflare|https/.test(req.headers["cf-visitor"] || "");
 const headers = extra => ({"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "X-Robots-Tag": "noindex, nofollow", ...extra});
 const log = (req, status) => console.log(JSON.stringify({t: new Date().toISOString(), m: req.method, p: req.url.split("?")[0], s: status}));
@@ -44,10 +48,11 @@ const server = createServer(async (req, res) => {
   if (key !== null) {
     if (!same(key, KEY)) { log(req, 401); res.writeHead(401, headers({"Content-Type": "text/plain"})).end("Invalid reviewer key."); return; }
     log(req, 302);
-    res.writeHead(302, headers({"Set-Cookie": `unspoken_staging=${cookieValue}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secure(req) ? "; Secure" : ""}`, Location: url.pathname === "/" ? START : url.pathname}));
+    res.writeHead(302, headers({"Set-Cookie": sessionCookie(req), Location: url.pathname === "/" ? START : url.pathname}));
     res.end(); return;
   }
-  if (!allowed(req)) {
+  const via = allowed(req);
+  if (!via) {
     log(req, 401);
     res.writeHead(401, headers({"Content-Type": "text/html; charset=utf-8", "WWW-Authenticate": 'Basic realm="Unspoken Phase 8 staging (any user name, reviewer key as password)"'}));
     res.end(`<!doctype html><meta charset="utf-8"><title>Unspoken staging</title><body style="font:16px system-ui;max-width:40rem;margin:4rem auto;padding:0 1rem"><h1>Unspoken Phase 8 · reviewer staging</h1><p>This synthetic research preview needs a reviewer key. Open the link you were given (it ends in <code>?key=…</code>), or sign in with any user name and the key as password.</p></body>`);
@@ -55,13 +60,14 @@ const server = createServer(async (req, res) => {
   }
   if (BLOCKED.test(url.pathname)) { log(req, 404); res.writeHead(404, headers({"Content-Type": "application/json"})).end(JSON.stringify({error: {code: "not_found", message: "not available on staging"}})); return; }
   if (API.test(url.pathname)) return proxy(req, res);
-  if (url.pathname === "/") { res.writeHead(302, headers({Location: START})).end(); return; }
+  const viaBasic = via === "basic" ? {"Set-Cookie": sessionCookie(req)} : {};
+  if (url.pathname === "/") { res.writeHead(302, headers({Location: START, ...viaBasic})).end(); return; }
   const p = normalize(join(ROOT, decodeURIComponent(url.pathname)));
   if (!p.startsWith(ROOT) || /\/(node_modules|tests|staging|tools)\//.test(p)) { log(req, 404); res.writeHead(404, headers()).end(); return; }
   try {
     let body = await readFile(p);
     if (p.endsWith("workspace.html")) body = Buffer.from(body.toString().replace("<head>", '<head>\n  <meta name="unspoken-api" content="same-origin">'));
-    res.writeHead(200, headers({"Content-Type": TYPES[extname(p)] || "application/octet-stream", "Cache-Control": "no-store"})).end(body);
+    res.writeHead(200, headers({"Content-Type": TYPES[extname(p)] || "application/octet-stream", "Cache-Control": "no-store", ...viaBasic})).end(body);
   } catch { res.writeHead(404, headers()).end(); }
 });
 
