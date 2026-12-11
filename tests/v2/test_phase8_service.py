@@ -801,6 +801,31 @@ class Sessions(unittest.TestCase):
             svc.close()
 
 
+# ============================================================================ four-way parity (R44)
+class Parity(unittest.TestCase):
+    """One fixed scenario set through engine, ProductAPI, service and HTTP (`p8_parity.py`): the
+    data must be identical in every layer (only a receipt's call-time `generated_at` is removed).
+    The browser replays the recorded HTTP requests on the frontend side."""
+
+    def test_engine_product_service_and_http_agree(self):
+        import p8_parity as PP
+        from unspoken.http.server import serve
+        svc = APP.Service(BUNDLE)
+        httpd = serve(svc, "127.0.0.1", 0)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            rows = PP.run(svc, PP.http_caller(httpd.server_address[1]))
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            svc.close()
+        self.assertEqual(len(rows), 13)
+        bad = [r["scenario"] for r in rows if not r["agree"] or "http_layer" not in r]
+        self.assertEqual(bad, [])
+        # the matrix is not vacuous: different questions give different answers
+        self.assertGreater(len({r["engine"] for r in rows}), 10)
+
+
 # ============================================================================ HTTP
 class Http(unittest.TestCase):
     @classmethod

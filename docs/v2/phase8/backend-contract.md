@@ -291,7 +291,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 38 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 39 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;
@@ -348,7 +348,9 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
   - **Blocker (owner):** the push credential lacks GitHub's `workflow` scope, so the workflow file
     could not be pushed to `.github/workflows/`. Until it is added there, Linux execution is still
     unverified.
-- **R44 four-way parity** (engine, product, service and HTTP on one fixed scenario set) is covered by
-  the parity tests for reads. It is not yet a single recorded matrix.
+- **R44 four-way parity.** `tests/v2/p8_parity.py` runs 13 fixed scenarios through the engine,
+  ProductAPI, service and HTTP in one session. Recorded: `docs/v2/phase8/parity/parity-matrix.json`
+  (all agree, engine `4e88180`). Test: `Parity`. The browser layer replays the recorded requests on
+  the frontend side (see `parity/README.md`).
 
 - Frontend acceptance needs a reviewer other than Devin (owner decision).
