@@ -69,6 +69,9 @@ await section("discovery", async () => {
   check("discovery.11-whatif-kinds", "discovery", (await page.evaluate(() => Object.keys(window.__unspoken.schemas).length)) === 11, "published What-if schemas");
   const fx = await page.evaluate(() => [window.__unspoken.session.fixture.sha256, window.__unspoken.entry?.fixture?.sha256]);
   check("discovery.entry-points-pinned", "discovery", fx[0] === fx[1], `session fixture ${fx[0].slice(0, 12)} = entry points ${String(fx[1]).slice(0, 12)}`);
+  await page.waitForFunction(() => /available to you/.test(document.querySelector("#live-access summary")?.textContent || ""), null, {timeout: 60000});
+  const verdicts = await page.locator("#live-access [data-verdict]").evaluateAll(es => es.map(e => `${e.dataset.availability}:${e.dataset.verdict}`));
+  check("discovery.actor-availability", "discovery", verdicts.length === 18, `${await page.locator("#live-access summary span").textContent()} · ${verdicts.filter(v => !v.endsWith("available")).join(", ")}`);
   check("discovery.no-script-errors", "discovery", page.errors.length === 0, page.errors.join("; ") || "none");
   await close(page);
 });
