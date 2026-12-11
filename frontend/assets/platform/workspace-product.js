@@ -172,6 +172,12 @@ async function begin() {
     const wanted = qs.get("scenario");
     const s = await app.client.request("session", {method: "POST", body: wanted ? {scenario: wanted} : {}});
     app.session = s.data; app.client.setSession(s.data);
+    // The session dies with the page (its token is held only in memory): end it when the page goes
+    // away, so a closed tab or a reload frees its household at once instead of after the idle TTL.
+    addEventListener("pagehide", () => {
+      const tok = app.session?.token; if (!tok) return;
+      fetch(`${baseUrl}/api/1/session`, {method: "DELETE", keepalive: true, headers: {Authorization: `Bearer ${tok}`}}).catch(() => {});
+    });
     // The science release this session's household runs with (a scenario may carry its own).
     app.scienceRelease = s.provenance?.science_release || app.version?.data?.science_release || null;
     // Entry points are pinned to each scenario's fixture hash; a session whose fixture matches none of
@@ -213,6 +219,14 @@ async function begin() {
     if (app.entry?.mismatch) setGlobal("live", app.actor.label, "This session's fixture differs from the published entry points; household views cannot start (D-02).");
     await loadRoute(true);
   } catch (e) {
+    // Capacity and rate limits are stated as such, with a retry; nothing is shown in their place.
+    const busy = e.status === 503 || e.status === 429 || ["session_capacity", "rate_limited", "busy"].includes(e.error?.code);
+    if (busy) {
+      setGlobal("unavailable", "The demo is at capacity", "Every synthetic household slot is in use or this browser started too many sessions. No fixture fallback is shown.");
+      const box = $("#live-connection");
+      if (box) { box.hidden = false; box.innerHTML = `${stateBadge("unavailable")} <strong>The live demo is busy.</strong> Each visitor gets a private synthetic household, and all slots are in use. Please retry in a minute. <button type="button" id="conn-new">Retry</button>`; $("#conn-new")?.addEventListener("click", () => location.reload()); }
+      return;
+    }
     setGlobal(e.kind === "refused" ? "refused" : "failed", "Live service unavailable", `${e.kind || "error"}: ${e.message}. No fixture fallback.`);
   }
 }

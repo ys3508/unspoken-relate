@@ -10,8 +10,18 @@ import {readFile} from "node:fs/promises";
 import {createHmac, timingSafeEqual} from "node:crypto";
 import {extname, join, normalize} from "node:path";
 
-const KEY = process.env.ACCESS_KEY;
-if (!KEY || KEY.length < 16) { console.error("ACCESS_KEY (16+ characters) is required"); process.exit(2); }
+// PUBLIC_DEMO=true: anyone may open the product without a key (a public competition demo). The
+// service's own actor authorisation, session and household isolation are unchanged; this gateway
+// still never exposes metrics or its own files, and rate-limits every visitor. Otherwise the
+// reviewer key is required (protected reviewer staging).
+const PUBLIC = /^(1|true|yes)$/i.test(process.env.PUBLIC_DEMO || "");
+const KEY = process.env.ACCESS_KEY || "";
+if (!PUBLIC && KEY.length < 16) { console.error("ACCESS_KEY (16+ characters) is required unless PUBLIC_DEMO=true"); process.exit(2); }
+const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : d; };
+// Per-visitor limits (all configurable): API requests per minute, new sessions per 10 minutes, and
+// requests in flight across everyone (beyond it the gateway answers 503 instead of queueing).
+const LIMIT_API = num(process.env.RATE_API_PER_MIN, 600), LIMIT_SESSIONS = num(process.env.RATE_SESSIONS_PER_10MIN, 20),
+      MAX_INFLIGHT = num(process.env.MAX_INFLIGHT, 24);
 const BACKEND = new URL(process.env.BACKEND || "http://127.0.0.1:8775");
 const PORT = Number(process.env.PORT || 4190);
 // Bind address: localhost by default; a container sets HOST=0.0.0.0 (the service stays on localhost).
@@ -20,11 +30,32 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const START = process.env.START || "/workspace.html#guided";
 // The access cookie is derived from the key, so it survives a restart (a free host suspends idle
 // services) and stops working when the key is rotated. It never contains the key.
-const cookieValue = createHmac("sha256", KEY).update("unspoken-staging-access-cookie/1").digest("hex");
+const cookieValue = KEY ? createHmac("sha256", KEY).update("unspoken-staging-access-cookie/1").digest("hex") : "";
 // Every page served here says what it is: an unaccepted staging candidate on synthetic data. The strip
 // does not take clicks (pointer-events: none) and the page keeps room for it.
 const COMMIT = String(process.env.UNSPOKEN_ENGINE_COMMIT || "unknown").replace(/[^\w.-]/g, "").slice(0, 40) || "unknown";
-const BANNER = `<style>body{padding-bottom:26px}</style><div data-staging-banner role="note" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:#3b2f00;color:#fff7d6;font:12px/26px system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Staging candidate · synthetic data only · not independently accepted · commit ${COMMIT.slice(0, 12)}</div>`;
+const BANNER = `<style>body{padding-bottom:26px}</style><div data-staging-banner role="note" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:#3b2f00;color:#fff7d6;font:12px/26px system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${PUBLIC ? "Public demo" : "Staging candidate"} · synthetic data only · not independently accepted · commit ${COMMIT.slice(0, 12)}</div>`;
+
+// The visitor's address as the platform's edge reports it (Cloudflare in front of Render sets
+// cf-connecting-ip itself); the socket address otherwise.
+const clientIp = req => String(req.headers["cf-connecting-ip"] || req.headers["true-client-ip"]
+  || String(req.headers["x-forwarded-for"] || "").split(",")[0] || req.socket.remoteAddress || "?").trim();
+const visitors = new Map();
+setInterval(() => { const t = Date.now(); for (const [k, v] of visitors) if (t - v.seen > 15 * 60000) visitors.delete(k); }, 60000).unref();
+function limited(req, url) {
+  const t = Date.now(), ip = clientIp(req);
+  const v = visitors.get(ip) || {api: [], sessions: [], seen: t}; v.seen = t; visitors.set(ip, v);
+  v.api = v.api.filter(x => t - x < 60000);
+  if (v.api.length >= LIMIT_API) return 60;
+  v.api.push(t);
+  if (req.method === "POST" && /^\/api\/1\/session\/?$/.test(url.pathname)) {
+    v.sessions = v.sessions.filter(x => t - x < 600000);
+    if (v.sessions.length >= LIMIT_SESSIONS) return Math.ceil((600000 - (t - v.sessions[0])) / 1000);
+    v.sessions.push(t);
+  }
+  return 0;
+}
+let inflight = 0;
 const TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm"};
 const API = /^\/(api\/1\/|health$|ready$)/;
 // Proxied API paths the product does not use and that report on other reviewers' sessions.
@@ -35,6 +66,7 @@ const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Strin
 // calls, which replaces the browser's Basic credentials, so a Basic sign-in also receives the
 // session cookie (below); otherwise its first authenticated API call would be refused.
 function allowed(req) {
+  if (PUBLIC) return "public";
   const c = /(?:^|;\s*)unspoken_staging=([a-f0-9]{64})/.exec(req.headers.cookie || "");
   if (c && same(c[1], cookieValue)) return "cookie";
   const b = /^Basic\s+(.+)$/i.exec(req.headers.authorization || "");
@@ -50,6 +82,9 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, "http://staging");
   if (url.pathname === "/healthz") { res.writeHead(200, headers({"Content-Type": "text/plain"})).end("ok"); return; }
   const key = url.searchParams.get("key");
+  if (key !== null && PUBLIC) {        // an old reviewer link: no key is needed; drop it from the address
+    res.writeHead(302, headers({Location: url.pathname === "/" ? START : url.pathname})); res.end(); return;
+  }
   if (key !== null) {
     if (!same(key, KEY)) { log(req, 401); res.writeHead(401, headers({"Content-Type": "text/plain"})).end("Invalid reviewer key."); return; }
     log(req, 302);
@@ -64,7 +99,14 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (BLOCKED.test(url.pathname)) { log(req, 404); res.writeHead(404, headers({"Content-Type": "application/json"})).end(JSON.stringify({error: {code: "not_found", message: "not available on staging"}})); return; }
-  if (API.test(url.pathname)) return proxy(req, res);
+  if (API.test(url.pathname)) {
+    const wait = limited(req, url);
+    if (wait) { log(req, 429); res.writeHead(429, headers({"Content-Type": "application/json", "Retry-After": String(wait)})).end(JSON.stringify({error: {code: "rate_limited", message: "too many requests from this browser; retry later"}})); return; }
+    if (inflight >= MAX_INFLIGHT) { log(req, 503); res.writeHead(503, headers({"Content-Type": "application/json", "Retry-After": "10"})).end(JSON.stringify({error: {code: "busy", message: "the demo is busy; retry shortly"}})); return; }
+    inflight++; let done = false; const release = () => { if (!done) { done = true; inflight--; } };
+    res.on("close", release); res.on("finish", release);
+    return proxy(req, res);
+  }
   const viaBasic = via === "basic" ? {"Set-Cookie": sessionCookie(req)} : {};
   if (url.pathname === "/") { res.writeHead(302, headers({Location: START, ...viaBasic})).end(); return; }
   const p = normalize(join(ROOT, decodeURIComponent(url.pathname)));
@@ -91,4 +133,5 @@ function proxy(req, res) {
   out.on("error", e => { log(req, 502); if (!res.headersSent) res.writeHead(502, headers({"Content-Type": "application/json"})); res.end(JSON.stringify({error: {code: "service_unavailable", message: "the application service is not reachable"}})); });
   req.pipe(out);
 }
-server.listen(PORT, HOST, () => console.log(`staging gateway on http://${HOST}:${PORT} → ${BACKEND.origin}`));
+server.listen(PORT, HOST, () => console.log(JSON.stringify({event: "gateway_listening", port: PORT, mode: PUBLIC ? "public_demo" : "reviewer_key",
+  rate_api_per_min: LIMIT_API, rate_sessions_per_10min: LIMIT_SESSIONS, max_inflight: MAX_INFLIGHT})));

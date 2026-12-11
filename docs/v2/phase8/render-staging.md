@@ -86,3 +86,24 @@ Rotating the key means changing the variable in the dashboard. That redeploys th
 Render provides `RENDER_GIT_COMMIT` at run time. `run.sh` exports it as the engine commit, so every API envelope (`provenance.engine`), the start-up log line and the page label name the deployed commit.
 
 If Render also passes it to the Docker build, the bundle records it as `code_commit`; otherwise the bundle says `unknown`. It is never guessed.
+
+## Public demo mode (`PUBLIC_DEMO=true`)
+
+The owner authorised a public competition demo. With `PUBLIC_DEMO=true` (set in the dashboard; no service recreation):
+
+- **No sign-in.** Anyone can open the site: no key and no Basic prompt. `ACCESS_KEY` is ignored, and old `?key=` links redirect without the key.
+- **A session per visitor.** Each page load builds that visitor's own synthetic household session, held only in that page's memory. Closing or reloading the tab ends the session at once (`DELETE /api/1/session`, keepalive), so its slot is freed.
+- **Unchanged.** The real service, actor authorisation, session and household isolation, and evidence governance do not change. An API call needs the visitor's own session token, so another visitor's session is unreachable.
+- **Still hidden.** `/api/1/metrics`, the gateway source, tests and tools still return 404.
+- **Limits** (gateway environment variables, defaults shown):
+
+  | Variable | Default | Meaning |
+  |---|---|---|
+  | `RATE_API_PER_MIN` | `600` | API requests per minute from one browser address |
+  | `RATE_SESSIONS_PER_10MIN` | `20` | New households per 10 minutes from one address |
+  | `MAX_INFLIGHT` | `24` | Requests in flight across all visitors; beyond it the gateway answers 503 |
+
+  Requests over a limit get 429 with `Retry-After`. The full browser suite peaks at about 263 requests per minute and 16 sessions per run.
+- **Capacity.** `UNSPOKEN_MAX_SESSIONS` (default 6) still caps the households held in memory. When every slot is taken, the workspace says "The demo is at capacity" with a Retry button. It never substitutes fixture data.
+- **Label.** Every page reads "Public demo · synthetic data only · not independently accepted · commit …" until independent acceptance.
+- **Returning to reviewer-only access.** Delete `PUBLIC_DEMO` (or set it to `false`) and keep `ACCESS_KEY`.

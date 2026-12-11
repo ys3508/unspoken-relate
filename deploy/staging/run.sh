@@ -2,15 +2,19 @@
 # Staging entrypoint: the service on localhost, then the gateway on $PORT. If either exits, the
 # container exits so the platform restarts it (sessions are in-process and are lost on restart).
 set -euo pipefail
-: "${ACCESS_KEY:?ACCESS_KEY (16+ characters) must be set as a platform secret}"
-[ "${#ACCESS_KEY}" -ge 16 ] || { echo "ACCESS_KEY must be at least 16 characters" >&2; exit 1; }
+# PUBLIC_DEMO=true opens the product to everyone (no key); otherwise the reviewer key is required.
+case "${PUBLIC_DEMO:-}" in
+  1|true|TRUE|True|yes) ;;
+  *) : "${ACCESS_KEY:?ACCESS_KEY (16+ characters) must be set as a platform secret, or set PUBLIC_DEMO=true}"
+     [ "${#ACCESS_KEY}" -ge 16 ] || { echo "ACCESS_KEY must be at least 16 characters" >&2; exit 1; } ;;
+esac
 # The deployed commit, as the platform states it (Render: RENDER_GIT_COMMIT); "unknown" otherwise.
 if [ -z "${UNSPOKEN_ENGINE_COMMIT:-}" ] || [ "${UNSPOKEN_ENGINE_COMMIT}" = "unknown" ]; then
   export UNSPOKEN_ENGINE_COMMIT="${RENDER_GIT_COMMIT:-unknown}"
 fi
-echo "{\"event\": \"staging_start\", \"engine_commit\": \"${UNSPOKEN_ENGINE_COMMIT}\", \"mode\": \"${UNSPOKEN_MODE:-}\", \"max_sessions\": \"${UNSPOKEN_MAX_SESSIONS:-}\"}"
+echo "{\"event\": \"staging_start\", \"engine_commit\": \"${UNSPOKEN_ENGINE_COMMIT}\", \"mode\": \"${UNSPOKEN_MODE:-}\", \"max_sessions\": \"${UNSPOKEN_MAX_SESSIONS:-}\", \"public_demo\": \"${PUBLIC_DEMO:-false}\"}"
 # The service must not see the platform's PORT: it listens on UNSPOKEN_PORT, on localhost only.
-env -u PORT -u ACCESS_KEY python -m unspoken.http.server &
+env -u PORT -u ACCESS_KEY -u PUBLIC_DEMO python -m unspoken.http.server &
 SVC=$!
 for _ in $(seq 1 120); do
   python -c "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:${UNSPOKEN_PORT}/health', timeout=2)" \

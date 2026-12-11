@@ -15,8 +15,10 @@ services:
     numInstances: 1                 # sessions live in one process: never scale out
     autoDeploy: true
     envVars:
-      - key: ACCESS_KEY             # reviewer key (16+ characters); never committed
-        sync: false                 # entered in the dashboard
+      - key: PUBLIC_DEMO            # true: public competition demo, no key; unset: reviewer key required
+        value: "true"
+      - key: ACCESS_KEY             # reviewer key (16+ characters), only used when PUBLIC_DEMO is not true
+        sync: false                 # entered in the dashboard; never committed
       - key: UNSPOKEN_MAX_SESSIONS  # concurrent synthetic households held in memory
         value: "6"
       - key: UNSPOKEN_TTL           # idle session lifetime, seconds

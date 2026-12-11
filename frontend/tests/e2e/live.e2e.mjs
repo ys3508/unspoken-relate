@@ -17,9 +17,12 @@ let pw;
 try { pw = await import("playwright"); } catch { console.log("NOT RUN: playwright not installed. This is not a pass."); process.exit(2); }
 // STAGING_URL + STAGING_KEY run the same checks through the protected staging gateway, as a reviewer:
 // HTTP Basic with the reviewer key, the page served by the gateway, the API same-origin through it.
-const STAGING = (process.env.STAGING_URL || "").replace(/\/$/, ""), STAGING_KEY = process.env.STAGING_KEY || "";
-if (STAGING && !STAGING_KEY) { console.log("NOT RUN: STAGING_URL needs STAGING_KEY. This is not a pass."); process.exit(2); }
-const basic = STAGING ? {Authorization: `Basic ${Buffer.from(`reviewer:${STAGING_KEY}`).toString("base64")}`} : {};
+// PUBLIC_URL runs them as an anonymous public visitor of the public demo (PUBLIC_DEMO=true): no key,
+// no sign-in, fresh browser contexts.
+const PUBLIC = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
+const STAGING = PUBLIC || (process.env.STAGING_URL || "").replace(/\/$/, ""), STAGING_KEY = process.env.STAGING_KEY || "";
+if (STAGING && !PUBLIC && !STAGING_KEY) { console.log("NOT RUN: STAGING_URL needs STAGING_KEY. This is not a pass."); process.exit(2); }
+const basic = STAGING && !PUBLIC ? {Authorization: `Basic ${Buffer.from(`reviewer:${STAGING_KEY}`).toString("base64")}`} : {};
 const API = STAGING || process.env.UNSPOKEN_API || "http://127.0.0.1:8775";
 const PORT = Number(process.env.E2E_PORT || 4185);
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean);
@@ -43,14 +46,14 @@ console.log(`frontend ${run.frontend_commit}${run.frontend_dirty ? "+uncommitted
 
 const browser = await pw.chromium.launch();
 const plainContext = browser.newContext.bind(browser);
-if (STAGING) {   // every context signs in as a reviewer through the key link (HttpOnly cookie); nothing else changes
+if (STAGING && !PUBLIC) {   // every context signs in as a reviewer through the key link (HttpOnly cookie); nothing else changes
   browser.newContext = async (o = {}) => { const ctx = await plainContext(o);
     const r = await ctx.request.get(`${STAGING}/?key=${encodeURIComponent(STAGING_KEY)}`, {maxRedirects: 0});
     if (r.status() !== 302) throw new Error(`staging sign-in failed: HTTP ${r.status()}`);
     return ctx; };
   browser.newPage = async o => (await browser.newContext(o)).newPage();
 }
-run.via = STAGING ? "staging gateway (reviewer key, same-origin API)" : "direct service";
+run.via = PUBLIC ? "public demo gateway (anonymous visitor, same-origin API)" : STAGING ? "staging gateway (reviewer key, same-origin API)" : "direct service";
 const record = (id, area, result, detail = "") => { run.results.push({id, area, result, detail}); console.log(`${result.padEnd(7)} ${id} — ${detail}`); };
 const check = (id, area, ok, detail) => record(id, area, ok ? "PASS" : "FAIL", detail);
 async function section(name, fn) {
@@ -302,7 +305,7 @@ await section("guided", async () => {
 });
 
 // ------------------------------------------------------------------ staging access protection (STAGING_URL only)
-if (STAGING) await section("staging-access", async () => {
+if (STAGING && !PUBLIC) await section("staging-access", async () => {
   const code = async (path, init = {}) => (await fetch(`${STAGING}${path}`, {redirect: "manual", ...init})).status;
   const wrong = {Authorization: `Basic ${Buffer.from("reviewer:not-the-key").toString("base64")}`};
   check("staging.no-key-refused", "staging", await code("/workspace.html") === 401 && await code("/api/1/version") === 401, "page and API: 401 without a key");
@@ -319,6 +322,40 @@ if (STAGING) await section("staging-access", async () => {
   check("staging.labelled-unaccepted", "staging", !!banner && /not independently accepted/.test(banner.t) && /synthetic data only/.test(banner.t) && banner.pe === "none",
     banner ? `${banner.t} (pointer-events ${banner.pe})` : "no staging label");
   await close(page);
+});
+
+// ------------------------------------------------------------------ public demo access (PUBLIC_URL only)
+// An anonymous visitor reaches the live product with no prompt; the gateway still hides metrics and
+// its own files; each visitor gets a separate session; another visitor's API needs that visitor's token.
+if (PUBLIC) await section("public-access", async () => {
+  const get = (path, init = {}) => fetch(`${PUBLIC}${path}`, {redirect: "manual", ...init});
+  const page0 = await get("/workspace.html");
+  check("public.page-open", "public", page0.status === 200 && !page0.headers.get("www-authenticate"), `GET /workspace.html → ${page0.status}, no auth challenge`);
+  check("public.metrics-not-exposed", "public", (await get("/api/1/metrics")).status === 404, "/api/1/metrics is not proxied");
+  check("public.internals-not-served", "public", (await Promise.all(["/staging/server.mjs", "/tests/e2e/live.e2e.mjs", "/tools/entry-points.mjs"].map(p => get(p)))).every(r => r.status === 404), "gateway, tests and tools are not served");
+  const old = await get("/?key=an-old-reviewer-link");
+  check("public.old-key-link-redirects", "public", old.status === 302 && !/key=/.test(old.headers.get("location") || ""), `→ ${old.status} ${old.headers.get("location")}`);
+  const noTok = await get("/api/1/session", {headers: {Accept: "application/json"}});
+  check("public.no-session-without-token", "public", noTok.status === 401, `GET /api/1/session without a session token → ${noTok.status}`);
+  // Two anonymous visitors: no sign-in prompt, each a live session of its own.
+  const visit = async () => { const ctx = await plainContext({viewport: {width: 1280, height: 900}});
+    let prompted = false; ctx.on("response", r => { if (r.status() === 401 && r.headers()["www-authenticate"]) prompted = true; });
+    const pg = await ctx.newPage(); pg.errors = []; pg.on("pageerror", e => pg.errors.push(e.message));
+    await pg.goto(`${PUBLIC}/workspace.html?test=1#guided`);   // "/" redirects here but drops the query
+    const ok = await pg.waitForFunction(() => window.__unspoken?.actor && document.querySelector("#live-state [data-state=live]"), null, {timeout: 240000}).then(() => true, () => false);
+    return {pg, ctx, ok, prompted, tok: ok ? await pg.evaluate(() => window.__unspoken.session.token) : null}; };
+  const [a, b] = await Promise.all([visit(), visit()]);
+  check("public.live-without-sign-in", "public", a.ok && b.ok && !a.prompted && !b.prompted, `visitor A live ${a.ok}, B live ${b.ok}; auth prompts ${a.prompted || b.prompted}`);
+  check("public.separate-sessions", "public", !!a.tok && !!b.tok && a.tok !== b.tok, "each visitor holds its own session token");
+  const banner = await a.pg.$eval("[data-staging-banner]", e => e.textContent).catch(() => "");
+  check("public.labelled-unaccepted", "public", /Public demo/.test(banner) && /not independently accepted/.test(banner) && /synthetic data only/.test(banner), banner || "no label");
+  // Ending A's session (as closing its tab does) frees it: A's token stops working, B's keeps working.
+  const hdr = t => ({headers: {Accept: "application/json", Authorization: `Bearer ${t}`}});
+  await get("/api/1/session", {method: "DELETE", ...hdr(a.tok)});
+  const [ra, rb] = [await get("/api/1/session", hdr(a.tok)), await get("/api/1/session", hdr(b.tok))];
+  check("public.ended-session-released", "public", ra.status === 401 && rb.status === 200, `A after end → ${ra.status}; B → ${rb.status}`);
+  check("public.no-script-errors", "public", a.pg.errors.length + b.pg.errors.length === 0, [...a.pg.errors, ...b.pg.errors].join("; ") || "none");
+  await a.ctx.close(); await b.ctx.close();
 });
 
 // ------------------------------------------------------------------ baseline approval (D-12)
