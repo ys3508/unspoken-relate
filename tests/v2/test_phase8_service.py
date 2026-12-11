@@ -402,6 +402,104 @@ class RevisionStates(unittest.TestCase):
             svc.close()
 
 
+# ============================================================================ crash recovery (R38)
+class CrashRecovery(unittest.TestCase):
+    """Real process kills (SIGKILL) of a persistent service at three points, then a restart on the
+    same files. Recovery uses only the engine's durable state (journal, store, queue) and the
+    two-phase command log. Checks idempotency, recovery, queue integrity and withholding."""
+
+    CMD = {"command_id": "cmd-p8-crash-0001", "kind": "context_report"}
+
+    def kill_at(self, point: str) -> Path:
+        import os
+        import signal
+        import subprocess
+        import sys
+        d = TMP / f"crash-{point}"
+        shutil.rmtree(d, ignore_errors=True)
+        body = {**self.CMD, "_actor": "carer-1",
+                "record": H.fact("p8-crash", "routine_change", by="carer-1", at=17, hhmm="21:00")}
+        env = {**os.environ, "PYTHONPATH": str(Path(APP.__file__).resolve().parents[2])}
+        child = subprocess.Popen([sys.executable, str(Path(__file__).with_name("p8_crash_child.py")), str(BUNDLE),
+                                  str(d), point, json.dumps(body)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                 text=True, env=env, cwd=str(Path(__file__).parent))
+        reached = threading.Event()
+
+        def watch():
+            for line in child.stdout:
+                if line.strip() == "CRASH_POINT_REACHED":
+                    reached.set()
+                    return
+        threading.Thread(target=watch, daemon=True).start()
+        try:
+            self.assertTrue(reached.wait(600), f"the child never reached {point}")
+        finally:
+            child.send_signal(signal.SIGKILL)
+            child.wait(60)
+            child.stdout.close()
+        self.assertEqual(child.returncode, -signal.SIGKILL)
+        return d
+
+    def restart_and_resend(self, d: Path, *, replayed: bool, intent_left: bool = True):
+        svc = APP.Service(BUNDLE, mode="persistent", data_dir=d)
+        try:
+            rec = svc.recovery
+            # a kill before the done row leaves an intent, resolved from the journal; a kill during a
+            # later revision finds the command already recorded, so nothing is left to resolve
+            self.assertEqual(rec["intents_resolved"], [self.CMD["command_id"]] if intent_left else [])
+            self.assertEqual(rec["intents_abandoned"], [])
+            self.assertEqual(rec["journal_entries_replayed"] >= 1, replayed)
+            h = svc.shared
+            n = h.call(lambda: len(h.journal))
+            tok = svc.create_session()["data"]["token"]
+            svc.select_actor(tok, "carer-1")
+            body = {**self.CMD, "record": H.fact("p8-crash", "routine_change", by="carer-1", at=17, hhmm="21:00")}
+            out = svc.command(tok, body, wait_ms=10_000)["data"]
+            self.assertTrue(out["repeated_request"])
+            self.assertEqual(out["outcome"], "accepted")
+            self.assertEqual(h.call(lambda: len(h.journal)), n)          # executed exactly once
+            entry = h.call(lambda: h.journal.entry(out["journal_seq"]))
+            self.assertEqual((entry.outcome, entry.logical_id), ("accepted", out["revision_detail"]["logical_id"]))
+            self.assertEqual(out["revision"], "completed")
+            q = h.call(h.queue_metrics)["by_status"]
+            self.assertEqual((q["pending"], q["in_flight"], q["failed"]), (0, 0, 0))
+            ids_ = h.call(lambda: [r["id"] for r in h.store.queue(h.engine_grant())])
+            self.assertEqual(len(ids_), len(set(ids_)))                    # no change duplicated
+            self.assertTrue(svc.ready()["ready"])
+            return rec
+        finally:
+            svc.close()
+
+    def test_killed_after_the_journal_append_before_the_store_write(self):
+        d = self.kill_at("after_journal")
+        self.restart_and_resend(d, replayed=True)
+
+    def test_killed_after_the_engine_before_the_command_log_row(self):
+        d = self.kill_at("before_command_done")
+        self.restart_and_resend(d, replayed=False)
+
+    def test_killed_during_a_revision(self):
+        from unspoken.service.host import StoreHost
+        d = self.kill_at("during_revision")
+        # inspect before any drain: the claimed change is back to pending and reads withhold values
+        h = StoreHost(Bundle(BUNDLE), name="household", directory=d, drain_on_open=False)
+        try:
+            self.assertGreater(h.recovery["in_flight_changes_requeued"], 0)
+            q = h.call(h.queue_metrics)["by_status"]
+            self.assertEqual(q["in_flight"], 0)
+            self.assertGreater(q["pending"], 0)
+            clin = Bundle(BUNDLE).actors["clin-1"]
+            ck = change_key(h)
+            view = h.call(lambda: h.product.read("hypotheses", h.read_grant(clin, A), ck, A))
+            self.assertIn("pending_revision", json.dumps(view))
+        finally:
+            h.close()
+        rec = self.restart_and_resend(d, replayed=False, intent_left=False)
+        # the inspection open above already put the claimed change back to pending; this open drains it
+        self.assertEqual(rec["in_flight_changes_requeued"], 0)
+        self.assertGreater(rec["changes_drained_on_open"], 0)
+
+
 # ============================================================================ commands (own session)
 class Commands(unittest.TestCase):
     @classmethod

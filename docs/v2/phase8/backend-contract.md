@@ -148,6 +148,31 @@ These change nothing:
     engine itself: a simulated crash between journal and store, `catch_up`, `queue_fail` up to
     the maximum, `Reviser` drain, and an accepted correction.
 - `GET /api/1/command_status?command_id=` returns the current view of a recorded command.
+- **Crash recovery (persistent mode, R38).**
+  - **Two-phase command log** (`commands.jsonl`, fsync on every write): an `intent` row is written
+    before the command reaches the engine, and a `done` row after it.
+  - **On restart, every unresolved intent is resolved from the engine's durable state:**
+    - its journal entry (the entry right after the intent's journal length, matched by logical id
+      and payload hash), or
+    - the change's requeue log.
+    - If no effect is found, the intent is abandoned, and a re-send executes the command normally.
+  - **The store's own recovery runs on open:**
+    - `catch_up` applies journalled entries that were not applied;
+    - `Store.open` puts changes held by a dead worker back to pending;
+    - the queue is drained.
+  - `/ready` reports `recovery`: `journal_entries_replayed`, `in_flight_changes_requeued`,
+    `changes_drained_on_open`, `intents_resolved` and `intents_abandoned`.
+  - **Tests:** `CrashRecovery`, three real `SIGKILL` drills of a child service process
+    (`tests/v2/p8_crash_child.py`):
+    - **killed after the journal append, before the store write:** replayed on reopen;
+    - **killed after the engine, before the command log's done row:** the intent is resolved from
+      the journal;
+    - **killed during a revision, with a change claimed:** before any drain, the change is back to
+      pending and the hypothesis read shows `pending_revision` with values withheld; after
+      recovery the read is current.
+  - **Each drill then re-sends the same `command_id`.** It gets `repeated_request`, the original
+    `journal_seq` and no new journal entry. The revision is `completed`. The queue has no pending,
+    in-flight, failed or duplicated change, and `/ready` is true.
 
 ## Errors
 
@@ -206,7 +231,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 28 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 31 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;
@@ -251,6 +276,5 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
   machine has no container runtime. The base image is pinned by tag, not digest.
 - **R44 four-way parity** (engine, product, service and HTTP on one fixed scenario set) is covered by
   the parity tests for reads. It is not yet a single recorded matrix.
-- Process-kill recovery drills in persistent mode (after the journal append; during a revision), and a
-  two-phase command log. In progress.
+
 - Frontend acceptance needs a reviewer other than Devin (owner decision).

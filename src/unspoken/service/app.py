@@ -20,6 +20,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 import logging
 import secrets
 import threading
@@ -125,30 +126,59 @@ def parse_time(v) -> dt.datetime | None:
 
 
 class CommandLog:
-    """command_id -> stored outcome, per store (R38). Persistent hosts append it to a file next to
-    the journal, so an interrupted request is resolved by re-sending the same id after a restart."""
+    """command_id -> stored outcome, per store (R38), written in two phases. Before a command
+    reaches the engine an `intent` row is appended (and fsynced in persistent mode); after it, the
+    `done` row. A process that dies in between leaves an unresolved intent. On restart the service
+    resolves it from the engine's own durable state (journal entry or requeue log) or abandons it,
+    so a re-sent command_id is answered from what actually happened, never executed twice
+    (`Service._resolve_intents`)."""
 
     def __init__(self, path: Path | None) -> None:
         self.path = path
         self.rows: dict[str, dict] = {}
+        self.pending: dict[str, dict] = {}
         self.lock = threading.Lock()
         if path is not None and path.exists():
             for line in path.read_text(encoding="utf-8").splitlines():
-                if line.strip():
+                if not line.strip():
+                    continue
+                try:
                     r = json.loads(line)
+                except json.JSONDecodeError:          # a line torn by the crash itself: never completed
+                    continue
+                phase = r.get("phase", "done")
+                if phase == "intent":
+                    self.pending[r["command_id"]] = r
+                elif phase == "abandoned":
+                    self.pending.pop(r["command_id"], None)
+                else:
+                    self.pending.pop(r["command_id"], None)
                     self.rows[r["command_id"]] = r
 
     def get(self, cid: str) -> dict | None:
         return self.rows.get(cid)
 
-    def put(self, row: dict) -> None:
-        self.rows[row["command_id"]] = row
+    def _append(self, row: dict) -> None:
         if self.path is not None:
             with self.path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, sort_keys=True) + "\n")
                 f.flush()
-                import os
                 os.fsync(f.fileno())
+
+    def intent(self, row: dict) -> None:
+        row = {**row, "phase": "intent"}
+        self.pending[row["command_id"]] = row
+        self._append(row)
+
+    def put(self, row: dict) -> None:
+        row = {**row, "phase": "done"}
+        self.pending.pop(row["command_id"], None)
+        self.rows[row["command_id"]] = row
+        self._append(row)
+
+    def abandon(self, cid: str, reason: str) -> None:
+        if self.pending.pop(cid, None) is not None:
+            self._append({"command_id": cid, "phase": "abandoned", "reason": reason})
 
 
 class Service:
@@ -175,7 +205,12 @@ class Service:
             d = Path(data_dir)
             d.mkdir(parents=True, exist_ok=True)
             self.shared = StoreHost(self.bundle, name="household", directory=d, provenance=self.provenance)
-            self._logs[id(self.shared)] = CommandLog(d / "commands.jsonl")
+            clog = CommandLog(d / "commands.jsonl")
+            self._logs[id(self.shared)] = clog
+            h = self.shared
+            self.recovery = {**h.recovery, **h.call(lambda: self._resolve_intents(h, clog))}
+        else:
+            self.recovery = None
 
     # ---------------------------------------------------------------- provenance and discovery
     def provenance(self) -> dict:
@@ -205,7 +240,7 @@ class Service:
                 q = self.shared.call(self.shared.queue_metrics, timeout=10)
             except Exception as e:                 # not ready: report the class only
                 return {**out, "ready": False, "reason": type(e).__name__}
-            out.update(ready=True, queue=q)
+            out.update(ready=True, queue=q, recovery=self.recovery)
         else:
             out["ready"] = True
         return out
@@ -442,12 +477,18 @@ class Service:
                 if prior["body_sha256"] != digest:
                     raise Conflict("command_conflict", "this command_id was used with a different body")
                 return self._command_view(s, prior, wait, duplicate_request=True)
-            if kind in COMMANDS:
-                row = self._ingest_command(s, a, cid, kind, body)
-            elif kind in PRIVACY_COMMANDS:
-                row = self._privacy_command(s, a, cid, kind, body)
-            else:
-                row = self._requeue_command(s, a, cid, body)
+            clog.intent({"command_id": cid, "kind": kind, "actor_id": a.actor_id, "body_sha256": digest,
+                         **s.host.call(lambda: self._intent_basis(s.host, kind, body))})
+            try:
+                if kind in COMMANDS:
+                    row = self._ingest_command(s, a, cid, kind, body)
+                elif kind in PRIVACY_COMMANDS:
+                    row = self._privacy_command(s, a, cid, kind, body)
+                else:
+                    row = self._requeue_command(s, a, cid, body)
+            except ServiceError:
+                clog.abandon(cid, "refused_before_the_engine")   # nothing reached the engine
+                raise
             row |= {"command_id": cid, "kind": kind, "actor_id": a.actor_id, "body_sha256": digest,
                     "at": dt.datetime.now(dt.timezone.utc).isoformat()}
             clog.put(row)
@@ -456,6 +497,67 @@ class Service:
         log.info(json.dumps({"event": "command", "kind": kind, "outcome": row.get("outcome"),
                              "seconds": round(time.perf_counter() - t0, 4)}))
         return self._command_view(s, row, wait, duplicate_request=False)
+
+    # ---------------------------------------------------------------- crash recovery (R38)
+    @staticmethod
+    def _intent_basis(h: StoreHost, kind: str, body: dict) -> dict:
+        """What the intent row needs to find this command's effect after a crash (owner thread):
+        the journal length before it, and for records their logical id and payload hash; for a
+        requeue, the change's requeue log length."""
+        out: dict = {"journal_len": len(h.journal)}
+        if kind in COMMANDS:
+            from ..contracts import records
+            try:
+                r = records.validate(body.get("record"), h.rt.ingestor._lookup)
+                out.update(logical_id=r.logical_id, payload_hash=r.payload_hash)
+            except Exception:                          # the engine will refuse it; position decides
+                pass
+        elif kind == "requeue_change":
+            row = next((c for c in h.store.queue(h.engine_grant()) if c["id"] == body.get("change_id")), None)
+            out["requeue_log_len"] = len(json.loads(row.get("requeue_log") or "[]")) if row else None
+            out["change_id"] = body.get("change_id")
+        return out
+
+    @staticmethod
+    def _resolve_intents(h: StoreHost, clog: CommandLog) -> dict:
+        """Resolve every intent left by a process that died mid-command, from the engine's durable
+        state only. Commands of one store run one at a time under the log's lock, so this command's
+        journal entry, if any, is the one right after `journal_len`."""
+        from ..contracts import ids as IDS
+        resolved, abandoned = [], []
+
+        def run():
+            for cid, it in sorted(clog.pending.items()):
+                base = {k: it[k] for k in ("command_id", "kind", "actor_id", "body_sha256")}
+                jl, kind, row = it.get("journal_len", 0), it["kind"], None
+                e = h.journal.entry(jl + 1) if len(h.journal) > jl else None
+                if kind in COMMANDS and e is not None:
+                    same = (e.payload_hash == it.get("payload_hash") and e.logical_id == it.get("logical_id")) \
+                        if e.outcome in ("accepted", "corrected", "duplicate") else e.outcome in ("rejected", "quarantined")
+                    if same:
+                        row = {"outcome": e.outcome, "reason": e.reason or None, "journal_seq": e.seq,
+                               "node_id": IDS.node_id(e.logical_id, e.version) if e.logical_id and e.version
+                               else e.logical_id, **({"drain": True} if e.outcome in ("accepted", "corrected") else {})}
+                elif kind in PRIVACY_COMMANDS and e is not None and e.outcome in ("withdrawal", "erasure_intent", "erasure"):
+                    row = {"outcome": "applied", "reason": kind if kind == "withdraw_consent" else "erasure",
+                           "journal_seq": len(h.journal)}
+                elif kind == "requeue_change" and it.get("requeue_log_len") is not None:
+                    q = next((c for c in h.store.queue(h.engine_grant()) if c["id"] == it.get("change_id")), None)
+                    log_ = json.loads(q.get("requeue_log") or "[]") if q else []
+                    new = log_[it["requeue_log_len"]:]
+                    if new:
+                        oc = new[-1].get("outcome", "")
+                        row = {"outcome": "requeued" if oc.startswith("requeued:") else "refused",
+                               "reason": oc.split(":", 1)[1] if ":" in oc else oc, "drain": oc.startswith("requeued:")}
+                if row is None:
+                    clog.abandon(cid, "no_effect_found_after_restart")
+                    abandoned.append(cid)
+                else:
+                    clog.put({**row, **base, "at": dt.datetime.now(dt.timezone.utc).isoformat(),
+                              "recovered_after_restart": True})
+                    resolved.append(cid)
+        run()
+        return {"intents_resolved": resolved, "intents_abandoned": abandoned}
 
     def _ingest_command(self, s: Session, a: Actor, cid: str, kind: str, body: dict) -> dict:
         types, req_kind, actor_field = COMMANDS[kind]

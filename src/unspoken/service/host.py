@@ -54,10 +54,13 @@ class HostClosed(RuntimeError):
 
 class StoreHost:
     def __init__(self, bundle: Bundle, *, name: str, directory: Path | None = None, provenance=None,
-                 build_timeout: float = 300.0) -> None:
+                 build_timeout: float = 300.0, drain_on_open: bool = True) -> None:
         """`directory`: persistent mode (file Relate + journal there, reopened if present).
-        None: ephemeral (in-memory Relate, journal in a private temporary directory)."""
+        None: ephemeral (in-memory Relate, journal in a private temporary directory).
+        `drain_on_open=False` leaves recovered work queued (for inspection and recovery drills);
+        the service always drains."""
         self.bundle, self.name = bundle, name
+        self.drain_on_open = drain_on_open
         self.persistent = directory is not None
         self.dir = Path(directory) if directory else Path(tempfile.mkdtemp(prefix="unspoken-session-"))
         self._q: queue.Queue = queue.Queue()
@@ -131,8 +134,13 @@ class StoreHost:
             self.registry = RegistryStore.open_release(*reg_paths)
             science = {self.registry.content_hash(): self.registry}
         self.rt = Runtime(self.store, self.journal, self.gw, science=science)
+        replayed = 0
         if existing:
-            catch_up(self.store, self.journal, self.rt.grant("system_ingest", "write", kinds=ALL_KINDS))
+            # Crash recovery from the engine's own durable state: entries journalled but not applied
+            # are applied (catch_up; the Ingestor also ran it), changes a dead worker held were put
+            # back to pending when the store opened (Store.open), and the drain below completes them.
+            replayed = self.rt.ingestor.replayed + catch_up(self.store, self.journal,
+                                                            self.rt.grant("system_ingest", "write", kinds=ALL_KINDS))
             self.reopened = True
         else:
             out = self.rt.offer(*b.records())
@@ -140,7 +148,10 @@ class StoreHost:
             if bad:
                 raise RuntimeError(f"bundle fixture not accepted: {bad[:3]}")
             self.reopened = False
-        self.rt.run()
+        drained = self.rt.run() if (self.drain_on_open or not self.reopened) else 0
+        self.recovery = {"reopened": self.reopened, "journal_entries_replayed": replayed,
+                         "in_flight_changes_requeued": self.store.recovered_changes,
+                         "changes_drained_on_open": drained if self.reopened else 0}
         from ..product.api import ProductAPI
         self.product = ProductAPI(self.rt, registry=self.registry, registry_release=b.science_release(),
                                   provenance=self._provenance)
