@@ -11,7 +11,8 @@
    the same conclusions as the actual store. Otherwise no counterfactual is reported: the
    differences are.
 4. Build the hypothetical branch (the operation, or a replay cut at a journal horizon) with the
-   same engines, and compare it with the baseline.
+   same engines, and compare it with the baseline. If the branch's ingestor refuses any record,
+   the branch is not the requested operation: the report is refused and carries no comparison.
 5. Fingerprint again. Any change to the actual side fails the report, so isolation is checked,
    never assumed.
 
@@ -126,10 +127,18 @@ def what_if(store, journal, gateway, requester_grant, scope_id: str, op: B.Opera
             kind = "counterfactual"
         hyp = B.Branch(timed, basis, gateway_clock=clock, consents=consents, science=science, name="whatif-branch")
         try:
-            hyp_proj = C.projection(hyp.store, hyp.rt.read, scope_id)
-            report.update(status="reported", result_kind=kind, changes=changes,
+            report.update(result_kind=kind, changes=changes,
                           hypothetical_records=[o for o in hyp.outcomes if o["whatif_basis"] != "actual"],
-                          branch_rejected=hyp.rejected(), comparison=C.diff(base_proj, hyp_proj))
+                          branch_rejected=hyp.rejected())
+            if hyp.rejected():
+                # A record the branch's own ingestor refused is not in the branch, so the branch
+                # would not be the operation the requester asked for (a rejected substitution
+                # silently becomes a removal). No comparison is reported.
+                bad = hyp.rejected()[0]
+                report.update(status="refused", reason=f"branch_record_not_accepted:{bad['reason'] or bad['outcome']}")
+            else:
+                hyp_proj = C.projection(hyp.store, hyp.rt.read, scope_id)
+                report.update(status="reported", comparison=C.diff(base_proj, hyp_proj))
         finally:
             hyp.close()
         return _finish(report, before, store, journal, gateway, registry)

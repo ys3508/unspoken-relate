@@ -288,7 +288,8 @@ class HypothesisEngine:
                "reason": "registry candidates inform; only the household's authorised kinds are executable"}
               for sc in ctx["scenarios"] if sc["applicability"] != "not_applicable"
               for e in RG.get_evidence_candidates(reg, sc["scenario"]) if e["usable"]]
-        return {**head, "status": "applied", "rule": ctx["rule"], "modalities": ctx["modalities"],
+        return {**head, "status": "applied", "rule": ctx["rule"], "review_basis": ctx["review_basis"],
+                "modalities": ctx["modalities"],
                 "scenarios": ctx["scenarios"], "boundaries": [b["object_id"] for b in ctx["boundaries"]],
                 "blocked_promotions": ctx["blocked_promotions"], "families": ctx["families"],
                 "evidence_candidates": sorted(ev, key=lambda e: e["ref"]), "spaces": change["spaces"]}
@@ -324,7 +325,9 @@ class HypothesisEngine:
         sci = self._family_science(family)
         if not sci or sci["status"] != "applied" or not sci.get("rationale"):
             return req
-        return {**req, "scientific_rationale": [{"text": r["text"], "ref": r["ref"]} for r in sci["rationale"]]}
+        return {**req, "scientific_rationale": [{"text": r["text"], "ref": r["ref"],
+                                                 **({"review_basis": r["review_basis"]} if "review_basis" in r else {})}
+                                                for r in sci["rationale"]]}
 
     def _independence(self, ids_: list[str], fmap: dict[str, dict], labels: dict[str, str]) -> dict:
         facts = [fmap[i] for i in ids_ if i in fmap]

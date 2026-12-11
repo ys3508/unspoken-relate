@@ -38,12 +38,11 @@ def registry(path=None):
             (d / f.name).write_text(text, encoding="utf-8")
         st = RegistryStore(path)
         I.import_registry(st, release=REL, matrices=["m1", "m2"], spec_key="spec", sources=[
-            I.Source("m1", d / "synthetic_matrix_v1.csv", "historical matrix", 3, "matrix", "provenance_only", "ABSTRACT"),
-            I.Source("m2", d / "synthetic_matrix_final.csv", "latest matrix", 2, "matrix",
-                     "candidate_knowledge_after_review", "ABSTRACT"),
-            I.Source("report", d / "synthetic_report.md", "narrative", 3, "report", "provenance_only", "ABSTRACT",
+            I.fixture_source("m1", d / "synthetic_matrix_v1.csv", "historical matrix", 3, "matrix", "provenance_only"),
+            I.fixture_source("m2", d / "synthetic_matrix_final.csv", "latest matrix", 2, "matrix", "candidate_knowledge_after_review"),
+            I.fixture_source("report", d / "synthetic_report.md", "narrative", 3, "report", "provenance_only",
                      (d / "synthetic_report_copy.md",)),
-            I.Source("spec", d / "synthetic_spec.md", "specification", 1, "spec", "product_constraints")])
+            I.fixture_source("spec", d / "synthetic_spec.md", "specification", 1, "spec", "product_constraints")])
         return st
     finally:
         shutil.rmtree(d, ignore_errors=True)
@@ -254,6 +253,64 @@ class Adoption(unittest.TestCase):
             self.assertEqual(second[fam]["requirements"], first[fam]["requirements"], fam)
         for k in ("status", "recommended", "candidates", "selection"):
             self.assertEqual(rec1[k], H.view(self.w)["recommendation"][k])
+
+    def test_a_relevant_scientific_correction_revises_the_measurement_requirement_it_informed(self):
+        """R28 / 7C: release A has the kitchen scenario's measurement claim reviewed for
+        measurement-boundary use; release B is A plus a retraction of that claim. Switching from A
+        to B revises H5's requirement rationale (the claim leaves it), keeps the boundary that still
+        applies, moves no personal state and no NBE selection, and leaves H5's earlier receipt pinned
+        to the claim it cited."""
+        def release(retract):
+            reg = registry()
+            self.addCleanup(reg.close)
+            G.grant_authority(reg, release=REL, actor_id="reviewer-1", operations=["review_scientific_claim"],
+                              effective_from="2026-01-01")
+            G.grant_authority(reg, release=REL, actor_id="editor-1", operations=["record_correction"],
+                              effective_from="2026-01-01")
+            for key in ("SE-R05", "SE-R11", "SE-R12"):           # the claim's open items, resolved first
+                item = next(i for i in reg.nodes("ReconciliationItem") if i["item_key"] == key)
+                G.review(reg, subject_id=item["id"], reviewer_id="reviewer-1", conclusion="resolved", eligible_uses=[],
+                         sections=["synthetic §3"], review_depth="SYNTHETIC_FIXTURE", limitations="synthetic",
+                         at="2026-06-01", release=REL)
+            claim = sorted(reg.nodes("ScientificClaim", {"scenario_key": "S9", "layer": "MEASUREMENT"}),
+                           key=lambda n: n["id"])[0]
+            out = G.review(reg, subject_id=claim["id"], reviewer_id="reviewer-1", conclusion="approved_for_scope",
+                           eligible_uses=["measurement_boundary"], sections=["synthetic §2"],
+                           review_depth="SYNTHETIC_FIXTURE", limitations="synthetic", at="2026-06-02", release=REL)
+            if retract:
+                G.record_correction(reg, subject_id=out["subject_id"], actor_id="editor-1", reason="synthetic retraction",
+                                    at="2026-06-03", release=REL, retract=True)
+            return reg, out["subject_id"]
+        (a, claim_a), (b, _) = release(False), release(True)
+        self.w.hyp.science = {a.content_hash(): a, b.content_hash(): b}
+        ok(self, self.w, adoption(a.content_hash()))
+        first, rec1 = self.view(), H.view(self.w)["recommendation"]
+        h5_a = latest_hyps(self.w)["H5"]
+        rc_a = self.rc(h5_a["id"])
+        refs = lambda h: [r["ref"] for r in h["requirements"].get("scientific_rationale", [])]
+        self.assertIn(claim_a, refs(first["H5"]), "the reviewed measurement claim informs H5's requirement")
+        # R29: a fixture review is never worded as a reading of a source.
+        entry = next(r for r in first["H5"]["requirements"]["scientific_rationale"] if r["ref"] == claim_a)
+        self.assertEqual(entry["review_basis"], "synthetic fixture review, not a reading of any source")
+        self.assertIn("synthetic fixture review", entry["text"])
+        basis = first["H5"]["science_context"]["review_basis"]
+        self.assertEqual((basis["synthetic_fixture_reviews"], basis["depths"]), (True, ["SYNTHETIC_FIXTURE"]))
+        ok(self, self.w, {**adoption(b.content_hash(), at="20:00"), "source_key": "sci-adopt-2"})
+        second = self.view()
+        self.assertGreater(latest_hyps(self.w)["H5"]["version"], h5_a["version"])
+        self.assertNotIn(claim_a, refs(second["H5"]), "a retracted claim no longer informs the requirement")
+        self.assertTrue(second["H5"]["science_context"]["boundaries"], "the boundary that still applies remains")
+        self.assertEqual(set(refs(first["H5"])) - set(refs(second["H5"])), {claim_a})
+        for fam in first:
+            self.assertEqual(SR.personal_states_unchanged(first[fam], second[fam]), [], fam)
+            strip = {k: v for k, v in second[fam]["requirements"].items() if k != "scientific_rationale"}
+            self.assertEqual(strip, {k: v for k, v in first[fam]["requirements"].items()
+                                     if k != "scientific_rationale"}, fam)
+        for k in ("status", "recommended", "candidates", "selection"):
+            self.assertEqual(rec1[k], H.view(self.w)["recommendation"][k])
+        again = self.rc(h5_a["id"])
+        self.assertEqual(again["receipt_id"], rc_a["receipt_id"])
+        self.assertIn(claim_a, again["scientific_context"]["cited_ids"])
 
 
 if __name__ == "__main__":

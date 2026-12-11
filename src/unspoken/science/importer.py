@@ -57,6 +57,14 @@ class Source:
     allowed_purpose: str
     review_depth: str = "UNKNOWN"
     aliases: tuple[Path, ...] = field(default_factory=tuple)
+    synthetic_fixture: bool = False      # a synthetic test/judge fixture, not a real scientific source
+
+
+def fixture_source(key: str, path: Path, role: str, precedence: int, artifact_kind: str, allowed_purpose: str,
+                   aliases: tuple[Path, ...] = ()) -> Source:
+    """A synthetic fixture source. Its depth is SYNTHETIC_FIXTURE: nobody read anything."""
+    return Source(key, Path(path), role, precedence, artifact_kind, allowed_purpose, "SYNTHETIC_FIXTURE",
+                  tuple(aliases), synthetic_fixture=True)
 
 
 def sha256(data: bytes) -> str:
@@ -145,6 +153,9 @@ def import_registry(store: RegistryStore, *, release: str, sources: list[Source]
     art_id: dict[str, str] = {}
     raw: dict[str, bytes] = {}
     for s in sorted(sources, key=lambda x: x.key):
+        if s.synthetic_fixture != (s.review_depth == "SYNTHETIC_FIXTURE"):
+            raise ValueError(f"source {s.key}: review depth SYNTHETIC_FIXTURE is for synthetic fixture sources only, "
+                             "and a synthetic fixture source has no other depth")
         data = s.path.read_bytes()
         raw[s.key] = data
         aliases = []
@@ -155,7 +166,8 @@ def import_registry(store: RegistryStore, *, release: str, sources: list[Source]
         label, p = _node(release, "SourceArtifact", "source_artifact", s.key, filename=s.path.name,
                          sha256=sha256(data), size_bytes=len(data), role=s.role, precedence=s.precedence,
                          artifact_kind=s.artifact_kind, allowed_purpose=s.allowed_purpose,
-                         review_depth=s.review_depth, aliases=sorted(aliases) or None)
+                         review_depth=s.review_depth, aliases=sorted(aliases) or None,
+                         synthetic_fixture=bool(s.synthetic_fixture))
         nodes.append((label, p))
         art_id[s.key] = p["id"]
         entry = {"key": s.key, "filename": s.path.name, "sha256": p["sha256"], "size_bytes": len(data),

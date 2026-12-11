@@ -23,6 +23,7 @@ from . import model as M
 from .store import RegistryError, RegistryStore
 
 RULE = "science-governance/0.1-synthetic"
+SYNTHETIC = "SYNTHETIC_FIXTURE"
 CONCLUSIONS = {"approved_for_scope": "REVIEWED_APPROVED_FOR_SCOPE", "limited": "REVIEWED_LIMITED",
                "needs_reconciliation": "NEEDS_RECONCILIATION", "resolved": "REVIEWED_LIMITED"}
 
@@ -90,6 +91,18 @@ def unresolved_items(store: RegistryStore, subject: dict) -> list[str]:
     return sorted(set(out))
 
 
+def source_origin(store: RegistryStore, subject_id: str) -> str:
+    """Where a registry object came from: `synthetic_fixture`, `real_source`, `mixed` or `unknown`.
+    From the source artifacts of the cells it was extracted from; an object with no extraction
+    edge (e.g. a reconciliation item from the specification) takes the store's artifacts."""
+    cells = [d for _, _, d in store.edges([subject_id], ["EXTRACTED_FROM"])]
+    arts = {c.get("artifact_id") for c in store.get(cells).values()} - {None}
+    nodes = list(store.get(arts).values()) if arts else store.nodes("SourceArtifact")
+    flags = {bool(n.get("synthetic_fixture")) for n in nodes}
+    return {frozenset({True}): "synthetic_fixture", frozenset({False}): "real_source"}.get(
+        frozenset(flags), "mixed" if flags else "unknown")
+
+
 def review(store: RegistryStore, *, subject_id: str, reviewer_id: str, conclusion: str, eligible_uses: list[str],
            sections: list[str], review_depth: str, limitations: str, at: str, release: str) -> dict:
     """Write an EvidenceReview and the reviewed version of the subject. Returns both ids."""
@@ -104,6 +117,11 @@ def review(store: RegistryStore, *, subject_id: str, reviewer_id: str, conclusio
         raise Refused("not_reviewable")
     if not sections:
         raise Refused("review_requires_named_sections")
+    origin = source_origin(store, subject_id)
+    if review_depth == SYNTHETIC and origin != "synthetic_fixture":
+        raise Refused(f"synthetic_fixture_depth_on_{origin}_content")
+    if origin == "synthetic_fixture" and review_depth != SYNTHETIC:
+        raise Refused("synthetic_fixture_content_takes_only_synthetic_fixture_depth")
     if (conclusion == "resolved") != (label == "ReconciliationItem") and conclusion in ("resolved",):
         raise Refused("only_reconciliation_items_are_resolved")
     status = CONCLUSIONS[conclusion]
@@ -120,7 +138,8 @@ def review(store: RegistryStore, *, subject_id: str, reviewer_id: str, conclusio
     rv = {"id": rid_l + "@1", "logical_id": rid_l, "version": 1, "kind": "review",
           "review_status": "IMPORTED_UNREVIEWED", "reviewer_id": reviewer_id, "authority_id": auth["id"],
           "subject_id": subject_id, "conclusion": conclusion, "eligible_uses": uses or None,
-          "sections": list(sections), "review_depth": review_depth, "limitations": limitations, "reviewed_at": at}
+          "sections": list(sections), "review_depth": review_depth, "limitations": limitations, "reviewed_at": at,
+          "source_origin": origin}
     changes = {"review_status": status}
     if "eligible_uses" in M.LABELS[label]:
         changes["eligible_uses"] = uses or None
@@ -151,6 +170,8 @@ def approve_policy_scope(store: RegistryStore, *, subject_id: str, approver_id: 
     rv = max(reviews, key=lambda r: r["reviewed_at"])
     if rv["reviewer_id"] == approver_id:
         raise Refused("approver_must_differ_from_reviewer")
+    if rv["review_depth"] == SYNTHETIC:
+        raise Refused("synthetic_fixture_review_is_not_policy_grade")
     al = M.logical_id(release, "policy_scope_approval", f"{n['logical_id'].split(':', 2)[2]}:v{n['version']}")
     ap = {"id": al + "@1", "logical_id": al, "version": 1, "kind": "policy_scope_approval",
           "review_status": "IMPORTED_UNREVIEWED", "approver_id": approver_id, "authority_id": auth["id"],

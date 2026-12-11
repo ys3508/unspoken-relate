@@ -18,9 +18,12 @@ REASONING, BOUNDARY = "candidate_reasoning", "measurement_boundary"
 def ref(store: RegistryStore, node: dict, role: str) -> dict:
     """Application-level reference to one exact registry version (no native cross-store edge)."""
     man = getattr(store, "manifest", None) or {}
+    revs = [store.get([s])[s] for _, s, _ in store.edges([node["id"]], ["REVIEWS"], forward=False)]
+    depth = max(revs, key=lambda r: r["reviewed_at"])["review_depth"] if revs else None
     return {"registry_release": man.get("registry_release"), "registry_hash": man.get("registry_hash"),
             "object_id": node["id"], "logical_id": node["logical_id"], "version": node["version"],
-            "label": node["label"], "review_status": node["review_status"], "role": role}
+            "label": node["label"], "review_status": node["review_status"], "role": role,
+            "review_depth": depth, "synthetic_fixture_review": depth == "SYNTHETIC_FIXTURE"}
 
 
 def _latest_all(store: RegistryStore, label: str, where: dict | None = None) -> list[dict]:
@@ -103,12 +106,13 @@ def explain_scientific_context(store: RegistryStore, object_id: str) -> dict:
         cell = store.get([c])[c]
         art = store.get([cell["artifact_id"]])[cell["artifact_id"]]
         cells.append({"cell_id": c, "artifact": art["filename"], "artifact_sha256": art["sha256"],
-                      "row": cell["row_key"], "column": cell["column"], "cell_sha256": cell["sha256"]})
+                      "row": cell["row_key"], "column": cell["column"], "cell_sha256": cell["sha256"],
+                      "synthetic_fixture": bool(art.get("synthetic_fixture"))})
     reviews = []
     for _, r, _ in store.edges([object_id], ["REVIEWS"], forward=False):
         rv = store.get([r])[r]
         reviews.append({k: rv.get(k) for k in ("id", "reviewer_id", "conclusion", "eligible_uses", "sections",
-                                               "review_depth", "limitations", "reviewed_at")})
+                                               "review_depth", "limitations", "reviewed_at", "source_origin")})
     refs = [store.get([d])[d] for _, _, d in store.edges([object_id], ["CANDIDATE_REFERENCE"])]
     history = sorted(store.nodes(where={"logical_id": n["logical_id"]}), key=lambda x: x["version"])
     return {"object": _view(n), "is_current": latest["id"] == object_id, "current_id": latest["id"],

@@ -25,13 +25,11 @@ REL = "synthetic-sci-1"
 
 
 def sources():
-    return [I.Source("m1", FX / "synthetic_matrix_v1.csv", "historical matrix", 3, "matrix", "provenance_only",
-                     "ABSTRACT"),
-            I.Source("m2", FX / "synthetic_matrix_final.csv", "latest matrix", 2, "matrix",
-                     "candidate_knowledge_after_review", "ABSTRACT"),
-            I.Source("report", FX / "synthetic_report.md", "narrative", 3, "report", "provenance_only", "ABSTRACT",
+    return [I.fixture_source("m1", FX / "synthetic_matrix_v1.csv", "historical matrix", 3, "matrix", "provenance_only"),
+            I.fixture_source("m2", FX / "synthetic_matrix_final.csv", "latest matrix", 2, "matrix", "candidate_knowledge_after_review"),
+            I.fixture_source("report", FX / "synthetic_report.md", "narrative", 3, "report", "provenance_only",
                      (FX / "synthetic_report_copy.md",)),
-            I.Source("spec", FX / "synthetic_spec.md", "specification", 1, "spec", "product_constraints")]
+            I.fixture_source("spec", FX / "synthetic_spec.md", "specification", 1, "spec", "product_constraints")]
 
 
 def imported(path=None):
@@ -82,7 +80,7 @@ class Import(unittest.TestCase):
         self.assertEqual((rep["aliases"], rep["headings"][:2]),
                          (["synthetic_report_copy.md"], ["# Synthetic report (fixture)", "## Section A"]))
         bad = sources()
-        bad[2] = I.Source("report", FX / "synthetic_report.md", "x", 3, "report", "p", "ABSTRACT",
+        bad[2] = I.fixture_source("report", FX / "synthetic_report.md", "x", 3, "report", "p",
                           (FX / "synthetic_spec.md",))
         with self.assertRaises(ValueError):
             I.import_registry(RegistryStore(None), release="x", sources=bad, matrices=["m1", "m2"])
@@ -221,7 +219,25 @@ class Governance(unittest.TestCase):
         self.assertTrue(e.exception.code.startswith(("unresolved_reconciliation", "policy_proposals_are_never")))
 
     def test_policy_scope_needs_a_separate_approver_and_activates_nothing(self):
-        v2 = self.review(self.s8a, who="dual-1")["subject_id"]
+        # R29: the mechanics need content that is not a synthetic fixture. This registry imports the
+        # same files declared as ordinary sources of unknown depth: a stand-in used only to exercise
+        # the approval rules, reviewed at depth UNKNOWN (nobody claims to have read anything).
+        st = RegistryStore(None)
+        self.addCleanup(st.close)
+        I.import_registry(st, release=REL, matrices=["m1", "m2"], spec_key="spec", sources=[
+            I.Source(s.key, s.path, s.role, s.precedence, s.artifact_kind, s.allowed_purpose, "UNKNOWN", s.aliases)
+            for s in sources()])
+        for actor, ops in (("reviewer-1", ["review_scientific_claim"]), ("approver-1", ["approve_policy_scope"]),
+                           ("dual-1", ["review_scientific_claim", "approve_policy_scope"])):
+            G.grant_authority(st, release=REL, actor_id=actor, operations=ops, effective_from="2026-01-01")
+        self.st = st
+        self.assertEqual(G.source_origin(st, self.s8a), "real_source")
+        with self.assertRaises(G.Refused) as e:                       # a fixture depth on non-fixture content
+            self.review(self.s8a, who="dual-1")
+        self.assertEqual(e.exception.code, "synthetic_fixture_depth_on_real_source_content")
+        v2 = G.review(st, subject_id=self.s8a, reviewer_id="dual-1", conclusion="approved_for_scope",
+                      eligible_uses=["candidate_reasoning", "policy_consideration"], sections=["synthetic section 2"],
+                      review_depth="UNKNOWN", limitations="stand-in", at="2026-06-01", release=REL)["subject_id"]
         with self.assertRaises(G.Refused) as e:
             G.approve_policy_scope(self.st, subject_id=v2, approver_id="dual-1", scope="synthetic", at="2026-06-02",
                                    release=REL)
@@ -235,11 +251,45 @@ class Governance(unittest.TestCase):
         self.assertEqual((out["policy_eligible"], out["activates_policy"]), (True, False))
         self.assertFalse([n for n in self.st.nodes() if n["label"] == "PolicyVersion"])
         # A claim reviewed without policy_consideration cannot be approved.
-        s8m = self.review(lid("claim", "S8:measurement") + "@1", uses=("measurement_boundary",))["subject_id"]
+        s8m = G.review(st, subject_id=lid("claim", "S8:measurement") + "@1", reviewer_id="reviewer-1",
+                       conclusion="approved_for_scope", eligible_uses=["measurement_boundary"], sections=["s"],
+                       review_depth="UNKNOWN", limitations="stand-in", at="2026-06-01", release=REL)["subject_id"]
         with self.assertRaises(G.Refused) as e:
             G.approve_policy_scope(self.st, subject_id=s8m, approver_id="approver-1", scope="s", at="2026-06-02",
                                    release=REL)
         self.assertEqual(e.exception.code, "claim_not_reviewed_for_policy_consideration")
+
+    def test_synthetic_fixture_review_has_governance_consequences(self):
+        """R29: SYNTHETIC_FIXTURE is enforced, not only a label."""
+        self.assertEqual(G.source_origin(self.st, self.s8a), "synthetic_fixture")
+        arts = self.st.nodes("SourceArtifact")
+        self.assertTrue(arts and all(a["synthetic_fixture"] and a["review_depth"] == "SYNTHETIC_FIXTURE" for a in arts))
+        # Fixture content cannot be recorded as if a real source had been read.
+        for depth in ("ABSTRACT", "FULL_TEXT_DIRECT", "FULL_TEXT_EXTRACT_VIA_AUDIT"):
+            with self.assertRaises(G.Refused) as e:
+                G.review(self.st, subject_id=self.s8a, reviewer_id="reviewer-1", conclusion="approved_for_scope",
+                         eligible_uses=["candidate_reasoning"], sections=["s"], review_depth=depth,
+                         limitations="x", at="2026-06-01", release=REL)
+            self.assertEqual(e.exception.code, "synthetic_fixture_content_takes_only_synthetic_fixture_depth")
+        # A fixture review may approve for candidate reasoning, and says so on the review and refs.
+        out = self.review(self.s8a, who="dual-1")
+        rv = self.st.get([out["review_id"]])[out["review_id"]]
+        self.assertEqual((rv["review_depth"], rv["source_origin"]), ("SYNTHETIC_FIXTURE", "synthetic_fixture"))
+        ref = R.ref(self.st, self.st.get([out["subject_id"]])[out["subject_id"]], "test")
+        self.assertEqual((ref["review_depth"], ref["synthetic_fixture_review"]), ("SYNTHETIC_FIXTURE", True))
+        # It never supports policy-scope approval, whoever approves.
+        with self.assertRaises(G.Refused) as e:
+            G.approve_policy_scope(self.st, subject_id=out["subject_id"], approver_id="approver-1", scope="synthetic",
+                                   at="2026-06-02", release=REL)
+        self.assertEqual(e.exception.code, "synthetic_fixture_review_is_not_policy_grade")
+        self.assertIs(self.st.latest(lid("claim", "S8:association"))["policy_eligible"], False)
+        # The importer refuses a fixture depth on a source not declared a fixture, and the reverse.
+        bad = [I.Source("m1", FX / "synthetic_matrix_v1.csv", "x", 3, "matrix", "p", "SYNTHETIC_FIXTURE")]
+        with self.assertRaises(ValueError):
+            I.import_registry(RegistryStore(None), release="x", sources=bad, matrices=["m1"])
+        bad = [I.Source("m1", FX / "synthetic_matrix_v1.csv", "x", 3, "matrix", "p", "ABSTRACT", synthetic_fixture=True)]
+        with self.assertRaises(ValueError):
+            I.import_registry(RegistryStore(None), release="x", sources=bad, matrices=["m1"])
 
     def test_correction_is_a_new_version_clears_review_and_flags_only_affected_references(self):
         """SCI-A07: history kept; selective stale-review requirement."""

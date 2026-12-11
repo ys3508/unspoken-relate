@@ -91,6 +91,17 @@ def inference_check(reg: RegistryStore, *, modalities: set[str], prop: str | Non
             "boundaries": sorted(set(hits))}
 
 
+SYNTHETIC_NOTE = ("reviewed only as a synthetic fixture: not a reading of any scientific source and not a "
+                  "full-text scientific review")
+
+
+def review_basis(ref: dict) -> str:
+    """How a reviewed object came to be reviewed, in words a reader cannot mistake."""
+    if ref.get("synthetic_fixture_review"):
+        return "synthetic fixture review, not a reading of any source"
+    return f"reviewed at depth {ref.get('review_depth') or 'UNKNOWN'}"
+
+
 def context_for_change(reg: RegistryStore, change: dict) -> dict:
     """Everything the hypothesis engine may use from science for one change, as pinned refs.
     `change`: status, spaces, property, channel_modalities, sensing_gap."""
@@ -113,20 +124,26 @@ def context_for_change(reg: RegistryStore, change: dict) -> dict:
         for e in RG.get_candidate_explanations(reg, s):
             if e["usable"] and e["category"] != "OTHER_OR_UNKNOWN":
                 f = CATEGORY_FAMILY[e["category"]]
+                r = RG.ref(reg, e, "candidate_template")
                 fam[f]["templates"].append({"scenario": s, "text": e["text"], "ref": e["id"],
-                                            "applicability": appl})
-                fam[f]["refs"].append(RG.ref(reg, e, "candidate_template"))
+                                            "applicability": appl, "review_basis": review_basis(r)})
+                fam[f]["refs"].append(r)
         for c in RG.claims(reg, s, "MEASUREMENT"):
             if c["review_status"] == "REVIEWED_APPROVED_FOR_SCOPE" and RG.BOUNDARY in (c.get("eligible_uses") or []):
-                fam["H5"]["rationale"].append({"text": f"reviewed measurement claim ({s}, grade as reported: "
-                                                       f"{c.get('source_grade_raw')})", "ref": c["id"],
-                                               "applicability": appl})
-                fam["H5"]["refs"].append(RG.ref(reg, c, "measurement_rationale"))
+                r = RG.ref(reg, c, "measurement_rationale")
+                fam["H5"]["rationale"].append({"text": f"measurement claim ({s}; {review_basis(r)}; grade as "
+                                                       f"reported: {c.get('source_grade_raw')})", "ref": c["id"],
+                                               "applicability": appl, "review_basis": review_basis(r)})
+                fam["H5"]["refs"].append(r)
     for f in fam.values():
         f["rationale"].sort(key=lambda r: r["ref"])
         f["templates"].sort(key=lambda r: r["ref"])
     man = getattr(reg, "manifest", None) or {}
-    return {"rule": RULE, "registry_release": man.get("registry_release"), "registry_hash": man.get("registry_hash"),
+    used = [r for f in fam.values() for r in f["refs"]]
+    return {"review_basis": {"depths": sorted({r["review_depth"] for r in used if r["review_depth"]}),
+                             "synthetic_fixture_reviews": any(r["synthetic_fixture_review"] for r in used),
+                             "note": SYNTHETIC_NOTE if any(r["synthetic_fixture_review"] for r in used) else None},
+            "rule": RULE, "registry_release": man.get("registry_release"), "registry_hash": man.get("registry_hash"),
             "modalities": sorted(mods), "property": prop, "scenarios": scen,
             "boundaries": sorted({b["object_id"]: b for b in boundaries}.values(), key=lambda b: b["object_id"]),
             "blocked_promotions": sorted(blocked), "families": fam}
@@ -161,7 +178,8 @@ def candidate_propositions(templates: list[dict], *, family: str, spaces: list[s
                     "would_test": requirements.get("relationship"),
                     "limitations": [ASSOCIATION_LIMIT] + [f"not_establishable_by_available_modality:{b}"
                                                           for b in blocked],
-                    "review_eligibility": "reviewed_for_candidate_reasoning"})
+                    "review_eligibility": "reviewed_for_candidate_reasoning",
+                    "review_basis": t.get("review_basis")})
     return out
 
 
@@ -183,6 +201,7 @@ def nbe_context(sci: dict, candidates: list[dict]) -> dict:
                                    "constraints prohibit concluding from it"}
     return {"role": "scientific_context", "contributes": False, "selection_changed_by_science": False,
             **{k: sci[k] for k in ("adoption_id", "registry_release", "registry_hash", "status")},
+            "review_basis": sci.get("review_basis"),
             "candidate_rationale": per,
             "unobservable_questions": [{"promotion": b, "modalities": sci["modalities"], "boundaries": sci["boundaries"]}
                                        for b in sci["blocked_promotions"]],

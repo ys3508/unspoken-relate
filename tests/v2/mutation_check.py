@@ -52,6 +52,7 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
            "P7B": ["test_science_engine"],
            "P7E": ["test_episodes_labels"],
            "P7DF": ["test_whatif_families"],
+           "P7R": ["test_science_registry", "test_science_engine", "test_whatif_families", "test_reopen_time"],
            # Every other mutant breaks a Phase 0-1 rule (journal, store, governance, contracts).
            "FOUNDATION": ["test_contracts", "test_governance", "test_journal", "test_store",
                           "test_foundation_review", "test_repository"]}
@@ -550,6 +551,28 @@ M = [
   '        return 1 if a > b else -1 if a < b else None', '        return (len(a) > len(b)) - (len(a) < len(b))'),
  ("P7EF a gap without a stated need is guessed", "src/unspoken/capability/planning.py",
   '        if need_p is None:\n            return None', '        if need_p is None:\n            continue'),
+ # ---- Phase 7 acceptance reconciliation (R28-R33)
+ ("P7R a branch that refused a record is still reported", "src/unspoken/whatif/engine.py",
+  '            if hyp.rejected():\n', '            if False:\n'),
+ ("P7R fixture depth accepted on real-source content", "src/unspoken/science/governance.py",
+  '    if review_depth == SYNTHETIC and origin != "synthetic_fixture":', '    if False:'),
+ ("P7R fixture content may claim a real review depth", "src/unspoken/science/governance.py",
+  '    if origin == "synthetic_fixture" and review_depth != SYNTHETIC:', '    if False:'),
+ ("P7R fixture review supports policy-scope approval", "src/unspoken/science/governance.py",
+  '    if rv["review_depth"] == SYNTHETIC:', '    if False:'),
+ ("P7R importer accepts a mislabelled fixture source", "src/unspoken/science/importer.py",
+  '        if s.synthetic_fixture != (s.review_depth == "SYNTHETIC_FIXTURE"):', '        if False:'),
+ ("P7R every source looks like a fixture", "src/unspoken/science/governance.py",
+  '    flags = {bool(n.get("synthetic_fixture")) for n in nodes}', '    flags = {True}'),
+ ("P7R reference hides a fixture review", "src/unspoken/science/registry.py",
+  '"synthetic_fixture_review": depth == "SYNTHETIC_FIXTURE"}', '"synthetic_fixture_review": False}'),
+ ("P7R fixture review worded as a reading", "src/unspoken/science/reasoning.py",
+  '    if ref.get("synthetic_fixture_review"):\n        return', '    if False:\n        return'),
+ ("P7R retracted claim still informs the requirement", "src/unspoken/science/registry.py",
+  '    rows = _latest_all(store, "ScientificClaim", {"scenario_key": scenario})',
+  '    rows = store.nodes("ScientificClaim", {"scenario_key": scenario})'),
+ ("P7R journal forgets the last time on reopen", "src/unspoken/journal/journal.py",
+  '        if last is not None and now <= last:\n', '        if False:\n'),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either

@@ -1081,6 +1081,30 @@
                   }
                 }
               }
+            },
+            "review_basis": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "R29: review depths of the registry objects this context uses. synthetic_fixture_reviews true means they were reviewed only as synthetic fixtures, never a reading of any source.",
+              "properties": {
+                "depths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "synthetic_fixture_reviews": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
             }
           }
         }
@@ -1267,6 +1291,30 @@
               "type": "array",
               "items": {
                 "type": "string"
+              }
+            },
+            "review_basis": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "R29: review depths of the registry objects this context uses. synthetic_fixture_reviews true means they were reviewed only as synthetic fixtures, never a reading of any source.",
+              "properties": {
+                "depths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "synthetic_fixture_reviews": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
               }
             }
           }

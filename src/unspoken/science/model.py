@@ -17,7 +17,9 @@ MEASUREMENT_BOUNDARY = ("MEASURABLE_UNDER_CONDITIONS", "PROXY_ONLY", "STRUCTURAL
 REVIEW_DEPTH = ("METADATA", "ABSTRACT", "FULL_TEXT_EXTRACT_VIA_AUDIT", "FULL_TEXT_DIRECT", "DATA_FILE_INSPECTED",
                 "UNKNOWN", "SYNTHETIC_FIXTURE")
 # SYNTHETIC_FIXTURE: a review recorded by a test or the judge generator on synthetic fixture rows.
-# It is not a reading of any source and must never be shown as a scientific review.
+# It is not a reading of any source and must never be shown as a scientific review. Governance
+# enforces it (governance.source_origin): fixture content takes only this depth, this depth is
+# refused on content from a real source, and it never supports policy-scope approval.
 REVIEW_STATUS = ("IMPORTED_UNREVIEWED", "NEEDS_RECONCILIATION", "IN_REVIEW", "REVIEWED_LIMITED",
                  "REVIEWED_APPROVED_FOR_SCOPE", "RETRACTED_OR_SUPERSEDED")
 # Separate eligibilities a review can grant (Phase 7 preflight §5). None of them activates policy.
@@ -34,7 +36,8 @@ COMMON = {"id": (_S, True), "logical_id": (_S, True), "version": (_I, True), "ki
 LABELS: dict[str, dict[str, tuple[str, bool]]] = {
     "SourceArtifact": {"filename": (_S, True), "sha256": (_S, True), "size_bytes": (_I, True), "role": (_S, True),
                        "precedence": (_I, True), "artifact_kind": (_S, True), "allowed_purpose": (_S, True),
-                       "review_depth": (_S, True), "aliases": (_L, False), "retrieval_date": (_S, False)},
+                       "review_depth": (_S, True), "aliases": (_L, False), "retrieval_date": (_S, False),
+                       "synthetic_fixture": (_B, True)},
     "SourceCell": {"artifact_id": (_S, True), "row_key": (_S, True), "row_index": (_I, True), "column": (_S, True),
                    "text": (_S, True), "sha256": (_S, True), "disposition": (_S, True)},
     "ScenarioDefinition": {"scenario_key": (_S, True), "title": (_S, True), "observable_text": (_S, True)},
@@ -65,7 +68,7 @@ LABELS: dict[str, dict[str, tuple[str, bool]]] = {
     "EvidenceReview": {"reviewer_id": (_S, True), "authority_id": (_S, True), "subject_id": (_S, True),
                        "conclusion": (_S, True), "eligible_uses": (_L, False), "sections": (_L, True),
                        "review_depth": (_S, True), "limitations": (_S, True), "reviewed_at": (_S, True),
-                       "approval_scope": (_S, False)},
+                       "approval_scope": (_S, False), "source_origin": (_S, False)},
     "ReviewAuthority": {"actor_id": (_S, True), "operations": (_L, True), "state": (_S, True),
                         "effective_from": (_S, True), "effective_to": (_S, False)},
     "PolicyScopeApproval": {"approver_id": (_S, True), "authority_id": (_S, True), "subject_id": (_S, True),
