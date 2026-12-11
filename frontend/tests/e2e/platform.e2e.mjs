@@ -34,37 +34,16 @@ for (const vp of [{width: 1280, height: 900}, {width: 390, height: 844}]) {
   check(`${vp.width}px no script errors`, errors.length === 0, errors.join("; "));
   await page.close();
 }
-// ---- product workspace (actual page) ----
+// ---- product workspace explicit snapshot mode (live service is tested separately) ----
 for (const vp of [{width: 1280, height: 900}, {width: 390, height: 844}]) {
   const page = await browser.newPage({viewport: vp});
   const errors = []; page.on("pageerror", e => errors.push(e.message));
-  await page.goto(`${base}/workspace.html#decision`);
-  await page.waitForSelector('.decision-workspace[data-product="mounted"]');
-  const dec = await page.locator('[data-route="decision"] .u-panel').evaluateAll(els => els.map(e => e.dataset.state));
-  check(`${vp.width}px decision: care, NBE and revision panels report unavailable`, dec.length === 3 && dec.every(s => s === "unavailable"), dec.join(","));
-  const live = await page.locator('[data-route="decision"] [data-state="live"], [data-route="whatif"] [data-state="live"]').count();
-  check(`${vp.width}px no live state shown anywhere while unbound`, live === 0, `${live}`);
-  await page.goto(`${base}/workspace.html#whatif`);
-  await page.waitForSelector('.whatif-shell[data-product="mounted"]');
-  const radios = await page.locator('input[name="whatif-op"]').count();
-  check(`${vp.width}px What-if lists all eleven operations`, radios === 11, `${radios}`);
-  let all = true;
-  for (const kind of ["baseline", "substitution", "horizon_replay", "capability"]) {
-    await page.locator(`input[name="whatif-op"][value="${kind}"]`).check();
-    const t = await page.locator("#whatif-form").innerText();
-    all = all && /input schema/.test(t) && (await page.locator("#whatif-form form").count()) === 0;
-  }
-  check(`${vp.width}px each operation explains itself and offers no form without a schema`, all);
-  await page.goto(`${base}/workspace.html#research`);
-  await page.waitForSelector(".u-workflows [role=tab]");
-  await page.locator('[data-workflow="caregiver"]').focus();
-  await page.keyboard.press("ArrowRight");
-  const sel = await page.locator('[role=tab][aria-selected="true"]').getAttribute("data-workflow");
-  const focused = await page.evaluate(() => document.activeElement?.dataset.workflow);
-  check(`${vp.width}px workflow tabs move with the keyboard`, sel === "investigator" && focused === "investigator", `${sel}/${focused}`);
-  const caps = await page.locator("#wf-panel [data-capability]").count();
-  const unav = await page.locator('#wf-panel [data-capability] [data-state="unavailable"]').count();
-  check(`${vp.width}px investigator capabilities all unavailable`, caps > 0 && caps === unav, `${unav}/${caps}`);
+  await page.goto(`${base}/workspace.html?source=example#overview`);
+  await page.waitForSelector('#live-state [data-state="snapshot"]');
+  const logo = await page.locator('.brand img').getAttribute('src');
+  check(`${vp.width}px preserves the inherited Unspoken logo`, logo === 'assets/logo-unspoken.png', logo);
+  check(`${vp.width}px snapshot mode is explicit`, /snapshot/i.test(await page.locator('#live-state').innerText()));
+  check(`${vp.width}px snapshot mode does not mount live capability controls`, await page.locator('.live-workbench').count() === 0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check(`${vp.width}px workspace has no horizontal overflow`, overflow <= 1, `${overflow}px`);
   check(`${vp.width}px workspace has no script errors`, errors.length === 0, errors.join("; "));

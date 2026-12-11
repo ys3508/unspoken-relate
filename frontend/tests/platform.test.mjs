@@ -9,7 +9,7 @@ import {WHATIF_OPERATIONS, recordOutcome} from "../assets/platform/whatif.js";
 import {buildModel, layout, filterRoles} from "../assets/platform/graph.js";
 import * as C from "../assets/platform/components.js";
 
-const BIND = {api: "unspoken.api/1", read: ["unspoken.read/0.3-provisional"], routes: {capabilities: "/caps", command: "/cmd", command_status: "/cmd/status", thing: "/thing"}};
+const BIND = {api: "unspoken.api/1", accepted: ["unspoken.read/0.3-provisional"], routes: {capabilities: "/caps", command: "/cmd", command_status: "/cmd/status", thing: "/thing"}};
 const env = (data, extra = {}) => ({contract: "unspoken.read/0.3-provisional", kind: "x", synthetic: true, data, ...extra});
 const fakeFetch = responses => { const calls = []; const f = async (url, init) => { calls.push({url, init}); const r = responses.shift(); if (r instanceof Error) throw r; return {ok: r.status < 400, status: r.status, json: async () => r.body}; }; f.calls = calls; return f; };
 
