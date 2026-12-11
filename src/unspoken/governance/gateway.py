@@ -160,7 +160,7 @@ class Gateway:
             return False, "unknown_record_kind"
         if r.mode not in E.ENABLED_MODES:
             return False, "mode_blocked"
-        synthetic = r.mode == "SYNTHETIC_LAB"
+        synthetic = r.mode in E.SYNTHETIC_MODES
         if action in ("export", "llm_query", "share"):
             if not synthetic:
                 return False, "non_synthetic_export_blocked"

@@ -877,7 +877,7 @@
         },
         "requirements": {
           "type": "object",
-          "description": "what would support / contradict each part"
+          "description": "what would support / contradict each part; `scientific_rationale` (Phase 7B) is a cited rationale only, never a changed requirement"
         },
         "gaps": {
           "type": "array",
@@ -1003,6 +1003,84 @@
             },
             "resident_behaviour": {
               "const": "unknown"
+            }
+          }
+        },
+        "science_context": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Phase 7B: the household's adopted scientific registry release as context. Never evidence: contributes is always false and no epistemic state depends on it.",
+          "required": [
+            "role",
+            "contributes",
+            "status",
+            "adoption_id",
+            "registry_release",
+            "registry_hash"
+          ],
+          "properties": {
+            "role": {
+              "const": "scientific_context"
+            },
+            "contributes": {
+              "const": false
+            },
+            "status": {
+              "type": "string"
+            },
+            "adoption_id": {
+              "type": "string"
+            },
+            "registry_release": {
+              "type": "string"
+            },
+            "registry_hash": {
+              "type": "string"
+            },
+            "cited": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rationale": {
+              "type": "array"
+            },
+            "templates": {
+              "type": "array"
+            },
+            "boundaries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "blocked_promotions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "candidate_propositions": {
+              "type": "array",
+              "description": "versioned template expansion: scoped, unresolved propositions with provenance",
+              "items": {
+                "type": "object",
+                "required": [
+                  "template_ref",
+                  "template_rule",
+                  "proposition",
+                  "status",
+                  "limitations"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "unresolved"
+                  }
+                }
+              }
             }
           }
         }
@@ -1146,6 +1224,51 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/versionId"
+          }
+        },
+        "science_context": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Phase 7B: science-informed NBE context. Informs candidate rationale and names what the available modality cannot establish; never changes eligibility, authorisation, privacy or care constraints (selection_changed_by_science is always false). Never evidence.",
+          "required": [
+            "role",
+            "contributes",
+            "status",
+            "registry_hash"
+          ],
+          "properties": {
+            "role": {
+              "const": "scientific_context"
+            },
+            "contributes": {
+              "const": false
+            },
+            "selection_changed_by_science": {
+              "const": false
+            },
+            "status": {
+              "type": "string"
+            },
+            "registry_hash": {
+              "type": "string"
+            },
+            "candidate_rationale": {
+              "type": "object"
+            },
+            "unobservable_questions": {
+              "type": "array"
+            },
+            "registry_evidence_candidates": {
+              "type": "array"
+            },
+            "cited": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
       }

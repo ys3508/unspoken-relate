@@ -50,7 +50,8 @@ CONCLUSION = {
 }
 NOT_FITNESS_ROLES = {"acted_on", "fulfilment"}
 JSON_FIELDS = ("actions", "values", "intervals", "sustained", "missing", "unusable", "counts", "excluded", "days", "params",
-               "gaps", "contributions", "independence", "recommended", "candidates", "selection", "requirements")
+               "gaps", "contributions", "independence", "recommended", "candidates", "selection", "requirements",
+               "science_context")
 
 
 def _val(n: dict, k: str):
@@ -158,11 +159,21 @@ def receipt(store, grant: Grant, version_id: str, scope_id: str, *, obs=None, me
                   "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
                   "physical_receipt_time": "not_recorded"},
     }
+    # Phase 7B: scientific context is cited with exact registry ids and the pinned release hash,
+    # and never contributes: it is not evidence and it moved no epistemic state.
+    sci = _val(node, "science_context")
+    if sci:
+        body["scientific_context"] = {
+            "contributes": False, "role": sci.get("role", "scientific_context"), "status": sci.get("status"),
+            "adoption_id": sci.get("adoption_id"), "registry_release": sci.get("registry_release"),
+            "registry_hash": sci.get("registry_hash"), "cited_ids": sci.get("cited") or [],
+            "boundaries": sci.get("boundaries") or [], "blocked_promotions": sci.get("blocked_promotions") or []}
     # What is explained: exact versions and their roles. Today's standing (stale, superseded,
     # pending) is reported in `current_standing` and does not change the receipt's identity.
-    rid = content_hash(json.dumps({"subject": version_id, "nodes": {i: [n.get("version"), n["roles"]]
-                                                                    for i, n in lin["nodes"].items()}},
-                                  sort_keys=True))[:32]
+    ident = {"subject": version_id, "nodes": {i: [n.get("version"), n["roles"]] for i, n in lin["nodes"].items()}}
+    if sci:
+        ident["science"] = [sci.get("registry_hash"), sorted(sci.get("cited") or [])]
+    rid = content_hash(json.dumps(ident, sort_keys=True))[:32]
     standing = fit | ({"inputs_stale": stale_inputs} if stale_inputs else {})
     if not current and fit["fitness"] == "current":
         # The version itself stands, but something it rests on does not.

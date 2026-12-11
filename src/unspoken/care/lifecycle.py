@@ -181,6 +181,10 @@ def reopen_assessment(case: dict, basis: list[dict], *, underlying: dict[str, se
     traced (`underlying`) to the acquired evidence versions it rests on. Evidence is new only if
     the case's basis did not already rest on it and it entered the journal after the case's
     closure horizon (`entered`: id -> journal recording time, monotonic; `case["known_by_utc"]`).
+    Recording time stands in for journal position because `Journal.append` keeps recording times
+    strictly increasing with sequence (G1-R05), whatever the clock does (stepped back, frozen),
+    and every evidence version carries its own entry's time. So "entered after the horizon" is
+    "has a later journal position". Checked in `tests/v2/test_reopen_time.py`.
     A recomputation from unchanged evidence, a replay and a duplicate reopen nothing. A basis
     version whose lineage cannot be traced (None) is not called new evidence: it reopens under a
     separate rule that says renewed verification is needed because provenance is unknown.

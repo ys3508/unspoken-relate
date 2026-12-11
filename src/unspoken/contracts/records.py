@@ -121,6 +121,9 @@ REQUEST_FIELDS = {
     "baseline_approval": ("target_key", "target_version", "approver_role", "approver_id"),
     # A durable care-decision request: which monitoring requests it reads, under which policy.
     "care_decision": ("policy_id", "policy_version", "sources", "episode_key", "first_cutoff"),
+    # Phase 7B: which pinned registry release (by content hash) the household uses as scientific
+    # context, and who adopted it (an `adopt_science_release` grant is checked when it is read).
+    "science_adoption": ("registry_release", "registry_hash", "adopted_by"),
 }
 # Care-event fields that depend on the event (one table for the Python check and the JSON Schema).
 CARE_EVENT_FIELDS = ("verification_scope", "source_kind", "outcome", "notification_key", "evidence_ids")
@@ -163,7 +166,8 @@ OPTIONAL: dict[str, dict[str, Any]] = {
                 "spaces": "partlist", "construct": E.MEMORY_CONSTRUCTS, "attribution": E.ATTRIBUTIONS,
                 "monitor_start": "time", "monitor_end": "time", "target_key": "text", "target_version": "int",
                 "approver_role": E.SOURCE_ROLES, "approver_id": "part", "reason": "text", "policy_id": "part",
-                "policy_version": "part", "sources": "partlist", "episode_key": "part"},
+                "policy_version": "part", "sources": "partlist", "episode_key": "part",
+                "registry_release": "part", "registry_hash": "part", "adopted_by": "part"},
     "authority_grant": {"effective_to": "time", "reason": "text"},
     "placement_verification": {"valid_to": "time", "source_evidence": "partlist", "reason": "text"},
     "coverage_verification": {"source_evidence": "partlist", "reason": "text"},
@@ -365,7 +369,7 @@ def validate(obj: Any, basis_lookup: Callable[[str, str], str | None]) -> Ingest
     if et == "authority_grant" and not set(payload["operations"]) <= set(E.OPERATIONS):
         raise ContractError("bad_type:operations", str(sorted(set(payload["operations"]) - set(E.OPERATIONS))))
     if et == "coverage" and payload["status"] == "verified_available":
-        ok = ("device_report", "operator_record") + (("fixture_declared",) if origin == "SYNTHETIC_LAB" else ())
+        ok = ("device_report", "operator_record") + (("fixture_declared",) if origin in E.SYNTHETIC_MODES else ())
         if payload["basis"] not in ok:
             raise ContractError("coverage_basis_too_weak",
                                 f"verified_available cannot rest on basis {payload['basis']!r}")

@@ -22,7 +22,7 @@ from .writer import SchemaViolation
 QUARANTINE = ("cutoff_after_registration", "ambiguous_time", "value_conflict", "impossible_unit", "value_out_of_range", "conflicting_mapping",
               "available_before_event", "conflicting_duplicate", "stale_correction", "supersedes_unknown_version",
               "registry_conflict", "correction_known_before_original", "request_change_not_retirement")
-BASIS_FOR_MODE = {"SYNTHETIC_LAB": "fixture", "RESEARCH_REPLAY": "replay_assumption"}
+BASIS_FOR_MODE = {"SYNTHETIC_LAB": "fixture", "RESEARCH_REPLAY": "replay_assumption", "WHAT_IF": "fixture"}
 
 
 @dataclass(frozen=True)

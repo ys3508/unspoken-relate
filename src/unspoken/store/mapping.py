@@ -35,7 +35,7 @@ _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_sett
          "request": ("request_kind", "state", "rule_version", "property", "spatial_scope", "predicate",
                      "combine", "reason", "availability_basis", "spaces", "construct", "attribution", "target_key",
                      "target_version", "approver_role", "approver_id", "policy_id", "policy_version", "sources",
-                     "episode_key"),
+                     "episode_key", "registry_release", "registry_hash", "adopted_by"),
          "authority_grant": ("actor_id", "actor_role", "operations", "authentication", "state", "reason",
                              "availability_basis"),
          "placement_verification": ("spatial_scope", "method", "verifier_id", "source_evidence", "state", "reason",

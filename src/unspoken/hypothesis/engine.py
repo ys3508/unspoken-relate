@@ -30,6 +30,7 @@ import json
 
 from ..care import authority as A
 from ..care import lifecycle as LC
+from ..contracts import enums as E
 from ..contracts import ids
 from ..contracts.jsonio import canon_value, content_hash
 from ..governance.gateway import Grant
@@ -44,14 +45,14 @@ from . import rules as R
 U = "_utc"
 HYP_SEMANTIC = ("applicability", "applicability_reason", "factor", "presence_status", "presence_reason",
                 "relationship_status", "relationship_reason", "conflict", "requirements", "gaps", "contributions",
-                "independence", "input_ids", "spaces", "relationship_scope")
+                "independence", "input_ids", "spaces", "relationship_scope", "science_context")
 REQ_BODY = ("request_key", "state", "from_state", "event", "event_id", "applied", "refusal", "actor_id", "grant_id",
             "change_key", "recommendation_id", "candidate_kind", "family", "fulfilled_by", "reason",
             "candidate_actor", "requested_at_utc", "evidence_assessment", "outcomes")
 REC_SEMANTIC = ("status", "recommended", "candidates", "selection", "hypothesis_ids", "care_case_ids",
-                "abstain_reason")
+                "abstain_reason", "science_context")
 JSON_FIELDS = ("requirements", "gaps", "contributions", "independence", "recommended", "candidates", "selection",
-               "relationship_scope")
+               "relationship_scope", "science_context")
 UNAVAILABLE_PREDICATE = "evidence_unavailable"     # value_text names a candidate kind (synthetic availability)
 PART_EDGE = {("presence", "supports"): "FACTOR_SUPPORTED_BY", ("presence", "contradicts"): "FACTOR_CONTRADICTED_BY",
              ("relationship", "supports"): "LINK_SUPPORTED_BY",
@@ -111,7 +112,7 @@ class HypothesisEngine:
         out, used = {}, []
         for ch, sp in sorted({(p["channel_id"], p["spatial_scope"]) for p in pls}):
             st, vids, why = A.coverage_status(ch, sp, start, end, vers, grants, known_at=cutoff)
-            if self.store.mode != "SYNTHETIC_LAB" and st == "fixture_assumption":
+            if self.store.mode not in E.SYNTHETIC_MODES and st == "fixture_assumption":
                 st = "unverified"
             out[f"{ch}|{sp}"] = {"status": st, "ids": vids, "reason": why}
             used += [v["id"] for v in vers if v["channel_id"] == ch and v["spatial_scope"] == sp
@@ -136,7 +137,7 @@ class HypothesisEngine:
                 continue
             s, e = n["event_start" + U], n["event_end" + U]
             sts = [A.coverage_status(ch, sp, s, e, vers, grants, known_at=cutoff) for ch, sp in pairs]
-            if self.store.mode != "SYNTHETIC_LAB":
+            if self.store.mode not in E.SYNTHETIC_MODES:
                 sts = [("unverified" if st == "fixture_assumption" else st, i, w) for st, i, w in sts]
             ids_ = sorted({i for _, vids, _ in sts for i in vids})
             used |= set(ids_)
@@ -171,7 +172,7 @@ class HypothesisEngine:
         status, verified, used = {}, {}, []
         for p in pls:
             st, vid, _ = A.placement_status(p, vers, grants, at=end, known_at=cutoff)
-            if self.store.mode != "SYNTHETIC_LAB" and st == "fixture_assumption":
+            if self.store.mode not in E.SYNTHETIC_MODES and st == "fixture_assumption":
                 st = "unverified"
             status[p["id"]] = st
             used.append(p["id"])
@@ -232,6 +233,8 @@ class HypothesisEngine:
         cov_used = sorted(set(cov_used) | set(day_cov_used))
         a = R.assess(change, hyp_facts, grants, composition=self._composition(scope), placements=placements,
                      placement_verifications=pv, coverage=coverage, day_coverage=day_cov)
+        # Scientific context is read after the personal assessment and never feeds it (7B).
+        self._sci = self._science_context(scope, cr, change, grants, known_by=known_by)
         fmap = {f["id"]: f for f in hyp_facts}
         consulted = {fam: sorted(f["id"] for f in hyp_facts if fam in R.families_of(f)) for fam in R.FAMILIES}
         nodes, edges, hyp_nodes = [], [], []
@@ -250,6 +253,78 @@ class HypothesisEngine:
         n, e, rec = self._recommend(cr, a, hyp_nodes, fmap, facts, grants, cutoff=cutoff, known_by=known_by,
                                     seq=seq, trigger=trigger, pending=pending)
         return nodes + n, edges + e, {"hypotheses": [h["id"] for h in hyp_nodes], "recommendation": rec}
+
+    # ------------------------------------------------------------------ scientific context (7B)
+    science = None          # {registry content hash: RegistryStore}, given by the runtime
+
+    def _science_context(self, scope, cr, change, grants, *, known_by) -> dict | None:
+        """The household's adopted registry release as known at `known_by`, or None.
+        Adoption is a `science_adoption` request; its adopter needs an `adopt_science_release`
+        grant. A release is used only if the loaded registry has exactly the adopted hash."""
+        rows = [r for r in self._sel("MonitorRequest", scope) if r.get("request_kind") == "science_adoption"
+                and (known_by is None or r["recorded_at_utc"] <= known_by)]
+        cur = {r["logical_id"]: r for r in sorted(rows, key=lambda r: r["version"])}
+        active = sorted((r for r in cur.values() if r["state"] == "active"), key=lambda r: r["recorded_at_utc"])
+        if not active:
+            return None
+        ad = active[-1]
+        head = {"role": "scientific_context", "contributes": False, "adoption_id": ad["id"],
+                "registry_release": ad["registry_release"], "registry_hash": ad["registry_hash"]}
+        g, why = A.authorise(grants, actor_id=ad["adopted_by"], operation="adopt_science_release", scope_id=scope,
+                             at=ad["available_at" + U], known_at=ad["available_at" + U])
+        if g is None:
+            return {**head, "status": f"adoption_not_authorised:{why}"}
+        reg = (self.science or {}).get(ad["registry_hash"])
+        if reg is None or reg.content_hash() != ad["registry_hash"]:
+            return {**head, "status": "registry_unavailable"}
+        from ..science import reasoning as SR
+        chans = self._sel("Channel", scope)
+        ctx = SR.context_for_change(reg, {"status": cr["status"], "spaces": change["spaces"],
+                                          "property": cr.get("property"),
+                                          "channel_modalities": sorted({c["modality"] for c in chans})})
+        from ..science import registry as RG
+        ev = [{"ref": e["id"], "scenario": e["scenario_key"], "text": e["text"],
+               "eligibility": "not_mapped_to_an_executable_kind",
+               "reason": "registry candidates inform; only the household's authorised kinds are executable"}
+              for sc in ctx["scenarios"] if sc["applicability"] != "not_applicable"
+              for e in RG.get_evidence_candidates(reg, sc["scenario"]) if e["usable"]]
+        return {**head, "status": "applied", "rule": ctx["rule"], "modalities": ctx["modalities"],
+                "scenarios": ctx["scenarios"], "boundaries": [b["object_id"] for b in ctx["boundaries"]],
+                "blocked_promotions": ctx["blocked_promotions"], "families": ctx["families"],
+                "evidence_candidates": sorted(ev, key=lambda e: e["ref"]), "spaces": change["spaces"]}
+
+    def _family_science(self, family: str) -> dict | None:
+        sci = getattr(self, "_sci", None)
+        if sci is None:
+            return None
+        out = {k: v for k, v in sci.items() if k not in ("families", "evidence_candidates", "spaces")}
+        if sci["status"] == "applied":
+            f = sci["families"][family]
+            from ..science import reasoning as SR
+            out.update(candidate_propositions=SR.candidate_propositions(
+                           f["templates"], family=family, spaces=sci["spaces"], requirements=R.REQUIREMENTS[family],
+                           blocked=sci["blocked_promotions"]) if family != "H6" else [],
+                       templates=f["templates"], rationale=f["rationale"],
+                       cited=sorted({r["object_id"] for r in f["refs"]} | {x["ref"] for x in f["rationale"]}
+                                    | set(sci["boundaries"] if family == "H5" else ())))
+        return out
+
+    def _nbe_science(self, cands: list[dict]) -> dict | None:
+        sci = getattr(self, "_sci", None)
+        if sci is None:
+            return None
+        if sci["status"] != "applied":
+            return {k: v for k, v in sci.items() if k in ("role", "contributes", "adoption_id", "registry_release",
+                                                          "registry_hash", "status")}
+        from ..science import reasoning as SR
+        return SR.nbe_context(sci, cands)
+
+    def _with_rationale(self, req: dict, family: str) -> dict:
+        """Science may add a rationale to a requirement; it never changes what is required."""
+        sci = self._family_science(family)
+        if not sci or sci["status"] != "applied" or not sci.get("rationale"):
+            return req
+        return {**req, "scientific_rationale": [{"text": r["text"], "ref": r["ref"]} for r in sci["rationale"]]}
 
     def _independence(self, ids_: list[str], fmap: dict[str, dict], labels: dict[str, str]) -> dict:
         facts = [fmap[i] for i in ids_ if i in fmap]
@@ -285,7 +360,8 @@ class HypothesisEngine:
                    "relationship_reason": prop["relationship"]["reason"] if prop else None,
                    "relationship_scope": prop["relationship"].get("scope") if prop else None,
                    "conflict": bool(prop and (prop["presence"]["conflict"] or prop["relationship"]["conflict"])),
-                   "requirements": prop["requirements"] if prop else None,
+                   "requirements": self._with_rationale(prop["requirements"], fam["family"]) if prop else None,
+                   "science_context": self._family_science(fam["family"]),
                    "gaps": gaps, "contributions": contributions,
                    "independence": self._independence(counted, fmap, labels),
                    "input_ids": sorted({cr["id"], *consulted, *pl_used}),
@@ -341,7 +417,8 @@ class HypothesisEngine:
                                                      "rule_version") + (("abstain_detail",) if "abstain_detail" in sel
                                                                         else ())},
                    "hypothesis_ids": sorted(h["id"] for h in hyp_nodes),
-                   "care_case_ids": [c["id"] for c in urgent], "abstain_reason": sel.get("abstain_reason")}
+                   "care_case_ids": [c["id"] for c in urgent], "abstain_reason": sel.get("abstain_reason"),
+                   "science_context": self._nbe_science(cands)}
         lid = self._oid(cr, "evidence_recommendation")
         prev = self._latest("EvidenceRecommendation", lid, scope, pending)
         if prev is not None and not prev.get("stale") and prev["change_id"] == cr["id"] and all(
@@ -547,6 +624,12 @@ class HypothesisEngine:
                 and subject.get("scope_id") == scope:
             for lid in crs:
                 targets.setdefault(lid, f"{lbl}_changed")
+        elif lbl == "MonitorRequest" and subject.get("request_kind") == "science_adoption" \
+                and subject.get("scope_id") == scope:
+            # Every change of the household is reassessed; a hypothesis whose scientific context
+            # is unchanged writes nothing (selective by content).
+            for lid in crs:
+                targets.setdefault(lid, "science_adoption_changed")
         if any(p["_label"] == "CareCase" and p.get("scope_id") == scope for p in pending.values()):
             for lid in crs:
                 targets.setdefault(lid, "care_obligation_changed")
@@ -659,6 +742,7 @@ class HypothesisEngine:
 
 BODY = {"Hypothesis": ("family", "family_key", "applicability", "applicability_reason", "factor", "presence_status",
                        "presence_reason", "relationship_status", "relationship_reason", "conflict", "requirements",
-                       "gaps", "contributions", "independence", "input_ids", "spaces", "relationship_scope"),
+                       "gaps", "contributions", "independence", "input_ids", "spaces", "relationship_scope",
+                       "science_context"),
         "EvidenceRecommendation": ("status", "recommended", "candidates", "selection", "hypothesis_ids",
-                                   "care_case_ids", "abstain_reason")}
+                                   "care_case_ids", "abstain_reason", "science_context")}

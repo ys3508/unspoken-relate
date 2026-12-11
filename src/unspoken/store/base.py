@@ -49,6 +49,9 @@ class Store:
     def open(cls, kind: str, path: str | Path | None, *, gateway: Gateway, mode: str, store_id: str) -> "Store":
         """`path=None` gives an in-memory store. A file store is locked for one owner."""
         require_enabled(mode)
+        if mode == "WHAT_IF" and (path is not None or kind != "relate"):
+            # A What-if branch never persists: it is rebuilt from the journal and discarded.
+            raise StoreError("a WHAT_IF store is in-memory Relate only")
         if kind not in ROLE_OF_KIND:
             raise StoreError(f"unknown store kind {kind!r}")
         lock_fh = None
@@ -332,7 +335,7 @@ class Store:
         engine classifies as anything but a read is refused, and every statement runs in a
         transaction that is rolled back, so nothing can reach the store without the journal."""
         self._auth(grant, "raw_query")
-        if self.mode != "SYNTHETIC_LAB" or self.kind != "relate":
+        if self.mode not in E.SYNTHETIC_MODES or self.kind != "relate":
             raise AccessDenied("raw_query_blocked", "no arbitrary query interface on this store")
         if not self._b.is_read_only(text, params or {}):
             raise AccessDenied("raw_query_read_only", "only read statements are accepted")

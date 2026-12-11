@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import json
 
+from ..contracts import enums as E
 from ..contracts import ids
 from ..contracts.jsonio import canon_value, content_hash
 from ..governance.gateway import AccessDenied, Grant
@@ -145,7 +146,7 @@ class CareEngine:
                 if pid not in pls:
                     continue
                 status, vid, _ = A.placement_status(pls[pid], vers, grants, at=x["window_end"], known_at=cutoff)
-                if self.store.mode != "SYNTHETIC_LAB" and status == "fixture_assumption":
+                if self.store.mode not in E.SYNTHETIC_MODES and status == "fixture_assumption":
                     status = "unverified"
                 out[pid] = status
                 if vid:

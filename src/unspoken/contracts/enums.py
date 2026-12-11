@@ -1,8 +1,11 @@
 """Closed vocabularies. The store does not enforce enumerations, so these are the authority."""
 from __future__ import annotations
 
-MODES = ("SYNTHETIC_LAB", "RESEARCH_REPLAY", "PROSPECTIVE_PILOT", "LIVE_CARE")
-ENABLED_MODES = ("SYNTHETIC_LAB", "RESEARCH_REPLAY")
+MODES = ("SYNTHETIC_LAB", "RESEARCH_REPLAY", "PROSPECTIVE_PILOT", "LIVE_CARE", "WHAT_IF")
+ENABLED_MODES = ("SYNTHETIC_LAB", "RESEARCH_REPLAY", "WHAT_IF")
+# WHAT_IF (Phase 7D): an in-memory branch of a synthetic store, rebuilt by the same engines.
+# It is synthetic: in Phase 7 only synthetic stores are branched.
+SYNTHETIC_MODES = ("SYNTHETIC_LAB", "WHAT_IF")
 SYNTHETIC_NAMESPACE = "synthetic"
 
 STORE_ROLES = ("authoritative", "engineering_control")
@@ -57,7 +60,9 @@ UNCERTAINTY_REASONS = ("coverage_gap", "insufficient_evidence", "conflicting_evi
 # reconstruct what it obliged the system to compute; a one-off historical query is not.
 OBS_PREDICATES = ("detected_in_scope", "resident_inactive", "resident_location_now", "resident_safe",
                   "fall_occurred", "health_concern")
-REQUEST_KINDS = ("observation_assessment", "memory", "baseline_approval", "care_decision")
+REQUEST_KINDS = ("observation_assessment", "memory", "baseline_approval", "care_decision",
+                 # Phase 7B: a household adopts one pinned scientific registry release as context.
+                 "science_adoption")
 # Temporal memory (Phase 3). Household sensors give household-level memory only.
 ATTRIBUTIONS = ("household", "resident")
 MEMORY_CONSTRUCTS = ("detection_count", "room_transitions", "time_of_day", "room_share")
@@ -74,7 +79,7 @@ FRESHNESS = ("current", "stale", "pending_revision")
 # Synthetic authority (owner ruling, gate 1 -> Phase 5): who may do what, for which household,
 # from when, until revoked. Nothing here is an authenticated real-world identity.
 ACTOR_ROLES = ("caregiver", "clinician", "operator", "resident", "installer")
-OPERATIONS = ("approve_baseline", "acknowledge", "verify", "record_outcome", "cancel_by_policy",
+OPERATIONS = ("adopt_science_release", "approve_baseline", "acknowledge", "verify", "record_outcome", "cancel_by_policy",
               "verify_placement", "record_notification",
               # Phase 6: who may report household context, record a functional observation, or
               # verify sensing coverage (distinct from verifying physical placement).

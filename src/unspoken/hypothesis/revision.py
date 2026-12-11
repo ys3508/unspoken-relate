@@ -33,6 +33,8 @@ class HypothesisHandler:
                                                    trigger=f"change:{change['kind']}:{node['id']}")
         if node.get("label") in ("CoverageVerification", "IndependenceVerification"):
             return [], [], {"verification": node["state"]}
+        if node.get("label") == "MonitorRequest" and node.get("request_kind") == "science_adoption":
+            return [], [], {"science_adoption": node["state"]}
         return None
 
     def after(self, change: dict, scope: str, nodes: list) -> tuple[list, list, dict]:

@@ -39,6 +39,8 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 
+from ..contracts import enums as E
+
 SUBSTANTIVE = ("URGENT_VERIFY", "REVIEW", "RECORD")
 LOW_CAPABILITY = ("unavailable", "unknown", "partial")
 SENSING_DAY_CLASSES = {"device_failure", "device_relocation", "incomplete_sensing"}   # memory day classes
@@ -131,7 +133,7 @@ def resolve(policy_id: str, version: str, store_mode: str) -> Policy:
     p = POLICIES.get(f"{policy_id}@{version}")
     if p is None:
         raise PolicyRefused("policy_unknown")
-    if p.status == "synthetic_development" and store_mode != "SYNTHETIC_LAB":
+    if p.status == "synthetic_development" and store_mode not in E.SYNTHETIC_MODES:
         raise PolicyRefused("policy_not_admitted_in_mode")
     if p.status != "synthetic_development":
         raise PolicyRefused("policy_not_admitted_in_mode")

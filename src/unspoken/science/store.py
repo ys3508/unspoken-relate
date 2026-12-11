@@ -73,6 +73,13 @@ class RegistryStore:
             " RETURN labels(n) AS l, properties(n) AS p ORDER BY n.id"
         return [self._row(r) for r in self._c.execute(q, params).fetchall()]
 
+    def query(self, text: str, params: dict | None = None) -> list[dict]:
+        """A read-only Cypher query over the registry (Relate classifies it before it runs);
+        for inspection and the judge artifact's executable queries, never for writes."""
+        if self._c.classify(text, params or {}).query_type != "r":
+            raise RegistryError("only read queries are accepted")
+        return [dict(r) for r in self._c.execute(text, params or {}).fetchall()]
+
     def get(self, ids) -> dict[str, dict]:
         ids = list(ids)
         if not ids:

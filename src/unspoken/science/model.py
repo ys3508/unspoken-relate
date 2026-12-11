@@ -15,7 +15,9 @@ SEARCH_STATUS = ("FOUND", "NOT_FOUND", "NOT_REVIEWED")
 MEASUREMENT_BOUNDARY = ("MEASURABLE_UNDER_CONDITIONS", "PROXY_ONLY", "STRUCTURALLY_UNOBSERVABLE", "UNKNOWN",
                         "NOT_APPLICABLE")
 REVIEW_DEPTH = ("METADATA", "ABSTRACT", "FULL_TEXT_EXTRACT_VIA_AUDIT", "FULL_TEXT_DIRECT", "DATA_FILE_INSPECTED",
-                "UNKNOWN")
+                "UNKNOWN", "SYNTHETIC_FIXTURE")
+# SYNTHETIC_FIXTURE: a review recorded by a test or the judge generator on synthetic fixture rows.
+# It is not a reading of any source and must never be shown as a scientific review.
 REVIEW_STATUS = ("IMPORTED_UNREVIEWED", "NEEDS_RECONCILIATION", "IN_REVIEW", "REVIEWED_LIMITED",
                  "REVIEWED_APPROVED_FOR_SCOPE", "RETRACTED_OR_SUPERSEDED")
 # Separate eligibilities a review can grant (Phase 7 preflight §5). None of them activates policy.

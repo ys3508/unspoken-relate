@@ -38,7 +38,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "release": {
@@ -111,7 +112,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "release": {
@@ -161,7 +163,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "release": {
@@ -210,7 +213,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "release": {
@@ -277,7 +281,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "platform_key": {
@@ -394,7 +399,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "precision": {
@@ -606,7 +612,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "reason": {
@@ -690,7 +697,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "predicate": {
@@ -829,7 +837,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "original_type": {
@@ -959,7 +968,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "reason": {
@@ -1105,7 +1115,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "reason": {
@@ -1172,6 +1183,7 @@
           },
           "then": {
             "properties": {
+              "adopted_by": false,
               "approver_id": false,
               "approver_role": false,
               "attribution": false,
@@ -1181,6 +1193,8 @@
               "monitor_start": false,
               "policy_id": false,
               "policy_version": false,
+              "registry_hash": false,
+              "registry_release": false,
               "sources": false,
               "spaces": false,
               "target_key": false,
@@ -1210,6 +1224,7 @@
           },
           "then": {
             "properties": {
+              "adopted_by": false,
               "approver_id": false,
               "approver_role": false,
               "combine": false,
@@ -1217,6 +1232,8 @@
               "policy_id": false,
               "policy_version": false,
               "predicate": false,
+              "registry_hash": false,
+              "registry_release": false,
               "sources": false,
               "spatial_scope": false,
               "target_key": false,
@@ -1248,6 +1265,7 @@
           },
           "then": {
             "properties": {
+              "adopted_by": false,
               "attribution": false,
               "combine": false,
               "construct": false,
@@ -1259,6 +1277,8 @@
               "policy_version": false,
               "predicate": false,
               "property": false,
+              "registry_hash": false,
+              "registry_release": false,
               "sources": false,
               "spaces": false,
               "spatial_scope": false,
@@ -1286,6 +1306,7 @@
           },
           "then": {
             "properties": {
+              "adopted_by": false,
               "approver_id": false,
               "approver_role": false,
               "attribution": false,
@@ -1295,6 +1316,8 @@
               "monitor_start": false,
               "predicate": false,
               "property": false,
+              "registry_hash": false,
+              "registry_release": false,
               "spaces": false,
               "spatial_scope": false,
               "target_key": false,
@@ -1310,9 +1333,55 @@
               "first_cutoff"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "request_kind": {
+                "const": "science_adoption"
+              }
+            },
+            "required": [
+              "request_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "approver_id": false,
+              "approver_role": false,
+              "attribution": false,
+              "combine": false,
+              "construct": false,
+              "episode_key": false,
+              "first_cutoff": false,
+              "monitor_end": false,
+              "monitor_start": false,
+              "policy_id": false,
+              "policy_version": false,
+              "predicate": false,
+              "property": false,
+              "sources": false,
+              "spaces": false,
+              "spatial_scope": false,
+              "target_key": false,
+              "target_version": false,
+              "window_end": false,
+              "window_start": false
+            },
+            "required": [
+              "registry_release",
+              "registry_hash",
+              "adopted_by"
+            ]
+          }
         }
       ],
       "properties": {
+        "adopted_by": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
         "approver_id": {
           "maxLength": 96,
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
@@ -1403,7 +1472,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "policy_id": {
@@ -1437,6 +1507,16 @@
           "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$",
           "type": "string"
         },
+        "registry_hash": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "registry_release": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
         "release": {
           "maxLength": 96,
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
@@ -1447,7 +1527,8 @@
             "observation_assessment",
             "memory",
             "baseline_approval",
-            "care_decision"
+            "care_decision",
+            "science_adoption"
           ]
         },
         "rule_version": {
@@ -1627,6 +1708,7 @@
         "operations": {
           "items": {
             "enum": [
+              "adopt_science_release",
               "approve_baseline",
               "acknowledge",
               "verify",
@@ -1655,7 +1737,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "reason": {
@@ -1773,7 +1856,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "placement_key": {
@@ -2235,7 +2319,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "outcome": {
@@ -2378,7 +2463,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "reason": {
@@ -2526,7 +2612,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "reason": {
@@ -2882,7 +2969,8 @@
             "SYNTHETIC_LAB",
             "RESEARCH_REPLAY",
             "PROSPECTIVE_PILOT",
-            "LIVE_CARE"
+            "LIVE_CARE",
+            "WHAT_IF"
           ]
         },
         "reason": {

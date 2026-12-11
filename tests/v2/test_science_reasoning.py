@@ -24,7 +24,7 @@ def reviewed_registry():
 
 def approve(st, subject, uses):
     return G.review(st, subject_id=subject, reviewer_id="reviewer-1", conclusion="approved_for_scope",
-                    eligible_uses=list(uses), sections=["synthetic §1"], review_depth="FULL_TEXT_DIRECT",
+                    eligible_uses=list(uses), sections=["synthetic §1"], review_depth="SYNTHETIC_FIXTURE",
                     limitations="synthetic", at="2026-06-01", release=REL)["subject_id"]
 
 
@@ -45,7 +45,7 @@ class Applicability(unittest.TestCase):
         # A reviewed measurement claim (after its reconciliation item is resolved) makes it applicable.
         item = self.st.latest(lid("reconciliation", "SE-R05"))
         G.review(self.st, subject_id=item["id"], reviewer_id="reviewer-1", conclusion="resolved", eligible_uses=[],
-                 sections=["§3"], review_depth="FULL_TEXT_DIRECT", limitations="synthetic", at="2026-06-01",
+                 sections=["§3"], review_depth="SYNTHETIC_FIXTURE", limitations="synthetic", at="2026-06-01",
                  release=REL)
         approve(self.st, self.st.latest(lid("claim", "S1:measurement"))["id"], ["measurement_boundary"])
         self.assertEqual(SR.scenario_applicability(self.st, "S1", modalities=m, prop="presence")[0], "applicable")

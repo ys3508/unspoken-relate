@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from ..contracts import enums as E
 from ..contracts.timebase import SUFFIX
 
-SCHEMA_ID = "unspoken-graph/6"   # /3: Phase 5 care labels; /4: Gate 2 case fields and states; /5: Phase 6 hypothesis labels; /6: coverage and independence verification, evidence requests (synthetic stores rebuild from the journal)
+SCHEMA_ID = "unspoken-graph/7"   # /7: Phase 7 (request fields, care reopening lineage, hypothesis relationship and science context, science adoption); /3: Phase 5 care labels; /4: Gate 2 case fields and states; /5: Phase 6 hypothesis labels; /6: coverage and independence verification, evidence requests (synthetic stores rebuild from the journal)
 
 # Property kinds: str, int, float, bool, strlist, utc (always-UTC datetime), time (basis-dependent).
 CORE = {"id": ("str", True, None), "origin": ("str", True, E.MODES), "dataset_id": ("str", True, None),
@@ -192,6 +192,7 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
         "target_version": (_I, False, None), "approver_role": (_S, False, E.SOURCE_ROLES),
         "approver_id": (_S, False, None), "policy_id": (_S, False, None), "policy_version": (_S, False, None),
         "sources": ("strlist", False, None), "episode_key": (_S, False, None),
+        "registry_release": (_S, False, None), "registry_hash": (_S, False, None), "adopted_by": (_S, False, None),
         "reason": (_S, False, None), **_AVAIL},
        {"window_start": False, "window_end": False, "first_cutoff": False, "monitor_start": False,
         "monitor_end": False, "available_at": True},
@@ -235,7 +236,7 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        "applicability_reason": (_S, True, None), "factor": (_S, False, None),
        "presence_status": (_S, False, E.HYPOTHESIS_STATES), "presence_reason": (_S, False, None),
        "relationship_status": (_S, False, E.HYPOTHESIS_STATES), "relationship_reason": (_S, False, None),
-       "relationship_scope": (_S, False, None),
+       "relationship_scope": (_S, False, None), "science_context": (_S, False, None),
        "conflict": (_B, True, None), "spaces": ("strlist", True, None), "requirements": (_S, False, None),
        "gaps": (_S, True, None), "contributions": (_S, True, None), "independence": (_S, True, None),
        "input_ids": ("strlist", True, None)},
@@ -248,7 +249,7 @@ LABELS: dict[str, LabelSpec] = {s.name: s for s in [
        "change_id": (_S, True, None), "change_key": (_S, True, None), "status": (_S, True, E.NBE_STATUSES),
        "recommended": (_S, True, None), "candidates": (_S, True, None), "selection": (_S, True, None),
        "hypothesis_ids": ("strlist", True, None), "care_case_ids": ("strlist", True, None),
-       "abstain_reason": (_S, False, None)},
+       "abstain_reason": (_S, False, None), "science_context": (_S, False, None)},
        {"cutoff": True}, indexed=("logical_id", "scope_id", "change_key", "cutoff")),
     _L("AssessmentVersion", ("Evidence", "Derived", "Versioned"), {"rule_version": (_S, False, None)},
        {"cutoff": False}, status="declared"),

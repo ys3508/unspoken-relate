@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..contracts import enums as E
 from ..governance.gateway import Grant
 from ..observability.engine import WindowRequest
 from .lineage import lineage, shared_ancestry
@@ -45,7 +46,7 @@ class ReadAPI:
             mem.hypothesis = hypothesis         # receipt fitness reads the hypothesis pending rules
 
     def _env(self, kind: str, data: Any) -> dict:
-        return {"contract": CONTRACT, "kind": kind, "synthetic": self.store.mode == "SYNTHETIC_LAB", "data": data}
+        return {"contract": CONTRACT, "kind": kind, "synthetic": self.store.mode in E.SYNTHETIC_MODES, "data": data}
 
     @staticmethod
     def _req(scope_id, prop, space, start, end, cutoff) -> WindowRequest:

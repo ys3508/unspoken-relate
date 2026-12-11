@@ -139,3 +139,53 @@ PERSONAL = ("presence_status", "relationship_status", "presence_reason", "relati
 def personal_states_unchanged(before: dict, after: dict) -> list[str]:
     """Fields of a hypothesis that science must never move; returns the ones that differ."""
     return [k for k in PERSONAL if before.get(k) != after.get(k)]
+
+
+# ---------------------------------------------------------------------------- engine use (7B)
+TEMPLATE_RULE = "science-templates/0.1-synthetic"
+ASSOCIATION_LIMIT = "a cohort-level scientific association is not personal evidence"
+
+
+def candidate_propositions(templates: list[dict], *, family: str, spaces: list[str], requirements: dict,
+                           blocked: list[str]) -> list[dict]:
+    """Versioned candidate expansion: one scoped, unresolved proposition per reviewed template.
+    Each carries its provenance, applicability, the personal evidence that would test it, its
+    limitations and review eligibility. Never personally supported by the template itself."""
+    where = ", ".join(spaces) if spaces else "the observed spaces"
+    out = []
+    for t in templates:
+        out.append({"template_ref": t["ref"], "template_rule": TEMPLATE_RULE, "family": family,
+                    "scenario": t["scenario"], "applicability": t["applicability"],
+                    "proposition": f"{t['text']}: accounts for the observed change in {where} during its interval",
+                    "status": "unresolved", "personal_evidence_requirements": requirements,
+                    "would_test": requirements.get("relationship"),
+                    "limitations": [ASSOCIATION_LIMIT] + [f"not_establishable_by_available_modality:{b}"
+                                                          for b in blocked],
+                    "review_eligibility": "reviewed_for_candidate_reasoning"})
+    return out
+
+
+def nbe_context(sci: dict, candidates: list[dict]) -> dict:
+    """Science for one recommendation. It informs rationale and names what the available modality
+    cannot establish; it never changes eligibility, authorisation, privacy or care constraints, so
+    the selection is the one the household's evidence and grants produce."""
+    h5 = sci["families"]["H5"]["rationale"]
+    per = {}
+    for c in candidates:
+        k = c["kind"]
+        if k in ("verify_device_coverage", "verify_device_placement") and h5:
+            per[k] = {"measurement_conditions": h5, "boundary_refs": sci["boundaries"],
+                      "rationale": "the registry's measurement boundary names the conditions a verification "
+                                   "must check before the channel's records can count as coverage"}
+        elif k == "additional_ambient_observation" and sci["blocked_promotions"]:
+            per[k] = {"could_not_establish": sci["blocked_promotions"], "boundary_refs": sci["boundaries"],
+                      "rationale": "more of the same modality cannot establish what the registry's product "
+                                   "constraints prohibit concluding from it"}
+    return {"role": "scientific_context", "contributes": False, "selection_changed_by_science": False,
+            **{k: sci[k] for k in ("adoption_id", "registry_release", "registry_hash", "status")},
+            "candidate_rationale": per,
+            "unobservable_questions": [{"promotion": b, "modalities": sci["modalities"], "boundaries": sci["boundaries"]}
+                                       for b in sci["blocked_promotions"]],
+            "registry_evidence_candidates": sci.get("evidence_candidates", []),
+            "cited": sorted(set(sci["boundaries"]) | {r["ref"] for r in h5}
+                            | {e["ref"] for e in sci.get("evidence_candidates", [])})}

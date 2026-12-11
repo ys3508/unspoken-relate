@@ -16,5 +16,5 @@ def require_enabled(mode: str) -> str:
 def check_namespace(mode: str, namespace: str) -> None:
     """Synthetic identifiers live only in synthetic stores, and nothing else lives there."""
     synthetic = namespace == E.SYNTHETIC_NAMESPACE
-    if synthetic != (mode == "SYNTHETIC_LAB"):
+    if synthetic != (mode in E.SYNTHETIC_MODES):
         raise ContractError("mode_mismatch", f"namespace {namespace!r} cannot be written to a {mode} store")

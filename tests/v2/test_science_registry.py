@@ -188,7 +188,7 @@ class Governance(unittest.TestCase):
     def review(self, subject, who="reviewer-1", conclusion="approved_for_scope",
                uses=("candidate_reasoning", "policy_consideration")):
         return G.review(self.st, subject_id=subject, reviewer_id=who, conclusion=conclusion, eligible_uses=list(uses),
-                        sections=["synthetic section 2"], review_depth="FULL_TEXT_DIRECT",
+                        sections=["synthetic section 2"], review_depth="SYNTHETIC_FIXTURE",
                         limitations="synthetic review", at="2026-06-01", release=REL)
 
     def test_only_an_authority_reviews_and_a_review_never_grants_policy_eligibility(self):
