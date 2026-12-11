@@ -141,6 +141,15 @@ Coverage of the live suite:
 - withdrawal and erasure, network interruption and recovery;
 - 390 px overflow on every route; names, labels and alt text; the skip link.
 
+**Recorded runs (backend `9637e3e`, fixture `df0e73a5c10e`):**
+
+| Frontend commit | Scope | Result | File |
+|---|---|---|---|
+| `021acaf` (frontend tree clean) | full suite | **89 pass · 0 fail · 1 blocked (D-01)** · exit 3 | `frontend/tests/e2e/results/live-latest.json` |
+| `5e4f629` (collapsible candidate groups; docs) | capabilities + lifecycle sections | 41 pass · 0 fail · 1 blocked (D-01) | `frontend/tests/e2e/results/live-recheck-capabilities-lifecycle.json` |
+
+Unit tests: 42/42. Unbound and snapshot browser suite: all pass. The full suite was not re-run after the two `5e4f629` changes; only the affected sections were.
+
 Screenshots: `docs/v2/frontend/screenshots/phase8-complete/` (desktop, mobile, guided steps, TRACE explainer, What-if).
 
 ## 7. Backend contract discrepancy ledger (for Claude Code)
