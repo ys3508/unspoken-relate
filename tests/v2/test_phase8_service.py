@@ -847,6 +847,39 @@ class Http(unittest.TestCase):
         self.assertEqual(self.call("GET", "/health")[0], 200)
         self.assertEqual(self.call("GET", "/ready")[0], 200)
 
+    def test_zoned_time_windows_over_http(self):
+        """Window reads (observation_assessment, coverage, monitoring_summary) accept any zoned ISO
+        time: Z, an unencoded +01:00 (RFC 3986: "+" is a plus), or %2B01:00. One instant gives one
+        answer, equal to the direct engine call. No zone is refused; an inverted window is refused
+        by the engine (bad_window)."""
+        st, _ = self.call("POST", "/api/1/session/actor", {"actor_id": "clin-1"}, tok=self.tok)
+        self.assertEqual(st, 200)
+        forms = [("2026-03-10T00:00:00Z", "2026-03-11T00:00:00Z", "2026-03-12T00:00:00Z"),
+                 ("2026-03-10T01:00:00+01:00", "2026-03-10T19:00:00-05:00", "2026-03-12T01:00:00+01:00"),
+                 ("2026-03-10T01:00:00%2B01:00", "2026-03-10T19:00:00-05:00", "2026-03-12T01:00:00%2B01:00")]
+        h = self.svc.sessions[self.tok].host
+        g = h.read_grant(self.svc.bundle.actors["clin-1"], A)
+        for kind, extra in (("coverage", "&property=presence&space=kitchen"),
+                            ("observation_assessment", "&property=presence&space=kitchen"),
+                            ("monitoring_summary", "")):
+            got = []
+            for a, b, c in forms:
+                st, r = self.call("GET", f"/api/1/read/{kind}?scope={A}{extra}&start={a}&end={b}&cutoff={c}",
+                                  tok=self.tok)
+                self.assertEqual(st, 200, (kind, a, r))
+                got.append(canon(r["data"]))
+            self.assertEqual(len(set(got)), 1, kind)
+            args = (("presence", "kitchen") if extra else ()) + ("2026-03-10T00:00:00+00:00", "2026-03-11T00:00:00+00:00",
+                                                                 "2026-03-12T00:00:00+00:00")
+            direct = h.call(lambda: h.product.read(kind, g, A, *args))
+            self.assertEqual(got[0], canon(direct["data"] if isinstance(direct, dict) and "data" in direct else direct))
+        st, e = self.call("GET", f"/api/1/read/coverage?scope={A}&property=presence&space=kitchen"
+                                 "&start=2026-03-10T00:00:00&end=2026-03-11T00:00:00Z&cutoff=2026-03-12T00:00:00Z", tok=self.tok)
+        self.assertEqual((st, e["error"]["code"]), (400, "time_without_zone"))
+        st, e = self.call("GET", f"/api/1/read/coverage?scope={A}&property=presence&space=kitchen"
+                                 "&start=2026-03-11T00:00:00Z&end=2026-03-10T00:00:00Z&cutoff=2026-03-12T00:00:00Z", tok=self.tok)
+        self.assertEqual((st, e["error"]["code"]), (400, "bad_window"))
+
     def test_session_read_command_and_conflict_over_http(self):
         self.assertEqual(self.call("POST", "/api/1/session/actor", {"actor_id": "carer-1"}, tok=self.tok)[0], 200)
         st, e = self.call("GET", f"/api/1/read/hypotheses?scope={B}&change_key=x", tok=self.tok)

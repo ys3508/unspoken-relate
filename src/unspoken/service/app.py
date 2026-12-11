@@ -125,6 +125,13 @@ def parse_time(v) -> dt.datetime | None:
     return t.astimezone(dt.timezone.utc)
 
 
+def window_time(v) -> str:
+    """A window bound for the observation reads: validated here (zone required) and handed to the
+    engine as an ISO 8601 string in UTC, which the engine parses against the release's own time
+    basis (`contracts.timebase`). The engine, not the service, decides what the window means."""
+    return parse_time(v).isoformat()
+
+
 class CommandLog:
     """command_id -> stored outcome, per store (R38), written in two phases. Before a command
     reaches the engine an `intent` row is appended (and fsynced in persistent mode); after it, the
@@ -375,13 +382,13 @@ class Service:
             g = h.read_grant(a, scope, labels=labels)
             pr = h.product
             if kind in ("observation_assessment", "assessment_history", "coverage"):
-                args = (scope, _need(p, "property"), _need(p, "space"), parse_time(_need(p, "start")),
-                        parse_time(_need(p, "end")), parse_time(_need(p, "cutoff")))
+                args = (scope, _need(p, "property"), _need(p, "space"), window_time(_need(p, "start")),
+                        window_time(_need(p, "end")), window_time(_need(p, "cutoff")))
                 kw = {"as_of": as_of} if kind == "observation_assessment" and as_of else {}
                 return pr.read(kind, g, *args, **kw)
             if kind == "monitoring_summary":
-                return pr.read(kind, g, scope, parse_time(_need(p, "start")), parse_time(_need(p, "end")),
-                               parse_time(_need(p, "cutoff")))
+                return pr.read(kind, g, scope, window_time(_need(p, "start")), window_time(_need(p, "end")),
+                               window_time(_need(p, "cutoff")))
             if kind == "explain":
                 return pr.read(kind, g, _need(p, "version_id"), scope)
             if kind in ("memory_objects", "care"):

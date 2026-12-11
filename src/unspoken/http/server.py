@@ -100,7 +100,9 @@ def make_handler(service: Service, *, allow_origin: str | None = None):
             rid = uuid.uuid4().hex[:16]
             url = urlparse(self.path)
             path = url.path.rstrip("/") or "/"
-            q = {k: v[-1] for k, v in parse_qs(url.query, keep_blank_values=False).items()}
+            # RFC 3986 query: "+" is a literal plus (a zone offset such as +01:00), not a space. Only
+            # HTML form encoding reads it as a space, and this API is not form-encoded.
+            q = {k: v[-1] for k, v in parse_qs(url.query.replace("+", "%2B"), keep_blank_values=False).items()}
             try:
                 if path in ("/health", "/ready"):
                     out = service.health() if path == "/health" else service.ready()

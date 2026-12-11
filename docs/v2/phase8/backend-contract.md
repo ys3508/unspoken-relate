@@ -96,6 +96,20 @@ Envelopes and payloads are the existing `unspoken.read/0.3-provisional` reads, p
 The test suite checks that each envelope's `data` is byte-identical to the direct engine call.
 For `as_of` (ISO-8601 with a zone), see each kind's read.
 
+**Time windows.** `observation_assessment`, `assessment_history` and `coverage` take `property`,
+`space`, `start`, `end` and `cutoff`; `monitoring_summary` takes `start`, `end` and `cutoff`.
+- Every time needs a zone (`Z` or an offset), else 400 `time_without_zone`. Unparseable times get
+  400 `invalid_time`.
+- The service normalizes each bound to UTC and hands the engine an ISO string. The engine parses it
+  against the release's own time basis, and refuses an inverted window with 400 `bad_window`.
+- Query strings follow RFC 3986: `+` is a literal plus, so `+01:00` may be sent unencoded or as
+  `%2B01:00`. A space must be `%20`.
+- Defect fixed in this increment: the service used to pass Python datetimes, so every window read
+  answered 400 `ambiguous_time:start`, and no test exercised these reads through the service.
+- Test: `Http.test_zoned_time_windows_over_http`. One instant written three ways gives one answer,
+  equal to the direct engine call. Mutants P8M23 (the original defect) and P8M24 (`+` read as a
+  space) were caught.
+
 Science reads take the household's modalities from its Channel nodes. They never use the client's.
 
 ## POST reads
@@ -277,7 +291,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 37 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 38 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;

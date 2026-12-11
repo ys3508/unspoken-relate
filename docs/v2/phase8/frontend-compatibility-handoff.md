@@ -59,6 +59,11 @@ Affected endpoints for the 404 rule: `read/lineage`, `read/receipt`, `read/expla
   "not permitted for you", "nothing to act on yet" and "available" are different messages. Route
   name `capability_availability` in `GET /api/1/capabilities` → `routes`.
 
+- Time-window reads (`observation_assessment`, `assessment_history`, `coverage`,
+  `monitoring_summary`) now work over HTTP. Before this they all answered 400 `ambiguous_time:start`.
+  Send zoned ISO times; `+01:00` may be sent unencoded. A time without a zone is 400
+  `time_without_zone`; an inverted window is 400 `bad_window`.
+
 ## Not allowed in the frontend
 
 - Rebuilding unavailable nodes, ids or edges from other reads, caches or earlier sessions.
