@@ -130,6 +130,8 @@ def make_handler(service: Service, *, allow_origin: str | None = None):
                 return s.version()
             if method == "GET" and rel == "/capabilities":
                 return s.capabilities()
+            if method == "GET" and rel == "/capabilities/availability":
+                return s.capability_availability(t, q.get("scope"), q.get("at"))
             if method == "GET" and rel == "/metrics":
                 s.session(t)
                 return s.envelope("metrics", s.metrics_view())

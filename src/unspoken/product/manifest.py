@@ -17,6 +17,7 @@ BASE = "/api/1"
 # route name -> (HTTP method, path). The client binds this table and calls nothing else.
 ROUTES: dict[str, tuple[str, str]] = {
     "version": ("GET", f"{BASE}/version"), "capabilities": ("GET", f"{BASE}/capabilities"),
+    "capability_availability": ("GET", f"{BASE}/capabilities/availability"),
     "health": ("GET", "/health"), "ready": ("GET", "/ready"), "metrics": ("GET", f"{BASE}/metrics"),
     "session": ("POST", f"{BASE}/session"), "session_actor": ("POST", f"{BASE}/session/actor"),
     "session_reset": ("POST", f"{BASE}/session/reset"), "session_end": ("DELETE", f"{BASE}/session"),

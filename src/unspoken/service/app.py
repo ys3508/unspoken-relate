@@ -228,6 +228,17 @@ class Service:
         return self.envelope("capabilities", manifest(has_registry=self.bundle.has_registry,
                                                       commands=list(ALL_COMMANDS), mode=self.mode))
 
+    def capability_availability(self, token: str, scope_id: str | None, at: str | None = None) -> dict:
+        """Implemented / authorized / prerequisites / eligible, per kind and capability, for the
+        session's actor in one household (`service.availability`). Changes nothing."""
+        from .availability import availability
+        s = self.session(token)
+        a = self._actor(s)
+        scope = self._scope(a, scope_id)
+        return self.envelope("capability_availability", s.host.call(lambda: availability(
+            s.host, a, scope, has_registry=self.bundle.has_registry, commands=list(ALL_COMMANDS), mode=self.mode,
+            at=parse_time(at))))
+
     def health(self) -> dict:
         return {"status": "ok", "uptime_seconds": round(self.now() - self.started, 1)}
 

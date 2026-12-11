@@ -7,6 +7,7 @@ as the properties allow. Store files live in temporary directories only.
 from __future__ import annotations
 
 import copy
+import datetime as dt
 import json
 import shutil
 import tempfile
@@ -380,6 +381,85 @@ class ServiceReads(unittest.TestCase):
                    for v in (hid, missing)]
             self.assertEqual(got[0], got[1], kind)
             self.assertEqual(got[0][:3], ("NotFound", 404, "not_found_in_scope"), kind)
+
+
+# ============================================================================ capability availability (R34)
+class CapabilityAvailability(unittest.TestCase):
+    """Implemented, authorized, prerequisites and eligible are four separate answers, each from the
+    mechanism that really decides it (manifest, gateway grant, engine authority, household records)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.svc = APP.Service(BUNDLE)
+        cls.tok = cls.svc.create_session()["data"]["token"]
+        cls.host = cls.svc.sessions[cls.tok].host
+        cls.ck = change_key(cls.host)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.svc.close()
+
+    def avail(self, actor, scope=A, at=None):
+        self.svc.select_actor(self.tok, actor)
+        return self.svc.capability_availability(self.tok, scope, at)["data"]
+
+    def test_the_four_answers_are_separate(self):
+        inv = self.avail("analyst-1")["kinds"]["investigation_execute"]
+        # authorized by the engine's journalled grant, but nothing to investigate yet
+        self.assertEqual((inv["implemented"], inv["authorized"], inv["operations_held"]),
+                         (True, True, ["run_investigation"]))
+        self.assertEqual((inv["prerequisites"]["status"], inv["eligible"]), ("unmet", False))
+        other = self.avail("carer-1")["kinds"]["investigation_execute"]
+        self.assertEqual((other["implemented"], other["authorized"], other["eligible"]), (True, False, False))
+        # not authorized: the household's records are not consulted, so nothing about them is said
+        self.assertEqual(other["prerequisites"], {"status": "not_evaluated"})
+        appr = self.avail("clin-1")["kinds"]["baseline_approval"]
+        self.assertEqual((appr["authorized"], appr["operations_held"]), (True, ["approve_baseline"]))
+
+    def test_read_authorization_matches_the_real_reads(self):
+        for actor in ("carer-1", "ops-1", "scorer-1"):
+            kinds = self.avail(actor)["kinds"]
+            for kind in ("hypotheses", "coverage", "label_audit"):
+                try:
+                    self.svc.read(self.tok, kind, {"scope": A, "change_key": self.ck})
+                    refused = False
+                except APP.Refused:
+                    refused = True
+                except APP.ServiceError:
+                    refused = False                       # a missing parameter is not a refusal
+                self.assertEqual(kinds[kind]["authorized"], not refused, (actor, kind))
+
+    def test_command_authorization_is_the_engines(self):
+        from unspoken.care import authority as AU
+        from unspoken.service import availability as AV
+        d = self.avail("analyst-1")
+        at = dt.datetime.fromisoformat(d["evaluated_at"])
+        grants = self.host.call(lambda: self.host.store.select(self.host.engine_grant(), "ConsentGrant", [],
+                                                               scope_ids=[A]))
+        for actor in ("analyst-1", "clin-1", "carer-3", "ops-1", "researcher-1"):
+            kinds = self.avail(actor)["kinds"]
+            for kind, ops in AV.COMMAND_OPERATIONS.items():
+                held = [op for op in ops if AU.authorise(grants, actor_id=actor, operation=op, scope_id=A,
+                                                         at=at, known_at=at)[0] is not None]
+                self.assertEqual(kinds[kind]["authorized"], bool(held), (actor, kind))
+        self.assertEqual(d["evaluated_at_basis"], "household_latest_record")
+
+    def test_time_matters_and_is_reported(self):
+        early = self.avail("analyst-1", at="2026-02-15T00:00:00Z")      # before the grant was recorded
+        self.assertEqual(early["evaluated_at_basis"], "caller")
+        self.assertFalse(early["kinds"]["investigation_execute"]["authorized"])
+        self.assertTrue(self.avail("analyst-1")["kinds"]["investigation_execute"]["authorized"])
+
+    def test_another_household_is_refused_and_nothing_changes(self):
+        before = self.host.call(lambda: len(self.host.journal))
+        for scope in (B, "synthetic:mem1:household:does-not-exist"):
+            with self.assertRaises(APP.Refused) as cm:
+                self.avail("carer-1", scope=scope)
+            self.assertEqual(cm.exception.code, "scope_not_granted")
+        caps = self.avail("carer-1")["capabilities"]
+        self.assertEqual(len(caps), 18)
+        self.assertTrue(all(set(c) >= {"implemented", "authorized", "eligible", "eligible_parts"} for c in caps))
+        self.assertEqual(self.host.call(lambda: len(self.host.journal)), before)
 
 
 # ============================================================================ revision states (R35)

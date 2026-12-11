@@ -33,6 +33,27 @@ store stays the store: there is no SQLite path.
 
   A kind is listed as implemented only if this build serves it end to end. A bundle without a science
   release lists `science_registry`, `science_applicability` and `inference_check` as not implemented.
+- `GET /api/1/capabilities/availability?scope=<id>[&at=<ISO time with zone>]` (session actor) gives,
+  per kind and per capability, four separate answers. It changes nothing.
+  - `implemented`: the manifest's answer for this build.
+  - `authorized`, with its `basis`:
+    - reads use `gateway_read_grant`, the grant the gateway would issue;
+    - commands use `engine_authority`, the engine's own `care.authority.authorise` over the
+      household's journalled ConsentGrant records; `operations_held` lists the operations held;
+    - privacy commands use `household_resident`.
+
+    A refusal carries the engine's `reason`.
+  - `prerequisites`: `met`, `unmet` (with `requires`) or `none_required`. It is `not_evaluated` when
+    the actor is not authorized, so an unauthorized actor learns nothing about the household's
+    records.
+  - `eligible`: implemented, authorized and prerequisites met.
+  - Capabilities add `eligible_parts`.
+  - Authority is judged at `at`, or else at the household's latest available record time.
+    `evaluated_at` and `evaluated_at_basis` say which.
+  - A household outside the actor's grant gets 403 `scope_not_granted`, the same for real and
+    unknown households.
+  - Tests: `CapabilityAvailability` (5): authorization equals the real reads' refusals and the
+    engine's `authorise`. Mutants P8M20–P8M22 were all caught.
 - Negotiation:
   - `Accept-Contract` takes a comma-separated list of contracts. If one of them names a served family
     with a different major version, the server answers **406** with `error.supported`.
@@ -256,7 +277,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 32 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 37 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;

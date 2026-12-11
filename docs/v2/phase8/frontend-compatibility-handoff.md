@@ -51,6 +51,14 @@ Affected endpoints for the 404 rule: `read/lineage`, `read/receipt`, `read/expla
 `observability_path`, `revision_compare`, `shared_ancestry`, `historical_compare`).
 `graph/hypothetical_diff` takes a What-if operation, not an id.
 
+## Added after `9637e3e`
+
+- `GET /api/1/capabilities/availability?scope=<id>[&at=<time>]`: per kind and capability,
+  `implemented`, `authorized` (`basis`, `reason`, `operations_held`), `prerequisites`
+  (`not_evaluated` when not authorized) and `eligible`. Show them separately: "not built",
+  "not permitted for you", "nothing to act on yet" and "available" are different messages. Route
+  name `capability_availability` in `GET /api/1/capabilities` → `routes`.
+
 ## Not allowed in the frontend
 
 - Rebuilding unavailable nodes, ids or edges from other reads, caches or earlier sessions.
