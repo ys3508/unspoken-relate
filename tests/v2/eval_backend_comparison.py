@@ -116,11 +116,19 @@ def main() -> int:
             raw = ctl.grant("researcher", "raw_query")
             unsupported = {
                 "read_only_cypher_raw_query": try_(lambda: ctl.store.raw_query(raw, "MATCH (n) RETURN count(n) AS n")),
-                "isolated_whatif_branch": try_(lambda: W.what_if(ctl.store, ctl.journal, ctl.gw, w.caregiver(H.A),
-                                                                 H.A, WB.Operation("baseline", {}))),
             }
-            unsupported["isolated_whatif_branch"]["note"] = \
-                "a What-if branch is an in-memory Relate store; the report's status says whether it ran"
+            try:
+                w.caregiver(H.A)                          # records the consent on the shared gateway
+                cg = ctl.grant("caregiver", kinds=S.ONLINE, scopes=[H.A], purpose="care", actor_id="carer-1")
+                rep = W.what_if(ctl.store, ctl.journal, ctl.gw, cg, H.A, WB.Operation("baseline", {}))
+                unsupported["whatif_with_sqlite_as_the_actual_store"] = {
+                    "supported": rep["status"] == "reported", "status": rep["status"],
+                    "reason": rep.get("reason"), "parity_identical": (rep.get("parity") or {}).get("identical"),
+                    "note": "branches are always in-memory Relate stores; here the actual store compared "
+                            "against is the SQLite comparator"}
+            except Exception as ex:                      # noqa: BLE001
+                unsupported["whatif_with_sqlite_as_the_actual_store"] = {"supported": False,
+                                                                        "refusal": f"{type(ex).__name__}: {ex}"}
             unsupported["scientific_registry"] = {"supported": False, "refusal": "by design: the registry is a "
                                                   "separate Relate store (science/store.py); there is no SQLite registry"}
         finally:

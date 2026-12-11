@@ -148,6 +148,14 @@ def main() -> int:
         "actual_unverified_coverage": {"H5": base_view["H5"], "personal_states": personal(base_view)},
         "hypothetical_coverage_impaired": a_imp, "hypothetical_coverage_confirmed": a_ok})
 
+    # Request-outcome simulation, while verify_device_coverage is still executable (before C acts on it).
+    rec_e = H.view(w)["recommendation"]
+    e_req = whatif(w, cg, "request_outcome", records=[
+        H.evreq("we1", "wrq", "request", "carer-3", recommendation_id=[rec_e["id"]],
+                candidate_kind="verify_device_coverage", change_key=H.view(w)["change_key"], family="H5", at="21:00"),
+        H.evreq("we2", "wrq", "accept", "inst-2", at="21:10"),
+        H.coverage_ver("wcv", "coverage_impaired", verifier="inst-2", frm=13, to=14, hhmm="21:20"),
+        H.evreq("we3", "wrq", "fulfil", "inst-2", at="21:30", evidence_ids=[H.ID + "coverage_verification:wcv@1"])])
     # ---------------------------------------------------------------- Scenario C
     rec = H.view(w)["recommendation"]
     hyp_before = {f: x["version"] for f, x in by_family(w).items()}
@@ -223,13 +231,6 @@ def main() -> int:
     e_scoped = whatif(w, cg, "scoped_removal", keys=[["observation", f"kitchen-pir-14-{i:02d}"] for i in range(2)])
     e_mod = whatif(w, cg, "modality_ablation", modality="synthetic_help_signal")
     e_ctx = whatif(w, cg, "context_variation", records=[H.fact("wi-r1", "routine_change", by="carer-1")])
-    rec_e = H.view(w)["recommendation"]
-    e_req = whatif(w, cg, "request_outcome", records=[
-        H.evreq("we1", "wrq", "request", "carer-3", recommendation_id=[rec_e["id"]],
-                candidate_kind="verify_device_coverage", change_key=ck, family="H5", at="21:00"),
-        H.evreq("we2", "wrq", "accept", "inst-2", at="21:10"),
-        H.coverage_ver("wcv", "coverage_confirmed", verifier="inst-2", frm=12, to=17, hhmm="21:20"),
-        H.evreq("we3", "wrq", "fulfil", "inst-2", at="21:30", evidence_ids=[H.ID + "coverage_verification:wcv@1"])])
     o.dump("scenarios/E_general_whatif.json", {"scenario": "E", "removal": e_rm, "addition": e_add,
                                                "substitution": e_sub, "historical_replay": e_hist,
                                                "refused_out_of_scope": e_ref, "scoped_removal": e_scoped,

@@ -44,13 +44,28 @@ The prior work does not use Relate, Neo4j, Cypher or any graph database.
 
 ## 3. What this hackathon adds
 
-As of 2026-12-09, repository setup only:
+Updated 2026-12-10 (Phase 7 branch `v2/science-whatif-intelligence`). Every row names the commit
+that adds it. All of it is new code on synthetic data. No original research result, holdout or V1
+file was changed (the 236 locked V1 files are checked in every final verification).
 
-| Commit range | What | Functional change |
+| Commit(s) | What | Functional change |
 |---|---|---|
-| `unspoken-baseline..HEAD` at initialization | New `README.md` in the hackathon template; this file; the research README renamed (see §4) | None |
+| repository initialization | New `README.md` in the hackathon template; this file; the research README renamed (see §4) | None |
+| `a17268f` | V2 foundation assessment, Relate capability spike and plan | Docs |
+| `499a22e`, `6e27f7c` | V2 foundation: contracts, governance gateway, journal, Relate and SQLite stores; independent audit fixes | New |
+| `a1cbaad` … `a46db94` | Observability engine (C02, Phase 2) and its audit | New |
+| `91125f1` … `b21503d` | Household temporal memory (C03, Phase 3); Gate 1 audit and closure | New |
+| `1153aaf`, `4e610d9` | TRACE: exact lineage, computed receipts, read contract (Phase 4) | New |
+| `eb296ac`, `7c6bbd3` | Care decisions, care lifecycle, belief revision (Phase 5) | New |
+| `ac1577a` … `6ba48a0` | Gate 2 independent review (Devin) and closure | Fixes |
+| `0928ce7` … `2a86aac` | Competing hypotheses, evidence independence, next best evidence (Phase 6) | New |
+| `dccf0b8` | Phase 7G: semantic completion of Phase 6 | Fixes and new rules |
+| `6314ae0` | Phase 7A/7C: scientific knowledge registry (separate Relate store), importer, governance | New |
+| `3fb9541` and later | Phase 7B science in the engines, 7D What-if, 7E self-audit, 7F capability planning, 7H evaluation, judge artifact and contracts | New |
 
-**Not yet done:** any Relate integration, graph model, persistent Relate store, demo, or new product feature. These will be listed here, with the commits that add them, when they exist.
+**Not done (see `docs/v2/phase7/gate3-review-boundary.md`):** an HTTP bridge, a deployed product,
+any real-data study. Real-data research is blocked by governance and data availability, not by
+missing features.
 
 To see exactly what was added after the baseline:
 
@@ -95,7 +110,19 @@ These checks cover this repository only. They say nothing about the private arch
 
 - **Prior work:** developed with substantial help from AI coding assistants. The release commit carries a `Co-Authored-By: Claude` trailer, and the handover documents under `docs/trace/` describe work passed between agents. The historical LLM comparison and the two synthetic pilots sent requests to the Anthropic API (`PRIVACY_DISCLOSURE.md`).
 - **This repository's setup:** done with Claude Code on 2026-12-09 (clone, audit, this file, the README).
-- AI use in the hackathon work will be described here as that work is done.
+- **Hackathon work (2026-12-09 to 2026-12-11):** written with AI assistants in separate roles.
+  The owner directed every phase and decided every gate.
+  - Claude Code (Anthropic) implemented the engine code, tests and reports. Commits carry a
+    `Co-Authored-By: Claude` trailer.
+  - Devin (Cognition) performed independent reviews (`docs/v2/review/`).
+  - ChatGPT (OpenAI) drafted specifications and evaluation designs.
+  - Biomni produced the scientific evidence reports, whose structure the registry imports. Their
+    cell text stays local and is not redistributed.
+  - Claude (chat) designs the independent hidden benchmark (UIB); the engine work never read it.
+  - Codex builds the frontend from the versioned contracts.
+- No model was trained. The engine work used synthetic data only. One external computation over
+  the public CASAS files (pooled aggregates that include the original holdout persons) is
+  disclosed in `docs/v2/holdout-exposure-disclosure-2026-12-09.md`.
 
 ## 8. Open questions
 
