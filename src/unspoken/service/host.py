@@ -24,6 +24,7 @@ from concurrent.futures import Future
 from pathlib import Path
 from typing import Any, Callable
 
+from ..contracts import ids
 from ..governance.gateway import Actor as GwActor
 from ..governance.gateway import ConsentGrant, Gateway, Resource
 from ..journal.journal import Journal
@@ -216,8 +217,37 @@ class StoreHost:
         else:
             state = "completed"
             note = None if rows else "no_revision_required"
-        return {**base, "state": state, "changes": len(rows), "by_status": counts,
-                "parked": sorted(r["id"] for r in rows if r["status"] == "failed"), "note": note}
+        out = {**base, "state": state, "changes": len(rows), "by_status": counts,
+               "parked": sorted(r["id"] for r in rows if r["status"] == "failed"), "note": note}
+        if state in ("completed", "superseded") and e.logical_id and e.version:
+            effect = self._request_effect(ids.node_id(e.logical_id, e.version), prefix)
+            if effect is not None:
+                out["request_effect"] = effect
+                if not effect["applied"] and effect["request_version"] is None:
+                    out["note"] = "request_not_opened"
+        return out
+
+    def _request_effect(self, event_id: str, prefix: str) -> dict | None:
+        """What the engine did with one evidence request event (Phase 8 D-03), from the store: the
+        EvidenceRequest version that applied or refused it. The engine writes nothing for a refused
+        first `request` (there is no request to version), so then `request_version` is None and
+        the refusal code is known only from this process's revision log: reported with that source,
+        or as not recorded after a restart. Nothing is inferred."""
+        g = self.engine_grant()
+        ev = self.store.get(g, [event_id], scope_ids=None).get(event_id)
+        if ev is None or ev.get("label") != "EvidenceRequestEvent":
+            return None
+        rows = self.store.select(g, "EvidenceRequest", [("event_id", "=", event_id)], scope_ids=[ev["scope_id"]])
+        if rows:
+            v = max(rows, key=lambda r: r["version"])
+            return {"event": ev.get("event"), "applied": bool(v.get("applied")), "request_version": v["id"],
+                    "state": v.get("state"), "refusal": v.get("refusal"), "refusal_source": "store"
+                    if v.get("refusal") else None}
+        logged = [x.get("refused") for x in getattr(self.rt.reviser, "log", [])
+                  if str(x.get("change", "")).startswith(prefix) and x.get("refused")]
+        return {"event": ev.get("event"), "applied": False, "request_version": None, "state": None,
+                "refusal": logged[-1] if logged else None,
+                "refusal_source": "revision_log_this_process" if logged else "not_recorded"}
 
     def queue_metrics(self) -> dict:
         rows = self.store.queue(self.engine_grant())

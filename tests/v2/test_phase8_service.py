@@ -801,6 +801,65 @@ class Sessions(unittest.TestCase):
             svc.close()
 
 
+# ============================================================================ D-03: what the engine did with a request
+class RequestEffect(unittest.TestCase):
+    """A request event the ingestor accepts can still be refused by the engine. The command must
+    say so: `request_not_opened` with the engine's own refusal code, never a bare `completed`."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.svc = APP.Service(BUNDLE)
+        cls.tok = cls.svc.create_session()["data"]["token"]
+        cls.h = cls.svc.sessions[cls.tok].host
+        cls.ck = change_key(cls.h)
+        cls.svc.select_actor(cls.tok, "clin-1")
+        cls.rec = cls.svc.read(cls.tok, "hypotheses", {"scope": A, "change_key": cls.ck})["data"]["recommendation"]
+        cls.svc.select_actor(cls.tok, "carer-3")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.svc.close()
+
+    def request(self, cid, kind):
+        return self.svc.command(self.tok, {"command_id": cid, "kind": "evidence_request_command", "record": H.evreq(
+            cid, "rq-" + cid, "request", "carer-3", recommendation_id=[self.rec["id"]], candidate_kind=kind,
+            change_key=self.ck, family="H5")}, wait_ms=60_000)["data"]
+
+    def test_a_refused_request_is_reported_as_not_opened_with_the_engines_code(self):
+        r = self.request("cmd-d03-refused", "no_such_candidate")
+        self.assertEqual((r["outcome"], r["revision"]), ("accepted", "completed"))   # journalled, revision done
+        d = r["revision_detail"]
+        self.assertEqual(d["note"], "request_not_opened")
+        e = d["request_effect"]
+        self.assertEqual((e["applied"], e["request_version"]), (False, None))
+        self.assertEqual(e["refusal"], "candidate_not_executable_in_recommendation")
+        self.assertEqual(e["refusal_source"], "revision_log_this_process")
+        reqs = self.svc.sessions[self.tok].host.call(
+            lambda: self.h.store.select(self.h.engine_grant(), "EvidenceRequest", [("request_key", "=", "rq-cmd-d03-refused")],
+                                        scope_ids=[A]))
+        self.assertEqual(reqs, [])                         # and the engine really opened nothing
+        # after a restart the code is no longer known: said, not guessed
+        saved = list(self.h.rt.reviser.log)
+        self.h.rt.reviser.log.clear()
+        try:
+            later = self.svc.command_status(self.tok, "cmd-d03-refused")["data"]["revision_detail"]
+        finally:
+            self.h.rt.reviser.log.extend(saved)
+        self.assertEqual(later["note"], "request_not_opened")
+        self.assertEqual((later["request_effect"]["refusal"], later["request_effect"]["refusal_source"]),
+                         (None, "not_recorded"))
+
+    def test_an_opened_request_names_its_version(self):
+        r = self.request("cmd-d03-opened", "verify_device_coverage")
+        d = r["revision_detail"]
+        self.assertNotEqual(d.get("note"), "request_not_opened")
+        e = d["request_effect"]
+        self.assertTrue(e["applied"])
+        self.assertEqual(e["state"], "REQUESTED")
+        self.assertTrue(e["request_version"].endswith("@1"))
+        self.assertIsNone(e["refusal"])
+
+
 # ============================================================================ four-way parity (R44)
 class Parity(unittest.TestCase):
     """One fixed scenario set through engine, ProductAPI, service and HTTP (`p8_parity.py`): the

@@ -291,7 +291,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 43 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 45 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;
@@ -352,9 +352,20 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
     in-image verification (native stores, `test_store` on files, the Phase 8 suite including the
     SIGKILL drills, the Gate 3 correction tests) and the HTTP checks of the running container.
     https://github.com/ys3508/unspoken-relate/actions/runs/48857664339
-  - The staging changes that follow (environment configuration, origin allow-list,
-    `verify-linux.sh` item 5) are covered only by the next run. Its result is recorded once both of
-    its jobs complete.
+  - **Run 48859358848 on `4275113` (the staging changes: environment configuration, origin
+    allow-list, `verify-linux.sh` item 5):** both jobs completed successfully, and every step
+    succeeded.
+    - `linux (ubuntu-24.04)`, 19:33:03 to 19:38:34 UTC:
+      https://github.com/ys3508/unspoken-relate/actions/runs/48859358848/job/150245745176
+    - `linux (ubuntu-24.04-arm)`, 19:33:05 to 19:40:04 UTC:
+      https://github.com/ys3508/unspoken-relate/actions/runs/48859358848/job/150245744595
+    - Evidence artifacts:
+      - `phase8-linux-ubuntu-24.04`, digest `sha256:fb885b4b…dfbd4`;
+      - `phase8-linux-ubuntu-24.04-arm`, digest `sha256:e96886dc…3403`.
+    - Not recorded here: the test counts and the image digest printed inside the jobs are in the
+      job logs and artifacts. Both need a signed-in GitHub download; the API returns 403 without
+      credentials, and this session does not use the stored token. They are recorded once the owner
+      provides the two artifacts.
 - **R44 four-way parity.** `tests/v2/p8_parity.py` runs 13 fixed scenarios through the engine,
   ProductAPI, service and HTTP in one session. Recorded: `docs/v2/phase8/parity/parity-matrix.json`
   (all agree, engine `4e88180`). Test: `Parity`. The browser layer replays the recorded requests on
@@ -362,6 +373,20 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
 - **Demonstrations (supported operations only).** `docs/v2/phase8/demos/`, from
   `tests/v2/make_phase8_demos.py`: seven comparisons through the service. Relationship-only
   ablation and "without the graph store" are listed as not supported and are not simulated.
+- **D-03 (refused evidence request reported as success): fixed.**
+  - The defect: a first `request` event that the engine refuses writes no EvidenceRequest version.
+    The command still reported `accepted` / `completed` and gave no reason.
+  - Revision state now carries `request_effect` for evidence-request events, from the store:
+    `applied`, `request_version`, `state`, `refusal`, `refusal_source`.
+  - When the engine opened nothing, `note` is `request_not_opened`. The six revision states are
+    unchanged: `completed` still means the revision work finished.
+  - The refusal code comes from the engine's own refusal (for example
+    `candidate_not_executable_in_recommendation`). For a refused first request it is known only
+    from this process's revision log (`refusal_source: revision_log_this_process`). After a restart
+    it is `null` with `not_recorded`; nothing is inferred.
+  - Caller-safe: the code is the engine's existing refusal, which already treats a missing object
+    and another household's object the same way.
+  - Tests: `RequestEffect` (2). Mutants P8M30–32 were caught.
 - **Hosted staging (Devin Session 2 deploys; the backend team does not run a competing one).** See
   `staging-deployment.md`.
   - The image is configured from the environment: platform `PORT`, `UNSPOKEN_ALLOW_ORIGIN`, mode,
