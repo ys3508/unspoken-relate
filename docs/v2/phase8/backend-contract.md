@@ -130,9 +130,23 @@ These change nothing:
   so a re-send after a restart resolves to the original outcome.
 - **Revision state.** After an accepted record, the store's own worker drains the durable queue on the
   store's owner thread (R39). The request waits up to `wait_ms`: 2000 ms by default, 10000 ms at most.
-  - `revision` is one of `pending | completed | failed | retryable`. `revision_detail` gives counts.
-  - `completed` with note `no_revision_required` means the record produced no queued work.
-  - `accepted` and `superseded` are in the contract, but no current path produces them.
+  - `revision` is one of six states. Each is read from the engine's own journal, store and queue;
+    the service keeps no state of its own. Precedence is the order of the list:
+    - `accepted`: journalled, but the store has not applied it yet (`seq > applied_seq`). This
+      happens after a crash between the journal append and the store write; the engine's
+      `catch_up` applies the entry when the store reopens.
+    - `failed`: a change it caused is parked after `MAX_ATTEMPTS` (3). `parked` lists them.
+    - `retryable`: a change failed and is waiting for another attempt.
+    - `pending`: its changes are queued or in flight.
+    - `superseded`: applied, and a later accepted version of the same logical record exists
+      (the engine's correction rule). Note: `superseded_by_version:<n>`.
+    - `completed`: applied, and all its changes are done. Note `no_revision_required` means the
+      record caused no queued work.
+  - `revision_detail` also gives `journal_seq`, `logical_id`, `version`, counts per queue status,
+    and `parked`.
+  - Test: `RevisionStates.test_the_six_states_follow_the_engine` produces each state through the
+    engine itself: a simulated crash between journal and store, `catch_up`, `queue_fail` up to
+    the maximum, `Reviser` drain, and an accepted correction.
 - `GET /api/1/command_status?command_id=` returns the current view of a recorded command.
 
 ## Errors
@@ -192,7 +206,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 27 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 28 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;
@@ -228,7 +242,7 @@ not-found answer. Both were caught (P8M13 by 2 `GraphWithholding` assertions, P8
 `test_another_households_id_is_indistinguishable_from_a_missing_one`). A first invocation reported
 both as passing, but it had loaded the unmutated tree: `tests/v2/_support.py` puts the
 worktree's own `src` first on `sys.path`. That run is void and not counted as a survival. The
-valid run used a full copy of the tree, and confirmed the mutated module was the one loaded.
+valid run used a full copy of the tree, and confirmed the mutated module was the one loaded. Increment 3: P8M15 (the `accepted` state removed) and P8M16 (the `superseded` state removed) are both caught by `RevisionStates`, on a full tree copy whose loaded module was checked.
 
 ## Not yet done (blockers and next increments)
 
@@ -237,5 +251,6 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
   machine has no container runtime. The base image is pinned by tag, not digest.
 - **R44 four-way parity** (engine, product, service and HTTP on one fixed scenario set) is covered by
   the parity tests for reads. It is not yet a single recorded matrix.
-- Recovery drills (kill during a drain in persistent mode) and targeted mutants for this layer.
+- Process-kill recovery drills in persistent mode (after the journal append; during a revision), and a
+  two-phase command log. In progress.
 - Frontend acceptance needs a reviewer other than Devin (owner decision).

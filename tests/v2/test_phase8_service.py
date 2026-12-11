@@ -324,6 +324,84 @@ class ServiceReads(unittest.TestCase):
             self.assertEqual(got[0][:3], ("NotFound", 404, "not_found_in_scope"), kind)
 
 
+# ============================================================================ revision states (R35)
+class RevisionStates(unittest.TestCase):
+    """All six states, produced by the engine's own mechanisms (journal, ingest, queue, Reviser);
+    the service only reads them. Each step names the engine call that produced the state."""
+
+    def test_the_six_states_follow_the_engine(self):
+        from unspoken.store.base import MAX_ATTEMPTS
+        from unspoken.store.ingest import catch_up
+        svc = APP.Service(BUNDLE)
+        try:
+            tok = svc.create_session()["data"]["token"]
+            h = svc.sessions[tok].host
+            ing = lambda: h.rt.ingestor
+            rec = H.fact("p8-rs1", "routine_change", by="carer-1", at=17, hhmm="20:10")
+
+            def crash_between_journal_and_store():
+                real = h.store.apply
+                h.store.apply = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("simulated crash"))
+                try:
+                    ing().offer(rec)
+                except RuntimeError:
+                    pass
+                finally:
+                    h.store.apply = real
+                return len(h.journal)
+            seq = h.call(crash_between_journal_and_store)
+            st = h.call(lambda: h.revision_of(seq))
+            self.assertEqual((st["state"], st["note"]), ("accepted", "journalled_not_yet_applied"))
+
+            # recovery: the engine's catch_up applies the journalled entry; its changes are queued
+            h.call(lambda: catch_up(h.store, h.journal, ing()._grant))
+            st = h.call(lambda: h.revision_of(seq))
+            self.assertEqual(st["state"], "pending")
+            self.assertGreater(st["changes"], 0)
+            mine = lambda: [r for r in h.store.queue(h.engine_grant()) if r["id"].startswith(f"chg:{seq:010d}:")]
+
+            def fail_mine_once():
+                w = h.rt.write
+                claimed = h.store.queue_claim(w, "p8-test", limit=10_000)
+                out = []
+                for r in claimed:
+                    if r["id"].startswith(f"chg:{seq:010d}:"):
+                        out.append(h.store.queue_fail(w, r["id"], "simulated_failure"))
+                    else:
+                        h.store.queue_fail(w, r["id"], "not_this_test")
+                return out
+            self.assertTrue(all(x == "pending" for x in h.call(fail_mine_once)))
+            st = h.call(lambda: h.revision_of(seq))
+            self.assertEqual(st["state"], "retryable")
+            for _ in range(MAX_ATTEMPTS):
+                if h.call(lambda: all(r["status"] == "failed" for r in mine())):
+                    break
+                h.call(fail_mine_once)
+            st = h.call(lambda: h.revision_of(seq))
+            self.assertEqual(st["state"], "failed")
+            self.assertTrue(st["parked"])
+            self.assertEqual(sorted(st["parked"]), sorted(r["id"] for r in h.call(mine)))
+
+            # completed, then superseded by an accepted correction of the same logical record
+            rec2 = H.fact("p8-rs2", "routine_change", by="carer-1", at=17, hhmm="20:20")
+            o2 = h.call(lambda: ing().offer(rec2))
+            self.assertEqual(h.call(lambda: h.revision_of(o2.seq))["state"], "pending")
+            h.call(h.drain)
+            st2 = h.call(lambda: h.revision_of(o2.seq))
+            self.assertEqual(st2["state"], "completed")
+            self.assertEqual((st2["logical_id"], st2["version"]), (o2.logical_id, o2.version))
+            o3 = h.call(lambda: ing().correct({**rec2, "value_text": "corrected", "supersedes_version": o2.version}))
+            self.assertEqual(o3.outcome, "corrected")
+            h.call(h.drain)
+            st2 = h.call(lambda: h.revision_of(o2.seq))
+            self.assertEqual((st2["state"], st2["note"]), ("superseded", f"superseded_by_version:{o3.version}"))
+            self.assertEqual(h.call(lambda: h.revision_of(o3.seq))["state"], "completed")
+            # the parked changes stay failed (a later success never hides them)
+            self.assertEqual(h.call(lambda: h.revision_of(seq))["state"], "failed")
+        finally:
+            svc.close()
+
+
 # ============================================================================ commands (own session)
 class Commands(unittest.TestCase):
     @classmethod

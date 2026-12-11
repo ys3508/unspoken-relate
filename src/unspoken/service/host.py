@@ -167,26 +167,46 @@ class StoreHost:
         return self.last_drain
 
     def revision_of(self, seq: int) -> dict:
-        """R35 state of the revision work a journal entry caused: its own queue changes and every
-        follow-on change (their ids share the entry's prefix)."""
+        """R35 state of the revision work one accepted journal entry caused, from the engine's own
+        state only (journal, store and revision queue; nothing is kept by the service):
+
+          accepted   journalled but not yet applied to the store (for example after a crash between
+                     the journal append and the store write; `catch_up` applies it on reopen)
+          failed     one of its changes is parked after MAX_ATTEMPTS
+          retryable  one of its changes failed and waits for another attempt
+          pending    its changes are queued or in flight
+          superseded applied, and a later accepted version of the same logical record exists
+                     (the engine's correction rule); its own revision work is done
+          completed  applied and every change it caused is done (or it caused none)
+
+        Precedence is the order above. Changes are its own queue entries and every follow-on
+        (their ids share the entry's prefix)."""
+        e = self.journal.entry(seq)
+        base = {"journal_seq": seq, "logical_id": e.logical_id, "version": e.version}
+        if seq > self.store.applied_seq:
+            return {**base, "state": "accepted", "changes": 0, "by_status": {s: 0 for s in QUEUE_STATES},
+                    "parked": [], "note": "journalled_not_yet_applied"}
         prefix = f"chg:{seq:010d}:"
         rows = [r for r in self.store.queue(self.engine_grant()) if str(r["id"]).startswith(prefix)]
         counts = {s: sum(1 for r in rows if r["status"] == s) for s in QUEUE_STATES}
         retrying = [r for r in rows if r["status"] in ("pending", "in_flight") and (r.get("attempts") or 0) > 0
                     and r.get("last_error")]
-        if not rows:
-            state = "completed"
-        elif counts["failed"]:
+        latest = self.journal.latest(e.logical_id) if e.logical_id else None
+        later = latest is not None and e.version is not None and latest[0] > e.version
+        note = None
+        if counts["failed"]:
             state = "failed"
         elif retrying:
             state = "retryable"
         elif counts["pending"] or counts["in_flight"]:
             state = "pending"
+        elif later:
+            state, note = "superseded", f"superseded_by_version:{latest[0]}"
         else:
             state = "completed"
-        return {"state": state, "changes": len(rows), "by_status": counts,
-                "parked": sorted(r["id"] for r in rows if r["status"] == "failed"),
-                "note": None if rows else "no_revision_required"}
+            note = None if rows else "no_revision_required"
+        return {**base, "state": state, "changes": len(rows), "by_status": counts,
+                "parked": sorted(r["id"] for r in rows if r["status"] == "failed"), "note": note}
 
     def queue_metrics(self) -> dict:
         rows = self.store.queue(self.engine_grant())
