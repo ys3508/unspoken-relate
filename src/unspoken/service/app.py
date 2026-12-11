@@ -437,11 +437,8 @@ class Service:
             self.metrics["reads"] += 1
             return out
         except AccessDenied as e:
-            if e.code == "scope_not_granted":
-                # The household itself was checked before the call (`_scope`) and the grant names only
-                # it, so this refusal means a requested id belongs to another household. It gets the
-                # same answer as an id that does not exist: neither its existence nor any count leaks.
-                raise NotFound(NOT_FOUND_IN_SCOPE) from None
+            # No privacy rewriting here: the engine answers a foreign id exactly like a missing one
+            # (`Store.get_in_scope`, Gate 3 G3-08, fae6a2b), so a refusal is a real refusal.
             self.metrics["refusals"] += 1
             raise Refused(e.code) from None
         except LookupError:

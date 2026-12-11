@@ -143,7 +143,11 @@ class GraphWithholding(unittest.TestCase):
     did not exist (no store needed: a stub with the store's read semantics, AccessDenied for the
     other household). History: P8M12 (withheld count zeroed) survived the first mutation run and
     was then caught by this class's first version, which asserted the count; the Phase 8 graph
-    privacy review then removed the count itself, and this class asserts its absence."""
+    privacy review then removed the count itself, and this class asserted its absence.
+    Gate 3 (G3-08, engine correction fae6a2b, carried here): the engine now has one category for
+    ends the caller cannot read, whether foreign or nonexistent, so the graph reports that one
+    count and marks the result incomplete. This class now asserts that a foreign end and a
+    nonexistent end give byte-identical results, and that limits are unaffected by either."""
 
     class Stub:
         NODES = {"a1": {"label": "Hypothesis", "version": 1, "scope": "A"},
@@ -161,6 +165,9 @@ class GraphWithholding(unittest.TestCase):
                 raise AccessDenied("scope_not_granted", "other household")
             return {i: dict(self.NODES[i]) for i in ids if i in self.NODES}
 
+        def get_in_scope(self, grant, ids, scope_id):
+            return {i: dict(self.NODES[i]) for i in ids if i in self.NODES and self.NODES[i]["scope"] == scope_id}
+
         def edges_from(self, grant, ids, types, *, scope_ids):
             self.get(grant, list(ids), scope_ids=scope_ids)
             return [(s_, d_) for s_, d_ in self.EDGES if s_ in ids]
@@ -175,32 +182,47 @@ class GraphWithholding(unittest.TestCase):
     def walk(self, edges, **kw):
         return GQ.expand(self.Stub(edges), None, "a1", "A", "DEPENDS_ON", **kw)
 
-    def test_other_households_versions_are_neither_named_nor_counted(self):
-        out = self.walk(self.OWN + self.FOREIGN)
-        self.assertEqual([n["id"] for n in out["nodes"]], ["a1", "a2", "a3"])
-        text = canon(out)
+    MISSING = [("a1", "0x"), ("a2", "0y"), ("0x", "a3")]        # same shape, ends that do not exist
+
+    def test_foreign_and_nonexistent_ends_are_one_category(self):
+        foreign, missing = self.walk(self.OWN + self.FOREIGN), self.walk(self.OWN + self.MISSING)
+        self.assertEqual([n["id"] for n in foreign["nodes"]], ["a1", "a2", "a3"])
+        self.assertEqual(canon(foreign), canon(missing))
         for leak in ("0b", "0c", "withheld"):
-            self.assertNotIn(leak, text)
-        self.assertEqual(out, self.walk(self.OWN))
+            self.assertNotIn(leak, canon(foreign))
+        # honest: the result says something was not available, not what or why
+        self.assertEqual((foreign["inputs_not_available_to_caller"], foreign["complete"]), (2, False))
+        own = self.walk(self.OWN)
+        self.assertEqual((own["inputs_not_available_to_caller"], own["complete"]), (0, True))
+        self.assertEqual((foreign["nodes"], foreign["edges"], foreign["truncated"]),
+                         (own["nodes"], own["edges"], own["truncated"]))
 
     def test_limits_cannot_reveal_other_households_edges(self):
-        # fan-out 1: the foreign edge sorts first and must not take the slot or mark the result partial
-        self.assertEqual(self.walk(self.OWN + self.FOREIGN, fanout=1), self.walk(self.OWN, fanout=1))
-        self.assertTrue(self.walk(self.OWN + self.FOREIGN, fanout=1)["complete"])
-        # depth 1: a2's only further edges are foreign in the second variant; neither may say "depth"
-        only_foreign_below = [("a1", "a2"), ("a2", "0c")]
-        self.assertEqual(self.walk(only_foreign_below, depth=1), self.walk([("a1", "a2")], depth=1))
-        self.assertTrue(self.walk(only_foreign_below, depth=1)["complete"])
+        # fan-out 1: the foreign edge sorts first and must not take the slot or mark "fanout"
+        f, m, o = (self.walk(self.OWN + x, fanout=1) for x in (self.FOREIGN, self.MISSING, []))
+        self.assertEqual(canon(f), canon(m))
+        self.assertEqual((f["nodes"], f["edges"], f["truncated"]), (o["nodes"], o["edges"], o["truncated"]))
+        # depth 1: an unreadable end just past the limit is neither counted nor marked "depth"
+        below = lambda end: self.walk([("a1", "a2"), ("a2", end)], depth=1)
+        self.assertEqual(canon(below("0c")), canon(below("0y")))
+        self.assertEqual(below("0c"), self.walk([("a1", "a2")], depth=1))
+        # depth 1 with an unreadable end inside the limit: counted (and identical for both kinds),
+        # while the probe past the limit still adds nothing (P8M19 survived until this case existed)
+        inside = lambda end: self.walk(self.OWN + [("a1", end), ("a2", "0c")], depth=1)
+        self.assertEqual(canon(inside("0b")), canon(inside("0x")))
+        self.assertEqual((inside("0b")["inputs_not_available_to_caller"], inside("0b")["complete"],
+                          inside("0b")["truncated"]), (1, False, ["depth"]))
         # reverse walks (dependants) follow the same rule
-        dep = GQ.dependants(self.Stub(self.OWN + self.FOREIGN), None, "a3", "A")
-        self.assertEqual(dep, GQ.dependants(self.Stub(self.OWN), None, "a3", "A"))
+        dep = lambda extra: GQ.dependants(self.Stub(self.OWN + extra), None, "a3", "A")
+        self.assertEqual(canon(dep(self.FOREIGN)), canon(dep(self.MISSING)))
 
-    def test_a_requested_id_of_another_household_is_refused_not_withheld(self):
-        from unspoken.governance.gateway import AccessDenied
-        with self.assertRaises(AccessDenied):            # the service answers this as not_found_in_scope
-            GQ.expand(self.Stub(self.OWN), None, "0b", "A", "DEPENDS_ON")
-        with self.assertRaises(LookupError):
-            GQ.expand(self.Stub(self.OWN), None, "zz", "A", "DEPENDS_ON")
+    def test_a_requested_id_of_another_household_is_answered_as_missing(self):
+        answers = []
+        for i in ("0b", "zz"):
+            with self.assertRaises(LookupError) as cm:
+                GQ.expand(self.Stub(self.OWN), None, i, "A", "DEPENDS_ON")
+            answers.append(str(cm.exception).replace(i, "<id>"))
+        self.assertEqual(answers[0], answers[1])
 
 
 # ============================================================================ service (one session)
@@ -282,7 +304,9 @@ class ServiceReads(unittest.TestCase):
         self.assertTrue(all(e["from"] in ids_ and e["to"] in ids_ for e in lin["edges"]))
         engine = self.host.call(lambda: __import__("unspoken.trace.lineage", fromlist=["x"]).lineage(
             self.host.store, self.host.read_grant(self.svc.bundle.actors["clin-1"], A), hid, A))
-        self.assertEqual(ids_, set(engine["nodes"]) | set(engine["unavailable"]))
+        self.assertEqual(ids_, set(engine["nodes"]))
+        self.assertEqual(lin["inputs_not_available_to_caller"], engine["inputs_not_available_to_caller"])
+        self.assertEqual(lin["complete"], engine["inputs_not_available_to_caller"] == 0)
         hist = self.svc.post(self.tok, "graph:version_history", {"scope": A, "version_id": hid})["data"]
         self.assertIn(hid, [n["id"] for n in hist["versions"]])
         dep = self.svc.post(self.tok, "graph:dependants", {"scope": A, "version_id": v["hypotheses"][0]["change_id"], "depth": 2})
@@ -317,6 +341,11 @@ class ServiceReads(unittest.TestCase):
                    for v in (hid, missing)]
             self.assertEqual(got[0], got[1], op)
             self.assertEqual(got[0][:3], ("NotFound", 404, "not_found_in_scope"), op)
+        got = [answer(lambda v=v: self.svc.post(self.tok, "graph:revision_compare",
+                                                {"scope": B, "version_a": v, "version_b": v}))
+               for v in (hid, missing)]
+        self.assertEqual(got[0], got[1], "revision_compare")
+        self.assertEqual(got[0][:3], ("NotFound", 404, "not_found_in_scope"), "revision_compare")
         for kind in ("lineage", "receipt", "explain"):
             got = [answer(lambda v=v: self.svc.read(self.tok, kind, {"scope": B, "version_id": v}))
                    for v in (hid, missing)]

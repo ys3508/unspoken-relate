@@ -85,24 +85,27 @@ def _read(store, grant, ids: list[str], scope_id: str) -> tuple[dict[str, dict],
 
 
 def _result(op: str, subject, nodes: dict[str, dict], edges: set[tuple[str, str, str]],
-            lim: dict, truncated: list[str], **extra) -> dict:
+            lim: dict, truncated: list[str], not_available: int = 0, **extra) -> dict:
+    # `inputs_not_available_to_caller` is the engine's one category (Gate 3, G3-08, fae6a2b): ends
+    # the caller cannot read here, whether they no longer exist or are not this household's. A
+    # result with any is not complete, and says nothing about why.
     return {"operation": op, "subject": subject, "nodes": [nodes[k] for k in sorted(nodes)],
             "edges": [{"from": a, "to": b, "rel": t} for a, b, t in sorted(edges) if a in nodes and b in nodes],
-            "complete": not truncated, "truncated": sorted(set(truncated)),
-            "limits": lim, **extra}
+            "complete": not truncated and not not_available, "truncated": sorted(set(truncated)),
+            "inputs_not_available_to_caller": not_available, "limits": lim, **extra}
 
 
 def _walk(store, grant, start: str, scope_id: str, types: tuple[str, ...], lim: dict, *, reverse: bool,
           op: str) -> dict:
     """Breadth-first traversal over typed edges, forward (inputs) or reverse (dependants)."""
-    top = store.get(grant, [start], scope_ids=[scope_id])      # refusal is raised, never hidden
+    top = store.get_in_scope(grant, [start], scope_id)          # engine boundary: foreign == missing
     if start not in top:
         raise LookupError(f"no version {start} in this household")
     nodes = {start: _node(start, top[start])}
     edges: set[tuple[str, str, str]] = set()
     truncated: list[str] = []
     frontier, seen = [start], {start}
-    outside: set[str] = set()           # another household's versions: dropped before any counting
+    outside: set[str] = set()           # not available to the caller: never traversed or limited
 
     def own_pairs(ids: list[str]) -> list[tuple[str, str, str]]:
         """Typed edges of these nodes whose far end is not another household's version."""
@@ -141,10 +144,12 @@ def _walk(store, grant, start: str, scope_id: str, types: tuple[str, ...], lim: 
             break
         frontier = nxt
     else:
+        within = len(outside)           # the depth probe below looks past the limit: not counted
         more = [i for i in frontier if nodes[i]["state"] in ("present", "stale")]
         if more and own_pairs(more):
             truncated.append("depth")
-    return _result(op, start, nodes, edges, lim, truncated)
+        return _result(op, start, nodes, edges, lim, truncated, within)
+    return _result(op, start, nodes, edges, lim, truncated, len(outside))
 
 
 # --------------------------------------------------------------------------- operations
@@ -156,13 +161,10 @@ def lineage(store, grant, version_id: str, scope_id: str) -> dict:
     got, _ = _read(store, grant, sorted(lin["nodes"]), scope_id)
     for i, e in lin["nodes"].items():
         nodes[i] = {**_node(i, got.get(i)), "depth": e["depth"], "roles": e["roles"]}
-    for i in lin["unavailable"]:
-        nodes[i] = _node(i, None, "unavailable")
     edges = {(s, d, t) for s, d, ts in lin["edges"] for t in ts}
-    # The engine's own count of other households' inputs is deliberately not carried over.
     return _result("lineage", version_id, nodes, edges,
                    {"depth": None, "fanout": None, "max_nodes": 20_000}, [],
-                   horizon_breaches=lin["horizon_breaches"])
+                   lin["inputs_not_available_to_caller"], horizon_breaches=lin["horizon_breaches"])
 
 
 def expand(store, grant, version_id: str, scope_id: str, rel: str, *, depth=None, fanout=None) -> dict:
@@ -189,7 +191,7 @@ def shared_ancestry(store, grant, version_ids: list[str], scope_id: str) -> dict
 def version_history(store, grant, version_id: str, scope_id: str) -> dict:
     """Every stored version of the logical object behind `version_id`, oldest first, with the
     SUPERSEDES chain. Freshness of each version is its stored state."""
-    top = store.get(grant, [version_id], scope_ids=[scope_id])
+    top = store.get_in_scope(grant, [version_id], scope_id)     # engine boundary: foreign == missing
     if version_id not in top:
         raise LookupError(f"no version {version_id} in this household")
     n = top[version_id]
@@ -229,7 +231,7 @@ def revision_compare(store, grant, version_a: str, version_b: str, scope_id: str
     """Two versions of one logical object: their conclusions, the lineage difference, and the
     change that revised the later one (its SUPERSEDES edge and its triggering inputs). Computed
     server-side from stored versions only (R40)."""
-    got = store.get(grant, [version_a, version_b], scope_ids=[scope_id])
+    got = store.get_in_scope(grant, [version_a, version_b], scope_id)   # engine boundary: foreign == missing
     for v in (version_a, version_b):
         if v not in got:
             raise LookupError(f"no version {v} in this household")
@@ -272,7 +274,7 @@ def historical_compare(store, grant, version_id: str, scope_id: str, as_of_a, as
 def scientific_context(store, grant, version_id: str, scope_id: str) -> dict:
     """The scientific context recorded on one version (hypothesis or recommendation): registry
     references, boundaries and review basis. Context only (`contributes: false`); never support."""
-    got = store.get(grant, [version_id], scope_ids=[scope_id])
+    got = store.get_in_scope(grant, [version_id], scope_id)       # engine boundary: foreign == missing
     if version_id not in got:
         raise LookupError(f"no version {version_id} in this household")
     n = got[version_id]

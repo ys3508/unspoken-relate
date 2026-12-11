@@ -93,18 +93,34 @@ These change nothing:
 
   Graph limits: depth 4 by default, 12 at most; fan-out 200 by default, 1000 at most; 5000 nodes.
   An out-of-range limit or an unknown relation returns 400.
-  Every result reports `complete` and `truncated`. Another household's versions are never named
-  **or counted**: they are dropped before any limit applies, so nodes, edges, `complete` and
-  `truncated` are exactly what the walk would give if those cross-household edges did not exist.
-  A requested id of another household and a nonexistent id get the identical answer:
-  404 `not_found_in_scope`, with the same message and no other fields (graph operations and the
-  `lineage`, `receipt` and `explain` reads). Requesting a household the actor holds no grant for is
-  still 403 `scope_not_granted`, as in the engine, and is the same for real and unknown households.
-  *Engine reads served unchanged:* the engine's `lineage`, `receipt` and `shared_ancestry` reads
-  (frozen at Gate 3) still carry the engine's own `withheld_outside_scope` count and
-  `lineage_complete` / `lineage_access` flags. That is reported to the Gate 3 review as an engine
-  observation; it is not altered here, because doing so would break engine parity and receipt ids.
-  Nodes carry the state `present | stale | erased | unavailable`.
+  Every result reports `complete`, `truncated` and `inputs_not_available_to_caller`.
+- **Privacy is enforced once, in the engine** (Gate 3 correction G3-08, `fae6a2b` on
+  `v2/gate3-corrections`, carried here with `cherry-pick -x`):
+  - An end the caller cannot read in the household, because it no longer exists or because it is
+    not this household's, is one category. It is never named or traversed, and it takes no
+    fan-out slot and no depth. Only `inputs_not_available_to_caller` counts it, with no split and
+    no reason, and `complete` is then false.
+  - A foreign end and a nonexistent end give byte-identical results. An unreadable end just past
+    the depth limit is neither counted nor marked `depth`.
+  - The store also refuses any edge that joins two households' data records, so engine-written
+    stores have no foreign ends at all.
+  - A requested id of another household is answered by the engine exactly like a nonexistent one
+    (`Store.get_in_scope`). The service maps it to 404 `not_found_in_scope`, with the same message
+    and no other fields. This covers every graph operation, including `revision_compare`, and the
+    `lineage`, `receipt` and `explain` reads.
+  - The service no longer rewrites refusals: a 403 is always a real refusal. Requesting a household
+    the actor holds no grant for is 403 `scope_not_granted`, the same for real and unknown households.
+  - Mutants of this carry-over:
+    - P8M17 (`complete` ignores unavailable ends) and P8M18 (`revision_compare` refuses a foreign
+      id) were caught.
+    - **P8M19 survived on the first run.** It lost the count inside a depth-limited walk, and no
+      test had an unreadable end inside a walk that reaches its limit. That case was then added to
+      `GraphWithholding.test_limits_cannot_reveal_other_households_edges`, and the rerun caught it.
+    - The engine side has its own 8/8 targeted mutants on the Gate 3 branch.
+  - The engine's `lineage`, `receipt` and `shared_ancestry` reads carry the same single count.
+    Receipts say `lineage_access: incomplete` and `not_reproducible:inputs_not_available`;
+    shared ancestry says `independence_unknown`.
+  Nodes carry the state `present | stale | erased`; an unreadable end is not a node.
 
 ## Commands (R35, R38, ADR-03, ADR-08)
 
