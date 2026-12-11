@@ -13,7 +13,7 @@
   },
   "check": "cc07-lookup-followup",
   "diagnosis": "evaluator assumption: priority_class was read from a recommended[] reference; the public contract defines it on candidates[]. Not a missing interface field.",
-  "evaluated_code": "e5fdabff433ce2264a97f35a509dfe61dc61ab61",
+  "evaluated_code": "0298f28636299433be5e20b1fa0db13d570c93b4",
   "frozen_result_unchanged": "the frozen evaluation still reports CC07 not met (11/12)",
   "met": true,
   "predicate": "frozen met() applied unchanged",

@@ -15,8 +15,32 @@ Common to every family:
      only_hypothetical, changed, with knowledge-time-only changes reported apart).
   8. Recompute the four isolation fingerprints (store content, journal entries and head, queue,
      notifications). Any change gives `isolation_violated`.
-- **Isolation tests:** `test_whatif.IsolationGuard`, `test_whatif.WhatIf.assert_isolated` (on every
-  report there), and `test_whatif_families.Families.op` (on every report there). Store-level
+- **Isolation tests:**
+  - `test_whatif_families.EveryFamily.test_every_family_is_authorised_parity_checked_isolated_and_labelled`
+    runs one operation of **each of the ten families** in one household. For each family it checks:
+    - the refusal of another household's requester;
+    - baseline parity;
+    - the store, journal, queue and notification fingerprints, taken by the test itself
+      before and after (not only the report's own check);
+    - `branch_rejected == []` and hypothetical labelling;
+    - an actual semantic change.
+  - Also: `test_whatif.IsolationGuard`, `test_whatif.WhatIf.assert_isolated` and
+    `test_whatif_families.Families.op` (on every report there).
+- **Erasure:** `EveryFamily.test_an_erased_household_is_never_reconstructed`: after `erase_scope`,
+  no family's branch contains an erased record.
+- **A branch must be the operation asked for:** if the branch's ingestor refuses any record, the
+  report is `refused` (`branch_record_not_accepted:<basis>:<outcome>:<code>`) with no comparison
+  (`test_a_record_the_branch_refuses_fails_the_report`). Before this reconciliation, an invalid
+  substitution was reported. The branch then lacked the record entirely, which silently turned it
+  into a removal.
+  - A partly refused branch is refused, never reported in part (`refused_records` counts the
+    refused records): `test_partial_execution_is_never_reported`.
+  - A quarantined record refuses the report with its own outcome and code:
+    `test_a_quarantined_record_refuses_the_report_with_its_own_reason`.
+  - A duplicate is not a rejection. It is listed in `hypothetical_duplicates` as a record that
+    changed nothing: `test_a_duplicate_is_neither_a_rejection_nor_an_effect`.
+- **Eleven kinds, ten families:** `KINDS` = `baseline` plus the ten families. `baseline` is the
+  parity branch every run builds first. Exposed on its own, it only verifies parity. Store-level
   guards: `Store.open` refuses a file or non-Relate `WHAT_IF` store, and an actual store's ingestor
   refuses `WHAT_IF` origin (`test_the_actual_store_refuses_a_hypothetical_record`).
 - Every added record is marked `whatif_basis: hypothetical` in the report. The label says it is not
@@ -24,7 +48,7 @@ Common to every family:
 
 | # | Family | `kind` and input contract | Representative semantic test | Engine-generated example | Remaining limitation |
 |---|---|---|---|---|---|
-| 1 | Additive evidence | `additive`, `{records: [ingest records]}` (any kind) | `test_whatif.test_additive_records_are_marked_hypothetical` | `contracts/whatif_additive.json` | Added records pass the same ingest validation, so a record the contract rejects is reported, not forced |
+| 1 | Additive evidence | `additive`, `{records: [ingest records]}` (any kind) | `test_whatif.test_additive_records_are_marked_hypothetical` | `contracts/whatif_additive.json` | Added records pass the same ingest validation; a record the contract rejects refuses the whole report (`branch_record_not_accepted:*`) |
 | 2 | Evidence removal | `scoped_removal`, `{keys: [[entity_type, source_key]]}` | `test_whatif_families.test_2_evidence_removal_of_exact_records` (only the affected day's feature changes) | `contracts/whatif_scoped_removal.json` | Removes all versions of a logical record; one version alone cannot be removed |
 | 3 | Counterfactual substitution | `substitution`, `{key: [entity_type, source_key], fields: {...}}`; identity fields refused | `test_whatif.test_substitution_cannot_change_identity`; judge scenario E | `contracts/whatif_substitution.json` | Applies to first versions only (`supersedes_version` absent) |
 | 4 | Evidence-source ablation | `source_ablation`, `{reporter}` or `{channel_key}` | `test_whatif.test_source_ablation_changes_the_branch_and_never_the_actual_store` | `contracts/whatif_source_ablation.json` | — |

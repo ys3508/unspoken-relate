@@ -45,8 +45,10 @@ What science changes:
 - the **NBE** carries a rationale per candidate and the unobservable questions.
 
 What science never changes: presence, relationship, conflict and applicability states; evidence
-counts; the NBE selection (`selection_changed_by_science: false`); and the evidence of a TRACE
-receipt (`scientific_context.contributes: false`). Receipts of versions computed before adoption
+counts; authorisation, urgency, burden, privacy and cost; and the evidence of a TRACE receipt
+(`scientific_context.contributes: false`). The NBE can change only through narrow-only
+scientific suitability. Narrowing or excluding a household-sensing candidate is computed and
+reported (`selection_changed_by_science`, acceptance R28). Receipts of versions computed before adoption
 keep their ids.
 
 ## 4. Cross-layer execution order

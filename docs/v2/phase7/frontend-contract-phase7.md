@@ -75,8 +75,33 @@ is returned.
 1. `contributes: false` sections are shown as context, never as evidence or support.
 2. A candidate proposition always shows `status: unresolved` with its limitations. A template is
    not personal evidence.
-3. `selection_changed_by_science: false`: science never re-ranks or unlocks a candidate.
+3. Science never re-ranks or unlocks a candidate. It may narrow or exclude a candidate that relies
+   on household sensing (`science_context.suitability`, `scientific_narrowing`,
+   `scientifically_unsuitable_measurement`). Show the boundary ids and `boundary_origins`, and
+   show `selection_parts_changed_by_science` when non-empty. Show `review_basis` wherever science
+   is shown; a synthetic fixture review is never labelled "reviewed" alone.
 4. What-if output always shows the hypothetical label and the isolation result. `parity_failed`
    is shown as "no counterfactual: the rebuilt baseline disagrees with the actual store".
 5. Capability planning shows the frontier as trade-offs with unknown dimensions. It is never a
    single score or a ranking.
+6. A current care case may carry `basis_superseded` and `basis_fit_for_current_use: false`. Show
+   the case state as history and the basis as not current. A receipt with reason
+   `superseded_inputs` shows `historical_conclusion`, never a current answer.
+7. What-if `refused` with `branch_record_not_accepted:<basis>:<outcome>:<code>` has no
+   comparison. `hypothetical_duplicates` are records that changed nothing; show them as such,
+   not as errors.
+8. A candidate with `unmet_prerequisites` is deferred (`request_for_unavailable_records`). Show
+   every listed prerequisite, including the numbers it names, never a "recommended" or
+   "available" state. `research_basis` is a set of markers, not citations to show as clinical
+   support. `analysis_of_authorised_records` with `new_source: false` means the result cannot
+   corroborate the evidence it re-reads. Show `cannot_establish` next to the kind, and `config`
+   as a development configuration.
+9. An executed investigation is an `InvestigationFinding` (read kind `investigation_findings`,
+   `ReadAPI.investigation_findings`) and an entry in a hypothesis's `analytical_findings`. In that
+   read, `pending_revision` withholds values: show nothing of the finding until it is current. A
+   historical read labels each finding `historical`, with `current_fit_for_use` alongside. Show its `answer` text with the outcome, and its
+   limitations. Never show it as new evidence, as corroboration, or as changing the hypothesis
+   (`counts_toward_state: false`). An entry with `fit_for_current_use: false` is history; show
+   `not_fit_because`. A candidate `already_investigated` links to its `finding_id`; one with
+   `previous_finding` is offered again after the change was revised. A request made
+   `UNOBTAINABLE` by execution shows its `reason` (`prerequisite:...`); nothing was found.
