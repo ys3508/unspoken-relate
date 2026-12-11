@@ -13,6 +13,8 @@ dependencies = ["relate-db==1.6.0"]
 [project.optional-dependencies]
 # Test-only: full JSON Schema validation of the ingest and read contracts and their examples.
 dev = ["jsonschema==4.26.0"]
+# Phase 8 application service: server-side validation of What-if operation inputs.
+service = ["jsonschema==4.26.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

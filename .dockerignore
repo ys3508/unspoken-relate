@@ -1,0 +1,15 @@
+.git
+.venv
+var
+**/__pycache__
+**/*.rl
+**/*.db
+**/*.journal
+docs
+data
+results
+media
+longitudinal
+public_verify
+trace-synthetic
+spikes

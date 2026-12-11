@@ -1,0 +1,214 @@
+# Phase 8 backend contract: `unspoken.api/1` (increment 1)
+
+Status: **provisional, synthetic only.** This is the backend side of Devin's
+`phase8-integration-plan.md` / `phase8-architecture-r34-r45.md` (`v2/frontend-audit`) and
+`contract-requirements.md` (`v2/frontend-integration`). It implements those documents and
+does not add a competing specification. Branch `v2/phase8-backend`, cut from the Gate 3 RC `eb6d95d`
+(the RC itself is unchanged).
+
+## Layers (ADR-01)
+
+| Layer | Module | Holds |
+|---|---|---|
+| Engine | `unspoken.*` (Phases 1–7) | all intelligence; unchanged except `Store.edges_to` (incoming edges under the same read checks) |
+| Product interfaces (8A) | `unspoken.product.api.ProductAPI`, `product.graph`, `product.whatif_schemas`, `product.manifest`, `product.versions` | engine-level methods over the existing engines; no transport, no session |
+| Application service (8B/8C) | `unspoken.service.app.Service`, `service.host.StoreHost`, `service.bundle.Bundle` | sessions, actor selection, server-issued grants, command dispatch, idempotency, bounded wait |
+| Transport (8B) | `unspoken.http.server` (stdlib `http.server`) | routing, contract negotiation, JSON, error mapping only |
+
+The browser and the transport hold no authoritative state and make no decisions. The native Relate
+store stays the store: there is no SQLite path.
+
+## Discovery (R34)
+
+- `GET /api/1/version` returns the version keys: `api`, `product`, `read`, `ingest`, `phase7`, `receipt`,
+  `graph_schema` (`unspoken-graph/7`), `whatif_schemas`, `gateway_policy`, `engine` (commit),
+  `science_release` (`release`, `registry_hash`), `fixture` (`id`, `sha256`).
+  Every envelope also carries these keys under `provenance`.
+- `GET /api/1/capabilities` returns:
+  - `implemented[]` and `not_implemented[{kind, reason}]`;
+  - the 18 `capabilities[{id, title, needs, available}]`, using the kind names from `capabilities.js`;
+  - `routes{name: {method, path}}`, which is the table the client binds;
+  - `commands`, `whatif_kinds` (11), `graph_operations` (10) and `graph_limits`;
+  - the freshness, revision-state and command-outcome vocabularies.
+
+  A kind is listed as implemented only if this build serves it end to end. A bundle without a science
+  release lists `science_registry`, `science_applicability` and `inference_check` as not implemented.
+- Negotiation:
+  - `Accept-Contract` takes a comma-separated list of contracts. If one of them names a served family
+    with a different major version, the server answers **406** with `error.supported`.
+  - Minor versions are additive.
+  - Every response carries `X-Api-Contract: unspoken.api/1`.
+
+## Sessions and actors (R36, R37)
+
+| Route | Effect |
+|---|---|
+| `POST /api/1/session` | Returns `{token, expires_at, actors[{actor_id, role, scopes, purpose, label}], fixture, mode, identity}`. **ephemeral**: the session gets its own in-memory household, built from the bundle in about 9 s. **persistent**: all sessions share one file-backed household |
+| `POST /api/1/session/actor {actor_id}` | Selects one of the bundle's synthetic actors |
+| `POST /api/1/session/reset` | Ephemeral only: a fresh household. Persistent mode answers 403 `reset_not_available_in_persistent_mode` |
+| `DELETE /api/1/session` | Ends the session and discards its store (ephemeral) |
+| `GET /api/1/session` | Returns the session view |
+
+- The token is sent as `Authorization: Bearer <token>`. An unknown or expired token gets **401** `session_invalid`.
+- Identity is always `synthetic_unauthenticated`.
+- The client never sends a grant. For each read, the service asks the existing gateway for the selected
+  actor's grant.
+- The service may refuse earlier than the engine, never later:
+  - a scope outside the actor's households is refused with 403 `scope_not_granted`;
+  - a command record naming another actor is refused with 403 `record_actor_is_not_the_session_actor`.
+- Actor roles map to engine roles: investigator → researcher (`research_replay`), installer and
+  operator → device_admin, caregiver and resident → a synthetic consent per household.
+- Labels are readable only by the offline scorer, as before.
+- `x-unspoken-role` in schemas is presentation metadata only. The server ignores it.
+
+## Reads
+
+`GET /api/1/read/<kind>?scope=<scope_id>&...` with these kinds:
+- `observation_assessment`, `assessment_history`, `explain`, `coverage`, `monitoring_summary`;
+- `memory_objects`, `lineage`, `receipt`, `shared_ancestry`;
+- `care`, `care_case_history`, `care_policy`;
+- `hypotheses`, `hypothesis_history`, `evidence_requests`, `investigation_findings`;
+- `science_registry`, `science_applicability`, `inference_check`;
+- `self_audit`, `comparable_episodes`, `label_audit`.
+
+Envelopes and payloads are the existing `unspoken.read/0.3-provisional` reads, plus `provenance`.
+The test suite checks that each envelope's `data` is byte-identical to the direct engine call.
+For `as_of` (ISO-8601 with a zone), see each kind's read.
+
+Science reads take the household's modalities from its Channel nodes. They never use the client's.
+
+## POST reads
+
+These change nothing:
+- `POST /api/1/what_if {scope, operation:{kind, params}}`: one of the 11 kinds, validated against
+  `GET /api/1/what_if/schemas` (JSON Schema 2020-12, `$id` `urn:unspoken:whatif-input:0.1-provisional:<kind>`).
+  Records are checked against the ingest contract and the entity types that kind allows. An invalid
+  operation returns `status: refusal` with `reason: operation_schema_violation | unknown_operation`.
+  `isolation` confirms that the store, journal, queue and notifications were not touched.
+- `POST /api/1/capability_plan {scope, candidates, cutoff, evidence_quality?}`.
+- `POST /api/1/graph/<op> {scope, ...}`, where `op` is one of:
+  - lineage, expand, shared_ancestry, dependants, version_history;
+  - scientific_context, observability_path;
+  - revision_compare, historical_compare, hypothetical_diff.
+
+  Graph limits: depth 4 by default, 12 at most; fan-out 200 by default, 1000 at most; 5000 nodes.
+  An out-of-range limit or an unknown relation returns 400.
+  Every result reports `withheld_outside_scope` (a count, never ids), `complete` and `truncated`.
+  Nodes carry the state `present | stale | erased | unavailable`.
+
+## Commands (R35, R38, ADR-03, ADR-08)
+
+`POST /api/1/command[?wait_ms=N] {command_id, kind, record | scope | change_id+reason}`
+
+| kind | record / body | named actor field |
+|---|---|---|
+| `evidence_request_command` | `evidence_request` | `actor_id` |
+| `care_event_command` | `care_event` | `actor_id` |
+| `baseline_approval` | `request` (`request_kind: baseline_approval`) | `approver_id` |
+| `science_adoption` | `request` (`request_kind: science_adoption`) | `adopted_by` |
+| `context_report` | `context_fact` | `reported_by` |
+| `verification_command` | `coverage/placement/independence_verification` | `verifier_id` |
+| `withdraw_consent`, `erasure` | `{scope}`: only that household's synthetic resident may send these | n/a |
+| `requeue_change` | `{change_id, reason}`: checked against the operator's journalled `requeue_change` grant | n/a |
+
+- **Validation.** The ingest record is validated by the ingestor itself. A rejected record gets **422**
+  `record_rejected` with `refusal`, and the command is still recorded.
+  Outcomes `accepted`, `corrected`, `duplicate` and `quarantined` get 200.
+- **Idempotency.** The same `command_id` with the same body returns the stored outcome, with
+  `repeated_request: true` and no new journal entry. A different body gets **409** `command_conflict`.
+  The command log is kept per store. In persistent mode it is an fsynced JSONL file next to the journal,
+  so a re-send after a restart resolves to the original outcome.
+- **Revision state.** After an accepted record, the store's own worker drains the durable queue on the
+  store's owner thread (R39). The request waits up to `wait_ms`: 2000 ms by default, 10000 ms at most.
+  - `revision` is one of `pending | completed | failed | retryable`. `revision_detail` gives counts.
+  - `completed` with note `no_revision_required` means the record produced no queued work.
+  - `accepted` and `superseded` are in the contract, but no current path produces them.
+- `GET /api/1/command_status?command_id=` returns the current view of a recorded command.
+
+## Errors
+
+`{error:{code, message, ...}, request_id}` with these statuses:
+
+| Status | Meaning |
+|---|---|
+| 400 | bad parameter |
+| 401 | session invalid or expired |
+| 403 | refused. The code never says whether another household exists |
+| 404 | unknown route, actor, command or object |
+| 406 | unsupported contract |
+| 409 | command conflict |
+| 413 | body over 2 MiB |
+| 422 | rejected record |
+| 503 | session capacity reached, or the store is not ready |
+| 500 | internal error: `request_id` only, never internals |
+
+## Health and observability (R45)
+
+- `GET /health` reports liveness.
+- `GET /ready` reports readiness and, in persistent mode, queue counts. It answers 503 when the store
+  does not answer.
+- `GET /api/1/metrics` (session required) returns counts, timings, queue lengths and the last drain.
+- Logs are JSON lines carrying event, kind, outcome and seconds. They never contain record values,
+  subject keys, query strings or tokens.
+
+## Bundle and modes
+
+- A release bundle contains `bundle.json`, `household.records.jsonl`, `registry/registry.{rl,manifest.json}`
+  and `SHA256SUMS`. Every file is verified at load time, and a changed file is refused.
+- `tests/v2/make_phase8_bundle.py` builds the bundle from:
+  - the Phase 7 judge household (registry hash `83e9fcd2…`, release `synthetic-sci-s9`, matching
+    `judge-manifest-rc.json`);
+  - the `analyst-1` investigation grant;
+  - an `ops-1` requeue grant;
+  - eleven synthetic actors.
+
+  Bundles and store files are never committed.
+- Run the service:
+  ```
+  python -m unspoken.http.server --bundle <dir> [--mode persistent --data <dir>] [--allow-origin <origin>]
+  ```
+  CORS is off unless an origin is configured.
+
+## Investigation thresholds
+
+`nbe-investigation-thresholds@0.1-development` holds:
+- 21 baseline days;
+- 14 change days;
+- 14 same-season days;
+- 2 channels.
+
+These are **approved for synthetic development use only**. They stay configurable and versioned, and
+they are not validated for clinical or real use. No clinical threshold claim is made.
+
+## Verification in this increment
+
+`tests/v2/test_phase8_service.py` holds 23 tests on the real engines and the in-memory Relate store:
+- manifest coverage of every frontend kind;
+- What-if schema validation of valid and invalid cases for each kind;
+- bundle tamper refusal and contract negotiation;
+- read parity with the engines;
+- cross-household refusal;
+- the label partition;
+- science modalities;
+- What-if isolation;
+- typed graph queries;
+- idempotency and 409;
+- actor and scope refusals before the engine;
+- 422 for a rejected record;
+- science adoption as a governed command;
+- requeue;
+- privacy authority;
+- withdrawal;
+- session expiry, reset, isolation and capacity;
+- the persistent store across a restart;
+- HTTP status and error mapping.
+
+## Not yet done (blockers and next increments)
+
+- **R43 Linux.** `deploy/Dockerfile` and `deploy/verify-linux.sh` are written. relate-db 1.6.0 publishes
+  manylinux2014 wheels for x86_64 and aarch64. **Linux execution is unverified**, because the build
+  machine has no container runtime. The base image is pinned by tag, not digest.
+- **R44 four-way parity** (engine, product, service and HTTP on one fixed scenario set) is covered by
+  the parity tests for reads. It is not yet a single recorded matrix.
+- Recovery drills (kill during a drain in persistent mode) and targeted mutants for this layer.
+- Frontend acceptance needs a reviewer other than Devin (owner decision).

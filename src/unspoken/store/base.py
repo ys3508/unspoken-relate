@@ -290,6 +290,14 @@ class Store:
         found = self.get(grant, ids, scope_ids=scope_ids)
         return self._b.out_edges(sorted(found), tuple(types))
 
+    def edges_to(self, grant: Grant, ids: list[str], types: tuple[str, ...], *,
+                 scope_ids: Iterable[str] | None) -> list[tuple[str, str]]:
+        """Incoming edges of the given nodes (Phase 8 typed graph queries: dependants). The targets
+        are read under the same checks as `get`. The sources are not read here: the caller reads
+        them under its own grant and counts any it may not read as withheld, never naming them."""
+        found = self.get(grant, ids, scope_ids=scope_ids)
+        return self._b.in_edges(sorted(found), tuple(types))
+
     def mark_stale_ids(self, grant: Grant, node_ids: list[str], reason: str) -> list[str]:
         """Mark these derived nodes (not their dependents) stale: a revision that should have
         recomputed them failed, so their stored answer must not be served as current."""

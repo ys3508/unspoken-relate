@@ -1,0 +1,468 @@
+"""Phase 8 backend: product interfaces, application service and HTTP transport.
+
+Everything runs the real engines on the synthetic Phase 8 bundle (the Phase 7 judge household).
+Sessions build an in-memory Relate store each (about 9 s), so the classes share as few sessions
+as the properties allow. Store files live in temporary directories only.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import _hyp as H
+import _mem as M
+from make_phase8_bundle import build
+from test_science_engine import adoption
+
+from unspoken.product import graph as GQ
+from unspoken.product import manifest as MF
+from unspoken.product import whatif_schemas as WS
+from unspoken.service import app as APP
+from unspoken.service.bundle import Bundle, BundleError
+from unspoken.whatif.branch import KINDS
+
+A, B = M.A, M.B
+TMP: Path | None = None
+BUNDLE: Path | None = None
+FRONTEND_NEEDS = {  # frontend/assets/platform/capabilities.js on v2/frontend-integration (2f7e134)
+    "observation_assessment", "coverage", "monitoring_summary", "memory_objects", "baseline_approval", "hypotheses",
+    "hypothesis_history", "evidence_requests", "evidence_request_command", "lineage", "receipt", "shared_ancestry",
+    "care", "care_case_history", "care_policy", "care_event_command", "version_history", "revision_compare",
+    "science_registry", "science_applicability", "inference_check", "what_if", "self_audit", "capability_plan",
+    "comparable_episodes", "as_of", "label_audit", "graph_query"}
+
+
+def setUpModule():
+    global TMP, BUNDLE
+    TMP = Path(tempfile.mkdtemp(prefix="unspoken-p8-"))
+    BUNDLE = TMP / "bundle"
+    build(BUNDLE)
+
+
+def tearDownModule():
+    shutil.rmtree(TMP, ignore_errors=True)
+
+
+def change_key(host) -> str:
+    keys = host.call(lambda: sorted({n["change_key"] for n in host.store.select(host.engine_grant(), "Hypothesis", [],
+                                                                                 scope_ids=None)
+                                     if n["scope_id"] == A}))
+    assert len(keys) == 1, keys
+    return keys[0]
+
+
+def canon(x) -> str:
+    return json.dumps(x, sort_keys=True, default=str)
+
+
+# ============================================================================ contracts
+class Contracts(unittest.TestCase):
+    def test_the_manifest_serves_every_frontend_kind_and_all_eighteen_capabilities(self):
+        m = MF.manifest(has_registry=True, commands=list(APP.ALL_COMMANDS), mode="ephemeral")
+        self.assertEqual(len(m["capabilities"]), 18)
+        self.assertTrue(all(c["available"] for c in m["capabilities"]))
+        self.assertEqual(FRONTEND_NEEDS - set(m["implemented"]), set())
+        self.assertEqual(m["not_implemented"], [])
+        self.assertEqual(len({(r["method"], r["path"]) for r in m["routes"].values()}), len(m["routes"]))
+
+    def test_without_a_science_release_the_science_kinds_are_listed_as_not_implemented(self):
+        m = MF.manifest(has_registry=False, commands=list(APP.ALL_COMMANDS), mode="ephemeral")
+        self.assertEqual({x["kind"] for x in m["not_implemented"]},
+                         {"science_registry", "science_applicability", "inference_check"})
+        caps = {c["id"]: c["available"] for c in m["capabilities"]}
+        self.assertFalse(caps["science_graph"])
+        self.assertTrue(caps["observability"])
+
+    def test_one_input_schema_per_whatif_kind_and_roles_are_presentation_only(self):
+        s = WS.all_schemas()
+        self.assertEqual(set(s), set(KINDS))
+        self.assertEqual(len(s), 11)
+        for k, sch in s.items():
+            self.assertEqual(sch["x-unspoken-role-semantics"], "presentation_only")
+            roles = [v.get("x-unspoken-role") for v in sch["properties"]["params"]["properties"].values()]
+            self.assertTrue(all(r in WS.ROLES for r in roles if r is not None), k)
+
+    def test_server_validation_refuses_malformed_operations_and_ignores_roles(self):
+        ok = [{"kind": "baseline", "params": {}}, {"kind": "horizon_replay", "params": {"seq": 3}},
+              {"kind": "modality_ablation", "params": {"modality": "motion"}},
+              {"kind": "scoped_removal", "params": {"keys": [["observation", "k1"]]}},
+              {"kind": "source_ablation", "params": {"reporter": "carer-1"}},
+              {"kind": "substitution", "params": {"key": ["coverage_verification", "cv1"],
+                                                  "fields": {"finding": "coverage_confirmed"}}},
+              {"kind": "context_variation", "params": {"records": [H.fact("w1", "routine_change")]}},
+              {"kind": "additive", "params": {"records": [M.det("kitchen-pir", "home-a", 16, 50, "21:30")]}}]
+        for op in ok:
+            self.assertEqual(WS.validate(op)[0], op["kind"])
+        bad = [({"kind": "horizon_replay", "params": {}}, "operation_schema_violation"),
+               ({"kind": "horizon_replay", "params": {"seq": 0}}, "operation_schema_violation"),
+               ({"kind": "nope", "params": {}}, "unknown_operation"),
+               ({"kind": "source_ablation", "params": {}}, "operation_schema_violation"),
+               ({"kind": "substitution", "params": {"key": ["coverage_verification", "cv1"],
+                                                    "fields": {"source_key": "x"}}}, "operation_schema_violation"),
+               ({"kind": "context_variation", "params": {"records": [M.det("kitchen-pir", "home-a", 16, 51, "21:31")]}},
+                "operation_schema_violation"),
+               ({"kind": "additive", "params": {"records": [{"entity_type": "observation"}]}},
+                "operation_schema_violation"),
+               ({"kind": "baseline", "params": {"x": 1}}, "operation_schema_violation")]
+        for op, code in bad:
+            with self.assertRaises(WS.InvalidOperation) as cm:
+                WS.validate(op)
+            self.assertEqual(cm.exception.code, code, op)
+
+    def test_a_bundle_with_a_changed_file_is_refused(self):
+        d = TMP / "tampered"
+        shutil.copytree(BUNDLE, d)
+        try:
+            Bundle(d)
+            with (d / "household.records.jsonl").open("a") as f:
+                f.write("\n")
+            with self.assertRaises(BundleError):
+                Bundle(d)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_contract_negotiation(self):
+        from unspoken.product import versions as V
+        self.assertTrue(V.accepts(None)[0])
+        self.assertTrue(V.accepts("unspoken.read/0.3-provisional, unspoken.product/0.1")[0])
+        self.assertTrue(V.accepts("unspoken.read/0.9")[0])                 # minor: additive, served
+        self.assertFalse(V.accepts("unspoken.read/1.0")[0])               # major: refused
+        self.assertTrue(V.accepts("something.else/4")[0])                 # no served family named
+
+
+# ============================================================================ service (one session)
+class ServiceReads(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.svc = APP.Service(BUNDLE)
+        cls.tok = cls.svc.create_session()["data"]["token"]
+        cls.host = cls.svc.sessions[cls.tok].host
+        cls.ck = change_key(cls.host)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.svc.close()
+
+    def as_(self, actor):
+        self.svc.select_actor(self.tok, actor)
+
+    def test_reads_equal_the_direct_engine_call_and_carry_provenance(self):
+        self.as_("clin-1")
+        v = self.svc.read(self.tok, "hypotheses", {"scope": A, "change_key": self.ck})
+        h = self.host
+        direct = h.call(lambda: h.rt.hyp.read(h.read_grant(self.svc.bundle.actors["clin-1"], A), self.ck, A))
+        self.assertEqual(canon(v["data"]), canon(direct))
+        self.assertEqual(v["contract"], "unspoken.read/0.3-provisional")
+        self.assertTrue(v["synthetic"])
+        p = v["provenance"]
+        for k in ("api", "read", "ingest", "phase7", "receipt", "graph_schema", "science_release", "engine",
+                  "fixture"):
+            self.assertIn(k, p)
+        self.assertEqual(p["science_release"]["release"], "synthetic-sci-s9")
+
+    def test_no_actor_no_read_and_an_actor_never_reaches_another_household(self):
+        self.as_("carer-b")
+        with self.assertRaises(APP.Refused) as cm:
+            self.svc.read(self.tok, "hypotheses", {"scope": A, "change_key": self.ck})
+        self.assertEqual(cm.exception.code, "scope_not_granted")
+        self.as_("carer-1")
+        with self.assertRaises(APP.Refused):
+            self.svc.read(self.tok, "hypotheses", {"scope": B, "change_key": self.ck})
+
+    def test_the_label_partition_is_reachable_only_as_the_offline_scorer(self):
+        self.as_("scorer-1")
+        out = self.svc.read(self.tok, "label_audit", {"scope": A})
+        self.assertEqual(out["kind"], "label_audit")
+        for actor in ("clin-1", "carer-1", "researcher-1"):
+            self.as_(actor)
+            with self.assertRaises(APP.Refused) as cm:
+                self.svc.read(self.tok, "label_audit", {"scope": A})
+            self.assertIn(cm.exception.code, ("label_partition", "record_kind_not_granted"), actor)
+
+    def test_science_reads_use_the_household_modalities_not_the_clients(self):
+        self.as_("researcher-1")
+        out = self.svc.read(self.tok, "science_applicability", {"scope": A, "scenario": "S9", "property": "presence",
+                                                                "modalities": "radar"})
+        self.assertEqual(out["data"]["modalities"], ["motion_pir"])
+        claims = self.svc.read(self.tok, "science_registry", {"scope": A, "query": "claims", "scenario": "S9"})
+        self.assertEqual(claims["data"]["release"]["release"], "synthetic-sci-s9")
+        self.assertTrue(claims["data"]["result"])
+
+    def test_whatif_runs_isolated_and_refuses_invalid_and_foreign_operations(self):
+        self.as_("carer-1")
+        before = self.host.call(lambda: len(self.host.journal))
+        rep = self.svc.post(self.tok, "what_if", {"scope": A, "operation": {"kind": "baseline", "params": {}}})
+        self.assertEqual((rep["status"], rep["data"]["status"]), ("hypothetical_result", "reported"))
+        self.assertTrue(all(rep["data"]["isolation"].values()))
+        bad = self.svc.post(self.tok, "what_if", {"scope": A, "operation": {"kind": "horizon_replay", "params": {}}})
+        self.assertEqual((bad["status"], bad["data"]["reason"]), ("refusal", "operation_schema_violation"))
+        self.assertEqual(self.host.call(lambda: len(self.host.journal)), before)
+
+    def test_typed_graph_queries(self):
+        self.as_("clin-1")
+        v = self.svc.read(self.tok, "hypotheses", {"scope": A, "change_key": self.ck})["data"]
+        hid = v["hypotheses"][0]["id"]
+        lin = self.svc.post(self.tok, "graph:lineage", {"scope": A, "version_id": hid})["data"]
+        self.assertEqual(lin["subject"], hid)
+        self.assertTrue(lin["nodes"] and lin["edges"])
+        ids_ = {n["id"] for n in lin["nodes"]}
+        self.assertTrue(all(e["from"] in ids_ and e["to"] in ids_ for e in lin["edges"]))
+        engine = self.host.call(lambda: __import__("unspoken.trace.lineage", fromlist=["x"]).lineage(
+            self.host.store, self.host.read_grant(self.svc.bundle.actors["clin-1"], A), hid, A))
+        self.assertEqual(ids_, set(engine["nodes"]) | set(engine["unavailable"]))
+        hist = self.svc.post(self.tok, "graph:version_history", {"scope": A, "version_id": hid})["data"]
+        self.assertIn(hid, [n["id"] for n in hist["versions"]])
+        dep = self.svc.post(self.tok, "graph:dependants", {"scope": A, "version_id": v["hypotheses"][0]["change_id"], "depth": 2})
+        self.assertEqual(dep["data"]["limits"]["depth"], 2)
+        self.assertIn("complete", dep["data"])
+        with self.assertRaises(APP.BadRequest):
+            self.svc.post(self.tok, "graph:dependants", {"scope": A, "version_id": hid, "depth": 99})
+        with self.assertRaises(APP.BadRequest):
+            self.svc.post(self.tok, "graph:expand", {"scope": A, "version_id": hid, "rel": "MATCH"})
+        self.as_("carer-b")
+        with self.assertRaises(APP.Refused):
+            self.svc.post(self.tok, "graph:lineage", {"scope": A, "version_id": hid})
+
+
+# ============================================================================ commands (own session)
+class Commands(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.svc = APP.Service(BUNDLE)
+        cls.tok = cls.svc.create_session()["data"]["token"]
+        cls.host = cls.svc.sessions[cls.tok].host
+        cls.ck = change_key(cls.host)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.svc.close()
+
+    def cmd(self, actor, cid, kind, record=None, **kw):
+        self.svc.select_actor(self.tok, actor)
+        body = {"command_id": cid, "kind": kind, **({"record": record} if record is not None else {}), **kw}
+        return self.svc.command(self.tok, body, wait_ms=10_000)
+
+    def test_a_journalled_command_revises_and_is_idempotent(self):
+        rec = H.fact("p8-r1", "routine_change", by="carer-1", at=17, hhmm="20:00")
+        n0 = self.host.call(lambda: len(self.host.journal))
+        out = self.cmd("carer-1", "cmd-p8-0001", "context_report", rec)["data"]
+        self.assertEqual(out["outcome"], "accepted")
+        self.assertEqual(out["revision"], "completed")
+        self.assertGreater(out["revision_detail"]["changes"], 0)
+        again = self.cmd("carer-1", "cmd-p8-0001", "context_report", rec)["data"]
+        self.assertTrue(again["repeated_request"])
+        self.assertEqual(again["journal_seq"], out["journal_seq"])
+        self.assertEqual(self.host.call(lambda: len(self.host.journal)), n0 + 1)
+        with self.assertRaises(APP.Conflict):
+            self.cmd("carer-1", "cmd-p8-0001", "context_report", {**rec, "value_text": "other"})
+        st = self.svc.command_status(self.tok, "cmd-p8-0001")["data"]
+        self.assertEqual((st["outcome"], st["revision"]), ("accepted", "completed"))
+
+    def test_a_record_naming_another_actor_or_household_is_refused_before_the_engine(self):
+        n0 = self.host.call(lambda: len(self.host.journal))
+        with self.assertRaises(APP.Refused) as cm:
+            self.cmd("carer-1", "cmd-p8-0002", "context_report", H.fact("p8-r2", "routine_change", by="carer-2"))
+        self.assertEqual(cm.exception.code, "record_actor_is_not_the_session_actor")
+        with self.assertRaises(APP.Refused):
+            self.cmd("carer-b", "cmd-p8-0003", "context_report",
+                     H.fact("p8-r3", "routine_change", by="carer-b", home="home-a"))
+        with self.assertRaises(APP.Invalid):
+            self.cmd("carer-1", "cmd-p8-0004", "care_event_command", H.fact("p8-r4", "routine_change"))
+        self.assertEqual(self.host.call(lambda: len(self.host.journal)), n0)
+
+    def test_an_ingest_refusal_is_a_422_with_the_ingest_code_and_is_recorded(self):
+        rec = H.fact("p8-r5", "routine_change", by="carer-1")
+        rec.pop("predicate")
+        with self.assertRaises(APP.Invalid) as cm:
+            self.cmd("carer-1", "cmd-p8-0005", "context_report", rec)
+        self.assertEqual(cm.exception.code, "record_rejected")
+        self.assertTrue(cm.exception.extra["refusal"])
+        st = self.svc.command_status(self.tok, "cmd-p8-0005")["data"]
+        self.assertEqual(st["outcome"], "rejected")
+
+    def test_science_adoption_is_a_governed_journalled_command(self):
+        reg_hash = self.svc.bundle.science_release()["registry_hash"]
+        self.svc.select_actor(self.tok, "clin-1")
+        before = self.svc.read(self.tok, "hypotheses", {"scope": A, "change_key": self.ck})["data"]
+        with self.assertRaises(APP.Refused):         # the record names sci-1, the session actor is clin-1
+            self.cmd("clin-1", "cmd-p8-0006", "science_adoption", adoption(reg_hash))
+        out = self.cmd("sci-1", "cmd-p8-0007", "science_adoption", adoption(reg_hash))["data"]
+        self.assertEqual((out["outcome"], out["revision"]), ("accepted", "completed"))
+        self.svc.select_actor(self.tok, "clin-1")
+        after = self.svc.read(self.tok, "hypotheses", {"scope": A, "change_key": self.ck})["data"]
+        self.assertNotEqual(canon(before["hypotheses"]), canon(after["hypotheses"]))
+        self.assertTrue(any(x.get("science_context") for x in after["hypotheses"]))
+
+    def test_requeue_is_explicit_and_scoped(self):
+        out = self.cmd("ops-1", "cmd-p8-0008", "requeue_change", change_id="chg:0000000001:0", reason="test")["data"]
+        self.assertEqual(out["outcome"], "refused")
+        self.assertTrue(out["reason"].startswith(("not_parked", "unknown_change")))
+
+    def test_privacy_commands_need_the_households_resident(self):
+        with self.assertRaises(APP.Refused):
+            self.cmd("carer-1", "cmd-p8-0009", "withdraw_consent", scope=A)
+
+
+class Privacy(unittest.TestCase):
+    """Withdrawal through the service: later reads of that household are refused (own session)."""
+
+    def test_withdrawal_stops_reads_and_whatif(self):
+        svc = APP.Service(BUNDLE)
+        try:
+            tok = svc.create_session()["data"]["token"]
+            ck = change_key(svc.sessions[tok].host)
+            svc.select_actor(tok, "resident-a")
+            out = svc.command(tok, {"command_id": "cmd-p8-priv-1", "kind": "withdraw_consent", "scope": A})["data"]
+            self.assertEqual(out["outcome"], "applied")
+            for actor in ("clin-1", "carer-1"):
+                svc.select_actor(tok, actor)
+                with self.assertRaises(APP.Refused) as cm:
+                    svc.read(tok, "hypotheses", {"scope": A, "change_key": ck})
+                self.assertEqual(cm.exception.code, "consent_withdrawn")
+            svc.select_actor(tok, "carer-1")
+            with self.assertRaises(APP.Refused) as cm:     # the gateway refuses the grant itself
+                svc.post(tok, "what_if", {"scope": A, "operation": {"kind": "baseline", "params": {}}})
+            self.assertEqual(cm.exception.code, "consent_withdrawn")
+        finally:
+            svc.close()
+
+
+# ============================================================================ sessions and modes
+class Sessions(unittest.TestCase):
+    def test_expiry_reset_isolation_and_capacity(self):
+        clock = [1000.0]
+        svc = APP.Service(BUNDLE, ttl_seconds=60, max_sessions=2, now=lambda: clock[0])
+        try:
+            t1 = svc.create_session()["data"]["token"]
+            t2 = svc.create_session()["data"]["token"]
+            with self.assertRaises(APP.Unavailable):
+                svc.create_session()
+            h1, h2 = svc.sessions[t1].host, svc.sessions[t2].host
+            self.assertIsNot(h1, h2)
+            svc.select_actor(t1, "carer-1")
+            svc.command(t1, {"command_id": "cmd-p8-iso-1", "kind": "context_report",
+                             "record": H.fact("p8-iso", "routine_change", by="carer-1")})
+            n1, n2 = h1.call(lambda: len(h1.journal)), h2.call(lambda: len(h2.journal))
+            self.assertEqual(n1, n2 + 1)                              # the other session's store is untouched
+            with self.assertRaises(APP.NotFound):
+                svc.command_status(t2, "cmd-p8-iso-1")                 # and so is its command log
+            svc.reset(t1)
+            h1b = svc.sessions[t1].host
+            self.assertEqual(h1b.call(lambda: len(h1b.journal)), n2)
+            self.assertIsNone(svc.sessions[t1].actor)
+            clock[0] += 61
+            with self.assertRaises(APP.SessionInvalid):
+                svc.session(t1)
+            self.assertEqual(svc.sessions, {})
+        finally:
+            svc.close()
+
+    def test_persistent_store_outlives_sessions_and_the_process(self):
+        data = TMP / "persistent"
+        svc = APP.Service(BUNDLE, mode="persistent", data_dir=data)
+        try:
+            tok = svc.create_session()["data"]["token"]
+            with self.assertRaises(APP.Refused):
+                svc.reset(tok)
+            svc.select_actor(tok, "carer-1")
+            out = svc.command(tok, {"command_id": "cmd-p8-per-1", "kind": "context_report",
+                                    "record": H.fact("p8-per", "routine_change", by="carer-1")})["data"]
+            n = svc.shared.call(lambda: len(svc.shared.journal))
+        finally:
+            svc.close()
+        svc = APP.Service(BUNDLE, mode="persistent", data_dir=data)
+        try:
+            self.assertTrue(svc.shared.reopened)
+            self.assertEqual(svc.shared.call(lambda: len(svc.shared.journal)), n)
+            tok = svc.create_session()["data"]["token"]
+            st = svc.command_status(tok, "cmd-p8-per-1")["data"]
+            self.assertEqual((st["outcome"], st["journal_seq"]), ("accepted", out["journal_seq"]))
+            svc.select_actor(tok, "carer-1")
+            again = svc.command(tok, {"command_id": "cmd-p8-per-1", "kind": "context_report",
+                                      "record": H.fact("p8-per", "routine_change", by="carer-1")})["data"]
+            self.assertTrue(again["repeated_request"])
+            self.assertEqual(svc.shared.call(lambda: len(svc.shared.journal)), n)
+            self.assertTrue(svc.ready()["ready"])
+        finally:
+            svc.close()
+
+
+# ============================================================================ HTTP
+class Http(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from unspoken.http.server import serve
+        cls.svc = APP.Service(BUNDLE)
+        cls.httpd = serve(cls.svc, "127.0.0.1", 0)
+        cls.port = cls.httpd.server_address[1]
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+        st, s = cls.call("POST", "/api/1/session")
+        cls.tok = s["data"]["token"]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.svc.close()
+
+    @classmethod
+    def call(cls, method, path, body=None, tok=None, headers=None):
+        req = urllib.request.Request(f"http://127.0.0.1:{cls.port}{path}", method=method,
+                                     data=None if body is None else json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json",
+                                              **({"Authorization": "Bearer " + tok} if tok else {}),
+                                              **(headers or {})})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            with e:
+                return e.code, json.loads(e.read())
+
+    def test_discovery_and_errors(self):
+        st, v = self.call("GET", "/api/1/version")
+        self.assertEqual((st, v["contract"], v["kind"], v["synthetic"]), (200, "unspoken.api/1", "version", True))
+        self.assertEqual(v["identity"], "synthetic_unauthenticated")
+        st, c = self.call("GET", "/api/1/capabilities")
+        self.assertEqual(c["data"]["routes"]["hypotheses"], {"method": "GET", "path": "/api/1/read/hypotheses"})
+        st, e = self.call("GET", "/api/1/version", headers={"Accept-Contract": "unspoken.read/1.0"})
+        self.assertEqual((st, e["error"]["code"]), (406, "unsupported_contract"))
+        self.assertIn("unspoken.read/0.3-provisional", e["error"]["supported"])
+        self.assertEqual(self.call("GET", "/api/1/read/hypotheses?scope=x")[0], 401)
+        self.assertEqual(self.call("GET", "/api/1/nope", tok=self.tok)[0], 404)
+        self.assertEqual(self.call("GET", "/health")[0], 200)
+        self.assertEqual(self.call("GET", "/ready")[0], 200)
+
+    def test_session_read_command_and_conflict_over_http(self):
+        self.assertEqual(self.call("POST", "/api/1/session/actor", {"actor_id": "carer-1"}, tok=self.tok)[0], 200)
+        st, e = self.call("GET", f"/api/1/read/hypotheses?scope={B}&change_key=x", tok=self.tok)
+        self.assertEqual((st, e["error"]["code"]), (403, "scope_not_granted"))
+        body = {"command_id": "cmd-p8-http-1", "kind": "context_report",
+                "record": H.fact("p8-http", "routine_change", by="carer-1")}
+        st, out = self.call("POST", "/api/1/command?wait_ms=10000", body, tok=self.tok)
+        self.assertEqual((st, out["data"]["outcome"], out["data"]["revision"]), (200, "accepted", "completed"))
+        st, e = self.call("POST", "/api/1/command", {**body, "record": {**body["record"], "value_text": "x"}},
+                          tok=self.tok)
+        self.assertEqual((st, e["error"]["code"]), (409, "command_conflict"))
+        bad = copy.deepcopy(body)
+        bad["command_id"] = "cmd-p8-http-2"
+        bad["record"].pop("predicate")
+        st, e = self.call("POST", "/api/1/command", bad, tok=self.tok)
+        self.assertEqual((st, e["error"]["code"]), (422, "record_rejected"))
+        st, w = self.call("POST", "/api/1/what_if", {"scope": A, "operation": {"kind": "baseline", "params": {}}},
+                          tok=self.tok)
+        self.assertEqual((st, w["data"]["status"]), (200, "reported"))
+        st, g = self.call("POST", "/api/1/graph/dependants", {"scope": A, "version_id": "x", "depth": 99}, tok=self.tok)
+        self.assertEqual(st, 400)
+        self.assertTrue(GQ.MAX_DEPTH < 99)
+
+
+if __name__ == "__main__":
+    unittest.main()

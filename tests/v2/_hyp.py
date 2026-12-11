@@ -57,13 +57,19 @@ PHASE6_GRANTS = [M.grant("audit-1", ("verify_independence",), role="operator", k
                          key="grant-inst-2-home-a")]
 
 
-def world(extra=(), *, signal=False, actors=True, policy=("synthetic-care", "0.1"), **kw) -> M.World:
+def records(extra=(), *, signal=False, actors=True, policy=("synthetic-care", "0.1")) -> list[dict]:
+    """The ingest records of the Phase 6 world, in offer order (Phase 8 exports them as the
+    session fixture journal)."""
     recs = M.base(kitchen={n: 2 for n in range(12, 17)})
     recs += C.help_channel() + ([C.help_signal()] if signal else [])
     recs += [C.obs_request("help-bath", "synthetic_help_signal", "bathroom"), M.memory_request("kc")]
     recs += (HYP_ACTORS if actors else []) + list(extra)
     recs += [C.care_request(policy=policy)]
-    return M.World(recs, care=True, hypothesis=True, **kw)
+    return recs
+
+
+def world(extra=(), *, signal=False, actors=True, policy=("synthetic-care", "0.1"), **kw) -> M.World:
+    return M.World(records(extra, signal=signal, actors=actors, policy=policy), care=True, hypothesis=True, **kw)
 
 
 def view(w, grant=None, scope=A, as_of=None) -> dict:

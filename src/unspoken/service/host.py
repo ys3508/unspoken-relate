@@ -1,0 +1,218 @@
+"""One household store, owned by one thread (Phase 8, R36 / R39 / ADR-04 / ADR-05).
+
+Relate connections are thread-affine, so every operation on a store (build, ingest, revision,
+read, What-if, privacy operations) runs on the host's own thread, in submission order. Other
+threads submit work and wait on a Future. There is never a second writer: one host per store
+file, and a persistent store file is locked by its owner process (the journal lock).
+
+A host has its own lifecycle, separate from sessions: an ephemeral host lives as long as its
+session lease; a persistent host outlives sessions and reopens from its journal.
+
+Revision (R35 / ADR-03): the durable queue in the store is authoritative and the existing
+`Reviser` drains it. After each command the host schedules one drain on its own thread; there
+is no second execution path. A bounded wait only observes that drain.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import queue
+import shutil
+import tempfile
+import threading
+import time
+from concurrent.futures import Future
+from pathlib import Path
+from typing import Any, Callable
+
+from ..governance.gateway import Actor as GwActor
+from ..governance.gateway import ConsentGrant, Gateway, Resource
+from ..journal.journal import Journal
+from ..store.base import Store
+from ..store.ingest import catch_up
+from ..whatif.runtime import ALL_KINDS, ONLINE_KINDS, Runtime
+from .bundle import Actor, Bundle
+
+MODE = "SYNTHETIC_LAB"
+QUEUE_STATES = ("pending", "in_flight", "done", "failed")
+
+
+class StepClock:
+    """The synthetic lab journal clock: one second per journal entry after the bundle's start, so
+    a rebuilt or reopened store stamps the same times (the test harness's JournalClock)."""
+
+    def __init__(self, start: dt.datetime, n: int) -> None:
+        self.start, self.n = start, n
+
+    def __call__(self) -> dt.datetime:
+        self.n += 1
+        return self.start + dt.timedelta(seconds=self.n)
+
+
+class HostClosed(RuntimeError):
+    pass
+
+
+class StoreHost:
+    def __init__(self, bundle: Bundle, *, name: str, directory: Path | None = None, provenance=None,
+                 build_timeout: float = 300.0) -> None:
+        """`directory`: persistent mode (file Relate + journal there, reopened if present).
+        None: ephemeral (in-memory Relate, journal in a private temporary directory)."""
+        self.bundle, self.name = bundle, name
+        self.persistent = directory is not None
+        self.dir = Path(directory) if directory else Path(tempfile.mkdtemp(prefix="unspoken-session-"))
+        self._q: queue.Queue = queue.Queue()
+        self._closed = False
+        self._provenance = provenance
+        self.built_at = None
+        self.build_seconds = None
+        self.last_drain: dict | None = None
+        self._thread = threading.Thread(target=self._loop, name=f"store-{name}", daemon=True)
+        self._thread.start()
+        try:
+            self.call(self._build, timeout=build_timeout)
+        except BaseException:
+            self._closed = True
+            self._q.put(None)
+            if not self.persistent:
+                shutil.rmtree(self.dir, ignore_errors=True)
+            raise
+
+    # ---------------------------------------------------------------- owner thread
+    def _loop(self) -> None:
+        while True:
+            item = self._q.get()
+            if item is None:
+                return
+            fn, fut = item
+            if not fut.set_running_or_notify_cancel():
+                continue
+            try:
+                fut.set_result(fn())
+            except BaseException as e:            # delivered to the caller, never swallowed
+                fut.set_exception(e)
+
+    def submit(self, fn: Callable[[], Any]) -> Future:
+        if self._closed:
+            raise HostClosed(self.name)
+        fut: Future = Future()
+        self._q.put((fn, fut))
+        return fut
+
+    def call(self, fn: Callable[[], Any], timeout: float | None = 120.0) -> Any:
+        return self.submit(fn).result(timeout=timeout)
+
+    def queue_length(self) -> int:
+        return self._q.qsize()
+
+    # ---------------------------------------------------------------- build (runs on the owner thread)
+    def _consents(self) -> list[ConsentGrant]:
+        """Synthetic consents for the bundle's caregivers and residents, as the test harness adds
+        them: in the gateway, for their own scopes and purpose. Not a consent record of a person."""
+        since = self.bundle.gateway_time.replace(year=2020)
+        return [ConsentGrant(scope, a.purpose, frozenset(ONLINE_KINDS), since, actor_id=a.actor_id)
+                for a in self.bundle.actors.values() if a.gateway_role in ("caregiver", "resident")
+                for scope in a.scopes]
+
+    def _build(self) -> None:
+        t0 = time.perf_counter()
+        b = self.bundle
+        self.gw = Gateway(clock=lambda: b.gateway_time, consents=self._consents())
+        path = self.dir / "household.rl" if self.persistent else None
+        jpath = self.dir / "household.journal"
+        existing = jpath.exists() and jpath.stat().st_size > 0
+        n = len(jpath.read_bytes().splitlines()) if existing else 0
+        self.store = Store.open("relate", path, gateway=self.gw, mode=MODE, store_id=self.name)
+        self.journal = Journal(jpath, clock=StepClock(b.clock_start, n))
+        self.registry = None
+        science = None
+        reg_paths = b.registry_paths()
+        if reg_paths is not None:
+            from ..science.store import RegistryStore
+            self.registry = RegistryStore.open_release(*reg_paths)
+            science = {self.registry.content_hash(): self.registry}
+        self.rt = Runtime(self.store, self.journal, self.gw, science=science)
+        if existing:
+            catch_up(self.store, self.journal, self.rt.grant("system_ingest", "write", kinds=ALL_KINDS))
+            self.reopened = True
+        else:
+            out = self.rt.offer(*b.records())
+            bad = [(o.outcome, o.reason) for o in out if o.outcome not in ("accepted", "corrected")]
+            if bad:
+                raise RuntimeError(f"bundle fixture not accepted: {bad[:3]}")
+            self.reopened = False
+        self.rt.run()
+        from ..product.api import ProductAPI
+        self.product = ProductAPI(self.rt, registry=self.registry, registry_release=b.science_release(),
+                                  provenance=self._provenance)
+        self.build_seconds = round(time.perf_counter() - t0, 3)
+        self.built_at = time.time()
+
+    # ---------------------------------------------------------------- grants (owner thread)
+    def read_grant(self, actor: Actor, scope_id: str, *, labels: bool = False):
+        """The gateway grant for one read by one session actor, for one household. Issued here,
+        never supplied by a client. The offline scorer's grant covers the label partition only."""
+        kinds = frozenset({"label", "registry"}) if labels else frozenset(ONLINE_KINDS)
+        res = Resource(self.store.store_id, self.store.mode, self.store.role, record_kinds=kinds,
+                       scope_ids=frozenset({scope_id}), purpose=actor.purpose)
+        return self.gw.authorise(GwActor(actor.actor_id, actor.gateway_role), "read", res)
+
+    def engine_grant(self, action: str = "read", kinds=ONLINE_KINDS):
+        return self.rt.grant("system_engine", action, kinds=kinds)
+
+    # ---------------------------------------------------------------- revision state (owner thread)
+    def drain(self, limit: int = 100_000) -> dict:
+        t0 = time.perf_counter()
+        n = self.rt.run(limit=limit)
+        self.last_drain = {"processed": n, "seconds": round(time.perf_counter() - t0, 3), "at": time.time()}
+        return self.last_drain
+
+    def revision_of(self, seq: int) -> dict:
+        """R35 state of the revision work a journal entry caused: its own queue changes and every
+        follow-on change (their ids share the entry's prefix)."""
+        prefix = f"chg:{seq:010d}:"
+        rows = [r for r in self.store.queue(self.engine_grant()) if str(r["id"]).startswith(prefix)]
+        counts = {s: sum(1 for r in rows if r["status"] == s) for s in QUEUE_STATES}
+        retrying = [r for r in rows if r["status"] in ("pending", "in_flight") and (r.get("attempts") or 0) > 0
+                    and r.get("last_error")]
+        if not rows:
+            state = "completed"
+        elif counts["failed"]:
+            state = "failed"
+        elif retrying:
+            state = "retryable"
+        elif counts["pending"] or counts["in_flight"]:
+            state = "pending"
+        else:
+            state = "completed"
+        return {"state": state, "changes": len(rows), "by_status": counts,
+                "parked": sorted(r["id"] for r in rows if r["status"] == "failed"),
+                "note": None if rows else "no_revision_required"}
+
+    def queue_metrics(self) -> dict:
+        rows = self.store.queue(self.engine_grant())
+        return {"by_status": {s: sum(1 for r in rows if r["status"] == s) for s in QUEUE_STATES},
+                "applied_seq": self.store.applied_seq, "journal_entries": len(self.journal)}
+
+    # ---------------------------------------------------------------- lifecycle
+    def close(self, *, remove: bool | None = None) -> None:
+        if self._closed:
+            return
+
+        def shut():
+            for x in (getattr(self, "registry", None), getattr(self, "store", None)):
+                try:
+                    x.close() if x is not None else None
+                except Exception:                 # closing must not raise past the lease end
+                    pass
+            try:
+                self.journal.close()
+            except Exception:
+                pass
+        try:
+            self.call(shut, timeout=60)
+        finally:
+            self._closed = True
+            self._q.put(None)
+            self._thread.join(timeout=60)
+            if remove if remove is not None else not self.persistent:
+                shutil.rmtree(self.dir, ignore_errors=True)
