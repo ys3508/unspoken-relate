@@ -42,8 +42,8 @@
     "configuration": {
       "params": null,
       "rule_version": "synthetic-care@0.1",
-      "schema": "unspoken-graph/6",
-      "schema_version": 6
+      "schema": "unspoken-graph/7",
+      "schema_version": 7
     },
     "contract": "unspoken.trace.receipt/0.1-provisional",
     "current_standing": {
@@ -1513,7 +1513,7 @@
       "version": 2
     },
     "times": {
-      "computed_at": "2026-12-10T21:47:51.861244Z",
+      "computed_at": "2026-12-11T08:43:47.865641Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:observation:synthetic:mem1:observation:help-btn-16-00@1"

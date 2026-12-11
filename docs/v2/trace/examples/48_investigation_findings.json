@@ -1,0 +1,163 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": [
+    {
+      "answer": "device-status records show uninterrupted communication for every channel behind it",
+      "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+      "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+      "computed_at": "2026-12-11T08:44:28.133912Z",
+      "config": "nbe-investigation-thresholds@0.1-development",
+      "config_status": "development_unvalidated",
+      "config_values": {
+        "concurrent_ratio": 0.5,
+        "min_baseline_days": 21,
+        "min_change_days": 14,
+        "min_channels": 2,
+        "min_eligible_per_week": 4,
+        "min_season_days": 14,
+        "novel_fraction": 0.2,
+        "persist_fraction": 0.5,
+        "recurrence_fraction": 0.5,
+        "return_fraction": 0.2,
+        "season_half_window_days": 14,
+        "week_days": 7
+      },
+      "cutoff": "2026-03-17T19:20:00.000000Z",
+      "evidence_class": "derived_analytical_finding",
+      "executed_by": "analyst-1",
+      "fit_for_current_use": true,
+      "freshness": "current",
+      "grant_id": "synthetic:mem1:authority:grant-analyst-1-home-a@1",
+      "id": "synthetic:mem1:investigation_finding:59bdf6b9f5d65b5b5e7c2942d37da25a@1",
+      "independent_corroboration": false,
+      "input_ids": [
+        "synthetic:mem1:device_status:kitchen-door-comm@1",
+        "synthetic:mem1:device_status:kitchen-pir-comm@1"
+      ],
+      "investigation_kind": "sensor_health_log_review",
+      "is_new_evidence": false,
+      "label": "InvestigationFinding",
+      "limitations": "verified sensing coverage: telemetry establishes communication availability only; a powered, connected sensor can still be displaced or occluded",
+      "measures": {
+        "channels": [
+          {
+            "channel_id": "synthetic:mem1:channel:kitchen-door",
+            "covered_share": 1.0,
+            "not_ok": 0,
+            "records": 1
+          },
+          {
+            "channel_id": "synthetic:mem1:channel:kitchen-pir",
+            "covered_share": 1.0,
+            "not_ok": 0,
+            "records": 1
+          }
+        ],
+        "dimension": "communication"
+      },
+      "new_source": false,
+      "outcome": "contradict",
+      "reason": "uninterrupted_communication_recorded",
+      "request_id": "synthetic:mem1:evidence_request:59bdf6b9f5d65b5b5e7c2942d37da25a@3",
+      "request_key": "health",
+      "rule_version": "investigation/0.1-synthetic",
+      "source_overlap": "analysis_of_existing_device_records",
+      "tests": [
+        [
+          "H5",
+          "presence"
+        ]
+      ],
+      "version": 1
+    },
+    {
+      "answer": "the change persists across weeks against an adequate, comparable personal baseline",
+      "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+      "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+      "computed_at": "2026-12-11T08:44:27.755080Z",
+      "config": "nbe-investigation-thresholds@0.1-development",
+      "config_status": "development_unvalidated",
+      "config_values": {
+        "concurrent_ratio": 0.5,
+        "min_baseline_days": 21,
+        "min_change_days": 14,
+        "min_channels": 2,
+        "min_eligible_per_week": 4,
+        "min_season_days": 14,
+        "novel_fraction": 0.2,
+        "persist_fraction": 0.5,
+        "recurrence_fraction": 0.5,
+        "return_fraction": 0.2,
+        "season_half_window_days": 14,
+        "week_days": 7
+      },
+      "cutoff": "2026-03-17T18:20:00.000000Z",
+      "evidence_class": "derived_analytical_finding",
+      "executed_by": "analyst-1",
+      "fit_for_current_use": true,
+      "freshness": "current",
+      "grant_id": "synthetic:mem1:authority:grant-analyst-1-home-a@1",
+      "id": "synthetic:mem1:investigation_finding:5c49a1bd89e958fca51bb71136a4cc69@1",
+      "independent_corroboration": false,
+      "input_ids": [
+        "synthetic:mem1:mem_baseline:41a23a23895d064264b3e3195bd9a87e@1",
+        "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+        "synthetic:mem1:mem_summary:03e672c5a36c6b81b60bdebae18e4f74@1",
+        "synthetic:mem1:mem_summary:1fb61f40a4ca5f923b24e71486a8d083@1",
+        "synthetic:mem1:mem_summary:24e87580912806cedc4408b4f296c58b@1",
+        "synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b@1",
+        "synthetic:mem1:mem_summary:302bad5614bab2a7b59343b948c3abab@1",
+        "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1",
+        "synthetic:mem1:mem_summary:6da073347cb542d050844c0f081e74b1@1",
+        "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1",
+        "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+        "synthetic:mem1:mem_summary:8a0645a1dd88e73da334194d74d11955@1",
+        "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+        "synthetic:mem1:mem_summary:b798d016e3012fc0ec3741aba91b2ab0@1",
+        "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1",
+        "synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd@1"
+      ],
+      "investigation_kind": "multi_week_trend_review",
+      "is_new_evidence": false,
+      "label": "InvestigationFinding",
+      "limitations": "a diagnosis or a functional cause; as a reanalysis of the same sensors it is not independent of the evidence behind the change",
+      "measures": {
+        "baseline_days": 21,
+        "complete_weeks": [
+          {
+            "departure_days": 7,
+            "departure_share": 1.0,
+            "eligible_days": 7,
+            "week": 0
+          },
+          {
+            "departure_days": 7,
+            "departure_share": 1.0,
+            "eligible_days": 7,
+            "week": 1
+          }
+        ]
+      },
+      "new_source": false,
+      "outcome": "support",
+      "reason": "departure_persists_in_every_complete_week",
+      "request_id": "synthetic:mem1:evidence_request:5c49a1bd89e958fca51bb71136a4cc69@3",
+      "request_key": "trend",
+      "rule_version": "investigation/0.1-synthetic",
+      "source_overlap": "reanalysis_of_existing_observations",
+      "tests": [
+        [
+          "H1",
+          "presence"
+        ],
+        [
+          "H2",
+          "presence"
+        ]
+      ],
+      "version": 1
+    }
+  ],
+  "kind": "investigation_findings",
+  "synthetic": true
+}

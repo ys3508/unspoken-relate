@@ -22,7 +22,8 @@
       "care_policy",
       "hypotheses",
       "hypothesis_history",
-      "evidence_requests"
+      "evidence_requests",
+      "investigation_findings"
     ],
     "not_implemented": [
       "scientific_evidence",

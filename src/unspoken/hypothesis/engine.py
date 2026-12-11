@@ -826,16 +826,42 @@ class HypothesisEngine:
 
     def investigation_findings(self, grant: Grant, change_key: str, scope: str, *, as_of=None) -> list[dict]:
         """The recorded results of executed investigations for one observed change, read with the
-        caller's grant (as_of: those computed by then). Each names its inputs, its configuration
-        and what it cannot establish. A finding is never new evidence (investigation.py)."""
+        caller's grant. Each names its inputs, its configuration and what it cannot establish; a
+        finding is never new evidence (investigation.py).
+          - Current read: while the change's hypotheses are pending revision, values are withheld
+            (`pending_revision`); otherwise `current`, with whether the finding is fit for current
+            use (it must be about the newest version of the change, with no input replaced).
+          - Historical read (`as_of`): the findings with cut-offs up to it, as in `read`, labelled
+            historical, with today's fitness alongside (`current_fit_for_use`)."""
         from ..memory.engine import _utc
         cut = _utc(as_of) if as_of is not None else None
-        rows = self.store.select(grant, "InvestigationFinding", [("change_key", "=", change_key)], scope_ids=[scope])
-        return [{"label": "InvestigationFinding", "id": r["id"], "version": r["version"],
-                 "cutoff": canon_value(r["cutoff" + U]), "computed_at": canon_value(r["computed_at_utc"]),
-                 "rule_version": r["rule_version"], "is_new_evidence": False,
-                 **{k: _norm(r[k]) for k in FINDING_BODY if k in r}}
-                for r in sorted(rows, key=lambda r: r["id"]) if cut is None or r["cutoff" + U] <= cut]
+        rows = [r for r in self.store.select(grant, "InvestigationFinding", [("change_key", "=", change_key)],
+                                             scope_ids=[scope]) if cut is None or r["cutoff" + U] <= cut]
+        if not rows:
+            return []
+        hyp = {h["logical_id"] for h in self._sel("Hypothesis", scope, [("change_key", "=", change_key)])}
+        pending = sorted(set(self.pending(scope)) & hyp)
+        crs = self._sel("ChangeRecord", scope, [("logical_id", "=", change_key)])
+        cr = max(crs, key=lambda c: c["version"]) if crs else None
+        never = dt.datetime.max.replace(tzinfo=dt.timezone.utc)
+        out = []
+        for r in sorted(rows, key=lambda r: r["id"]):
+            head = {"label": "InvestigationFinding", "id": r["id"], "version": r["version"],
+                    "cutoff": canon_value(r["cutoff" + U]), "computed_at": canon_value(r["computed_at_utc"]),
+                    "rule_version": r["rule_version"], "is_new_evidence": False}
+            if cut is None and pending:
+                out.append({**head, "freshness": "pending_revision", "withheld_values": True})
+                continue
+            fit = self._finding_fitness(r, cr, never) if cr is not None else \
+                {"fit_for_current_use": False, "not_fit_because": ["change_record_unavailable"]}
+            body = {k: _norm(r[k]) for k in FINDING_BODY if k in r}
+            if cut is None:
+                out.append({**head, "freshness": "current", **body, **fit})
+            else:
+                out.append({**head, "historical": True, **body,
+                            "current_fit_for_use": fit["fit_for_current_use"],
+                            **({"current_not_fit_because": fit["not_fit_because"]} if "not_fit_because" in fit else {})})
+        return out
 
     # ------------------------------------------------------------------ revision entry point
     def after(self, change: dict, scope: str, nodes: list[NodeOp], *, horizon=None) -> tuple[list, list, dict]:

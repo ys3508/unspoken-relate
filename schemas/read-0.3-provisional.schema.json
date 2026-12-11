@@ -55,7 +55,8 @@
             "care_policy",
             "hypotheses",
             "hypothesis_history",
-            "evidence_requests"
+            "evidence_requests",
+            "investigation_findings"
           ]
         },
         "synthetic": {
@@ -178,6 +179,25 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/$defs/evidenceRequest"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "investigation_findings"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/investigationFinding"
                 }
               }
             }
@@ -1193,7 +1213,8 @@
                 "items": {
                   "enum": [
                     "change_record_revised",
-                    "inputs_superseded"
+                    "inputs_superseded",
+                    "change_record_unavailable"
                   ]
                 }
               },
@@ -1733,26 +1754,12 @@
     },
     "investigationFinding": {
       "type": "object",
-      "description": "Phase 7 R28: the recorded result of one executed research-derived investigation (HypothesisEngine.investigation_findings). It re-reads records already held: input_ids names every input version (TRACE lineage follows them). Its outcome answers the investigation's own question (`answer`), never a hypothesis's state.",
+      "description": "Phase 7 R28: the recorded result of one executed research-derived investigation (HypothesisEngine.investigation_findings). It re-reads records already held: input_ids names every input version (TRACE lineage follows them). Its outcome answers the investigation's own question (`answer`), never a hypothesis's state. Current read: `pending_revision` (values withheld) while the change's hypotheses await revision, else `current` with fit_for_current_use. Historical read (as_of): `historical` with today's current_fit_for_use alongside.",
       "required": [
         "label",
         "id",
         "version",
-        "is_new_evidence",
-        "investigation_kind",
-        "outcome",
-        "answer",
-        "reason",
-        "evidence_class",
-        "new_source",
-        "independent_corroboration",
-        "input_ids",
-        "config",
-        "config_status",
-        "executed_by",
-        "limitations",
-        "change_id",
-        "request_key"
+        "is_new_evidence"
       ],
       "properties": {
         "label": {
@@ -1864,8 +1871,161 @@
         },
         "rule_version": {
           "type": "string"
+        },
+        "freshness": {
+          "enum": [
+            "current",
+            "pending_revision"
+          ]
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "historical": {
+          "const": true
+        },
+        "fit_for_current_use": {
+          "type": "boolean"
+        },
+        "not_fit_because": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "change_record_revised",
+              "inputs_superseded",
+              "change_record_unavailable"
+            ]
+          }
+        },
+        "inputs_superseded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "current_fit_for_use": {
+          "type": "boolean"
+        },
+        "current_not_fit_because": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "change_record_revised",
+              "inputs_superseded",
+              "change_record_unavailable"
+            ]
+          }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "freshness": {
+                "const": "pending_revision"
+              }
+            },
+            "required": [
+              "freshness"
+            ]
+          },
+          "then": {
+            "required": [
+              "withheld_values"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "outcome"
+                  ]
+                },
+                {
+                  "required": [
+                    "input_ids"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "freshness": {
+                "const": "current"
+              }
+            },
+            "required": [
+              "freshness"
+            ]
+          },
+          "then": {
+            "required": [
+              "investigation_kind",
+              "outcome",
+              "answer",
+              "reason",
+              "evidence_class",
+              "new_source",
+              "independent_corroboration",
+              "input_ids",
+              "config",
+              "config_status",
+              "executed_by",
+              "limitations",
+              "change_id",
+              "request_key",
+              "fit_for_current_use"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "historical"
+            ]
+          },
+          "then": {
+            "required": [
+              "investigation_kind",
+              "outcome",
+              "answer",
+              "reason",
+              "evidence_class",
+              "new_source",
+              "independent_corroboration",
+              "input_ids",
+              "config",
+              "config_status",
+              "executed_by",
+              "limitations",
+              "change_id",
+              "request_key",
+              "current_fit_for_use"
+            ],
+            "not": {
+              "required": [
+                "freshness"
+              ]
+            }
+          }
+        },
+        {
+          "oneOf": [
+            {
+              "required": [
+                "freshness"
+              ]
+            },
+            {
+              "required": [
+                "historical"
+              ]
+            }
+          ]
+        }
+      ]
     }
   }
 }

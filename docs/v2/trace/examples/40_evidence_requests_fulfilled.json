@@ -6,10 +6,20 @@
       "applied": true,
       "candidate_kind": "verify_device_coverage",
       "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
-      "computed_at": "2026-12-10T21:48:15.830192Z",
+      "computed_at": "2026-12-11T08:44:14.178520Z",
       "cutoff": "2026-03-17T18:30:00.000000Z",
       "event": "fulfil",
       "event_id": "synthetic:mem1:evidence_request:e3@1",
+      "evidence_assessment": [
+        {
+          "id": "synthetic:mem1:coverage_verification:cv1@1",
+          "outcome": "support",
+          "qualified": true,
+          "reason": null,
+          "received": true,
+          "relevant": true
+        }
+      ],
       "family": "H5",
       "freshness": "current",
       "from_state": "ACCEPTED",
@@ -40,9 +50,13 @@
       "id": "synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb@3",
       "is_evidence": false,
       "label": "EvidenceRequest",
+      "outcomes": [
+        "support"
+      ],
       "recommendation_id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@6",
       "request_key": "rq-1",
-      "rule_version": "evreq/0.1-synthetic",
+      "requested_at": "2026-03-17T18:00:00.000000Z",
+      "rule_version": "evreq/0.2-synthetic",
       "state": "FULFILLED",
       "version": 3
     }

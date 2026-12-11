@@ -1,0 +1,129 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": [
+    {
+      "actor_id": "analyst-1",
+      "applied": true,
+      "candidate_actor": "analyst-1",
+      "candidate_kind": "sensor_health_log_review",
+      "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+      "computed_at": "2026-12-11T08:44:28.133957Z",
+      "cutoff": "2026-03-17T19:20:00.000000Z",
+      "event": "execute",
+      "event_id": "synthetic:mem1:evidence_request:health-3@1",
+      "evidence_assessment": [
+        {
+          "evidence_class": "derived_analytical_finding",
+          "id": "synthetic:mem1:investigation_finding:59bdf6b9f5d65b5b5e7c2942d37da25a@1",
+          "new_source": false,
+          "outcome": "contradict",
+          "qualified": true,
+          "reason": null,
+          "received": true,
+          "relevant": true
+        }
+      ],
+      "freshness": "current",
+      "from_state": "ACCEPTED",
+      "fulfilled_by": [
+        "synthetic:mem1:investigation_finding:59bdf6b9f5d65b5b5e7c2942d37da25a@1"
+      ],
+      "grant_id": "synthetic:mem1:authority:grant-analyst-1-home-a@1",
+      "history": [
+        {
+          "applied": true,
+          "event": "request",
+          "state": "REQUESTED",
+          "version": 1
+        },
+        {
+          "applied": true,
+          "event": "accept",
+          "state": "ACCEPTED",
+          "version": 2
+        },
+        {
+          "applied": true,
+          "event": "execute",
+          "state": "FULFILLED",
+          "version": 3
+        }
+      ],
+      "id": "synthetic:mem1:evidence_request:59bdf6b9f5d65b5b5e7c2942d37da25a@3",
+      "is_evidence": false,
+      "label": "EvidenceRequest",
+      "outcomes": [
+        "contradict"
+      ],
+      "recommendation_id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@9",
+      "request_key": "health",
+      "requested_at": "2026-03-17T19:00:00.000000Z",
+      "rule_version": "evreq/0.2-synthetic",
+      "state": "FULFILLED",
+      "version": 3
+    },
+    {
+      "actor_id": "analyst-1",
+      "applied": true,
+      "candidate_actor": "analyst-1",
+      "candidate_kind": "multi_week_trend_review",
+      "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+      "computed_at": "2026-12-11T08:44:27.755135Z",
+      "cutoff": "2026-03-17T18:20:00.000000Z",
+      "event": "execute",
+      "event_id": "synthetic:mem1:evidence_request:trend-3@1",
+      "evidence_assessment": [
+        {
+          "evidence_class": "derived_analytical_finding",
+          "id": "synthetic:mem1:investigation_finding:5c49a1bd89e958fca51bb71136a4cc69@1",
+          "new_source": false,
+          "outcome": "support",
+          "qualified": true,
+          "reason": null,
+          "received": true,
+          "relevant": true
+        }
+      ],
+      "freshness": "current",
+      "from_state": "ACCEPTED",
+      "fulfilled_by": [
+        "synthetic:mem1:investigation_finding:5c49a1bd89e958fca51bb71136a4cc69@1"
+      ],
+      "grant_id": "synthetic:mem1:authority:grant-analyst-1-home-a@1",
+      "history": [
+        {
+          "applied": true,
+          "event": "request",
+          "state": "REQUESTED",
+          "version": 1
+        },
+        {
+          "applied": true,
+          "event": "accept",
+          "state": "ACCEPTED",
+          "version": 2
+        },
+        {
+          "applied": true,
+          "event": "execute",
+          "state": "FULFILLED",
+          "version": 3
+        }
+      ],
+      "id": "synthetic:mem1:evidence_request:5c49a1bd89e958fca51bb71136a4cc69@3",
+      "is_evidence": false,
+      "label": "EvidenceRequest",
+      "outcomes": [
+        "support"
+      ],
+      "recommendation_id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@8",
+      "request_key": "trend",
+      "requested_at": "2026-03-17T18:00:00.000000Z",
+      "rule_version": "evreq/0.2-synthetic",
+      "state": "FULFILLED",
+      "version": 3
+    }
+  ],
+  "kind": "evidence_requests",
+  "synthetic": true
+}

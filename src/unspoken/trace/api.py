@@ -58,7 +58,7 @@ class ReadAPI:
             "implemented": ["observation_assessment", "assessment_history", "coverage", "monitoring_summary",
                             "memory_objects", "lineage", "shared_ancestry", "receipt"]
                            + (["care", "care_case_history", "care_policy"] if self.care is not None else [])
-                           + (["hypotheses", "hypothesis_history", "evidence_requests"]
+                           + (["hypotheses", "hypothesis_history", "evidence_requests", "investigation_findings"]
                               if self.hypothesis is not None else []),
             "not_implemented": list(FUTURE), "freshness_states": list(FRESHNESS)})
 
@@ -139,6 +139,14 @@ class ReadAPI:
         `is_evidence` is always false: a request is never evidence. A request whose event is
         still queued reads `pending_revision` with values withheld. (0.3, additive.)"""
         return self._env("evidence_requests", self.hypothesis.evidence_requests(grant, change_key, scope_id))
+
+    def investigation_findings(self, grant: Grant, change_key: str, scope_id: str, *, as_of=None) -> dict:
+        """Phase 7 R28: the recorded results of executed research-derived investigations for one
+        observed change, with their inputs, configuration and limitations. `is_new_evidence` is
+        always false: a finding is derived from records already held. Pending revision withholds
+        values; a historical read (`as_of`) labels its findings historical. (0.3, additive.)"""
+        return self._env("investigation_findings",
+                         self.hypothesis.investigation_findings(grant, change_key, scope_id, as_of=as_of))
 
     @staticmethod
     def error(exc: Exception) -> dict:

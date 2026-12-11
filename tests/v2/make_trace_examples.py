@@ -167,4 +167,30 @@ dump("44_care_policy_03", papi.care_policy("synthetic-care", "0.3"))
 req_id = papi.evidence_requests(pw.read, ck, H.A)["data"][0]["id"]
 dump("45_receipt_evidence_request", papi.receipt(pw.read, req_id, H.A))
 pw.close()
+
+# ---- Phase 7 R28: research-derived investigation lifecycle (long-history household) ---------------
+import _inv as I  # noqa: E402
+
+iw = I.world(door="steady", comms_state="ok")
+iapi = ReadAPI(iw.env.store, iw.obs, iw.memory, iw.env.journal, clock=CLOCK, hypothesis=iw.hyp)
+ik, it = I.change_key(iw), I.END + dt.timedelta(hours=18)
+dump("46_hypotheses_investigations_executable", iapi.hypotheses(iw.read, ik, H.A))
+I.run_investigation(iw, "multi_week_trend_review", key="trend", at=it)
+I.run_investigation(iw, "sensor_health_log_review", key="health", at=it + dt.timedelta(hours=1))
+dump("47_evidence_requests_investigation_executed", iapi.evidence_requests(iw.read, ik, H.A))
+dump("48_investigation_findings", iapi.investigation_findings(iw.read, ik, H.A))
+dump("49_hypotheses_with_analytical_findings", iapi.hypotheses(iw.read, ik, H.A))
+ifid = iapi.investigation_findings(iw.read, ik, H.A)["data"][0]["id"]
+dump("50_receipt_investigation_finding", iapi.receipt(iw.read, ifid, H.A))
+iw.offer(M.r("observation", "kitchen-pir-late-1", channel_key="kitchen-pir",
+             subject_scope={"kind": "household", "key": "home-a"},
+             event_start=I.iso(I.MON0 + 3 * I.DAY + dt.timedelta(hours=20)),
+             event_end=I.iso(I.MON0 + 3 * I.DAY + dt.timedelta(hours=20)), precision="second",
+             available_at=I.iso(it + dt.timedelta(hours=8)), availability_basis="fixture", result="detected",
+             quality="ok", source_pointer={"kind": "fixture"}))
+dump("51_investigation_findings_pending_revision", iapi.investigation_findings(iw.read, ik, H.A))
+iw.run()
+dump("52_investigation_findings_not_fit_after_correction", iapi.investigation_findings(iw.read, ik, H.A))
+dump("53_investigation_findings_historical", iapi.investigation_findings(iw.read, ik, H.A, as_of=I.iso(it + dt.timedelta(minutes=30))))
+iw.close()
 print("wrote", len(list(OUT.glob("*.json"))), "examples to", OUT)

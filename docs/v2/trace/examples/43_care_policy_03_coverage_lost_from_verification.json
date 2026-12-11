@@ -13,7 +13,7 @@
         "case_scope": [
           "kitchen"
         ],
-        "computed_at": "2026-12-10T21:48:15.701467Z",
+        "computed_at": "2026-12-11T08:44:14.030554Z",
         "cutoff": "2026-03-17T18:20:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
         "event": "open",
@@ -39,7 +39,7 @@
         "case_scope": [
           "kitchen"
         ],
-        "computed_at": "2026-12-10T21:48:15.701029Z",
+        "computed_at": "2026-12-11T08:44:14.030126Z",
         "cutoff": "2026-03-17T18:20:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
         "event": "decision_revised",
@@ -90,7 +90,7 @@
           ]
         }
       },
-      "computed_at": "2026-12-10T21:48:15.699724Z",
+      "computed_at": "2026-12-11T08:44:14.028778Z",
       "context_ids": [],
       "cutoff": "2026-03-17T18:20:00.000000Z",
       "episode_key": "home-a-ep1",
@@ -111,7 +111,7 @@
       "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1": {
         "case_key": "home-a-ep1:REVIEW#1",
         "channel": "sandbox",
-        "computed_at": "2026-12-10T21:48:15.564593Z",
+        "computed_at": "2026-12-11T08:44:13.881115Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
         "freshness": "current",
@@ -127,7 +127,7 @@
       "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2|sandbox|operator|home-a-ep1:COVERAGE_LOST#1": {
         "case_key": "home-a-ep1:COVERAGE_LOST#1",
         "channel": "sandbox",
-        "computed_at": "2026-12-10T21:48:15.701961Z",
+        "computed_at": "2026-12-11T08:44:14.031032Z",
         "cutoff": "2026-03-17T18:20:00.000000Z",
         "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
         "freshness": "current",

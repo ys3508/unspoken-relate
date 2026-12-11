@@ -5,7 +5,7 @@
     "hypotheses": [
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:47:56.235254Z",
+        "computed_at": "2026-12-11T08:43:52.713868Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H1",
         "freshness": "pending_revision",
@@ -20,7 +20,7 @@
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:47:56.235695Z",
+        "computed_at": "2026-12-11T08:43:52.714344Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H2",
         "freshness": "pending_revision",
@@ -35,7 +35,7 @@
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:47:56.236100Z",
+        "computed_at": "2026-12-11T08:43:52.714799Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H3",
         "freshness": "pending_revision",
@@ -50,7 +50,7 @@
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:47:56.236494Z",
+        "computed_at": "2026-12-11T08:43:52.715260Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H4",
         "freshness": "pending_revision",
@@ -65,7 +65,7 @@
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:47:56.236885Z",
+        "computed_at": "2026-12-11T08:43:52.715711Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H5",
         "freshness": "pending_revision",
@@ -80,7 +80,7 @@
       },
       {
         "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-        "computed_at": "2026-12-10T21:47:56.237274Z",
+        "computed_at": "2026-12-11T08:43:52.716147Z",
         "cutoff": "2026-03-17T00:00:00.000000Z",
         "family": "H6",
         "freshness": "pending_revision",
@@ -96,7 +96,7 @@
     ],
     "recommendation": {
       "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
-      "computed_at": "2026-12-10T21:47:56.635966Z",
+      "computed_at": "2026-12-11T08:43:53.182165Z",
       "cutoff": "2026-03-17T00:00:00.000000Z",
       "family": null,
       "freshness": "pending_revision",

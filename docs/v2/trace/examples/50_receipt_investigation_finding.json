@@ -1,0 +1,120 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": {
+    "conclusion": {
+      "answer": "device-status records show uninterrupted communication for every channel behind it",
+      "config": "nbe-investigation-thresholds@0.1-development",
+      "config_status": "development_unvalidated",
+      "evidence_class": "derived_analytical_finding",
+      "executed_by": "analyst-1",
+      "independent_corroboration": false,
+      "investigation_kind": "sensor_health_log_review",
+      "limitations": "verified sensing coverage: telemetry establishes communication availability only; a powered, connected sensor can still be displaced or occluded",
+      "measures": {
+        "channels": [
+          {
+            "channel_id": "synthetic:mem1:channel:kitchen-door",
+            "covered_share": 1.0,
+            "not_ok": 0,
+            "records": 1
+          },
+          {
+            "channel_id": "synthetic:mem1:channel:kitchen-pir",
+            "covered_share": 1.0,
+            "not_ok": 0,
+            "records": 1
+          }
+        ],
+        "dimension": "communication"
+      },
+      "new_source": false,
+      "outcome": "contradict",
+      "reason": "uninterrupted_communication_recorded",
+      "rule_version": "investigation/0.1-synthetic",
+      "source_overlap": "analysis_of_existing_device_records"
+    },
+    "configuration": {
+      "params": null,
+      "rule_version": "investigation/0.1-synthetic",
+      "schema": "unspoken-graph/7",
+      "schema_version": 7
+    },
+    "contract": "unspoken.trace.receipt/0.1-provisional",
+    "current_standing": {
+      "fitness": "current"
+    },
+    "evidence": {
+      "contributions": {
+        "dependency": [
+          {
+            "available_at": "2026-03-17T00:00:00.000000Z",
+            "channel_id": "synthetic:mem1:channel:kitchen-door",
+            "event_start": "2026-03-03T00:00:00.000000Z",
+            "id": "synthetic:mem1:device_status:kitchen-door-comm@1",
+            "label": "DeviceStatus",
+            "recorded_at": "2026-02-01T00:05:29.000000Z",
+            "state": "present",
+            "version": 1
+          },
+          {
+            "available_at": "2026-03-17T00:00:00.000000Z",
+            "channel_id": "synthetic:mem1:channel:kitchen-pir",
+            "event_start": "2026-03-03T00:00:00.000000Z",
+            "id": "synthetic:mem1:device_status:kitchen-pir-comm@1",
+            "label": "DeviceStatus",
+            "recorded_at": "2026-02-01T00:05:28.000000Z",
+            "state": "present",
+            "version": 1
+          },
+          {
+            "available_at": "2026-03-17T19:20:00.000000Z",
+            "id": "synthetic:mem1:evidence_request:health-3@1",
+            "label": "EvidenceRequestEvent",
+            "recorded_at": "2026-02-01T00:05:51.000000Z",
+            "state": "present",
+            "version": 1
+          }
+        ]
+      },
+      "excluded": [],
+      "lineage_nodes": 3
+    },
+    "generated_at": "2026-03-18T12:00:00.000000Z",
+    "kind": "historical_assessment",
+    "knowledge_horizon": {
+      "breaches": [],
+      "cutoff": "2026-03-17T19:20:00.000000Z",
+      "journal": {
+        "dataset": "synthetic",
+        "release": "mem1",
+        "store_id": "main"
+      },
+      "knowledge_seq": 351,
+      "known_by": "2026-02-01T00:05:51.000000Z"
+    },
+    "lineage_access": "complete",
+    "missing_disputed_unavailable": {
+      "erased_inputs": 0,
+      "reasons": [],
+      "unavailable_inputs": [],
+      "withheld_outside_scope": 0
+    },
+    "receipt_id": "cd3e90ca0c64bdffbbe2c8dcdb52f0fd",
+    "reproducibility": "reproducible_from_journal_prefix",
+    "subject": {
+      "id": "synthetic:mem1:investigation_finding:59bdf6b9f5d65b5b5e7c2942d37da25a@1",
+      "label": "InvestigationFinding",
+      "logical_id": "synthetic:mem1:investigation_finding:59bdf6b9f5d65b5b5e7c2942d37da25a",
+      "scope_id": "synthetic:mem1:household:home-a",
+      "version": 1
+    },
+    "times": {
+      "computed_at": "2026-12-11T08:44:28.133912Z",
+      "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
+      "physical_receipt_time": "not_recorded",
+      "trigger": "change:request:synthetic:mem1:evidence_request:health-3@1"
+    }
+  },
+  "kind": "receipt",
+  "synthetic": true
+}

@@ -91,6 +91,30 @@
             "eligibility": "unsupported_or_prohibited",
             "kind": "additional_ambient_observation",
             "reason": "unsupported_by_modality"
+          },
+          {
+            "actor": null,
+            "eligibility": "requires_external_availability",
+            "kind": "multi_week_trend_review",
+            "reason": "prerequisite:comparable_history:baseline_days=10<21"
+          },
+          {
+            "actor": null,
+            "eligibility": "requires_external_availability",
+            "kind": "seasonal_baseline_comparison",
+            "reason": "prerequisite:same_season_history:eligible_days=0<14"
+          },
+          {
+            "actor": null,
+            "eligibility": "requires_external_availability",
+            "kind": "sensor_health_log_review",
+            "reason": "prerequisite:device_status_records:none_for_the_channels_behind_the_change"
+          },
+          {
+            "actor": null,
+            "eligibility": "requires_external_availability",
+            "kind": "cross_sensor_consistency_check",
+            "reason": "prerequisite:second_channel:channels_covering_the_spaces=1<2"
           }
         ],
         "operational_order": {
@@ -130,8 +154,8 @@
     "configuration": {
       "params": null,
       "rule_version": "nbe/0.1-unvalidated",
-      "schema": "unspoken-graph/6",
-      "schema_version": 6
+      "schema": "unspoken-graph/7",
+      "schema_version": 7
     },
     "contract": "unspoken.trace.receipt/0.1-provisional",
     "current_standing": {
@@ -1637,7 +1661,7 @@
       "version": 10
     },
     "times": {
-      "computed_at": "2026-12-10T21:47:57.315008Z",
+      "computed_at": "2026-12-11T08:43:53.946096Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:context:synthetic:mem1:context:x1@1"

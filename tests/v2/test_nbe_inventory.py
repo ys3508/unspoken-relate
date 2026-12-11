@@ -16,6 +16,13 @@ RESEARCH = ("multi_week_trend_review", "seasonal_baseline_comparison", "sensor_h
             "cross_sensor_consistency_check")
 
 
+def at(d, *path):
+    """A nested value, None where any step is missing (so the assertion that reads it fails)."""
+    for k in path:
+        d = d.get(k) if isinstance(d, dict) else None
+    return d
+
+
 def research(rec: dict) -> dict[str, dict]:
     return {c["kind"]: c for c in rec["candidates"] if c["kind"] in RESEARCH}
 
@@ -31,7 +38,7 @@ class DefaultHousehold(unittest.TestCase):
         cls.w.close()
 
     def test_each_research_kind_is_generated_with_its_exact_unmet_prerequisites(self):
-        got = {k: (c["eligibility"], c["priority_class"], c["unmet_prerequisites"]) for k, c in research(self.rec).items()}
+        got = {k: (c.get("eligibility"), c.get("priority_class"), c.get("unmet_prerequisites")) for k, c in research(self.rec).items()}
         self.assertEqual(got, {
             "multi_week_trend_review": ("requires_external_availability", 2, [
                 "comparable_history:baseline_days=10<21", "comparable_history:change_days=6<14"]),
@@ -42,26 +49,26 @@ class DefaultHousehold(unittest.TestCase):
             "cross_sensor_consistency_check": ("requires_external_availability", 2, [
                 "second_channel:channels_covering_the_spaces=1<2"])})
         for c in research(self.rec).values():
-            self.assertEqual(c["reason"], "prerequisite:" + c["unmet_prerequisites"][0])
-            self.assertEqual((c["evidence_class"], c["config"]),
+            self.assertEqual(c.get("reason"), "prerequisite:" + (c.get("unmet_prerequisites") or [None])[0])
+            self.assertEqual((c.get("evidence_class"), c.get("config")),
                              ("request_for_unavailable_records", "nbe-investigation-thresholds@0.1-development"))
-            self.assertTrue(c["research_basis"])
+            self.assertTrue(c.get("research_basis"))
 
     def test_a_kind_with_unmet_prerequisites_is_listed_and_never_recommended(self):
         rec_kinds = {r["kind"] for r in self.rec["recommended"]}
         self.assertFalse(rec_kinds & set(RESEARCH))
         excluded = {e["kind"]: e["reason"] for e in self.rec["selection"]["excluded"]}
         for k in RESEARCH:
-            self.assertTrue(excluded[k].startswith("prerequisite:"), k)
+            self.assertTrue((excluded.get(k) or "").startswith("prerequisite:"), (k, excluded.get(k)))
 
     def test_reanalysis_is_never_a_new_source_and_limits_are_stated(self):
         cands = research(self.rec)
         for k in ("multi_week_trend_review", "seasonal_baseline_comparison", "cross_sensor_consistency_check"):
-            self.assertEqual((cands[k]["source_overlap"], cands[k]["new_source"]),
+            self.assertEqual((at(cands, k, "source_overlap"), at(cands, k, "new_source")),
                              ("reanalysis_of_existing_observations", False), k)
-        self.assertIn("communication availability only", cands["sensor_health_log_review"]["cannot_establish"])
-        self.assertIn("source independence", cands["cross_sensor_consistency_check"]["cannot_establish"])
-        self.assertIn("not independent", cands["multi_week_trend_review"]["cannot_establish"])
+        self.assertIn("communication availability only", at(cands, "sensor_health_log_review", "cannot_establish") or "")
+        self.assertIn("source independence", at(cands, "cross_sensor_consistency_check", "cannot_establish") or "")
+        self.assertIn("not independent", at(cands, "multi_week_trend_review", "cannot_establish") or "")
 
 
 class PrerequisitesFromRecords(unittest.TestCase):
@@ -71,8 +78,8 @@ class PrerequisitesFromRecords(unittest.TestCase):
         w = H.world([M.channel("kitchen-door", "home-a", "door_open", "contact"),
                      M.place("kitchen-door-p", "kitchen-door", "kitchen")])
         self.addCleanup(w.close)
-        c = research(H.view(w)["recommendation"])["cross_sensor_consistency_check"]
-        self.assertEqual((c["eligibility"], c["reason"], c["evidence_class"], c["new_source"]),
+        c = (research(H.view(w)["recommendation"]).get("cross_sensor_consistency_check") or {})
+        self.assertEqual((c.get("eligibility"), c.get("reason"), c.get("evidence_class"), c.get("new_source")),
                          ("requires_authorization", "no_actor_holds:run_investigation",
                           "analysis_of_authorised_records", False))
         self.assertNotIn("unmet_prerequisites", c)
@@ -82,10 +89,28 @@ class PrerequisitesFromRecords(unittest.TestCase):
         # already assessed is still useful); it is never a new source.
         w = H.world([M.complete("kitchen-pir", 12, dimension="communication")])
         self.addCleanup(w.close)
-        c = research(H.view(w)["recommendation"])["sensor_health_log_review"]
-        self.assertEqual((c["eligibility"], c["evidence_class"], c["new_source"], c["source_overlap"]),
+        c = (research(H.view(w)["recommendation"]).get("sensor_health_log_review") or {})
+        self.assertEqual((c.get("eligibility"), c.get("evidence_class"), c.get("new_source"), c.get("source_overlap")),
                          ("requires_authorization", "analysis_of_authorised_records", False,
                           "analysis_of_existing_device_records"))
+
+
+class DeploymentAddedKinds(unittest.TestCase):
+    def test_a_kind_with_prerequisites_and_no_way_to_run_it_lists_every_reason(self):
+        # A deployment may add a kind with prerequisites; without a fulfilment contract nothing can
+        # carry it out, and the candidate says so alongside its unevaluated prerequisites.
+        w = H.world()
+        self.addCleanup(w.close)
+        added = {k: v for k, v in N.DISCRIMINATION["multi_week_trend_review"].items() if k != "fulfilment"}
+        w.hyp.nbe_contracts = {"synthetic_trend_without_fulfilment": added}
+        w.offer(M.grant("analyst-9", ("run_investigation",), role="clinician", key="grant-analyst-9"))
+        w.run()
+        rec = H.view(w)["recommendation"]
+        (c,) = [c for c in rec["candidates"] if c["kind"] == "synthetic_trend_without_fulfilment"]
+        self.assertEqual((c.get("eligibility"), c.get("unmet_prerequisites"), c.get("priority_class")),
+                         ("requires_external_availability",
+                          ["prerequisites_not_evaluated", "no_fulfilment_contract"], 2))
+        self.assertNotIn("synthetic_trend_without_fulfilment", {r["kind"] for r in rec["recommended"]})
 
 
 class ScienceAndAbstention(unittest.TestCase):
@@ -101,16 +126,16 @@ class ScienceAndAbstention(unittest.TestCase):
         w.run()
         rec = H.view(w)["recommendation"]
         after = research(rec)
-        self.assertEqual(after["multi_week_trend_review"]["tests"], [["H2", "presence"]])
-        self.assertEqual(after["seasonal_baseline_comparison"]["tests"], [["H2", "presence"], ["H4", "presence"]])
+        self.assertEqual(at(after, "multi_week_trend_review", "tests"), [["H2", "presence"]])
+        self.assertEqual(at(after, "seasonal_baseline_comparison", "tests"), [["H2", "presence"], ["H4", "presence"]])
         for k in ("multi_week_trend_review", "seasonal_baseline_comparison"):
-            self.assertEqual([u["part"] for u in after[k]["scientific_narrowing"]], [["H1", "presence"]])
-            self.assertEqual(after[k]["unmet_prerequisites"], before[k]["unmet_prerequisites"])   # still deferred
+            self.assertEqual([u["part"] for u in at(after, k, "scientific_narrowing") or []], [["H1", "presence"]])
+            self.assertEqual(at(after, k, "unmet_prerequisites"), at(before, k, "unmet_prerequisites"))   # still deferred
         # No structured boundary prohibits coverage certification yet (owner decision SE-R08).
-        self.assertNotIn("scientific_narrowing", after["cross_sensor_consistency_check"])
+        self.assertNotIn("scientific_narrowing", after.get("cross_sensor_consistency_check") or {"scientific_narrowing": "missing candidate"})
         outcomes = {d["kind"]: d["outcome"] for d in rec["science_context"]["suitability"]}
-        self.assertEqual(outcomes["multi_week_trend_review"], "narrowed")
-        self.assertEqual(outcomes["cross_sensor_consistency_check"], "no_admitted_boundary_applies")
+        self.assertEqual(outcomes.get("multi_week_trend_review"), "narrowed")
+        self.assertEqual(outcomes.get("cross_sensor_consistency_check"), "no_admitted_boundary_applies")
         self.assertIs(rec["science_context"]["selection_changed_by_science"], False)
 
     def test_with_no_authorised_actor_the_recommendation_abstains_and_says_why(self):
