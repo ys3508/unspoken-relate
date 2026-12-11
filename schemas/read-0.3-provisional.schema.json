@@ -1219,6 +1219,34 @@
                   "boolean",
                   "null"
                 ]
+              },
+              "source_overlap": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "known_shared_source, or reanalysis_of_existing_observations: a kind that re-reads the household's own observations is never a new source and never corroborates them."
+              },
+              "unmet_prerequisites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Phase 7 R28: research-derived kinds only. Every unmet prerequisite, in order: comparable_history, same_season_history, device_status_records, second_channel, then no_fulfilment_contract. The reason names the first."
+              },
+              "research_basis": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Scenario and candidate markers in the owner's research matrix (text kept local)."
+              },
+              "scientific_narrowing": {
+                "type": "array",
+                "description": "Phase 7 R28: parts removed by an admitted measurement boundary, with the construct and boundary ids."
+              },
+              "eligibility_before_science": {
+                "$ref": "#/$defs/eligibility"
               }
             }
           }

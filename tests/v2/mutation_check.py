@@ -54,6 +54,7 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
            "P7DF": ["test_whatif_families"],
            "P7R": ["test_science_registry", "test_science_engine", "test_whatif_families", "test_reopen_time"],
            "P7S": ["test_science_registry", "test_science_engine", "test_whatif_families", "test_reopen_time"],
+           "P7I": ["test_nbe_inventory"],
            # Every other mutant breaks a Phase 0-1 rule (journal, store, governance, contracts).
            "FOUNDATION": ["test_contracts", "test_governance", "test_journal", "test_store",
                           "test_foundation_review", "test_repository"]}
@@ -368,7 +369,10 @@ M = [
   '        actors = _actors(grants, c["operation"], scope_id, now)\n',
   '        actors = _actors(grants, c["operation"], scope_id, now) or ["anyone"]\n'),
  ("HYP same reporter counted as a new source", "src/unspoken/hypothesis/nbe.py",
-  "            new = not any(a in reporters.get(f, set()) for f in fams)", "            new = True"),
+  # Re-anchored in Phase 7 R28 (the line gained the reanalysis condition); the fault is unchanged:
+  # the reporter check is removed.
+  '            new = not c.get("reanalysis") and not any(a in reporters.get(f, set()) for f in fams)',
+  '            new = not c.get("reanalysis")'),
  ("HYP more ambient data offered as discriminating", "src/unspoken/hypothesis/nbe.py",
   '"tests": [], "operation": None,', '"tests": [("H2", "presence")], "operation": None,'),
  ("HYP high-burden candidate not held back", "src/unspoken/hypothesis/nbe.py",
@@ -601,6 +605,26 @@ M = [
   'reason=f"branch_record_not_accepted:{bad[\'whatif_basis\']}:"', 'reason=f"branch_record_not_accepted:"'),
  ("P7S a partly refused hypothetical branch is reported", "src/unspoken/whatif/engine.py",
   '            if hyp.rejected():\n', '            if [o for o in hyp.rejected() if o["whatif_basis"] == "actual"]:\n'),
+ # Phase 7 R28 candidate inventory (research-derived household kinds)
+ ("P7I prerequisites never evaluated", "src/unspoken/hypothesis/nbe.py",
+  '            pre = (prerequisites or {}).get(kind) or {"unmet": ["prerequisites_not_evaluated"]}\n',
+  '            pre = {"unmet": []}\n'),
+ ("P7I a missing fulfilment contract is ignored", "src/unspoken/hypothesis/nbe.py",
+  '            unmet = list(pre.get("unmet") or []) + ([] if c.get("fulfilment") else ["no_fulfilment_contract"])\n',
+  '            unmet = list(pre.get("unmet") or [])\n'),
+ ("P7I a deferred research kind can be recommended", "src/unspoken/hypothesis/nbe.py",
+  '"research_basis": list(c.get("research_basis") or []), "priority_class": 2})',
+  '"research_basis": list(c.get("research_basis") or []), "priority_class": 1})'),
+ ("P7I reanalysis not marked as an existing source", "src/unspoken/hypothesis/nbe.py",
+  '"new_source": False if c.get("reanalysis") else None,', '"new_source": None,'),
+ ("P7I assessed telemetry treated as new evidence", "src/unspoken/hypothesis/engine.py",
+  '{"exclude": "reanalysis_of_records_already_assessed"} if status else', '{"unmet": []} if status else'),
+ ("P7I an inadequate baseline accepted", "src/unspoken/hypothesis/engine.py",
+  'if n_base < N.MIN_BASELINE_DAYS else []', 'if False else []'),
+ ("P7I one channel counts as cross-sensor", "src/unspoken/hypothesis/engine.py",
+  'if len(chans) >= 2 else', 'if len(chans) >= 1 else'),
+ ("P7I same-season history not required", "src/unspoken/hypothesis/engine.py",
+  '"unmet": [] if n_season >= N.MIN_SEASON_DAYS else', '"unmet": [] if True else'),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either

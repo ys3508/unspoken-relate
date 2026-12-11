@@ -125,6 +125,7 @@ class TimeOrderIsJournalOrder(unittest.TestCase):
         self.assertEqual(c["state"], "RESOLVED")                         # no new material evidence of need
         self.assertEqual(c["basis_ids"], basis)                          # the closed version is not rewritten
         # R30: history is kept, but the superseded basis is never shown as currently valid.
+        self.assertIn("basis_superseded", c, "a superseded basis must be named on the current read")
         gone = c["basis_superseded"]                   # the assessment and the corrected observation
         self.assertEqual(gone[basis[0]], f"{lid}@2")
         self.assertTrue(set(gone) <= set(basis) and len(gone) == 2 and all(v.endswith("@2") for v in gone.values()))

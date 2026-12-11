@@ -48,6 +48,28 @@ def registry(path=None):
         shutil.rmtree(d, ignore_errors=True)
 
 
+NARROWABLE = ("tests", "distinguishes", "scientific_narrowing")
+
+
+def differences_apart_from_scientific_narrowing(before: list[dict], after: list[dict]) -> list[str]:
+    """How two candidate lists differ, other than an admitted boundary narrowing what a
+    household-sensing kind tests (R28). Kinds, actors, order, eligibility, reasons, priorities,
+    burden, privacy and cost must all be identical; for any other kind, everything must be."""
+    from unspoken.hypothesis import nbe as N
+    key = lambda c: (c["kind"], c.get("actor"))
+    if [key(c) for c in before] != [key(c) for c in after]:
+        return ["candidate set or order"]
+    out = []
+    for b, a in zip(before, after):
+        if a == b:
+            continue
+        sensing = N.DISCRIMINATION.get(a["kind"], {}).get("relies_on") == "household_sensing"
+        strip = lambda c: {k: v for k, v in c.items() if k not in NARROWABLE}
+        if not sensing or "scientific_narrowing" not in a or strip(a) != strip(b):
+            out.append(f"{a['kind']}/{a.get('actor')}")
+    return out
+
+
 ADOPTER = M.grant("sci-1", ("adopt_science_release",), role="clinician", key="grant-sci-1")
 
 
@@ -180,8 +202,11 @@ class Adoption(unittest.TestCase):
         self.assertEqual(p["personal_evidence_requirements"], before["H4"]["requirements"])
         self.assertEqual(after["H6"]["science_context"]["candidate_propositions"], [])   # unknown stays open
         # NBE: same selection, science-informed rationale, unobservable questions, unmapped registry candidates.
-        for k in ("status", "recommended", "candidates", "selection"):
+        for k in ("status", "recommended", "selection"):
             self.assertEqual(rec[k], rec_before[k], k)
+        # R28: the only candidate change science may make is narrowing a household-sensing kind.
+        self.assertEqual(differences_apart_from_scientific_narrowing(rec_before["candidates"], rec["candidates"]), [])
+        self.assertTrue(any("scientific_narrowing" in c for c in rec["candidates"]))
         sc = rec["science_context"]
         self.assertEqual((sc["contributes"], sc["selection_changed_by_science"]), (False, False))
         self.assertIn("verify_device_coverage", sc["candidate_rationale"])
@@ -405,8 +430,8 @@ class ScientificSuitability(unittest.TestCase):
         # Unaffected: every candidate that does not rely on household sensing is identical,
         # actors and authorisation included; no personal state moved.
         key = lambda c: (c["kind"], c.get("actor"))
-        own = lambda r: {key(c): c for c in r["candidates"] if not c["kind"].startswith("synthetic_ambient")}
-        self.assertEqual(own(before), own(after))
+        own = lambda r: [c for c in r["candidates"] if not c["kind"].startswith("synthetic_ambient")]
+        self.assertEqual(differences_apart_from_scientific_narrowing(own(before), own(after)), [])
         self.assertEqual({key(c) for c in before["candidates"]}, {key(c) for c in after["candidates"]})
         hyps_after = {h["family"]: h for h in H.view(self.w)["hypotheses"]}
         for f in hyps_after:

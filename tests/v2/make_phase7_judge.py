@@ -29,7 +29,8 @@ import _care as C  # noqa: E402
 import _hyp as H  # noqa: E402
 import _mem as M  # noqa: E402
 import _support as S  # noqa: E402
-from test_science_engine import ADOPTER, AMBIENT, DECLINE, REL, adoption, registry  # noqa: E402
+from test_science_engine import (ADOPTER, AMBIENT, DECLINE, REL, adoption,  # noqa: E402
+                                 differences_apart_from_scientific_narrowing, registry)
 from unspoken.audit import labels as LA  # noqa: E402
 from unspoken.memory import episodes as EP  # noqa: E402
 from unspoken.audit import selfaudit as SA  # noqa: E402
@@ -167,8 +168,10 @@ def suitability_example() -> dict:
                 "recommended_before": before["recommended"], "recommended_after": after["recommended"],
                 "suitability": after["science_context"]["suitability"],
                 "selection_changed_by_science": after["science_context"]["selection_changed_by_science"],
-                "builtin_candidates_unchanged": [c for c in before["candidates"] if not c["kind"].startswith("synthetic_ambient")]
-                == [c for c in after["candidates"] if not c["kind"].startswith("synthetic_ambient")]}
+                "builtin_candidate_differences_apart_from_scientific_narrowing":
+                    differences_apart_from_scientific_narrowing(
+                        [c for c in before["candidates"] if not c["kind"].startswith("synthetic_ambient")],
+                        [c for c in after["candidates"] if not c["kind"].startswith("synthetic_ambient")])}
     finally:
         w.close()
         reg.close()
@@ -270,7 +273,12 @@ def main() -> int:
         "H5_requirements_before": before_d["H5"]["requirements"], "H5_requirements_after": after_d["H5"]["requirements"],
         "H4_candidate_propositions": after_d["H4"]["science_context"]["candidate_propositions"],
         "recommendation_selection_unchanged": all(rec_d[k] == rec_before_d[k] for k in
-                                                  ("status", "recommended", "candidates", "selection")),
+                                                  ("status", "recommended", "selection")),
+        "candidate_differences_apart_from_scientific_narrowing": differences_apart_from_scientific_narrowing(
+            rec_before_d["candidates"], rec_d["candidates"]),
+        "candidates_narrowed_by_science": [{"kind": c["kind"], "tests": c["tests"],
+                                            "scientific_narrowing": c["scientific_narrowing"]}
+                                           for c in rec_d["candidates"] if "scientific_narrowing" in c],
         "recommendation_science": rec_d["science_context"],
         "receipt_before_adoption_pinned": {"receipt_id": rc_old["data"]["receipt_id"],
                                            "receipt_id_after_adoption": api.receipt(g, h5_old, H.A)["data"]["receipt_id"],

@@ -26,6 +26,7 @@ Cut-off and knowledge horizon follow the observability rule: never earlier than 
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 
 from ..care import authority as A
@@ -300,6 +301,34 @@ class HypothesisEngine:
                 "boundary_details": ctx["boundary_details"],
                 "evidence_candidates": sorted(ev, key=lambda e: e["ref"]), "spaces": change["spaces"]}
 
+    def _prerequisites(self, scope: str, cr: dict, *, known_by) -> dict[str, dict]:
+        """The research-derived kinds' prerequisites (nbe.py §7), from the household's own records
+        known at `known_by`. {kind: {"unmet": [...]} or {"exclude": reason}}."""
+        start, end = cr["event_start" + U], cr["event_end" + U]
+        base = self.store.get(self._r, [cr["baseline_id"]], scope_ids=[scope]).get(cr["baseline_id"]) \
+            if cr.get("baseline_id") else None
+        n_base = int((base or {}).get("support_days") or 0)
+        n_change = sum(1 for d in (_norm(cr.get("days")) or []) if isinstance(d, dict))
+        out = {"multi_week_trend_review": {"unmet": (
+            [f"comparable_history:baseline_days={n_base}<{N.MIN_BASELINE_DAYS}"] if n_base < N.MIN_BASELINE_DAYS else [])
+            + ([f"comparable_history:change_days={n_change}<{N.MIN_CHANGE_DAYS}"] if n_change < N.MIN_CHANGE_DAYS else [])}}
+        year, half = dt.timedelta(days=365), dt.timedelta(days=N.SEASON_HALF_WINDOW_DAYS)
+        lo, hi = start - year - half, end - year + half
+        season = [f for f in _known(self._sel("Feature", scope), known_by)
+                  if f.get("eligible") and lo <= f["event_start" + U] < hi]
+        n_season = len({f["logical_id"] for f in season})
+        out["seasonal_baseline_comparison"] = {"unmet": [] if n_season >= N.MIN_SEASON_DAYS else
+                                               [f"same_season_history:eligible_days={n_season}<{N.MIN_SEASON_DAYS}"]}
+        chans = sorted({p["channel_id"] for p in getattr(self, "_last_pls", [])})
+        out["cross_sensor_consistency_check"] = {"unmet": [] if len(chans) >= 2 else
+                                                 [f"second_channel:channels_covering_the_spaces={len(chans)}<2"]}
+        status = [s for ch in chans for s in _known(self.store.select(
+            self._r, "DeviceStatus", [("channel_id", "=", ch)], scope_ids=[scope]), known_by)
+            if s.get("dimension") == "communication" and R._overlaps(start, end, s["event_start" + U], s.get("event_end" + U))]
+        out["sensor_health_log_review"] = ({"exclude": "reanalysis_of_records_already_assessed"} if status else
+                                           {"unmet": ["device_status_records:none_for_the_channels_behind_the_change"]})
+        return out
+
     def store_mode(self) -> str:
         """The household store's mode (SYNTHETIC_LAB, RESEARCH_REPLAY, WHAT_IF)."""
         return self.store.mode
@@ -418,7 +447,8 @@ class HypothesisEngine:
         unavailable = frozenset(f["value_text"] for f in facts if f["predicate"] == UNAVAILABLE_PREDICATE
                                 and f["valid_from" + U] <= cutoff
                                 and (f.get("valid_to" + U) is None or f["valid_to" + U] > cutoff))
-        cands = N.candidates(a, grants=grants, scope_id=scope, now=cutoff, facts=fmap,
+        prereq = self._prerequisites(scope, cr, known_by=known_by)
+        cands = N.candidates(a, grants=grants, scope_id=scope, now=cutoff, facts=fmap, prerequisites=prereq,
                              urgent_cases=[{"case_key": c["case_key"], "case_scope": list(c.get("case_scope") or [])}
                                            for c in urgent], unavailable=unavailable,
                              contracts=N.validate_contracts(self.nbe_contracts))
