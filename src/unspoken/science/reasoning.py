@@ -17,6 +17,7 @@ Science informs, never decides:
 """
 from __future__ import annotations
 
+from . import governance as G
 from . import registry as RG
 from .store import RegistryStore
 
@@ -109,7 +110,7 @@ def context_for_change(reg: RegistryStore, change: dict) -> dict:
     prop = change.get("property")
     scen = []
     fam: dict[str, dict] = {f: {"templates": [], "rationale": [], "refs": []} for f in CATEGORY_FAMILY.values()}
-    boundaries, blocked = [], set()
+    boundaries, blocked, details = [], set(), []
     for s in scenarios_for(change):
         appl, why = scenario_applicability(reg, s, modalities=mods, prop=prop)
         scen.append({"scenario": s, "applicability": appl, "reason": why})
@@ -119,6 +120,10 @@ def context_for_change(reg: RegistryStore, change: dict) -> dict:
             if b["boundary_kind"] == "product_constraint" and b.get("modality") in mods:
                 boundaries.append(RG.ref(reg, b, "inference_boundary"))
                 blocked |= set(b.get("prohibited_promotions") or [])
+                details.append({"ref": b["id"], "scenario": s, "applicability": appl, "modality": b["modality"],
+                                "property": b.get("property"), "measurement_boundary": b.get("measurement_boundary"),
+                                "prohibited_promotions": sorted(b.get("prohibited_promotions") or []),
+                                "spec_pointer": b.get("spec_pointer"), "source_origin": G.source_origin(reg, b["id"])})
                 fam["H5"]["rationale"].append({"text": f"measurement boundary ({b['measurement_boundary']}): "
                                                        f"{b['text']}", "ref": b["id"]})
         for e in RG.get_candidate_explanations(reg, s):
@@ -146,7 +151,8 @@ def context_for_change(reg: RegistryStore, change: dict) -> dict:
             "rule": RULE, "registry_release": man.get("registry_release"), "registry_hash": man.get("registry_hash"),
             "modalities": sorted(mods), "property": prop, "scenarios": scen,
             "boundaries": sorted({b["object_id"]: b for b in boundaries}.values(), key=lambda b: b["object_id"]),
-            "blocked_promotions": sorted(blocked), "families": fam}
+            "blocked_promotions": sorted(blocked), "families": fam,
+            "boundary_details": sorted({d["ref"]: d for d in details}.values(), key=lambda d: d["ref"])}
 
 
 PERSONAL = ("presence_status", "relationship_status", "presence_reason", "relationship_reason", "conflict",
@@ -183,10 +189,61 @@ def candidate_propositions(templates: list[dict], *, family: str, spaces: list[s
     return out
 
 
-def nbe_context(sci: dict, candidates: list[dict]) -> dict:
-    """Science for one recommendation. It informs rationale and names what the available modality
-    cannot establish; it never changes eligibility, authorisation, privacy or care constraints, so
-    the selection is the one the household's evidence and grants produce."""
+SUITABILITY_RULE = "science-nbe-suitability/0.1-synthetic"
+
+
+def nbe_suitability(sci: dict, candidates: list[dict], contracts: dict) -> tuple[list[dict], list[dict]]:
+    """Whether each candidate can answer the parts it would test, given the admitted measurement
+    boundaries for the household's modalities. Narrow-only: a part whose answer relies on household
+    sensing for a construct an admitted boundary prohibits concluding from that modality is removed.
+    Returns the (possibly narrowed) candidates and one decision per candidate the boundaries reach.
+    Urgent obligations, actors, authorisation, availability, burden, privacy and cost are untouched."""
+    bounds = sci.get("boundary_details") or []
+    out, decisions = [], []
+    for c in candidates:
+        con = contracts.get(c["kind"], {})
+        if c["priority_class"] == 0 or con.get("relies_on") != "household_sensing":
+            out.append(c)
+            continue
+        removed, kept = [], []
+        for t in c["tests"]:
+            construct = (con.get("answers_construct") or {}).get(f"{t[0]}:{t[1]}")
+            hit = sorted(b["ref"] for b in bounds if construct in b["prohibited_promotions"])
+            if hit:
+                removed.append({"part": list(t), "construct": construct, "boundary_refs": hit})
+            else:
+                kept.append(t)
+        used = {r for u in removed for r in u["boundary_refs"]}
+        decision = {"kind": c["kind"], "actor": c.get("actor"), "relies_on": "household_sensing",
+                    "modalities": sci.get("modalities", []), "rule": SUITABILITY_RULE,
+                    "unsuitable_parts": removed, "suitable_parts": [list(t) for t in kept],
+                    # R29: a boundary imported from a synthetic fixture is never presented as real.
+                    "boundary_origins": sorted({b.get("source_origin") or "unknown" for b in bounds
+                                                if b["ref"] in used})}
+        if not removed:
+            out.append(c)
+            decisions.append({**decision, "outcome": "no_admitted_boundary_applies" if kept
+                              else "tests_nothing_before_suitability"})
+            continue
+        if kept:
+            out.append({**c, "tests": [list(t) for t in kept], "distinguishes": sorted({t[0] for t in kept}),
+                        "scientific_narrowing": removed})
+            decisions.append({**decision, "outcome": "narrowed"})
+        else:
+            out.append({**c, "tests": [], "distinguishes": [], "scientific_narrowing": removed,
+                        "eligibility": "unsupported_or_prohibited", "reason": "scientifically_unsuitable_measurement",
+                        "eligibility_before_science": c["eligibility"], "reason_before_science": c["reason"],
+                        "priority_class": 3})
+            decisions.append({**decision, "outcome": "excluded"})
+    return out, decisions
+
+
+def nbe_context(sci: dict, candidates: list[dict], *, suitability: list[dict] | None = None,
+                selection_changed: list[str] | bool = ()) -> dict:
+    """Science for one recommendation. It informs rationale, names what the available modality
+    cannot establish and records the suitability decisions (`nbe_suitability`). It never changes
+    authorisation, privacy, availability, urgency or care constraints. `selection_changed_by_science`
+    is computed: the selection with and without the suitability step, compared."""
     h5 = sci["families"]["H5"]["rationale"]
     per = {}
     for c in candidates:
@@ -199,7 +256,9 @@ def nbe_context(sci: dict, candidates: list[dict]) -> dict:
             per[k] = {"could_not_establish": sci["blocked_promotions"], "boundary_refs": sci["boundaries"],
                       "rationale": "more of the same modality cannot establish what the registry's product "
                                    "constraints prohibit concluding from it"}
-    return {"role": "scientific_context", "contributes": False, "selection_changed_by_science": False,
+    return {"role": "scientific_context", "contributes": False, "selection_changed_by_science": bool(selection_changed),
+            "selection_parts_changed_by_science": sorted(selection_changed or []),
+            "suitability": suitability or [], "suitability_rule": SUITABILITY_RULE,
             **{k: sci[k] for k in ("adoption_id", "registry_release", "registry_hash", "status")},
             "review_basis": sci.get("review_basis"),
             "candidate_rationale": per,
@@ -207,4 +266,5 @@ def nbe_context(sci: dict, candidates: list[dict]) -> dict:
                                        for b in sci["blocked_promotions"]],
             "registry_evidence_candidates": sci.get("evidence_candidates", []),
             "cited": sorted(set(sci["boundaries"]) | {r["ref"] for r in h5}
+                            | {r for d in (suitability or []) for u in d["unsuitable_parts"] for r in u["boundary_refs"]}
                             | {e["ref"] for e in sci.get("evidence_candidates", [])})}

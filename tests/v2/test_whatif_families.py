@@ -170,10 +170,43 @@ class EveryFamily(unittest.TestCase):
         rep = W.what_if(e.store, e.journal, e.gw, self.w.caregiver(H.A), H.A,
                         B.Operation("substitution", {"key": ["context_fact", "r1"], "fields": {"value": "x"}}))
         self.assertEqual(rep["status"], "refused")
-        self.assertTrue(rep["reason"].startswith("branch_record_not_accepted:"), rep["reason"])
+        self.assertTrue(rep["reason"].startswith("branch_record_not_accepted:hypothetical_substitution:rejected:"),
+                        rep["reason"])
         self.assertNotIn("comparison", rep)
         self.assertTrue(rep["branch_rejected"])
         self.assertTrue(all(rep["isolation"].values()))
+
+    def run_op(self, kind, params):
+        e = self.w.env
+        before = W.fingerprint(e.store, e.journal, e.gw)
+        rep = W.what_if(e.store, e.journal, e.gw, self.w.caregiver(H.A), H.A, B.Operation(kind, params))
+        self.assertEqual(W.fingerprint(e.store, e.journal, e.gw), before)       # never mutates actual state
+        self.assertTrue(all(rep["isolation"].values()), rep["isolation"])
+        return rep
+
+    def test_a_quarantined_record_refuses_the_report_with_its_own_reason(self):
+        early = {**M.det("kitchen-pir", "home-a", 16, 51, "21:40"), "available_at": M.ts(16, "21:00")}
+        rep = self.run_op("additive", {"records": [early]})
+        self.assertEqual((rep["status"], rep["reason"]),
+                         ("refused", "branch_record_not_accepted:hypothetical:quarantined:available_before_event"))
+        self.assertNotIn("comparison", rep)
+
+    def test_partial_execution_is_never_reported(self):
+        good = M.det("kitchen-pir", "home-a", 16, 52, "21:45")
+        bad = {**M.det("kitchen-pir", "home-a", 16, 53, "21:50"), "available_at": M.ts(16, "21:00")}
+        rep = self.run_op("additive", {"records": [good, bad]})
+        self.assertEqual(rep["status"], "refused")
+        self.assertEqual(rep["refused_records"], 1)
+        self.assertNotIn("comparison", rep)
+        self.assertEqual([o["outcome"] for o in rep["hypothetical_records"]], ["accepted", "quarantined"])
+
+    def test_a_duplicate_is_neither_a_rejection_nor_an_effect(self):
+        rec = M.det("kitchen-pir", "home-a", 16, 54, "21:55")
+        rep = self.run_op("additive", {"records": [rec, dict(rec)]})
+        self.assertEqual(rep["status"], "reported", rep.get("reason"))
+        self.assertEqual(rep["branch_rejected"], [])
+        self.assertEqual([o["outcome"] for o in rep["hypothetical_duplicates"]], ["duplicate"])
+        self.assertEqual([o["outcome"] for o in rep["hypothetical_records"]], ["accepted", "duplicate"])
 
     def test_an_erased_household_is_never_reconstructed(self):
         w = H.world([H.fact("r1", "routine_change")] + list(H.PHASE6_GRANTS))

@@ -129,13 +129,22 @@ def what_if(store, journal, gateway, requester_grant, scope_id: str, op: B.Opera
         try:
             report.update(result_kind=kind, changes=changes,
                           hypothetical_records=[o for o in hyp.outcomes if o["whatif_basis"] != "actual"],
+                          # A duplicate is neither a rejection nor an effect: the branch already
+                          # held that record, so the requested addition changed nothing.
+                          hypothetical_duplicates=[o for o in hyp.outcomes if o["whatif_basis"] != "actual"
+                                                   and o["outcome"] == "duplicate"],
                           branch_rejected=hyp.rejected())
             if hyp.rejected():
                 # A record the branch's own ingestor refused is not in the branch, so the branch
                 # would not be the operation the requester asked for (a rejected substitution
                 # silently becomes a removal). No comparison is reported.
+                # Partial execution is never reported: one refused record refuses the whole report.
+                # The reason names whose record it was (hypothetical or actual), the outcome
+                # (rejected or quarantined) and the ingestor's code; `branch_rejected` lists them all.
                 bad = hyp.rejected()[0]
-                report.update(status="refused", reason=f"branch_record_not_accepted:{bad['reason'] or bad['outcome']}")
+                report.update(status="refused", reason=f"branch_record_not_accepted:{bad['whatif_basis']}:"
+                                                       f"{bad['outcome']}:{bad['reason']}",
+                              refused_records=len(hyp.rejected()))
             else:
                 hyp_proj = C.projection(hyp.store, hyp.rt.read, scope_id)
                 report.update(status="reported", comparison=C.diff(base_proj, hyp_proj))

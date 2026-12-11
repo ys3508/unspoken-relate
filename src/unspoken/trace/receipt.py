@@ -104,6 +104,24 @@ def fitness(store, grant: Grant, node: dict, scope_id: str, *, obs=None, mem=Non
     return {"fitness": "current"}
 
 
+def _superseded_inputs(store, grant: Grant, lin: dict, version_id: str, scope_id: str) -> dict[str, str]:
+    """Inputs that a later version of the same record has replaced (a correction), as
+    {input id: newest version id}. The subject's own earlier versions, erased inputs and records
+    cited only as acted on or as fulfilment are left out. A version resting on a replaced input
+    keeps its identity and its history; it is not presented as fit for current use (R30)."""
+    subject_lid = lin["nodes"][version_id].get("logical_id")
+    out = {}
+    for i, n in sorted(lin["nodes"].items()):
+        if i == version_id or n["state"] == "erased" or n.get("logical_id") in (None, subject_lid) \
+                or (n["roles"] and set(n["roles"]) <= NOT_FITNESS_ROLES):
+            continue
+        rows = store.select(grant, n["label"], [("logical_id", "=", n["logical_id"])], scope_ids=[scope_id])
+        newest = max(rows, key=lambda r: r["version"], default=None)
+        if newest is not None and newest["version"] > n["version"]:
+            out[i] = newest["id"]
+    return out
+
+
 def receipt(store, grant: Grant, version_id: str, scope_id: str, *, obs=None, mem=None, journal=None,
             clock=None, care=None) -> dict[str, Any]:
     """The receipt of one stored derived version, read with the caller's grant."""
@@ -115,11 +133,13 @@ def receipt(store, grant: Grant, version_id: str, scope_id: str, *, obs=None, me
     stale_inputs = sorted(i for i, n in lin["nodes"].items() if i != version_id and n["state"] == "stale"
                           and not (n["roles"] and set(n["roles"]) <= NOT_FITNESS_ROLES))
     erased = sorted(i for i, n in lin["nodes"].items() if n["state"] == "erased")
+    superseded = _superseded_inputs(store, grant, lin, version_id, scope_id)
 
     conclusion = {k: _val(node, k) for k in CONCLUSION[node["label"]] if k in node}
     # A version that is not current today is explained as history: its conclusion is shown
     # under `historical_conclusion`, never as the current answer.
-    current = fit["fitness"] == "current" and not stale_inputs and not erased and not lin["horizon_breaches"]
+    current = (fit["fitness"] == "current" and not stale_inputs and not erased and not superseded
+               and not lin["horizon_breaches"])
 
     contributions: dict[str, list] = {}
     for i, n in sorted(lin["nodes"].items()):
@@ -167,18 +187,23 @@ def receipt(store, grant: Grant, version_id: str, scope_id: str, *, obs=None, me
             "contributes": False, "role": sci.get("role", "scientific_context"), "status": sci.get("status"),
             "adoption_id": sci.get("adoption_id"), "registry_release": sci.get("registry_release"),
             "registry_hash": sci.get("registry_hash"), "cited_ids": sci.get("cited") or [],
-            "boundaries": sci.get("boundaries") or [], "blocked_promotions": sci.get("blocked_promotions") or []}
+            "boundaries": sci.get("boundaries") or [], "blocked_promotions": sci.get("blocked_promotions") or [],
+            # R29: the basis of every review behind the cited objects travels with the receipt, so a
+            # synthetic fixture review is never read as a reading of a source.
+            "review_basis": sci.get("review_basis")}
     # What is explained: exact versions and their roles. Today's standing (stale, superseded,
     # pending) is reported in `current_standing` and does not change the receipt's identity.
     ident = {"subject": version_id, "nodes": {i: [n.get("version"), n["roles"]] for i, n in lin["nodes"].items()}}
     if sci:
         ident["science"] = [sci.get("registry_hash"), sorted(sci.get("cited") or [])]
     rid = content_hash(json.dumps(ident, sort_keys=True))[:32]
-    standing = fit | ({"inputs_stale": stale_inputs} if stale_inputs else {})
+    standing = fit | ({"inputs_stale": stale_inputs} if stale_inputs else {}) \
+        | ({"inputs_superseded": superseded} if superseded else {})
     if not current and fit["fitness"] == "current":
         # The version itself stands, but something it rests on does not.
         standing = {**standing, "fitness": "not_fit_for_current_use",
                     "reasons": sorted(({"stale_inputs"} if stale_inputs else set())
+                                      | ({"superseded_inputs"} if superseded else set())
                                       | ({"erased_inputs"} if erased else set())
                                       | ({"horizon_breach"} if lin["horizon_breaches"] else set()))}
     reproducible = ("not_reproducible:evidence_erased" if erased or lin["unavailable"]

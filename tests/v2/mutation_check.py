@@ -53,6 +53,7 @@ TARGETS = {"CLOSURE": ["test_closure", "test_observability", "test_observability
            "P7E": ["test_episodes_labels"],
            "P7DF": ["test_whatif_families"],
            "P7R": ["test_science_registry", "test_science_engine", "test_whatif_families", "test_reopen_time"],
+           "P7S": ["test_science_registry", "test_science_engine", "test_whatif_families", "test_reopen_time"],
            # Every other mutant breaks a Phase 0-1 rule (journal, store, governance, contracts).
            "FOUNDATION": ["test_contracts", "test_governance", "test_journal", "test_store",
                           "test_foundation_review", "test_repository"]}
@@ -573,6 +574,33 @@ M = [
   '    rows = store.nodes("ScientificClaim", {"scenario_key": scenario})'),
  ("P7R journal forgets the last time on reopen", "src/unspoken/journal/journal.py",
   '        if last is not None and now <= last:\n', '        if False:\n'),
+ # Phase 7 remaining reconciliation (R28 suitability, R29 adoption/TRACE, R30 fitness, R33 rejection)
+ ("P7S suitability never narrows", "src/unspoken/science/reasoning.py",
+  '            hit = sorted(b["ref"] for b in bounds if construct in b["prohibited_promotions"])\n',
+  '            hit = []\n'),
+ ("P7S an unsuitable candidate keeps its priority", "src/unspoken/science/reasoning.py",
+  '                        "priority_class": 3})\n', '                        "priority_class": c["priority_class"]})\n'),
+ ("P7S selection change never reported", "src/unspoken/hypothesis/engine.py",
+  '            changed = [k for k in ("status", "recommended", "deferred", "excluded") if narrowed[k] != sel[k]]\n',
+  '            changed = []\n'),
+ ("P7S an added kind may replace a built-in one", "src/unspoken/hypothesis/nbe.py",
+  '        if kind in DISCRIMINATION or kind == URGENT_KIND:\n', '        if False:\n'),
+ ("P7S boundary origin presented as real", "src/unspoken/science/reasoning.py",
+  '"source_origin": G.source_origin(reg, b["id"])', '"source_origin": "real_source"'),
+ ("P7S fixture release adopted in any mode", "src/unspoken/science/governance.py",
+  '    if store_mode not in SYNTHETIC_MODES and origin != "real_source":\n', '    if False:\n'),
+ ("P7S receipt drops the review basis", "src/unspoken/trace/receipt.py",
+  '            "review_basis": sci.get("review_basis")}', '            "review_basis": None}'),
+ ("P7S receipt ignores a superseded input", "src/unspoken/trace/receipt.py",
+  '        if newest is not None and newest["version"] > n["version"]:\n', '        if False:\n'),
+ ("P7S care read ignores a superseded basis", "src/unspoken/care/engine.py",
+  '            if newest is not None and newest["version"] > n["version"]:\n', '            if False:\n'),
+ ("P7S a duplicate counts as a rejection", "src/unspoken/whatif/branch.py",
+  'not in ("accepted", "corrected", "duplicate")]', 'not in ("accepted", "corrected")]'),
+ ("P7S refusal reason loses its scope", "src/unspoken/whatif/engine.py",
+  'reason=f"branch_record_not_accepted:{bad[\'whatif_basis\']}:"', 'reason=f"branch_record_not_accepted:"'),
+ ("P7S a partly refused hypothetical branch is reported", "src/unspoken/whatif/engine.py",
+  '            if hyp.rejected():\n', '            if [o for o in hyp.rejected() if o["whatif_basis"] == "actual"]:\n'),
 ]
 
 M = [m for m in M if any(o in m[0] for o in ONLY.split("|"))]   # --only "A|B" selects either

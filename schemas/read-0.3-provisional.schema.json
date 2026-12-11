@@ -612,6 +612,16 @@
           ],
           "description": "Why the case is UNRESOLVED. An UNRESOLVED URGENT_VERIFY keeps the obligation urgent_verification_outstanding."
         },
+        "basis_superseded": {
+          "type": "object",
+          "description": "Phase 7 R30, current reads only: basis versions a later version (a correction) has replaced, mapped to the newest version id. The case state stays lifecycle history; its basis is not fit for current use.",
+          "additionalProperties": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "basis_fit_for_current_use": {
+          "const": false
+        },
         "reopen_rule": {
           "type": "string",
           "description": "Rule that reopened the case: new acquired evidence under the basis after the closure horizon, or renewed verification when provenance is unknown (Phase 7G)."
@@ -1255,7 +1265,7 @@
             "object",
             "null"
           ],
-          "description": "Phase 7B: science-informed NBE context. Informs candidate rationale and names what the available modality cannot establish; never changes eligibility, authorisation, privacy or care constraints (selection_changed_by_science is always false). Never evidence.",
+          "description": "Phase 7B: science-informed NBE context. Informs candidate rationale and names what the available modality cannot establish; never changes authorisation, privacy, availability, urgency or care constraints. Phase 7 R28: admitted measurement boundaries may narrow or exclude a candidate whose answer relies on household sensing (suitability); selection_changed_by_science is computed by comparing the selection with and without that step. Never evidence.",
           "required": [
             "role",
             "contributes",
@@ -1270,7 +1280,34 @@
               "const": false
             },
             "selection_changed_by_science": {
-              "const": false
+              "type": "boolean"
+            },
+            "suitability": {
+              "type": "array",
+              "description": "Phase 7 R28: one decision per candidate that relies on household sensing: no_admitted_boundary_applies, narrowed, excluded or tests_nothing_before_suitability, with the unsuitable parts and the boundary ids.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "outcome",
+                  "unsuitable_parts",
+                  "suitable_parts"
+                ]
+              }
+            },
+            "suitability_rule": {
+              "type": "string"
+            },
+            "selection_parts_changed_by_science": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "status",
+                  "recommended",
+                  "deferred",
+                  "excluded"
+                ]
+              }
             },
             "status": {
               "type": "string"

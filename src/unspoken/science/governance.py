@@ -91,6 +91,24 @@ def unresolved_items(store: RegistryStore, subject: dict) -> list[str]:
     return sorted(set(out))
 
 
+def release_origin(store: RegistryStore) -> str:
+    """The origin of a whole release, from all its source artifacts (same values as `source_origin`)."""
+    flags = {bool(n.get("synthetic_fixture")) for n in store.nodes("SourceArtifact")}
+    return {frozenset({True}): "synthetic_fixture", frozenset({False}): "real_source"}.get(
+        frozenset(flags), "mixed" if flags else "unknown")
+
+
+def adoption_admissible(store: RegistryStore, store_mode: str) -> str | None:
+    """R29: a release built from any synthetic fixture source is a test and demonstration
+    artifact. A household store outside the synthetic modes (SYNTHETIC_LAB, WHAT_IF) may not apply
+    it in place of the real research layer. Returns the refusal code, or None."""
+    from ..contracts.enums import SYNTHETIC_MODES
+    origin = release_origin(store)
+    if store_mode not in SYNTHETIC_MODES and origin != "real_source":
+        return f"{origin}_release_outside_synthetic_mode"
+    return None
+
+
 def source_origin(store: RegistryStore, subject_id: str) -> str:
     """Where a registry object came from: `synthetic_fixture`, `real_source`, `mixed` or `unknown`.
     From the source artifacts of the cells it was extracted from; an object with no extraction

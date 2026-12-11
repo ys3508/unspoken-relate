@@ -91,6 +91,18 @@ class Adoption(unittest.TestCase):
         w = self.w
         return receipt(w.env.store, w.read, vid, H.A, obs=w.obs, mem=w.memory, journal=w.env.journal)
 
+    def test_a_fixture_release_is_refused_outside_the_synthetic_modes(self):
+        """R29: the engine itself refuses to apply a fixture release in a non-synthetic store."""
+        self.w.hyp.store_mode = lambda: "RESEARCH_REPLAY"
+        try:
+            ok(self, self.w, adoption(self.h))
+        finally:
+            del self.w.hyp.store_mode
+        sc = self.view()["H5"]["science_context"]
+        self.assertEqual(sc["status"], "adoption_refused:synthetic_fixture_release_outside_synthetic_mode")
+        self.assertNotIn("rationale", sc)
+        self.assertNotIn("scientific_rationale", self.view()["H5"]["requirements"])
+
     def test_science_adds_a_rationale_and_moves_no_personal_state(self):
         before = self.view()
         h5_before = latest_hyps(self.w)["H5"]
@@ -125,6 +137,8 @@ class Adoption(unittest.TestCase):
         self.assertIn("scientific_context", rc, "the receipt must show the scientific context")
         self.assertEqual(rc["scientific_context"]["contributes"], False)
         self.assertEqual(rc["scientific_context"]["cited_ids"], sci["cited"])
+        # R29: TRACE carries the review basis of what the hypothesis used (here: no review was used).
+        self.assertEqual(rc["scientific_context"]["review_basis"], h5["science_context"]["review_basis"])
         cited_evidence = {c["id"] for v in rc["evidence"]["contributions"].values() for c in v}
         self.assertFalse(cited_evidence & set(sci["cited"]))
         # The historical receipt is pinned: same id, still without science.
@@ -311,7 +325,125 @@ class Adoption(unittest.TestCase):
         again = self.rc(h5_a["id"])
         self.assertEqual(again["receipt_id"], rc_a["receipt_id"])
         self.assertIn(claim_a, again["scientific_context"]["cited_ids"])
+        # R29: the pinned receipt says its measurement claim rested on a synthetic fixture review.
+        self.assertIs(again["scientific_context"]["review_basis"]["synthetic_fixture_reviews"], True)
+        self.assertEqual(again["scientific_context"]["review_basis"]["note"], SR.SYNTHETIC_NOTE)
 
+
+
+# R28: a deployment-added kind whose answer relies on the household's own sensing. Synthetic
+# validation only: no built-in kind relies on household sensing for a tested part.
+AMBIENT = {"tests": [("H1", "presence"), ("H2", "presence")], "operation": "report_context",
+           "establishes": "context_only", "source": "same_sensors", "burden": "low", "privacy": "low",
+           "cost": "low", "reliability": "medium", "relies_on": "household_sensing",
+           "answers_construct": {"H1:presence": "diagnosis", "H2:presence": "routine_pattern"},
+           "support": "synthetic", "contradict": "synthetic", "unresolved": "synthetic",
+           "cannot_establish": "synthetic"}
+DECLINE = {**AMBIENT, "tests": [("H1", "presence")], "answers_construct": {"H1:presence": "diagnosis"}}
+
+
+class ScientificSuitability(unittest.TestCase):
+    """An admitted measurement boundary decides whether a candidate can answer a specific question.
+    It narrows what a household-sensing candidate tests, or excludes it when nothing is left; it
+    never touches an independent candidate, an actor, an authorisation or the personal states."""
+
+    def setUp(self):
+        self.reg = registry()
+        self.addCleanup(self.reg.close)
+        self.h = self.reg.content_hash()
+        self.w = H.world((ADOPTER,))
+        self.addCleanup(self.w.close)
+        self.w.hyp.science = {self.h: self.reg}
+        self.w.hyp.nbe_contracts = {"synthetic_ambient_trend_review": AMBIENT, "synthetic_ambient_decline_screen": DECLINE}
+
+    def rec(self):
+        return H.view(self.w)["recommendation"]
+
+    @staticmethod
+    def by(rec, kind):
+        return [c for c in rec["candidates"] if c["kind"] == kind]
+
+    def test_an_admitted_boundary_narrows_or_excludes_household_sensing_candidates_only(self):
+        # Revise once with the added kinds before adoption (the world was built without them).
+        ok(self, self.w, adoption(self.h, state="retired"))
+        before = self.rec()
+        trend0, decline0 = self.by(before, "synthetic_ambient_trend_review"), self.by(before, "synthetic_ambient_decline_screen")
+        self.assertTrue(trend0 and decline0)
+        self.assertTrue(all(c["priority_class"] == 1 and c["tests"] == [["H1", "presence"], ["H2", "presence"]]
+                            for c in trend0))
+        self.assertTrue(all(c["priority_class"] == 1 for c in decline0))
+        hyps_before = {h["family"]: h for h in H.view(self.w)["hypotheses"]}
+
+        ok(self, self.w, {**adoption(self.h, at="20:00"), "source_key": "sci-adopt-2"})     # a new adoption
+        after = self.rec()
+        sc = after["science_context"]
+        bound = [b for b in sc["cited"] if ":S9:product_constraint:motion_pir" in b]
+        self.assertEqual(len(bound), 1)
+        # Narrowed: the H1 question needs a diagnosis, which the motion boundary prohibits concluding.
+        for c in self.by(after, "synthetic_ambient_trend_review"):
+            self.assertEqual(c["tests"], [["H2", "presence"]])
+            self.assertEqual(c["distinguishes"], ["H2"])
+            self.assertEqual(c["scientific_narrowing"], [{"part": ["H1", "presence"], "construct": "diagnosis",
+                                                          "boundary_refs": bound}])
+            self.assertEqual(c["eligibility"], "executable_now")
+        # Excluded: nothing left that it can answer. Its earlier eligibility is kept on record.
+        for c in self.by(after, "synthetic_ambient_decline_screen"):
+            self.assertEqual((c["eligibility"], c["reason"], c["priority_class"]),
+                             ("unsupported_or_prohibited", "scientifically_unsuitable_measurement", 3))
+            self.assertEqual(c["eligibility_before_science"], "executable_now")
+        self.assertTrue(any(e["kind"] == "synthetic_ambient_decline_screen"
+                            and e["reason"] == "scientifically_unsuitable_measurement"
+                            for e in after["selection"]["excluded"]))
+        outcomes = {(d["kind"], d["actor"]): d["outcome"] for d in sc["suitability"]}
+        self.assertTrue(all(v == "narrowed" for (k, _), v in outcomes.items() if k == "synthetic_ambient_trend_review"))
+        self.assertTrue(all(v == "excluded" for (k, _), v in outcomes.items() if k == "synthetic_ambient_decline_screen"))
+        self.assertIs(sc["selection_changed_by_science"], True)
+        self.assertIn("excluded", sc["selection_parts_changed_by_science"])
+        # R29: the boundary that excluded it came from the synthetic fixture specification.
+        self.assertTrue(all(d["boundary_origins"] == ["synthetic_fixture"] for d in sc["suitability"]
+                            if d["outcome"] in ("narrowed", "excluded")))
+        # Unaffected: every candidate that does not rely on household sensing is identical,
+        # actors and authorisation included; no personal state moved.
+        key = lambda c: (c["kind"], c.get("actor"))
+        own = lambda r: {key(c): c for c in r["candidates"] if not c["kind"].startswith("synthetic_ambient")}
+        self.assertEqual(own(before), own(after))
+        self.assertEqual({key(c) for c in before["candidates"]}, {key(c) for c in after["candidates"]})
+        hyps_after = {h["family"]: h for h in H.view(self.w)["hypotheses"]}
+        for f in hyps_after:
+            self.assertEqual(SR.personal_states_unchanged(hyps_before[f], hyps_after[f]), [], f)
+
+    def test_without_an_admitted_release_nothing_is_narrowed(self):
+        ok(self, self.w, adoption(self.h, state="retired"))
+        rec = self.rec()
+        self.assertTrue(all(c["tests"] == [["H1", "presence"], ["H2", "presence"]]
+                            for c in self.by(rec, "synthetic_ambient_trend_review")))
+        self.assertFalse(any("scientific_narrowing" in c for c in rec["candidates"]))
+
+    def test_suitability_keeps_authorisation_and_never_widens(self):
+        sci = {"modalities": ["motion_pir"], "boundary_details": [
+            {"ref": "b1", "prohibited_promotions": ["diagnosis"]}]}
+        table = {"k": {**DECLINE}, "urgent_verification": {}}
+        cands = [{"kind": "k", "actor": None, "tests": [["H1", "presence"]], "distinguishes": ["H1"],
+                  "eligibility": "requires_authorization", "reason": "no_actor_holds:report_context", "priority_class": 2},
+                 {"kind": "urgent_verification", "actor": "x", "tests": [], "eligibility": "executable_now",
+                  "reason": "urgent", "priority_class": 0},
+                 {"kind": "k", "actor": "a", "tests": [], "distinguishes": [], "eligibility": "unsupported_or_prohibited",
+                  "reason": "no_open_question_it_can_test", "priority_class": 3}]
+        out, dec = SR.nbe_suitability(sci, cands, table)
+        self.assertEqual((out[0]["priority_class"], out[0]["eligibility_before_science"],
+                          out[0]["reason_before_science"]), (3, "requires_authorization", "no_actor_holds:report_context"))
+        self.assertIs(out[1], cands[1])                       # an urgent obligation is never touched
+        self.assertIs(out[2], cands[2])                       # nothing is ever added
+        self.assertEqual([d["outcome"] for d in dec], ["excluded", "tests_nothing_before_suitability"])
+
+    def test_added_contracts_are_validated(self):
+        from unspoken.hypothesis import nbe as N
+        with self.assertRaisesRegex(ValueError, "contract_replaces_builtin"):
+            N.validate_contracts({"clarify_environment": AMBIENT})
+        with self.assertRaisesRegex(ValueError, "contract_construct_missing"):
+            N.validate_contracts({"x": {**AMBIENT, "answers_construct": {"H1:presence": "diagnosis"}}})
+        with self.assertRaisesRegex(ValueError, "contract_incomplete"):
+            N.validate_contracts({"x": {"tests": []}})
 
 if __name__ == "__main__":
     unittest.main()

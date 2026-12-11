@@ -18,6 +18,7 @@ from unspoken.journal.journal import Journal
 from test_care import replayed
 from test_gate2_closure import URG, case, offer, world
 from unspoken.care import lifecycle as LC
+from unspoken.trace.receipt import receipt
 
 
 def resolved(test):
@@ -111,6 +112,8 @@ class TimeOrderIsJournalOrder(unittest.TestCase):
     def test_a_correction_that_withdraws_support_revises_the_assessment_but_reopens_nothing(self):
         w = resolved(self)
         basis = list(case(w)["basis_ids"])
+        self.rc_before = receipt(w.env.store, w.read, case(w)["id"], C.A, obs=w.obs, mem=w.memory, care=w.care,
+                                 journal=w.env.journal)
         fix = {**C.help_signal(), "quality": "suspect", "supersedes_version": 1, "available_at": M.ts(17, "19:00")}
         self.assertEqual([o.outcome for o in w.offer(fix)], ["corrected"])
         w.run()
@@ -121,7 +124,26 @@ class TimeOrderIsJournalOrder(unittest.TestCase):
         c = case(w)
         self.assertEqual(c["state"], "RESOLVED")                         # no new material evidence of need
         self.assertEqual(c["basis_ids"], basis)                          # the closed version is not rewritten
+        # R30: history is kept, but the superseded basis is never shown as currently valid.
+        gone = c["basis_superseded"]                   # the assessment and the corrected observation
+        self.assertEqual(gone[basis[0]], f"{lid}@2")
+        self.assertTrue(set(gone) <= set(basis) and len(gone) == 2 and all(v.endswith("@2") for v in gone.values()))
+        self.assertIs(c["basis_fit_for_current_use"], False)
+        rc = receipt(w.env.store, w.read, c["id"], C.A, obs=w.obs, mem=w.memory, care=w.care, journal=w.env.journal)
+        self.assertEqual(rc["receipt_id"], self.rc_before["receipt_id"])  # same explanation identity
+        self.assertEqual(rc["current_standing"]["fitness"], "not_fit_for_current_use")
+        self.assertIn("superseded_inputs", rc["current_standing"]["reasons"])
+        self.assertEqual(rc["current_standing"]["inputs_superseded"][basis[0]], f"{lid}@2")
+        self.assertIn("historical_conclusion", rc)
+        self.assertNotIn("conclusion", rc)
         self.assert_invariant(w)
+
+    def test_before_any_correction_the_closed_case_rests_on_current_evidence(self):
+        w = resolved(self)
+        c = case(w)
+        self.assertNotIn("basis_superseded", c)
+        rc = receipt(w.env.store, w.read, c["id"], C.A, obs=w.obs, mem=w.memory, care=w.care, journal=w.env.journal)
+        self.assertNotIn("inputs_superseded", rc["current_standing"])
 
 
 class PersistentRestart(unittest.TestCase):

@@ -256,6 +256,7 @@ class HypothesisEngine:
 
     # ------------------------------------------------------------------ scientific context (7B)
     science = None          # {registry content hash: RegistryStore}, given by the runtime
+    nbe_contracts = None    # deployment-added NBE kinds (nbe.validate_contracts), or None
 
     def _science_context(self, scope, cr, change, grants, *, known_by) -> dict | None:
         """The household's adopted registry release as known at `known_by`, or None.
@@ -277,6 +278,10 @@ class HypothesisEngine:
         reg = (self.science or {}).get(ad["registry_hash"])
         if reg is None or reg.content_hash() != ad["registry_hash"]:
             return {**head, "status": "registry_unavailable"}
+        from ..science import governance as SG
+        refused = SG.adoption_admissible(reg, self.store_mode())
+        if refused:
+            return {**head, "status": f"adoption_refused:{refused}"}
         from ..science import reasoning as SR
         chans = self._sel("Channel", scope)
         ctx = SR.context_for_change(reg, {"status": cr["status"], "spaces": change["spaces"],
@@ -292,13 +297,19 @@ class HypothesisEngine:
                 "modalities": ctx["modalities"],
                 "scenarios": ctx["scenarios"], "boundaries": [b["object_id"] for b in ctx["boundaries"]],
                 "blocked_promotions": ctx["blocked_promotions"], "families": ctx["families"],
+                "boundary_details": ctx["boundary_details"],
                 "evidence_candidates": sorted(ev, key=lambda e: e["ref"]), "spaces": change["spaces"]}
+
+    def store_mode(self) -> str:
+        """The household store's mode (SYNTHETIC_LAB, RESEARCH_REPLAY, WHAT_IF)."""
+        return self.store.mode
 
     def _family_science(self, family: str) -> dict | None:
         sci = getattr(self, "_sci", None)
         if sci is None:
             return None
-        out = {k: v for k, v in sci.items() if k not in ("families", "evidence_candidates", "spaces")}
+        out = {k: v for k, v in sci.items() if k not in ("families", "evidence_candidates", "spaces",
+                                                          "boundary_details")}
         if sci["status"] == "applied":
             f = sci["families"][family]
             from ..science import reasoning as SR
@@ -310,7 +321,7 @@ class HypothesisEngine:
                                     | set(sci["boundaries"] if family == "H5" else ())))
         return out
 
-    def _nbe_science(self, cands: list[dict]) -> dict | None:
+    def _nbe_science(self, cands: list[dict], suitability=None, changed=False) -> dict | None:
         sci = getattr(self, "_sci", None)
         if sci is None:
             return None
@@ -318,7 +329,7 @@ class HypothesisEngine:
             return {k: v for k, v in sci.items() if k in ("role", "contributes", "adoption_id", "registry_release",
                                                           "registry_hash", "status")}
         from ..science import reasoning as SR
-        return SR.nbe_context(sci, cands)
+        return SR.nbe_context(sci, cands, suitability=suitability, selection_changed=changed)
 
     def _with_rationale(self, req: dict, family: str) -> dict:
         """Science may add a rationale to a requirement; it never changes what is required."""
@@ -409,8 +420,17 @@ class HypothesisEngine:
                                 and (f.get("valid_to" + U) is None or f["valid_to" + U] > cutoff))
         cands = N.candidates(a, grants=grants, scope_id=scope, now=cutoff, facts=fmap,
                              urgent_cases=[{"case_key": c["case_key"], "case_scope": list(c.get("case_scope") or [])}
-                                           for c in urgent], unavailable=unavailable)
+                                           for c in urgent], unavailable=unavailable,
+                             contracts=N.validate_contracts(self.nbe_contracts))
         sel = N.select(cands)
+        suit, changed = None, False
+        sci = getattr(self, "_sci", None)
+        if sci is not None and sci["status"] == "applied":
+            from ..science import reasoning as SR
+            cands, suit = SR.nbe_suitability(sci, cands, N.validate_contracts(self.nbe_contracts))
+            narrowed = N.select(cands)
+            changed = [k for k in ("status", "recommended", "deferred", "excluded") if narrowed[k] != sel[k]]
+            sel = narrowed
         by_fam = {h["family"]: h["id"] for h in hyp_nodes}
         rec_ids = {(r["kind"], r.get("actor")) for r in sel["recommended"]}
         tests = sorted({by_fam[t[0]] for c in cands if (c["kind"], c.get("actor")) in rec_ids
@@ -421,7 +441,7 @@ class HypothesisEngine:
                                                                         else ())},
                    "hypothesis_ids": sorted(h["id"] for h in hyp_nodes),
                    "care_case_ids": [c["id"] for c in urgent], "abstain_reason": sel.get("abstain_reason"),
-                   "science_context": self._nbe_science(cands)}
+                   "science_context": self._nbe_science(cands, suit, changed)}
         lid = self._oid(cr, "evidence_recommendation")
         prev = self._latest("EvidenceRecommendation", lid, scope, pending)
         if prev is not None and not prev.get("stale") and prev["change_id"] == cr["id"] and all(

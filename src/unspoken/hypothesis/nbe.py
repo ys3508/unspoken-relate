@@ -28,6 +28,19 @@ actor who could provide it (or of nobody yet, when no actor holds the operation)
    The non-dominated candidates are all recommended: ties are kept. `operational_order` lists them
    by kind and actor id and says so: it is not a claim that one is better.
 5. Nothing in class 0 or 1: abstain with `no_useful_authorized_evidence_available` and the reasons.
+6. Scientific suitability (Phase 7, applied by the hypothesis engine only when the household has an
+   authorised, hash-pinned science adoption; `science.reasoning.nbe_suitability`). A kind whose
+   answer relies on the household's own sensing declares `relies_on: "household_sensing"` and, per
+   tested part, the construct an answer must establish (`answers_construct`). If an admitted
+   product-constraint boundary for the household's modality prohibits concluding that construct,
+   the part is removed from what the candidate tests; a candidate left testing nothing is excluded
+   (`scientifically_unsuitable_measurement`). Suitability only narrows. It never adds a test,
+   never changes an actor, an authorisation, an availability, an urgent obligation, burden,
+   privacy or cost, and never makes an excluded candidate eligible. Kinds that do not rely on
+   household sensing (technical checks, human reports, clinical observation) are not affected by
+   modality boundaries.
+   Deployments may add kinds (`contracts`); an added kind must declare a complete contract and
+   cannot replace a built-in one (`validate_contracts`).
 
 Ordinal levels (burden, privacy, cost, reliability) are declared, unvalidated development values.
 """
@@ -100,10 +113,35 @@ DISCRIMINATION = {
     "additional_ambient_observation": {
         "tests": [], "operation": None, "establishes": "context_only", "source": "same_sensors",
         "burden": "low", "privacy": "medium", "cost": "low", "reliability": "medium",
-        "support": "-", "contradict": "-", "unresolved": "-",
+        "support": "-", "contradict": "-", "unresolved": "-", "relies_on": "household_sensing",
         "cannot_establish": "any explanation: more data from the same sensors repeats the same source and "
                             "cannot observe routine, visitors, environment, health or device placement"},
 }
+CONTRACT_KEYS = ("tests", "operation", "establishes", "source", "burden", "privacy", "cost", "reliability",
+                 "support", "contradict", "unresolved", "cannot_establish")
+RELIES_ON = (None, "household_sensing")
+
+
+def validate_contracts(extra: dict | None) -> dict:
+    """The built-in table plus deployment-added kinds, each checked; a built-in kind cannot be
+    replaced. A kind relying on household sensing names the construct each tested part needs."""
+    extra = extra or {}
+    for kind, c in extra.items():
+        if kind in DISCRIMINATION or kind == URGENT_KIND:
+            raise ValueError(f"contract_replaces_builtin:{kind}")
+        missing = [k for k in CONTRACT_KEYS if k not in c]
+        if missing:
+            raise ValueError(f"contract_incomplete:{kind}:{','.join(missing)}")
+        if c.get("relies_on") not in RELIES_ON:
+            raise ValueError(f"contract_relies_on_unknown:{kind}")
+        for k in ("burden", "privacy", "cost", "reliability"):
+            if c[k] not in LEVEL:
+                raise ValueError(f"contract_level_unknown:{kind}:{k}")
+        if c.get("relies_on") == "household_sensing":
+            need = {f"{f}:{p}" for f, p in c["tests"]}
+            if need - set(c.get("answers_construct") or {}):
+                raise ValueError(f"contract_construct_missing:{kind}")
+    return {**DISCRIMINATION, **extra}
 URGENT_KIND = "urgent_verification"
 
 
@@ -140,7 +178,8 @@ def _parts(assessment: dict) -> dict[tuple[str, str], dict]:
 
 
 def candidates(assessment: dict, *, grants: list[dict], scope_id: str, now: dt.datetime, facts: dict[str, dict],
-               urgent_cases: list[dict], unavailable: frozenset = frozenset()) -> list[dict]:
+               urgent_cases: list[dict], unavailable: frozenset = frozenset(),
+               contracts: dict | None = None) -> list[dict]:
     parts = _parts(assessment)
     open_gaps = {(g["family"], g["part"]): g for g in assessment["gaps"] if g["addressable"]}
     gap_kinds = {g["kind"] for g in assessment["gaps"]}
@@ -156,7 +195,7 @@ def candidates(assessment: dict, *, grants: list[dict], scope_id: str, now: dt.d
                     "priority_class": 0})
     if assessment["status"] != "assessed":
         return out
-    for kind, c in DISCRIMINATION.items():
+    for kind, c in (contracts or DISCRIMINATION).items():
         if kind == "clarify_report_provenance" and "unverified_context" not in gap_kinds:
             continue
         if kind == "additional_ambient_observation" and not open_gaps:

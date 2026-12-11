@@ -182,6 +182,7 @@ class Governance(unittest.TestCase):
         G.grant_authority(self.st, release=REL, actor_id="editor-1", operations=["record_correction"],
                           effective_from="2026-01-01")
         self.s8a = lid("claim", "S8:association") + "@1"
+        self.fx = self.st
 
     def review(self, subject, who="reviewer-1", conclusion="approved_for_scope",
                uses=("candidate_reasoning", "policy_consideration")):
@@ -232,6 +233,14 @@ class Governance(unittest.TestCase):
             G.grant_authority(st, release=REL, actor_id=actor, operations=ops, effective_from="2026-01-01")
         self.st = st
         self.assertEqual(G.source_origin(st, self.s8a), "real_source")
+        # R29 adoption: a stand-in non-fixture release may be applied in a research mode; the
+        # fixture release may not, and is applied only in the synthetic modes.
+        self.assertIsNone(G.adoption_admissible(st, "RESEARCH_REPLAY"))
+        self.assertEqual(G.release_origin(self.fx), "synthetic_fixture")
+        self.assertEqual(G.adoption_admissible(self.fx, "RESEARCH_REPLAY"),
+                         "synthetic_fixture_release_outside_synthetic_mode")
+        for mode in ("SYNTHETIC_LAB", "WHAT_IF"):
+            self.assertIsNone(G.adoption_admissible(self.fx, mode))
         with self.assertRaises(G.Refused) as e:                       # a fixture depth on non-fixture content
             self.review(self.s8a, who="dual-1")
         self.assertEqual(e.exception.code, "synthetic_fixture_depth_on_real_source_content")

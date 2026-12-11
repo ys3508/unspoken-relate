@@ -29,7 +29,7 @@ import _care as C  # noqa: E402
 import _hyp as H  # noqa: E402
 import _mem as M  # noqa: E402
 import _support as S  # noqa: E402
-from test_science_engine import ADOPTER, REL, adoption, registry  # noqa: E402
+from test_science_engine import ADOPTER, AMBIENT, DECLINE, REL, adoption, registry  # noqa: E402
 from unspoken.audit import labels as LA  # noqa: E402
 from unspoken.memory import episodes as EP  # noqa: E402
 from unspoken.audit import selfaudit as SA  # noqa: E402
@@ -93,6 +93,85 @@ def reviewed_registry(path: pathlib.Path) -> dict:
     man = st.release(REL, path.with_name("registry.manifest.json"))
     st.close()
     return man
+
+
+def relevant_correction() -> dict:
+    """R28: release A has the S9 measurement claim reviewed (fixture) for measurement-boundary use;
+    release B is A plus a retraction of that claim. A separate in-memory household adopts A, then B.
+    The engine output shows which requirement rationale the retraction revises, and what stays."""
+    def release(retract):
+        reg = registry()
+        for actor, ops in (("reviewer-1", ["review_scientific_claim"]), ("editor-1", ["record_correction"])):
+            G.grant_authority(reg, release=REL, actor_id=actor, operations=ops, effective_from="2026-01-01")
+        for key in ("SE-R05", "SE-R11", "SE-R12"):
+            item = next(i for i in reg.nodes("ReconciliationItem") if i["item_key"] == key)
+            G.review(reg, subject_id=item["id"], reviewer_id="reviewer-1", conclusion="resolved", eligible_uses=[],
+                     sections=["synthetic §3"], review_depth="SYNTHETIC_FIXTURE", limitations="synthetic",
+                     at="2026-06-01", release=REL)
+        claim = sorted(reg.nodes("ScientificClaim", {"scenario_key": "S9", "layer": "MEASUREMENT"}),
+                       key=lambda n: n["id"])[0]
+        out = G.review(reg, subject_id=claim["id"], reviewer_id="reviewer-1", conclusion="approved_for_scope",
+                       eligible_uses=["measurement_boundary"], sections=["synthetic §2"],
+                       review_depth="SYNTHETIC_FIXTURE", limitations="synthetic", at="2026-06-02", release=REL)
+        if retract:
+            G.record_correction(reg, subject_id=out["subject_id"], actor_id="editor-1", reason="synthetic retraction",
+                                at="2026-06-03", release=REL, retract=True)
+        return reg, out["subject_id"]
+    (a, claim), (b, _) = release(False), release(True)
+    w = H.world([ADOPTER])
+    try:
+        w.hyp.science = {a.content_hash(): a, b.content_hash(): b}
+        ok(w, adoption(a.content_hash(), at="19:00"))
+        first, rec1 = by_family(w), H.view(w)["recommendation"]
+        ok(w, {**adoption(b.content_hash(), at="20:00"), "source_key": "sci-adopt-2"})
+        second, rec2 = by_family(w), H.view(w)["recommendation"]
+        refs = lambda h: [r["ref"] for r in h["requirements"].get("scientific_rationale", [])]
+        return {"retracted_claim": claim, "release_A_hash": a.content_hash(), "release_B_hash": b.content_hash(),
+                "H5_requirement_rationale_A": first["H5"]["requirements"]["scientific_rationale"],
+                "H5_requirement_rationale_B": second["H5"]["requirements"]["scientific_rationale"],
+                "removed_from_requirement": sorted(set(refs(first["H5"])) - set(refs(second["H5"]))),
+                "boundaries_still_applied": second["H5"]["science_context"]["boundaries"],
+                "review_basis_A": first["H5"]["science_context"]["review_basis"],
+                "H5_versions": [first["H5"]["version"], second["H5"]["version"]],
+                "personal_fields_changed": {f: SR.personal_states_unchanged(first[f], second[f]) for f in second},
+                "requirements_other_than_rationale_unchanged": all(
+                    {k: v for k, v in first[f]["requirements"].items() if k != "scientific_rationale"} ==
+                    {k: v for k, v in second[f]["requirements"].items() if k != "scientific_rationale"} for f in second),
+                "recommendation_selection_unchanged": all(rec1[k] == rec2[k] for k in
+                                                          ("status", "recommended", "candidates", "selection"))}
+    finally:
+        w.close()
+        a.close()
+        b.close()
+
+
+def suitability_example() -> dict:
+    """R28: a deployment that adds two kinds relying on household sensing (synthetic validation).
+    Before adoption both test their parts; after adoption the motion boundary narrows one and
+    excludes the other. Built-in kinds are unchanged."""
+    reg = registry()
+    w = H.world([ADOPTER])
+    try:
+        h = reg.content_hash()
+        w.hyp.science = {h: reg}
+        w.hyp.nbe_contracts = {"synthetic_ambient_trend_review": AMBIENT, "synthetic_ambient_decline_screen": DECLINE}
+        ok(w, adoption(h, state="retired"))
+        before = H.view(w)["recommendation"]
+        ok(w, {**adoption(h, at="20:00"), "source_key": "sci-adopt-2"})
+        after = H.view(w)["recommendation"]
+        pick = lambda r: [{k: c.get(k) for k in ("kind", "actor", "tests", "eligibility", "reason", "priority_class",
+                                                 "scientific_narrowing", "eligibility_before_science")}
+                          for c in r["candidates"] if c["kind"].startswith("synthetic_ambient")]
+        return {"validation": "synthetic deployment kinds; no built-in kind relies on household sensing",
+                "added_kinds_before_adoption": pick(before), "added_kinds_after_adoption": pick(after),
+                "recommended_before": before["recommended"], "recommended_after": after["recommended"],
+                "suitability": after["science_context"]["suitability"],
+                "selection_changed_by_science": after["science_context"]["selection_changed_by_science"],
+                "builtin_candidates_unchanged": [c for c in before["candidates"] if not c["kind"].startswith("synthetic_ambient")]
+                == [c for c in after["candidates"] if not c["kind"].startswith("synthetic_ambient")]}
+    finally:
+        w.close()
+        reg.close()
 
 
 def ok(w, *records):
@@ -196,7 +275,8 @@ def main() -> int:
         "receipt_before_adoption_pinned": {"receipt_id": rc_old["data"]["receipt_id"],
                                            "receipt_id_after_adoption": api.receipt(g, h5_old, H.A)["data"]["receipt_id"],
                                            "has_scientific_context": "scientific_context" in rc_old["data"]},
-        "receipt_after": rc_new})
+        "receipt_after": rc_new, "relevant_correction": relevant_correction(),
+        "scientific_suitability": suitability_example()})
     o.dump("contracts/science_hypothesis.json", envelope("hypothesis", after_d["H5"]))
     o.dump("contracts/science_candidate_propositions.json", envelope("hypothesis", after_d["H4"]))
     o.dump("contracts/science_nbe_recommendation.json", envelope("evidence_recommendation", rec_d))

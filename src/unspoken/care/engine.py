@@ -765,6 +765,14 @@ class CareEngine:
         for lid, r, newest in pick(self.store.select(grant, "CareCase", [("request_key", "=", req_logical_id)],
                                                      scope_ids=[scope])):
             v = view("CareCase", r, newest, "case:" + r["case_key"])
+            if cut is None and v.get("freshness") == "current":
+                # R30: a case's state is lifecycle history; its basis may since have been corrected.
+                # A superseded basis is named, so a closed case is never read as resting on
+                # evidence that is still current. Whether that reopens the case is the
+                # lifecycle's rule (new material evidence of need), not this read's.
+                gone = self._superseded_basis(grant, list(_norm(r["basis_ids"]) or []), scope)
+                if gone:
+                    v = {**v, "basis_superseded": gone, "basis_fit_for_current_use": False}
             if newest_dec is not None and newest_dec["logical_id"] in pend and v.get("freshness") == "current":
                 v = {**{k: v[k] for k in ("label", "id", "version", "cutoff", "computed_at", "policy",
                                           "policy_status")},
@@ -774,6 +782,19 @@ class CareEngine:
                                                      scope_ids=[scope])):
             out["notifications"][r["notification_key"]] = view("Notification", r, newest,
                                                                "notification:" + r["notification_key"])
+        return out
+
+    def _superseded_basis(self, grant: Grant, ids_: list[str], scope: str) -> dict[str, str]:
+        """{basis id: newest version id} for basis versions a later version has replaced."""
+        out = {}
+        for i in sorted(ids_):
+            n = self.store.get(grant, [i], scope_ids=[scope]).get(i)
+            if n is None or n.get("logical_id") is None:
+                continue
+            rows = self.store.select(grant, n["label"], [("logical_id", "=", n["logical_id"])], scope_ids=[scope])
+            newest = max(rows, key=lambda x: x["version"], default=None)
+            if newest is not None and newest["version"] > n["version"]:
+                out[i] = newest["id"]
         return out
 
     def case_history(self, grant: Grant, case_key: str, scope: str) -> list[dict]:
