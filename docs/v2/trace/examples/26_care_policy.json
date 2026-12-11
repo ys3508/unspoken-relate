@@ -1,0 +1,52 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": {
+    "allow_fixture_placement": true,
+    "cancel_rules": {
+      "synthetic-cancel/superseded-review": [
+        "REVIEW",
+        "COVERAGE_LOST"
+      ]
+    },
+    "case_classes": [
+      "URGENT_VERIFY",
+      "REVIEW",
+      "COVERAGE_LOST"
+    ],
+    "policy_hash": "54806e94c63d76ac7a2ed77fdc4f7f01b8df7528e057bbb0280aa14b86ce4b1c",
+    "policy_id": "synthetic-care",
+    "recipients": {
+      "COVERAGE_LOST": [
+        "operator"
+      ],
+      "REVIEW": [
+        "caregiver"
+      ],
+      "URGENT_VERIFY": [
+        "caregiver"
+      ]
+    },
+    "resolvable_by": {
+      "COVERAGE_LOST": [
+        "direct_observation"
+      ],
+      "REVIEW": [
+        "direct_observation",
+        "resident_report",
+        "clinical_confirmation"
+      ],
+      "URGENT_VERIFY": [
+        "direct_observation",
+        "clinical_confirmation"
+      ]
+    },
+    "status": "synthetic_development",
+    "urgent_properties": [
+      "synthetic_help_signal"
+    ],
+    "verification_deadline": {},
+    "version": "0.1"
+  },
+  "kind": "care_policy",
+  "synthetic": true
+}

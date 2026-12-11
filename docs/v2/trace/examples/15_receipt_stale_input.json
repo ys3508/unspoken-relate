@@ -1,11 +1,11 @@
 {
-  "contract": "unspoken.read/0.1-provisional",
+  "contract": "unspoken.read/0.3-provisional",
   "data": {
     "configuration": {
       "params": null,
       "rule_version": "mem/0.1-unvalidated",
-      "schema": "unspoken-graph/2",
-      "schema_version": 2
+      "schema": "unspoken-graph/7",
+      "schema_version": 7
     },
     "contract": "unspoken.trace.receipt/0.1-provisional",
     "current_standing": {
@@ -2819,8 +2819,7 @@
     "missing_disputed_unavailable": {
       "erased_inputs": 0,
       "reasons": [],
-      "unavailable_inputs": [],
-      "withheld_outside_scope": 0
+      "inputs_not_available_to_caller": 0
     },
     "receipt_id": "b8dfee081cf2f5021864bd2745dad606",
     "reproducibility": "reproducible_from_journal_prefix",
@@ -2832,7 +2831,7 @@
       "version": 2
     },
     "times": {
-      "computed_at": "2026-12-10T16:38:16.371049Z",
+      "computed_at": "2026-12-11T08:43:42.281483Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:observation:synthetic:mem1:observation:kitchen-pir-05-50@1"

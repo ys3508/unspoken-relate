@@ -12,22 +12,42 @@ from .ops import Batch, ChangeSpec, EdgeOp, NodeOp
 LABEL_OF = {"release": "DatasetRelease", "platform": "Platform", "household": "Household",
             "participant": "StudyParticipant", "channel": "Channel", "observation": "Observation",
             "coverage": "CoverageWindow", "context_fact": "ContextFact", "label": "LabelRecord",
-            "placement": "Placement", "device_status": "DeviceStatus", "request": "MonitorRequest"}
+            "placement": "Placement", "device_status": "DeviceStatus", "request": "MonitorRequest",
+            "authority_grant": "ConsentGrant", "placement_verification": "PlacementVerification",
+            "care_event": "CareAction", "coverage_verification": "CoverageVerification",
+            "independence_verification": "IndependenceVerification", "evidence_request": "EvidenceRequestEvent"}
 CHANGE_OF = {"observation": "observation", "coverage": "coverage", "context_fact": "context",
              "placement": "coverage", "device_status": "coverage", "request": "request",
-             "channel": "registry"}       # OBS-R09: a new channel can change what a window could observe
+             "channel": "registry",
+             # Phase 5 inputs are handled like requests: the worker applies them to what rests on them.
+             "authority_grant": "request", "placement_verification": "request", "care_event": "request",
+             "coverage_verification": "request", "independence_verification": "request", "evidence_request": "request"}       # OBS-R09: a new channel can change what a window could observe
 _COPY = {"release": ("time_basis", "licence_status", "access_class", "study_setting", "source_uri", "manifest_sha256"),
          "platform": ("description",), "household": ("composition_status",), "participant": ("linkage_basis",),
          "channel": ("modality", "detectable_property", "unit", "value_min", "value_max", "availability_basis"),
          "observation": ("precision", "result", "quality", "value_num", "value_text", "unit", "availability_basis"),
          "coverage": ("status", "basis", "reason", "availability_basis"),
-         "context_fact": ("predicate", "value_text", "verification_state", "source_role", "availability_basis"),
+         "context_fact": ("predicate", "value_text", "verification_state", "source_role", "availability_basis",
+                          "reported_by"),
          "label": ("original_type", "time_semantic", "selection_mechanism", "independence", "outcome_eligible"),
          "placement": ("spatial_scope", "extent", "verification_state", "source_role", "reason", "availability_basis"),
          "device_status": ("dimension", "state", "basis", "reason", "availability_basis"),
          "request": ("request_kind", "state", "rule_version", "property", "spatial_scope", "predicate",
                      "combine", "reason", "availability_basis", "spaces", "construct", "attribution", "target_key",
-                     "target_version", "approver_role")}
+                     "target_version", "approver_role", "approver_id", "policy_id", "policy_version", "sources",
+                     "episode_key", "registry_release", "registry_hash", "adopted_by"),
+         "authority_grant": ("actor_id", "actor_role", "operations", "authentication", "state", "reason",
+                             "availability_basis"),
+         "placement_verification": ("spatial_scope", "method", "verifier_id", "source_evidence", "state", "reason",
+                                    "availability_basis"),
+         "coverage_verification": ("spatial_scope", "finding", "method", "verifier_id", "source_evidence", "state",
+                                   "reason", "availability_basis"),
+         "independence_verification": ("source_kind", "source_a", "source_b", "method", "verifier_id",
+                                       "source_evidence", "state", "reason", "availability_basis"),
+         "evidence_request": ("request_key", "event", "actor_id", "recommendation_id", "candidate_kind", "family",
+                              "change_key", "evidence_ids", "reason", "candidate_actor", "availability_basis"),
+         "care_event": ("case_key", "event", "actor_id", "verification_scope", "source_kind", "outcome",
+                        "notification_key", "reason", "evidence_ids", "availability_basis")}
 
 
 def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime, notes: dict[str, Any],
@@ -91,6 +111,25 @@ def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime
         edges += [EdgeOp("PLACED", props["channel_id"], nid), EdgeOp("IN_ROOM", nid, room)]
     elif et == "request":
         edges.append(EdgeOp("REQUESTED_FOR", nid, props["scope_id"]))
+    elif et == "authority_grant":
+        edges.append(EdgeOp("GRANTED_FOR", nid, props["scope_id"]))
+    elif et == "placement_verification":
+        # The verified placement is named by its source key; the edge goes to its latest
+        # version known when the verification arrived (the verification names a placement, not a version).
+        plid = ids.make(ns, rel, "placement", p["placement_key"])
+        props["placement_id"] = plid
+        props.pop("channel_id", None)
+        props["channel_id"] = ids.make(ns, rel, "channel", p["channel_key"])
+        target = None
+        v = 1
+        while lookup(ids.node_id(plid, v)) is not None:
+            target, v = ids.node_id(plid, v), v + 1
+        if target is not None:
+            edges.append(EdgeOp("VERIFIES", nid, target))
+    elif et == "coverage_verification":
+        edges.append(EdgeOp("VERIFIES_COVERAGE", nid, props["channel_id"]))
+    elif et == "independence_verification":
+        edges.append(EdgeOp("INDEPENDENCE_FOR", nid, props["scope_id"]))
     elif et == "device_status":
         edges.append(EdgeOp("HAS_STATUS", props["channel_id"], nid))
     elif et == "label":
@@ -103,7 +142,10 @@ def build(rec: IngestRecord, *, seq: int, version: int, recorded_at: dt.datetime
             edges.append(EdgeOp("GENERATED_BY", nid, proc))
 
     props = {k: v for k, v in props.items() if v is not None}
-    nodes.append(NodeOp(LABEL_OF[et], nid, props))
+    label = LABEL_OF[et]
+    if et == "care_event" and p["event"] == "verified_outcome":
+        label = "Outcome"                       # the ontology keeps verified outcomes apart from actions
+    nodes.append(NodeOp(label, nid, props))
     if rec.versioned and version > 1:
         edges.append(EdgeOp("SUPERSEDES", nid, ids.node_id(rec.logical_id, version - 1)))
     # A label never raises a change event: reference labels must not drive revision.

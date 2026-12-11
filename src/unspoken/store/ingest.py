@@ -22,7 +22,7 @@ from .writer import SchemaViolation
 QUARANTINE = ("cutoff_after_registration", "ambiguous_time", "value_conflict", "impossible_unit", "value_out_of_range", "conflicting_mapping",
               "available_before_event", "conflicting_duplicate", "stale_correction", "supersedes_unknown_version",
               "registry_conflict", "correction_known_before_original", "request_change_not_retirement")
-BASIS_FOR_MODE = {"SYNTHETIC_LAB": "fixture", "RESEARCH_REPLAY": "replay_assumption"}
+BASIS_FOR_MODE = {"SYNTHETIC_LAB": "fixture", "RESEARCH_REPLAY": "replay_assumption", "WHAT_IF": "fixture"}
 
 
 @dataclass(frozen=True)
@@ -243,6 +243,19 @@ class Ingestor:
                 # A request may ask about the past, never about knowledge it could not yet have:
                 # otherwise a rebuild would see facts the original run had not received.
                 raise _Refuse("cutoff_after_registration")
+        if rec.entity_type == "care_event" and t["available_at"] < t["occurred_at"]:
+            raise _Refuse("available_before_event")      # an action is reported after it happened
+        if rec.entity_type in ("coverage_verification", "independence_verification") and \
+                t["available_at"] < t["valid_from"]:
+            raise _Refuse("available_before_event")      # a verification reports what was found, not a plan
+        if rec.entity_type == "coverage_verification" and not t["valid_from"] < t["valid_to"]:
+            raise _Refuse("ambiguous_time:valid_to")
+        if rec.entity_type == "evidence_request" and t["available_at"] < t["occurred_at"]:
+            raise _Refuse("available_before_event")
+        if rec.entity_type in ("authority_grant", "placement_verification", "coverage_verification",
+                               "independence_verification") and p["state"] != "active" \
+                and rec.supersedes_version is None:
+            raise _Refuse("revocation_without_grant")    # a revocation corrects an existing record
         if rec.entity_type == "label" and p["outcome_eligible"] and p["independence"] != "independent":
             raise _Refuse("label_not_independent")
 
@@ -261,6 +274,17 @@ class Ingestor:
                 all(prev.get(b + sfx) == rec.times.get(b) for b in ("window_start", "window_end", "first_cutoff", "monitor_start", "monitor_end"))
             if not prev or prev.get("state") != "active" or rec.payload["state"] != "retired" or not same:
                 raise _Refuse("request_change_not_retirement")
+        if rec.entity_type in ("care_event", "evidence_request"):
+            raise _Refuse("care_event_not_correctable")  # what was done stays recorded; a new event follows
+        if rec.entity_type in ("authority_grant", "placement_verification", "coverage_verification",
+                               "independence_verification"):
+            # The only change a grant or a verification admits is its revocation, from its own
+            # available_at on: what it authorised before stays authorised (as known then).
+            sfx = timebase.suffix(rec.basis)
+            fixed = [k for k in mapping._COPY[rec.entity_type] if k not in ("state", "reason", "availability_basis")]
+            same = prev is not None and all(prev.get(k) == rec.payload.get(k) for k in fixed)
+            if not same or prev.get("state") != "active" or rec.payload["state"] != "revoked":
+                raise _Refuse("change_not_revocation")
         known = prev and prev.get("available_at" + timebase.suffix(rec.basis))
         if known is not None and rec.times["available_at"] < known:
             raise _Refuse("correction_known_before_original")

@@ -65,6 +65,8 @@ def requests(store: Store, grant: Grant, scope_id: str, *, state: str | None = N
     rows = latest(store.select(grant, "MonitorRequest", [("scope_id", "=", scope_id)], scope_ids=[scope_id]))
     out = []
     for r in rows:
+        if r.get("request_kind", "observation_assessment") != "observation_assessment":
+            continue                       # memory and care requests are read by their own engines
         if state is None or r["state"] == state:
             q = window_request(r)
             out.append({"id": r["id"], "logical_id": r["logical_id"], "scope_id": r["scope_id"], "state": r["state"],

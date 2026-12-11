@@ -1,0 +1,66 @@
+{
+ "changed": {
+  "Hypothesis|synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d": {
+   "presence_status": {
+    "actual": "unresolved",
+    "hypothetical": "supported"
+   }
+  }
+ },
+ "demo": "household_context_present_vs_absent",
+ "isolation": {
+  "journal": true,
+  "notifications": true,
+  "queue": true,
+  "store": true
+ },
+ "journal_unchanged": true,
+ "only_actual": [],
+ "only_hypothetical": [],
+ "operation": "context_variation",
+ "question": "The same sensing, with and without a caregiver's report of a routine change: what changes?",
+ "reason": null,
+ "requests": [
+  {
+   "body": {
+    "actor_id": "clin-1"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "body": {
+    "operation": {
+     "kind": "context_variation",
+     "params": {
+      "records": [
+       {
+        "availability_basis": "fixture",
+        "available_at": "2026-03-17T12:00:00Z",
+        "contract": "unspoken.ingest/1",
+        "dataset_id": "synthetic",
+        "entity_type": "context_fact",
+        "origin": "SYNTHETIC_LAB",
+        "predicate": "routine_change",
+        "release": "mem1",
+        "reported_by": "carer-1",
+        "source_key": "demo-r1",
+        "source_role": "caregiver",
+        "subject_scope": {
+         "key": "home-a",
+         "kind": "household"
+        },
+        "valid_from": "2026-03-11T00:00:00Z",
+        "value_text": "present",
+        "verification_state": "source_reported"
+       }
+      ]
+     }
+    },
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "POST /api/1/what_if"
+  }
+ ],
+ "state": "hypothetical",
+ "status": "reported"
+}

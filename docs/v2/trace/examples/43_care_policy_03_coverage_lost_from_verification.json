@@ -1,0 +1,147 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": {
+    "cases": {
+      "home-a-ep1:COVERAGE_LOST#1": {
+        "action_class": "COVERAGE_LOST",
+        "applied": true,
+        "basis_ids": [
+          "synthetic:mem1:coverage_verification:cv1@1",
+          "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+        ],
+        "case_key": "home-a-ep1:COVERAGE_LOST#1",
+        "case_scope": [
+          "kitchen"
+        ],
+        "computed_at": "2026-12-11T08:44:14.030554Z",
+        "cutoff": "2026-03-17T18:20:00.000000Z",
+        "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "event": "open",
+        "event_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "freshness": "current",
+        "id": "synthetic:mem1:care_case:27d7581e94cb99271aad203b9a072bd8@1",
+        "label": "CareCase",
+        "obligations": [
+          "coverage_check_open"
+        ],
+        "policy": "synthetic-care@0.3",
+        "policy_status": "synthetic_development",
+        "state": "OPEN",
+        "version": 1
+      },
+      "home-a-ep1:REVIEW#1": {
+        "action_class": "REVIEW",
+        "applied": true,
+        "basis_ids": [
+          "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+        ],
+        "case_key": "home-a-ep1:REVIEW#1",
+        "case_scope": [
+          "kitchen"
+        ],
+        "computed_at": "2026-12-11T08:44:14.030126Z",
+        "cutoff": "2026-03-17T18:20:00.000000Z",
+        "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "event": "decision_revised",
+        "event_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "freshness": "current",
+        "from_state": "OPEN",
+        "id": "synthetic:mem1:care_case:63ff9677838f656a3dd0477a78c9c28d@2",
+        "label": "CareCase",
+        "obligations": [
+          "human_review_open"
+        ],
+        "policy": "synthetic-care@0.3",
+        "policy_status": "synthetic_development",
+        "state": "OPEN",
+        "version": 2
+      }
+    },
+    "decision": {
+      "abstain_reasons": [
+        "placement_unverified:synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e"
+      ],
+      "action_classes": [
+        "COVERAGE_LOST",
+        "REVIEW"
+      ],
+      "actions": {
+        "COVERAGE_LOST": {
+          "basis_ids": [
+            "synthetic:mem1:coverage_verification:cv1@1",
+            "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+          ],
+          "rules": [
+            "coverage_verified_impaired"
+          ],
+          "spaces": [
+            "kitchen"
+          ]
+        },
+        "REVIEW": {
+          "basis_ids": [
+            "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+          ],
+          "rules": [
+            "sustained_change_reference"
+          ],
+          "spaces": [
+            "kitchen"
+          ]
+        }
+      },
+      "computed_at": "2026-12-11T08:44:14.028778Z",
+      "context_ids": [],
+      "cutoff": "2026-03-17T18:20:00.000000Z",
+      "episode_key": "home-a-ep1",
+      "freshness": "current",
+      "id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+      "input_ids": [
+        "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+        "synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e@1"
+      ],
+      "label": "DecisionVersion",
+      "limitations": [],
+      "placement_basis": "unverified",
+      "policy": "synthetic-care@0.3",
+      "policy_status": "synthetic_development",
+      "version": 2
+    },
+    "notifications": {
+      "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1": {
+        "case_key": "home-a-ep1:REVIEW#1",
+        "channel": "sandbox",
+        "computed_at": "2026-12-11T08:44:13.881115Z",
+        "cutoff": "2026-03-17T00:00:00.000000Z",
+        "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
+        "freshness": "current",
+        "id": "synthetic:mem1:notification:609c23d47a89f4b0dcac61b5d79dcf4b@1",
+        "label": "Notification",
+        "notification_key": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1",
+        "policy": "synthetic-care@0.3",
+        "policy_status": "synthetic_development",
+        "recipient_role": "caregiver",
+        "state": "QUEUED",
+        "version": 1
+      },
+      "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2|sandbox|operator|home-a-ep1:COVERAGE_LOST#1": {
+        "case_key": "home-a-ep1:COVERAGE_LOST#1",
+        "channel": "sandbox",
+        "computed_at": "2026-12-11T08:44:14.031032Z",
+        "cutoff": "2026-03-17T18:20:00.000000Z",
+        "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2",
+        "freshness": "current",
+        "id": "synthetic:mem1:notification:a7af736f597dd05fbb5a02a3ce8e4a95@1",
+        "label": "Notification",
+        "notification_key": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@2|sandbox|operator|home-a-ep1:COVERAGE_LOST#1",
+        "policy": "synthetic-care@0.3",
+        "policy_status": "synthetic_development",
+        "recipient_role": "operator",
+        "state": "QUEUED",
+        "version": 1
+      }
+    }
+  },
+  "kind": "care",
+  "synthetic": true
+}

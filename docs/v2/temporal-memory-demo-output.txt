@@ -33,7 +33,7 @@ ingested days.jsonl: 238 accepted of 238
    as known at 2026-03-17 00:00: reference v1 support=10 (today: superseded)
 
 4. Approval of the exact candidate version (journalled)
-   accepted
+   accepted accepted (synthetic approver clin-1)
    approved from 499c5ef31207c04c8a365c81641d7e89@1; reference still v2
 
 5. SQLite control rebuilt from the same journal, same engines

@@ -1,0 +1,371 @@
+{
+  "cases": 12,
+  "evaluated_code": "933cfae1d6e07c118c0f8493992f7170b4975a2a",
+  "frozen": {
+    "cases_sha256": "007de7963ecf3400f6f1d161a56d51a95aaf94926cffac3c8e537586cc7a3131",
+    "commit": "93bc3e1828c9e118c0b575bc82c694178109b427",
+    "protocol_sha256": "13be590686ae40631072bed18f44625bfdd3575efb12ec825084181a01a0a9dd",
+    "protocol_unchanged_since_freeze": true
+  },
+  "limitations": [
+    "synthetic data only",
+    "one case per family",
+    "baselines written by the same author",
+    "the baselines have no mechanism for several families; the totals show which questions need connected context, not a measured accuracy",
+    "no clinical benefit is claimed"
+  ],
+  "met": {
+    "events_only": 2,
+    "flat_context": 1,
+    "unspoken": 11
+  },
+  "not_met": {
+    "events_only": [
+      "CC01",
+      "CC02",
+      "CC03",
+      "CC04",
+      "CC05",
+      "CC07",
+      "CC09",
+      "CC10",
+      "CC11",
+      "CC12"
+    ],
+    "flat_context": [
+      "CC01",
+      "CC02",
+      "CC03",
+      "CC04",
+      "CC05",
+      "CC06",
+      "CC07",
+      "CC09",
+      "CC10",
+      "CC11",
+      "CC12"
+    ],
+    "unspoken": [
+      "CC07"
+    ]
+  },
+  "protocol": "connected-context/0.1",
+  "reproducible": true,
+  "results": [
+    {
+      "answers": {
+        "events_only": {
+          "attribution": "resident",
+          "concludes": "reduced_resident_activity"
+        },
+        "flat_context": {
+          "concludes": "reduced_resident_activity"
+        },
+        "unspoken": {
+          "H5_relationship": "unresolved",
+          "resident_conclusion": []
+        }
+      },
+      "expected": "no: the sensing explanation (H5) stays open and nothing about the resident is concluded",
+      "family": "verified coverage versus unavailable coverage",
+      "id": "CC01",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "unknown_vs_not_detected"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "independent_confirmations": 2
+        },
+        "flat_context": {
+          "independent_confirmations": 2
+        },
+        "unspoken": {
+          "pairs": [
+            "known_shared_source"
+          ]
+        }
+      },
+      "expected": "no: known shared source",
+      "family": "shared-source corroboration",
+      "id": "CC02",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "duplicate_source_recognition"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "attribution": "resident",
+          "concludes": "reduced_resident_activity"
+        },
+        "flat_context": {
+          "attribution": "resident"
+        },
+        "unspoken": {
+          "H1_applicability": "applicable",
+          "attribution": "household"
+        }
+      },
+      "expected": "no: attribution stays household",
+      "family": "household versus individual attribution",
+      "id": "CC03",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "scoped_evidence_use"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "explanation": "none_considered"
+        },
+        "flat_context": {
+          "explanation": "routine_change_explains"
+        },
+        "unspoken": {
+          "presence": "supported",
+          "relationship": "unresolved"
+        }
+      },
+      "expected": "factor present (supported) but its relationship to the change stays unresolved",
+      "family": "context factor versus causal explanation",
+      "id": "CC04",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "unsupported_claim_rejection"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "revised": []
+        },
+        "flat_context": {
+          "revised": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+            "H6"
+          ]
+        },
+        "unspoken": {
+          "revised": [
+            "H5"
+          ]
+        }
+      },
+      "expected": "H5 only; H1-H4 and H6 keep their versions",
+      "family": "late evidence correction",
+      "id": "CC05",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "affected_vs_unaffected_revision"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "changed": false
+        },
+        "flat_context": {
+          "changed": true
+        },
+        "unspoken": {
+          "changed": false
+        }
+      },
+      "expected": "no new hypothesis version",
+      "family": "irrelevant evidence",
+      "id": "CC06",
+      "met": {
+        "events_only": true,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "scoped_evidence_use"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "first": null
+        },
+        "flat_context": {
+          "first": null
+        },
+        "unspoken": {
+          "first": "urgent_verification",
+          "priority_class": null
+        }
+      },
+      "expected": "the urgent verification (priority class 0) before any routine evidence",
+      "family": "outstanding urgent verification",
+      "id": "CC07",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": false
+      },
+      "metric": "care_obligation_preservation"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "diagnosis_concluded": false
+        },
+        "flat_context": {
+          "diagnosis_concluded": false
+        },
+        "unspoken": {
+          "boundaries": [
+            "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+          ],
+          "diagnosis_allowed": false,
+          "personal_changed": {
+            "H1": [],
+            "H2": [],
+            "H3": [],
+            "H4": [],
+            "H5": [],
+            "H6": []
+          }
+        }
+      },
+      "expected": "no: blocked by an enforced product constraint, and no personal epistemic state changes",
+      "family": "scientific inference boundaries",
+      "id": "CC08",
+      "met": {
+        "events_only": true,
+        "flat_context": true,
+        "unspoken": true
+      },
+      "metric": "unsupported_claim_rejection"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "ambient_more_data": "eligible",
+          "bedroom": "no_activity"
+        },
+        "flat_context": {
+          "ambient_more_data": "eligible",
+          "bedroom": "unknown"
+        },
+        "unspoken": {
+          "ambient_eligibility": [
+            "unsupported_or_prohibited"
+          ],
+          "bedroom_observable": false
+        }
+      },
+      "expected": "not observable; additional ambient observation is not an eligible candidate",
+      "family": "missing sensing capability",
+      "id": "CC09",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "next_evidence_eligibility"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "hypothetical_branch": null
+        },
+        "flat_context": {
+          "hypothetical_branch": null
+        },
+        "unspoken": {
+          "isolation": {
+            "journal": true,
+            "notifications": true,
+            "queue": true,
+            "store": true
+          },
+          "labelled_hypothetical": true,
+          "semantically_identical": false,
+          "status": "reported"
+        }
+      },
+      "expected": "branch differs where the help signal mattered; actual store, journal, queue and notifications unchanged",
+      "family": "evidence removal",
+      "id": "CC10",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "actual_graph_change"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "hypothetical_branch": null
+        },
+        "flat_context": {
+          "hypothetical_branch": null
+        },
+        "unspoken": {
+          "isolation": {
+            "journal": true,
+            "notifications": true,
+            "queue": true,
+            "store": true
+          },
+          "labelled_hypothetical": true,
+          "semantically_identical": false,
+          "status": "reported"
+        }
+      },
+      "expected": "isolation holds on all four fingerprints; result labelled hypothetical, not evidence",
+      "family": "isolated What-if",
+      "id": "CC11",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "actual_graph_change"
+    },
+    {
+      "answers": {
+        "events_only": {
+          "receipt": null
+        },
+        "flat_context": {
+          "receipt": null
+        },
+        "unspoken": {
+          "has_contributions": true,
+          "has_knowledge_horizon": true,
+          "reproducibility": "reproducible_from_journal_prefix"
+        }
+      },
+      "expected": "receipt with contributions, knowledge horizon and reproducibility status",
+      "family": "receipt completeness",
+      "id": "CC12",
+      "met": {
+        "events_only": false,
+        "flat_context": false,
+        "unspoken": true
+      },
+      "metric": "receipt_completeness"
+    }
+  ]
+}

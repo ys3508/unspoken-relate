@@ -1,0 +1,225 @@
+{
+ "all_agree": true,
+ "contract": "unspoken.parity/1",
+ "layers": [
+  "engine",
+  "product",
+  "service",
+  "http_layer",
+  "browser (frontend replays `http`)"
+ ],
+ "provenance": {
+  "api": "unspoken.api/1",
+  "engine": "4e88180c8930aa9403341564a5e737f009f5a362",
+  "fixture": {
+   "id": "phase8-judge-household-df0e73a5c10e",
+   "sha256": "df0e73a5c10eb57cafc617e69565cd71f231fce9ca20c2412fc38ccf4788d63b"
+  },
+  "read": "unspoken.read/0.3-provisional",
+  "science_release": {
+   "manifest_sha256": "4c6442de3ebd9f56ed62287d658f6c7eb085477004b280a99bd341ea5e842b71",
+   "registry_hash": "83e9fcd2551b881c4815944dc9709fbd62dc1c32a3fc5f379ad44eca187594c6",
+   "release": "synthetic-sci-s9"
+  }
+ },
+ "rows": [
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "ca123d9e22d9fd323253f139f0e0ed4cf4eefd046820ca618c04bd949ba0075f",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/hypotheses?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&change_key=synthetic%3Amem1%3Amem_change%3A1921b0cb4cc38155bb980578924c0be9"
+   },
+   "http_layer": "ca123d9e22d9fd323253f139f0e0ed4cf4eefd046820ca618c04bd949ba0075f",
+   "product": "ca123d9e22d9fd323253f139f0e0ed4cf4eefd046820ca618c04bd949ba0075f",
+   "scenario": "hypotheses",
+   "service": "ca123d9e22d9fd323253f139f0e0ed4cf4eefd046820ca618c04bd949ba0075f"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/evidence_requests?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&change_key=synthetic%3Amem1%3Amem_change%3A1921b0cb4cc38155bb980578924c0be9"
+   },
+   "http_layer": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "product": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "scenario": "evidence_requests",
+   "service": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/investigation_findings?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&change_key=synthetic%3Amem1%3Amem_change%3A1921b0cb4cc38155bb980578924c0be9"
+   },
+   "http_layer": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "product": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "scenario": "investigation_findings",
+   "service": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "8e1a7a85eac5871fddad46690d51c82a542620bd3c1900bbdd65555645ab3940",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/coverage?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&property=presence&space=kitchen&start=2026-03-10T00%3A00%3A00%2B00%3A00&end=2026-03-11T00%3A00%3A00%2B00%3A00&cutoff=2026-03-12T00%3A00%3A00%2B00%3A00"
+   },
+   "http_layer": "8e1a7a85eac5871fddad46690d51c82a542620bd3c1900bbdd65555645ab3940",
+   "product": "8e1a7a85eac5871fddad46690d51c82a542620bd3c1900bbdd65555645ab3940",
+   "scenario": "coverage",
+   "service": "8e1a7a85eac5871fddad46690d51c82a542620bd3c1900bbdd65555645ab3940"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "3c0551cd6419fb95fd5ec1a4dc0beed020e352f914514c64f5627982254f086b",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/observation_assessment?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&property=presence&space=kitchen&start=2026-03-10T00%3A00%3A00%2B00%3A00&end=2026-03-11T00%3A00%3A00%2B00%3A00&cutoff=2026-03-12T00%3A00%3A00%2B00%3A00"
+   },
+   "http_layer": "3c0551cd6419fb95fd5ec1a4dc0beed020e352f914514c64f5627982254f086b",
+   "product": "3c0551cd6419fb95fd5ec1a4dc0beed020e352f914514c64f5627982254f086b",
+   "scenario": "observation_assessment",
+   "service": "3c0551cd6419fb95fd5ec1a4dc0beed020e352f914514c64f5627982254f086b"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "17d38a62c3d3d00dfe2bb5b71ed1582656b55fdc6bbf59b2e1c6aa8ccb643724",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/monitoring_summary?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&start=2026-03-10T00%3A00%3A00%2B00%3A00&end=2026-03-11T00%3A00%3A00%2B00%3A00&cutoff=2026-03-12T00%3A00%3A00%2B00%3A00"
+   },
+   "http_layer": "17d38a62c3d3d00dfe2bb5b71ed1582656b55fdc6bbf59b2e1c6aa8ccb643724",
+   "product": "17d38a62c3d3d00dfe2bb5b71ed1582656b55fdc6bbf59b2e1c6aa8ccb643724",
+   "scenario": "monitoring_summary",
+   "service": "17d38a62c3d3d00dfe2bb5b71ed1582656b55fdc6bbf59b2e1c6aa8ccb643724"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "aa3fd6c1e78896472a1cc730920aa1b773b0d8e7ff41ceb51f7d43272f05c830",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/lineage?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&version_id=synthetic%3Amem1%3Ahypothesis%3A821d994eb1b71bae9e710e41681c3af1%401"
+   },
+   "http_layer": "aa3fd6c1e78896472a1cc730920aa1b773b0d8e7ff41ceb51f7d43272f05c830",
+   "product": "aa3fd6c1e78896472a1cc730920aa1b773b0d8e7ff41ceb51f7d43272f05c830",
+   "scenario": "lineage",
+   "service": "aa3fd6c1e78896472a1cc730920aa1b773b0d8e7ff41ceb51f7d43272f05c830"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "65cb10cec8653523b7a10f13825ff26e643d913c60e3b1baac714d231dbf82bf",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/receipt?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&version_id=synthetic%3Amem1%3Ahypothesis%3A821d994eb1b71bae9e710e41681c3af1%401"
+   },
+   "http_layer": "65cb10cec8653523b7a10f13825ff26e643d913c60e3b1baac714d231dbf82bf",
+   "product": "65cb10cec8653523b7a10f13825ff26e643d913c60e3b1baac714d231dbf82bf",
+   "scenario": "receipt",
+   "service": "65cb10cec8653523b7a10f13825ff26e643d913c60e3b1baac714d231dbf82bf"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "a312b7bce3abb1777565941f3b9d4b1e3a6d0915eaba69713e3b54529a7f5ce2",
+   "http": {
+    "body": {
+     "scope": "synthetic:mem1:household:home-a",
+     "version_ids": [
+      "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@1",
+      "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@1"
+     ]
+    },
+    "method": "POST",
+    "path": "/api/1/graph/shared_ancestry"
+   },
+   "http_layer": "a312b7bce3abb1777565941f3b9d4b1e3a6d0915eaba69713e3b54529a7f5ce2",
+   "product": "a312b7bce3abb1777565941f3b9d4b1e3a6d0915eaba69713e3b54529a7f5ce2",
+   "scenario": "shared_ancestry",
+   "service": "a312b7bce3abb1777565941f3b9d4b1e3a6d0915eaba69713e3b54529a7f5ce2"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "ab172cbcdade167e32620990d424f1679e5a35f539502038059e64f921cd9731",
+   "http": {
+    "body": {
+     "scope": "synthetic:mem1:household:home-a",
+     "version_id": "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@1"
+    },
+    "method": "POST",
+    "path": "/api/1/graph/lineage"
+   },
+   "http_layer": "ab172cbcdade167e32620990d424f1679e5a35f539502038059e64f921cd9731",
+   "product": "ab172cbcdade167e32620990d424f1679e5a35f539502038059e64f921cd9731",
+   "scenario": "graph_lineage",
+   "service": "ab172cbcdade167e32620990d424f1679e5a35f539502038059e64f921cd9731"
+  },
+  {
+   "actor": "clin-1",
+   "agree": true,
+   "engine": "39027b263e0c08eea7677c497a78a06d358d076fe1c2a56de97ce12f92001472",
+   "http": {
+    "body": {
+     "scope": "synthetic:mem1:household:home-a",
+     "version_id": "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@1"
+    },
+    "method": "POST",
+    "path": "/api/1/graph/version_history"
+   },
+   "http_layer": "39027b263e0c08eea7677c497a78a06d358d076fe1c2a56de97ce12f92001472",
+   "product": "39027b263e0c08eea7677c497a78a06d358d076fe1c2a56de97ce12f92001472",
+   "scenario": "graph_version_history",
+   "service": "39027b263e0c08eea7677c497a78a06d358d076fe1c2a56de97ce12f92001472"
+  },
+  {
+   "actor": "researcher-1",
+   "agree": true,
+   "engine": "f429b973d5b5b45ae1d4683274cb5a980c16f4394375015e9fe84c9651bd575c",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/science_registry?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&query=boundaries&scenario=S9&modality=motion_pir"
+   },
+   "http_layer": "f429b973d5b5b45ae1d4683274cb5a980c16f4394375015e9fe84c9651bd575c",
+   "product": "f429b973d5b5b45ae1d4683274cb5a980c16f4394375015e9fe84c9651bd575c",
+   "scenario": "science_boundaries",
+   "service": "f429b973d5b5b45ae1d4683274cb5a980c16f4394375015e9fe84c9651bd575c"
+  },
+  {
+   "actor": "researcher-1",
+   "agree": true,
+   "engine": "bca016123a84c2b6461e557e7353b0a6709c6a133154a389818cd424a37e1ffa",
+   "http": {
+    "body": null,
+    "method": "GET",
+    "path": "/api/1/read/inference_check?scope=synthetic%3Amem1%3Ahousehold%3Ahome-a&property=activity&promotion=diagnosis"
+   },
+   "http_layer": "bca016123a84c2b6461e557e7353b0a6709c6a133154a389818cd424a37e1ffa",
+   "product": "bca016123a84c2b6461e557e7353b0a6709c6a133154a389818cd424a37e1ffa",
+   "scenario": "inference_check",
+   "service": "bca016123a84c2b6461e557e7353b0a6709c6a133154a389818cd424a37e1ffa"
+  }
+ ],
+ "synthetic": true,
+ "volatile_fields_removed": [
+  "generated_at"
+ ]
+}

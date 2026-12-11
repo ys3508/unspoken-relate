@@ -1,0 +1,4387 @@
+{
+  "addition": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [
+        [
+          "observation",
+          "kitchen-pir-16-50",
+          null
+        ]
+      ],
+      "removed": [],
+      "substituted": []
+    },
+    "comparison": {
+      "by_label": {
+        "CareCase": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "Feature": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "ObservationAssessment": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "RoutineVersion": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "CareCase|synthetic:mem1:care_case:63ff9677838f656a3dd0477a78c9c28d": {
+          "event": {
+            "actual": "open",
+            "hypothetical": "decision_revised"
+          },
+          "from_state": {
+            "actual": null,
+            "hypothetical": "OPEN"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86": {
+          "supporting_ids": {
+            "actual": [
+              "synthetic:mem1:observation:kitchen-pir-16-00",
+              "synthetic:mem1:observation:kitchen-pir-16-01"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:observation:kitchen-pir-16-00",
+              "synthetic:mem1:observation:kitchen-pir-16-01",
+              "synthetic:mem1:observation:kitchen-pir-16-50"
+            ]
+          },
+          "values": {
+            "actual": {
+              "count": 2.0
+            },
+            "hypothetical": {
+              "count": 3.0
+            }
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:3ff2869852811488a4830b4fcb78ce8a": {
+          "counts": {
+            "actual": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "verified_available": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 2,
+              "unusable": 0,
+              "verified_subwindows": [
+                [
+                  "2026-03-16T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ]
+              ]
+            },
+            "hypothetical": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "verified_available": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 3,
+              "unusable": 0,
+              "verified_subwindows": [
+                [
+                  "2026-03-16T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ]
+              ]
+            }
+          },
+          "supporting_ids": {
+            "actual": [
+              "synthetic:mem1:observation:kitchen-pir-16-00",
+              "synthetic:mem1:observation:kitchen-pir-16-01"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:observation:kitchen-pir-16-00",
+              "synthetic:mem1:observation:kitchen-pir-16-01",
+              "synthetic:mem1:observation:kitchen-pir-16-50"
+            ]
+          }
+        },
+        "RoutineVersion|synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0": {
+          "intervals": {
+            "actual": {
+              "count": {
+                "high": 2.0,
+                "low": 2.0,
+                "median": 2.0,
+                "n": 5
+              }
+            },
+            "hypothetical": {
+              "count": {
+                "high": 3.0,
+                "low": 2.0,
+                "median": 2.0,
+                "n": 5
+              }
+            }
+          }
+        }
+      },
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [
+      {
+        "key": [
+          "observation",
+          "kitchen-pir-16-50",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      }
+    ],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "additive",
+      "params": {
+        "records": [
+          {
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T00:00:00Z",
+            "channel_key": "kitchen-pir",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "observation",
+            "event_end": "2026-03-16T21:30:00Z",
+            "event_start": "2026-03-16T21:30:00Z",
+            "origin": "SYNTHETIC_LAB",
+            "precision": "second",
+            "quality": "ok",
+            "release": "mem1",
+            "result": "detected",
+            "source_key": "kitchen-pir-16-50",
+            "source_pointer": {
+              "kind": "fixture"
+            },
+            "subject_scope": {
+              "key": "home-a",
+              "kind": "household"
+            }
+          }
+        ]
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "context_variation": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [
+        [
+          "context_fact",
+          "wi-r1",
+          null
+        ]
+      ],
+      "removed": [],
+      "substituted": []
+    },
+    "comparison": {
+      "by_label": {
+        "EvidenceRecommendation": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "Hypothesis": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "EvidenceRecommendation|synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb": {
+          "candidates": {
+            "actual": [
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "what happened in the household; any resident's activity",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "verify_device_placement",
+                "new_source": null,
+                "operation": "verify_placement",
+                "outcomes": {
+                  "contradict": "every channel behind the change was verified in place for the interval",
+                  "support": "a channel behind the change was not where it was recorded",
+                  "unresolved": "verification not possible for one or more channels"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": null,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "clin-1",
+                "burden": "high",
+                "cannot_establish": "that a functional change explains the household sensor change; a diagnosis",
+                "cost": "high",
+                "distinguishes": [
+                  "H1"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "authorised_functional_observation",
+                "new_source": true,
+                "operation": "record_functional_observation",
+                "outcomes": {
+                  "contradict": "an independently verified observation finding no functional change",
+                  "support": "an independently verified functional change within the observation's own scope",
+                  "unresolved": "observation not possible, or outside the interval"
+                },
+                "priority_class": 1,
+                "privacy": "high",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "clinical_observation",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H1",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "any explanation: more data from the same sensors repeats the same source and cannot observe routine, visitors, environment, health or device placement",
+                "cost": "low",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "additional_ambient_observation",
+                "new_source": null,
+                "operation": null,
+                "outcomes": {
+                  "contradict": "-",
+                  "support": "-",
+                  "unresolved": "-"
+                },
+                "priority_class": 3,
+                "privacy": "medium",
+                "reason": "unsupported_by_modality",
+                "reliability": "medium",
+                "source": "same_sensors",
+                "tests": []
+              }
+            ],
+            "hypothetical": [
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "what happened in the household; any resident's activity",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "verify_device_placement",
+                "new_source": null,
+                "operation": "verify_placement",
+                "outcomes": {
+                  "contradict": "every channel behind the change was verified in place for the interval",
+                  "support": "a channel behind the change was not where it was recorded",
+                  "unresolved": "verification not possible for one or more channels"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": null,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": false,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": "known_shared_source",
+                "tests": [
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "clin-1",
+                "burden": "high",
+                "cannot_establish": "that a functional change explains the household sensor change; a diagnosis",
+                "cost": "high",
+                "distinguishes": [
+                  "H1"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "authorised_functional_observation",
+                "new_source": true,
+                "operation": "record_functional_observation",
+                "outcomes": {
+                  "contradict": "an independently verified observation finding no functional change",
+                  "support": "an independently verified functional change within the observation's own scope",
+                  "unresolved": "observation not possible, or outside the interval"
+                },
+                "priority_class": 1,
+                "privacy": "high",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "clinical_observation",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H1",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "any explanation: more data from the same sensors repeats the same source and cannot observe routine, visitors, environment, health or device placement",
+                "cost": "low",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "additional_ambient_observation",
+                "new_source": null,
+                "operation": null,
+                "outcomes": {
+                  "contradict": "-",
+                  "support": "-",
+                  "unresolved": "-"
+                },
+                "priority_class": 3,
+                "privacy": "medium",
+                "reason": "unsupported_by_modality",
+                "reliability": "medium",
+                "source": "same_sensors",
+                "tests": []
+              }
+            ]
+          },
+          "recommended": {
+            "actual": [
+              {
+                "actor": "carer-1",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_routine_change"
+              }
+            ],
+            "hypothetical": [
+              {
+                "actor": "carer-1",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_routine_change"
+              }
+            ]
+          },
+          "selection": {
+            "actual": {
+              "deferred": [
+                {
+                  "actor": "clin-1",
+                  "kind": "authorised_functional_observation",
+                  "reason": "proportionality_lower_burden_candidates_first"
+                }
+              ],
+              "excluded": [
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_placement",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_coverage",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "additional_ambient_observation",
+                  "reason": "unsupported_by_modality"
+                }
+              ],
+              "operational_order": {
+                "basis": "operational_tiebreak_not_scientific",
+                "order": [
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_routine_change"
+                  }
+                ]
+              },
+              "rule_version": "nbe/0.1-unvalidated",
+              "tied": true
+            },
+            "hypothetical": {
+              "deferred": [
+                {
+                  "actor": "clin-1",
+                  "kind": "authorised_functional_observation",
+                  "reason": "proportionality_lower_burden_candidates_first"
+                },
+                {
+                  "actor": "carer-1",
+                  "by": {
+                    "actor": "carer-2",
+                    "kind": "clarify_routine_change"
+                  },
+                  "kind": "clarify_routine_change",
+                  "on": [
+                    "source_novelty"
+                  ],
+                  "reason": "dominated"
+                }
+              ],
+              "excluded": [
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_placement",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_coverage",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "additional_ambient_observation",
+                  "reason": "unsupported_by_modality"
+                }
+              ],
+              "operational_order": {
+                "basis": "operational_tiebreak_not_scientific",
+                "order": [
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_routine_change"
+                  }
+                ]
+              },
+              "rule_version": "nbe/0.1-unvalidated",
+              "tied": true
+            }
+          }
+        },
+        "Hypothesis|synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d": {
+          "contributions": {
+            "actual": [],
+            "hypothetical": [
+              {
+                "evidence_id": "synthetic:mem1:context:wi-r1",
+                "family": "H2",
+                "part": "presence",
+                "role": "supports"
+              }
+            ]
+          },
+          "gaps": {
+            "actual": [
+              {
+                "addressable": true,
+                "applicability": "applicable",
+                "contradicting": [],
+                "family": "H2",
+                "gap_id": "H2:presence",
+                "interval": [
+                  "2026-03-11T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ],
+                "kind": "missing_information",
+                "part": "presence",
+                "reason": "no_evidence",
+                "requirement": "authorised report of a routine change in the interval",
+                "spaces": [
+                  "kitchen"
+                ],
+                "supporting": [],
+                "unverified": []
+              },
+              {
+                "addressable": true,
+                "applicability": "applicable",
+                "contradicting": [],
+                "family": "H2",
+                "gap_id": "H2:relationship",
+                "interval": [
+                  "2026-03-11T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ],
+                "kind": "missing_information",
+                "part": "relationship",
+                "reason": "no_evidence_links_factor_to_change",
+                "requirement": "authorised report that the routine change accounts for the observed change (timing and spaces)",
+                "spaces": [
+                  "kitchen"
+                ],
+                "supporting": [],
+                "unverified": []
+              }
+            ],
+            "hypothetical": [
+              {
+                "addressable": true,
+                "applicability": "applicable",
+                "contradicting": [],
+                "family": "H2",
+                "gap_id": "H2:relationship",
+                "interval": [
+                  "2026-03-11T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ],
+                "kind": "missing_information",
+                "part": "relationship",
+                "reason": "no_evidence_links_factor_to_change",
+                "requirement": "authorised report that the routine change accounts for the observed change (timing and spaces)",
+                "spaces": [
+                  "kitchen"
+                ],
+                "supporting": [],
+                "unverified": []
+              }
+            ]
+          },
+          "independence": {
+            "actual": {
+              "circular": [],
+              "groups": [],
+              "independence_claimed": false,
+              "known_distinct_groups": 0,
+              "non_fact_inputs": [],
+              "pairs": [],
+              "verified_pairs": []
+            },
+            "hypothetical": {
+              "circular": [],
+              "groups": [
+                [
+                  "synthetic:mem1:context:wi-r1"
+                ]
+              ],
+              "independence_claimed": false,
+              "known_distinct_groups": 1,
+              "non_fact_inputs": [],
+              "pairs": [],
+              "verified_pairs": []
+            }
+          },
+          "input_ids": {
+            "actual": [
+              "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:context:wi-r1",
+              "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9"
+            ]
+          },
+          "presence_reason": {
+            "actual": "no_evidence",
+            "hypothetical": null
+          },
+          "presence_status": {
+            "actual": "unresolved",
+            "hypothetical": "supported"
+          }
+        }
+      },
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [
+      {
+        "key": [
+          "context_fact",
+          "wi-r1",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      }
+    ],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "context_variation",
+      "params": {
+        "records": [
+          {
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T12:00:00Z",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "context_fact",
+            "origin": "SYNTHETIC_LAB",
+            "predicate": "routine_change",
+            "release": "mem1",
+            "reported_by": "carer-1",
+            "source_key": "wi-r1",
+            "source_role": "caregiver",
+            "subject_scope": {
+              "key": "home-a",
+              "kind": "household"
+            },
+            "valid_from": "2026-03-11T00:00:00Z",
+            "value_text": "present",
+            "verification_state": "source_reported"
+          }
+        ]
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "historical_replay": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "horizon_seq": 56
+    },
+    "comparison": {
+      "by_label": {
+        "CareCase": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 1,
+          "only_hypothetical": 0
+        },
+        "ChangeRecord": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 1,
+          "only_hypothetical": 0
+        },
+        "DecisionVersion": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 1,
+          "only_hypothetical": 0
+        },
+        "EvidenceRecommendation": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 1,
+          "only_hypothetical": 0
+        },
+        "EvidenceRequest": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 1,
+          "only_hypothetical": 0
+        },
+        "Feature": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 16,
+          "only_hypothetical": 0
+        },
+        "Hypothesis": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 6,
+          "only_hypothetical": 0
+        },
+        "Notification": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 1,
+          "only_hypothetical": 0
+        },
+        "ObservationAssessment": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 17,
+          "only_hypothetical": 0
+        },
+        "RoutineVersion": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 2,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {},
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [
+        "CareCase|synthetic:mem1:care_case:63ff9677838f656a3dd0477a78c9c28d",
+        "ChangeRecord|synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+        "DecisionVersion|synthetic:mem1:decision:a875775228b475c5009228b295e3936e",
+        "EvidenceRecommendation|synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb",
+        "EvidenceRequest|synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb",
+        "Feature|synthetic:mem1:mem_summary:03e672c5a36c6b81b60bdebae18e4f74",
+        "Feature|synthetic:mem1:mem_summary:1fb61f40a4ca5f923b24e71486a8d083",
+        "Feature|synthetic:mem1:mem_summary:24e87580912806cedc4408b4f296c58b",
+        "Feature|synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b",
+        "Feature|synthetic:mem1:mem_summary:302bad5614bab2a7b59343b948c3abab",
+        "Feature|synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+        "Feature|synthetic:mem1:mem_summary:6da073347cb542d050844c0f081e74b1",
+        "Feature|synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+        "Feature|synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+        "Feature|synthetic:mem1:mem_summary:8a0645a1dd88e73da334194d74d11955",
+        "Feature|synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+        "Feature|synthetic:mem1:mem_summary:b798d016e3012fc0ec3741aba91b2ab0",
+        "Feature|synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02",
+        "Feature|synthetic:mem1:mem_summary:d1a06cbcd56eaa2347e363edc67ae056",
+        "Feature|synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd",
+        "Feature|synthetic:mem1:mem_summary:fcef5eb797d8c7096334e8b2b0170985",
+        "Hypothesis|synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123",
+        "Hypothesis|synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b",
+        "Hypothesis|synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1",
+        "Hypothesis|synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10",
+        "Hypothesis|synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d",
+        "Hypothesis|synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827",
+        "Notification|synthetic:mem1:notification:609c23d47a89f4b0dcac61b5d79dcf4b",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:0642c9f88c983da0fe9388bf7cb82a34",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:0db8e8d4868d91e56f0d04bc4931765c",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:264e723827d4ef120dd381a1aab6ea97",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:2e91086ae0b98e426e43963de506bf3b",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:382d47bfa87a8aba5bc59dc20539719b",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:3ff2869852811488a4830b4fcb78ce8a",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:46d2e6a561f141f9d604d555c33910ba",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:4f4c5fdb5ef9f43d43e4a047625b622f",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:65546c0773f7c8e2323dd409ca50597d",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:6fa826a2f0897be86054bd7deef57bfb",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:a04dc12d60b097d0de6ea478fab75f16",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:a747307d1ce573ad1d113fe4b9e50d21",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:bee727dcbd32171595d1770c3c340c14",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:e7b295e41398f55dbe21a66f0e8808a6",
+        "ObservationAssessment|synthetic:mem1:obs_assessment:eee8310b1807878496267777ceba0e48",
+        "RoutineVersion|synthetic:mem1:mem_baseline:41a23a23895d064264b3e3195bd9a87e",
+        "RoutineVersion|synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0"
+      ],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "horizon_replay",
+      "params": {
+        "seq": 56
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "reconstructed_replay",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "modality_ablation": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [],
+      "removed": [
+        [
+          "channel",
+          "help-btn",
+          null
+        ],
+        [
+          "coverage",
+          "help-btn-cov-01-16",
+          null
+        ],
+        [
+          "device_status",
+          "help-btn-completeness-01-16",
+          null
+        ],
+        [
+          "placement",
+          "help-btn-p",
+          null
+        ]
+      ],
+      "substituted": []
+    },
+    "comparison": {
+      "by_label": {
+        "DecisionVersion": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "ObservationAssessment": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "DecisionVersion|synthetic:mem1:decision:a875775228b475c5009228b295e3936e": {
+          "abstain_reasons": {
+            "actual": [
+              "placement_unverified:synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e"
+            ],
+            "hypothetical": [
+              "unresolved:property_not_measurable"
+            ]
+          },
+          "placement_basis": {
+            "actual": "unverified",
+            "hypothetical": "not_used"
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "capability": {
+            "actual": "verified_available",
+            "hypothetical": "not_applicable"
+          },
+          "counts": {
+            "actual": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "verified_available": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 0,
+              "unusable": 0,
+              "verified_subwindows": [
+                [
+                  "2026-03-16T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ]
+              ]
+            },
+            "hypothetical": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "not_applicable": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 0,
+              "unusable": 0,
+              "verified_subwindows": []
+            }
+          },
+          "coverage_basis_ids": {
+            "actual": [
+              "synthetic:mem1:coverage:help-btn-cov-01-16",
+              "synthetic:mem1:device_status:help-btn-completeness-01-16",
+              "synthetic:mem1:placement:help-btn-p"
+            ],
+            "hypothetical": []
+          },
+          "missing_requirements": {
+            "actual": [],
+            "hypothetical": [
+              "valid_observation"
+            ]
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:help-btn"
+            ],
+            "hypothetical": []
+          },
+          "result": {
+            "actual": "not_detected",
+            "hypothetical": "no_record"
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:help-btn"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:help-btn",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-17T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:help-btn"
+                ],
+                "reasons": [],
+                "start": "2026-03-16T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [],
+                "capability": "not_applicable",
+                "channels": [],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-17T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [],
+                "reasons": [
+                  "property_not_measurable"
+                ],
+                "start": "2026-03-16T00:00:00.000000Z"
+              }
+            ]
+          },
+          "status": {
+            "actual": "contradicted",
+            "hypothetical": "unresolved"
+          },
+          "uncertainty_reasons": {
+            "actual": [],
+            "hypothetical": [
+              "property_not_measurable"
+            ]
+          }
+        }
+      },
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "modality_ablation",
+      "params": {
+        "modality": "synthetic_help_signal"
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "refused_out_of_scope": {
+    "reason": "not_authorised:scope_not_granted",
+    "rule": "whatif/0.1-synthetic",
+    "status": "refused"
+  },
+  "removal": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [],
+      "removed": [
+        [
+          "channel",
+          "help-btn",
+          null
+        ],
+        [
+          "coverage",
+          "help-btn-cov-01-16",
+          null
+        ],
+        [
+          "device_status",
+          "help-btn-completeness-01-16",
+          null
+        ],
+        [
+          "placement",
+          "help-btn-p",
+          null
+        ]
+      ],
+      "substituted": []
+    },
+    "comparison": {
+      "by_label": {
+        "DecisionVersion": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "ObservationAssessment": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "DecisionVersion|synthetic:mem1:decision:a875775228b475c5009228b295e3936e": {
+          "abstain_reasons": {
+            "actual": [
+              "placement_unverified:synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e"
+            ],
+            "hypothetical": [
+              "unresolved:property_not_measurable"
+            ]
+          },
+          "placement_basis": {
+            "actual": "unverified",
+            "hypothetical": "not_used"
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "capability": {
+            "actual": "verified_available",
+            "hypothetical": "not_applicable"
+          },
+          "counts": {
+            "actual": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "verified_available": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 0,
+              "unusable": 0,
+              "verified_subwindows": [
+                [
+                  "2026-03-16T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ]
+              ]
+            },
+            "hypothetical": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "not_applicable": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 0,
+              "unusable": 0,
+              "verified_subwindows": []
+            }
+          },
+          "coverage_basis_ids": {
+            "actual": [
+              "synthetic:mem1:coverage:help-btn-cov-01-16",
+              "synthetic:mem1:device_status:help-btn-completeness-01-16",
+              "synthetic:mem1:placement:help-btn-p"
+            ],
+            "hypothetical": []
+          },
+          "missing_requirements": {
+            "actual": [],
+            "hypothetical": [
+              "valid_observation"
+            ]
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:help-btn"
+            ],
+            "hypothetical": []
+          },
+          "result": {
+            "actual": "not_detected",
+            "hypothetical": "no_record"
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:help-btn"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:help-btn",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-17T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:help-btn"
+                ],
+                "reasons": [],
+                "start": "2026-03-16T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [],
+                "capability": "not_applicable",
+                "channels": [],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-17T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [],
+                "reasons": [
+                  "property_not_measurable"
+                ],
+                "start": "2026-03-16T00:00:00.000000Z"
+              }
+            ]
+          },
+          "status": {
+            "actual": "contradicted",
+            "hypothetical": "unresolved"
+          },
+          "uncertainty_reasons": {
+            "actual": [],
+            "hypothetical": [
+              "property_not_measurable"
+            ]
+          }
+        }
+      },
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "source_ablation",
+      "params": {
+        "channel_key": "help-btn"
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "request_outcome": {
+    "actual_records": 107,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [
+        [
+          "coverage_verification",
+          "wcv",
+          null
+        ],
+        [
+          "evidence_request",
+          "we1",
+          null
+        ],
+        [
+          "evidence_request",
+          "we2",
+          null
+        ],
+        [
+          "evidence_request",
+          "we3",
+          null
+        ]
+      ],
+      "removed": [],
+      "substituted": []
+    },
+    "comparison": {
+      "by_label": {
+        "EvidenceRecommendation": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "EvidenceRequest": {
+          "changed": 0,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 1
+        },
+        "Hypothesis": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "EvidenceRecommendation|synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb": {
+          "candidates": {
+            "actual": [
+              {
+                "actor": "inst-1",
+                "burden": "low",
+                "cannot_establish": "what happened in the household; any resident's activity",
+                "cost": "medium",
+                "distinguishes": [
+                  "H5"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "verify_device_placement",
+                "new_source": true,
+                "operation": "verify_placement",
+                "outcomes": {
+                  "contradict": "every channel behind the change was verified in place for the interval",
+                  "support": "a channel behind the change was not where it was recorded",
+                  "unresolved": "verification not possible for one or more channels"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "technical_check",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H5",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": "inst-1",
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [
+                  "H5"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": true,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "technical_check",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H5",
+                    "presence"
+                  ],
+                  [
+                    "H5",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "inst-2",
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [
+                  "H5"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": true,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "technical_check",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H5",
+                    "presence"
+                  ],
+                  [
+                    "H5",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "clin-1",
+                "burden": "high",
+                "cannot_establish": "that a functional change explains the household sensor change; a diagnosis",
+                "cost": "high",
+                "distinguishes": [
+                  "H1"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "authorised_functional_observation",
+                "new_source": true,
+                "operation": "record_functional_observation",
+                "outcomes": {
+                  "contradict": "an independently verified observation finding no functional change",
+                  "support": "an independently verified functional change within the observation's own scope",
+                  "unresolved": "observation not possible, or outside the interval"
+                },
+                "priority_class": 1,
+                "privacy": "high",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "clinical_observation",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H1",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "any explanation: more data from the same sensors repeats the same source and cannot observe routine, visitors, environment, health or device placement",
+                "cost": "low",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "additional_ambient_observation",
+                "new_source": null,
+                "operation": null,
+                "outcomes": {
+                  "contradict": "-",
+                  "support": "-",
+                  "unresolved": "-"
+                },
+                "priority_class": 3,
+                "privacy": "medium",
+                "reason": "unsupported_by_modality",
+                "reliability": "medium",
+                "source": "same_sensors",
+                "tests": []
+              }
+            ],
+            "hypothetical": [
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "what happened in the household; any resident's activity",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "verify_device_placement",
+                "new_source": null,
+                "operation": "verify_placement",
+                "outcomes": {
+                  "contradict": "every channel behind the change was verified in place for the interval",
+                  "support": "a channel behind the change was not where it was recorded",
+                  "unresolved": "verification not possible for one or more channels"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": null,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "clin-1",
+                "burden": "high",
+                "cannot_establish": "that a functional change explains the household sensor change; a diagnosis",
+                "cost": "high",
+                "distinguishes": [
+                  "H1"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "authorised_functional_observation",
+                "new_source": true,
+                "operation": "record_functional_observation",
+                "outcomes": {
+                  "contradict": "an independently verified observation finding no functional change",
+                  "support": "an independently verified functional change within the observation's own scope",
+                  "unresolved": "observation not possible, or outside the interval"
+                },
+                "priority_class": 1,
+                "privacy": "high",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "clinical_observation",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H1",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "any explanation: more data from the same sensors repeats the same source and cannot observe routine, visitors, environment, health or device placement",
+                "cost": "low",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "additional_ambient_observation",
+                "new_source": null,
+                "operation": null,
+                "outcomes": {
+                  "contradict": "-",
+                  "support": "-",
+                  "unresolved": "-"
+                },
+                "priority_class": 3,
+                "privacy": "medium",
+                "reason": "unsupported_by_modality",
+                "reliability": "medium",
+                "source": "same_sensors",
+                "tests": []
+              }
+            ]
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T21:20:00+00:00"
+          },
+          "recommended": {
+            "actual": [
+              {
+                "actor": "carer-1",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "inst-1",
+                "kind": "verify_device_coverage"
+              },
+              {
+                "actor": "inst-2",
+                "kind": "verify_device_coverage"
+              }
+            ],
+            "hypothetical": [
+              {
+                "actor": "carer-1",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_routine_change"
+              }
+            ]
+          },
+          "selection": {
+            "actual": {
+              "deferred": [
+                {
+                  "actor": "clin-1",
+                  "kind": "authorised_functional_observation",
+                  "reason": "proportionality_lower_burden_candidates_first"
+                },
+                {
+                  "actor": "inst-1",
+                  "by": {
+                    "actor": "inst-1",
+                    "kind": "verify_device_coverage"
+                  },
+                  "kind": "verify_device_placement",
+                  "on": [
+                    "discrimination"
+                  ],
+                  "reason": "dominated"
+                }
+              ],
+              "excluded": [
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "additional_ambient_observation",
+                  "reason": "unsupported_by_modality"
+                }
+              ],
+              "operational_order": {
+                "basis": "operational_tiebreak_not_scientific",
+                "order": [
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "inst-1",
+                    "kind": "verify_device_coverage"
+                  },
+                  {
+                    "actor": "inst-2",
+                    "kind": "verify_device_coverage"
+                  }
+                ]
+              },
+              "rule_version": "nbe/0.1-unvalidated",
+              "tied": true
+            },
+            "hypothetical": {
+              "deferred": [
+                {
+                  "actor": "clin-1",
+                  "kind": "authorised_functional_observation",
+                  "reason": "proportionality_lower_burden_candidates_first"
+                }
+              ],
+              "excluded": [
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_placement",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_coverage",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "additional_ambient_observation",
+                  "reason": "unsupported_by_modality"
+                }
+              ],
+              "operational_order": {
+                "basis": "operational_tiebreak_not_scientific",
+                "order": [
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_routine_change"
+                  }
+                ]
+              },
+              "rule_version": "nbe/0.1-unvalidated",
+              "tied": true
+            }
+          }
+        },
+        "Hypothesis|synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10": {
+          "contributions": {
+            "actual": [],
+            "hypothetical": [
+              {
+                "evidence_id": "synthetic:mem1:coverage_verification:wcv",
+                "family": "H5",
+                "part": "presence",
+                "role": "supports"
+              },
+              {
+                "evidence_id": "synthetic:mem1:coverage_verification:wcv",
+                "family": "H5",
+                "part": "relationship",
+                "role": "supports"
+              }
+            ]
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T21:20:00+00:00"
+          },
+          "gaps": {
+            "actual": [
+              {
+                "addressable": true,
+                "applicability": "applicable",
+                "contradicting": [],
+                "family": "H5",
+                "gap_id": "H5:presence",
+                "interval": [
+                  "2026-03-11T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ],
+                "kind": "missing_sensing_verification",
+                "part": "presence",
+                "reason": "no_evidence",
+                "requirement": "coverage or device records showing a sensing limitation in the interval",
+                "spaces": [
+                  "kitchen"
+                ],
+                "supporting": [],
+                "unverified": []
+              },
+              {
+                "addressable": true,
+                "applicability": "applicable",
+                "contradicting": [],
+                "departure_days": [
+                  "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                  "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                  "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                  "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                  "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+                ],
+                "family": "H5",
+                "gap_id": "H5:relationship",
+                "interval": [
+                  "2026-03-11T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ],
+                "kind": "missing_sensing_verification",
+                "part": "relationship",
+                "reason": "no_evidence_links_factor_to_change",
+                "requirement": "coverage verification of the days on which the change was observed",
+                "spaces": [
+                  "kitchen"
+                ],
+                "supporting": [],
+                "unverified": []
+              }
+            ],
+            "hypothetical": []
+          },
+          "independence": {
+            "actual": {
+              "circular": [],
+              "groups": [],
+              "independence_claimed": false,
+              "known_distinct_groups": 0,
+              "non_fact_inputs": [],
+              "pairs": [],
+              "verified_pairs": []
+            },
+            "hypothetical": {
+              "circular": [],
+              "groups": [
+                [
+                  "synthetic:mem1:coverage_verification:wcv"
+                ]
+              ],
+              "independence_claimed": false,
+              "known_distinct_groups": 1,
+              "non_fact_inputs": [
+                "synthetic:mem1:coverage_verification:wcv"
+              ],
+              "pairs": [],
+              "verified_pairs": []
+            }
+          },
+          "input_ids": {
+            "actual": [
+              "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+              "synthetic:mem1:placement:kitchen-pir-p"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:coverage_verification:wcv",
+              "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+              "synthetic:mem1:placement:kitchen-pir-p"
+            ]
+          },
+          "presence_reason": {
+            "actual": "no_evidence",
+            "hypothetical": null
+          },
+          "presence_status": {
+            "actual": "unresolved",
+            "hypothetical": "independently_verified"
+          },
+          "relationship_reason": {
+            "actual": "no_evidence_links_factor_to_change",
+            "hypothetical": "verified_impairment_on_some_departure_days"
+          },
+          "relationship_scope": {
+            "actual": {
+              "confirmed_days": [],
+              "departure_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ],
+              "impaired_days": [],
+              "kind": "measurement_impact",
+              "resident_behaviour": "unknown",
+              "unverified_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ]
+            },
+            "hypothetical": {
+              "confirmed_days": [],
+              "departure_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ],
+              "impaired_days": [
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0"
+              ],
+              "kind": "measurement_impact",
+              "resident_behaviour": "unknown",
+              "unverified_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ]
+            }
+          },
+          "relationship_status": {
+            "actual": "unresolved",
+            "hypothetical": "supported"
+          }
+        }
+      },
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [
+        "EvidenceRequest|synthetic:mem1:evidence_request:df1ef67ad4689a4afb82fff679232480"
+      ],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [
+      {
+        "key": [
+          "evidence_request",
+          "we1",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      },
+      {
+        "key": [
+          "evidence_request",
+          "we2",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      },
+      {
+        "key": [
+          "coverage_verification",
+          "wcv",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      },
+      {
+        "key": [
+          "evidence_request",
+          "we3",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      }
+    ],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "request_outcome",
+      "params": {
+        "records": [
+          {
+            "actor_id": "carer-3",
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T21:00:00Z",
+            "candidate_kind": "verify_device_coverage",
+            "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "evidence_request",
+            "event": "request",
+            "family": "H5",
+            "occurred_at": "2026-03-17T21:00:00Z",
+            "origin": "SYNTHETIC_LAB",
+            "recommendation_id": [
+              "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@6"
+            ],
+            "release": "mem1",
+            "request_key": "wrq",
+            "source_key": "we1",
+            "subject_scope": {
+              "key": "home-a",
+              "kind": "household"
+            }
+          },
+          {
+            "actor_id": "inst-2",
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T21:10:00Z",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "evidence_request",
+            "event": "accept",
+            "occurred_at": "2026-03-17T21:10:00Z",
+            "origin": "SYNTHETIC_LAB",
+            "release": "mem1",
+            "request_key": "wrq",
+            "source_key": "we2",
+            "subject_scope": {
+              "key": "home-a",
+              "kind": "household"
+            }
+          },
+          {
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T21:20:00Z",
+            "channel_key": "kitchen-pir",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "coverage_verification",
+            "finding": "coverage_impaired",
+            "method": "on_site_walk_test",
+            "origin": "SYNTHETIC_LAB",
+            "release": "mem1",
+            "source_key": "wcv",
+            "spatial_scope": "kitchen",
+            "state": "active",
+            "subject_scope": {
+              "key": "home-a",
+              "kind": "household"
+            },
+            "valid_from": "2026-03-13T00:00:00Z",
+            "valid_to": "2026-03-14T00:00:00Z",
+            "verifier_id": "inst-2"
+          },
+          {
+            "actor_id": "inst-2",
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T21:30:00Z",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "evidence_request",
+            "event": "fulfil",
+            "evidence_ids": [
+              "synthetic:mem1:coverage_verification:wcv@1"
+            ],
+            "occurred_at": "2026-03-17T21:30:00Z",
+            "origin": "SYNTHETIC_LAB",
+            "release": "mem1",
+            "request_key": "wrq",
+            "source_key": "we3",
+            "subject_scope": {
+              "key": "home-a",
+              "kind": "household"
+            }
+          }
+        ]
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "scenario": "E",
+  "scoped_removal": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [],
+      "removed": [
+        [
+          "observation",
+          "kitchen-pir-14-00",
+          null
+        ],
+        [
+          "observation",
+          "kitchen-pir-14-01",
+          null
+        ]
+      ],
+      "substituted": []
+    },
+    "comparison": {
+      "by_label": {
+        "Feature": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "ObservationAssessment": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "RoutineVersion": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "Feature|synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95": {
+          "supporting_ids": {
+            "actual": [
+              "synthetic:mem1:observation:kitchen-pir-14-00",
+              "synthetic:mem1:observation:kitchen-pir-14-01"
+            ],
+            "hypothetical": []
+          },
+          "values": {
+            "actual": {
+              "count": 2.0
+            },
+            "hypothetical": {
+              "count": 0.0
+            }
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:0db8e8d4868d91e56f0d04bc4931765c": {
+          "counts": {
+            "actual": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "verified_available": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 2,
+              "unusable": 0,
+              "verified_subwindows": [
+                [
+                  "2026-03-14T00:00:00.000000Z",
+                  "2026-03-15T00:00:00.000000Z"
+                ]
+              ]
+            },
+            "hypothetical": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "verified_available": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 0,
+              "unusable": 0,
+              "verified_subwindows": [
+                [
+                  "2026-03-14T00:00:00.000000Z",
+                  "2026-03-15T00:00:00.000000Z"
+                ]
+              ]
+            }
+          },
+          "result": {
+            "actual": "detected",
+            "hypothetical": "not_detected"
+          },
+          "status": {
+            "actual": "supported",
+            "hypothetical": "contradicted"
+          },
+          "supporting_ids": {
+            "actual": [
+              "synthetic:mem1:observation:kitchen-pir-14-00",
+              "synthetic:mem1:observation:kitchen-pir-14-01"
+            ],
+            "hypothetical": []
+          }
+        },
+        "RoutineVersion|synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0": {
+          "intervals": {
+            "actual": {
+              "count": {
+                "high": 2.0,
+                "low": 2.0,
+                "median": 2.0,
+                "n": 5
+              }
+            },
+            "hypothetical": {
+              "count": {
+                "high": 2.0,
+                "low": 0.0,
+                "median": 2.0,
+                "n": 5
+              }
+            }
+          }
+        }
+      },
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "scoped_removal",
+      "params": {
+        "keys": [
+          [
+            "observation",
+            "kitchen-pir-14-00"
+          ],
+          [
+            "observation",
+            "kitchen-pir-14-01"
+          ]
+        ]
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "substitution": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [],
+      "removed": [],
+      "substituted": [
+        [
+          "coverage_verification",
+          "cv1",
+          null
+        ]
+      ]
+    },
+    "comparison": {
+      "by_label": {
+        "EvidenceRecommendation": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "EvidenceRequest": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "Hypothesis": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "EvidenceRecommendation|synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb": {
+          "candidates": {
+            "actual": [
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "what happened in the household; any resident's activity",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "verify_device_placement",
+                "new_source": null,
+                "operation": "verify_placement",
+                "outcomes": {
+                  "contradict": "every channel behind the change was verified in place for the interval",
+                  "support": "a channel behind the change was not where it was recorded",
+                  "unresolved": "verification not possible for one or more channels"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": null,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "clin-1",
+                "burden": "high",
+                "cannot_establish": "that a functional change explains the household sensor change; a diagnosis",
+                "cost": "high",
+                "distinguishes": [
+                  "H1"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "authorised_functional_observation",
+                "new_source": true,
+                "operation": "record_functional_observation",
+                "outcomes": {
+                  "contradict": "an independently verified observation finding no functional change",
+                  "support": "an independently verified functional change within the observation's own scope",
+                  "unresolved": "observation not possible, or outside the interval"
+                },
+                "priority_class": 1,
+                "privacy": "high",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "clinical_observation",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H1",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "any explanation: more data from the same sensors repeats the same source and cannot observe routine, visitors, environment, health or device placement",
+                "cost": "low",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "additional_ambient_observation",
+                "new_source": null,
+                "operation": null,
+                "outcomes": {
+                  "contradict": "-",
+                  "support": "-",
+                  "unresolved": "-"
+                },
+                "priority_class": 3,
+                "privacy": "medium",
+                "reason": "unsupported_by_modality",
+                "reliability": "medium",
+                "source": "same_sensors",
+                "tests": []
+              }
+            ],
+            "hypothetical": [
+              {
+                "actor": "inst-1",
+                "burden": "low",
+                "cannot_establish": "what happened in the household; any resident's activity",
+                "cost": "medium",
+                "distinguishes": [
+                  "H5"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "verify_device_placement",
+                "new_source": true,
+                "operation": "verify_placement",
+                "outcomes": {
+                  "contradict": "every channel behind the change was verified in place for the interval",
+                  "support": "a channel behind the change was not where it was recorded",
+                  "unresolved": "verification not possible for one or more channels"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "technical_check",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H5",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": "inst-1",
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [
+                  "H5"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": true,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "technical_check",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H5",
+                    "presence"
+                  ],
+                  [
+                    "H5",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "inst-2",
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [
+                  "H5"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": true,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "technical_check",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H5",
+                    "presence"
+                  ],
+                  [
+                    "H5",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "clin-1",
+                "burden": "high",
+                "cannot_establish": "that a functional change explains the household sensor change; a diagnosis",
+                "cost": "high",
+                "distinguishes": [
+                  "H1"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "authorised_functional_observation",
+                "new_source": true,
+                "operation": "record_functional_observation",
+                "outcomes": {
+                  "contradict": "an independently verified observation finding no functional change",
+                  "support": "an independently verified functional change within the observation's own scope",
+                  "unresolved": "observation not possible, or outside the interval"
+                },
+                "priority_class": 1,
+                "privacy": "high",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "clinical_observation",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H1",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "any explanation: more data from the same sensors repeats the same source and cannot observe routine, visitors, environment, health or device placement",
+                "cost": "low",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "additional_ambient_observation",
+                "new_source": null,
+                "operation": null,
+                "outcomes": {
+                  "contradict": "-",
+                  "support": "-",
+                  "unresolved": "-"
+                },
+                "priority_class": 3,
+                "privacy": "medium",
+                "reason": "unsupported_by_modality",
+                "reliability": "medium",
+                "source": "same_sensors",
+                "tests": []
+              }
+            ]
+          },
+          "recommended": {
+            "actual": [
+              {
+                "actor": "carer-1",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_routine_change"
+              }
+            ],
+            "hypothetical": [
+              {
+                "actor": "carer-1",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "inst-1",
+                "kind": "verify_device_coverage"
+              },
+              {
+                "actor": "inst-2",
+                "kind": "verify_device_coverage"
+              }
+            ]
+          },
+          "selection": {
+            "actual": {
+              "deferred": [
+                {
+                  "actor": "clin-1",
+                  "kind": "authorised_functional_observation",
+                  "reason": "proportionality_lower_burden_candidates_first"
+                }
+              ],
+              "excluded": [
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_placement",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_coverage",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "additional_ambient_observation",
+                  "reason": "unsupported_by_modality"
+                }
+              ],
+              "operational_order": {
+                "basis": "operational_tiebreak_not_scientific",
+                "order": [
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_routine_change"
+                  }
+                ]
+              },
+              "rule_version": "nbe/0.1-unvalidated",
+              "tied": true
+            },
+            "hypothetical": {
+              "deferred": [
+                {
+                  "actor": "clin-1",
+                  "kind": "authorised_functional_observation",
+                  "reason": "proportionality_lower_burden_candidates_first"
+                },
+                {
+                  "actor": "inst-1",
+                  "by": {
+                    "actor": "inst-1",
+                    "kind": "verify_device_coverage"
+                  },
+                  "kind": "verify_device_placement",
+                  "on": [
+                    "discrimination"
+                  ],
+                  "reason": "dominated"
+                }
+              ],
+              "excluded": [
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "additional_ambient_observation",
+                  "reason": "unsupported_by_modality"
+                }
+              ],
+              "operational_order": {
+                "basis": "operational_tiebreak_not_scientific",
+                "order": [
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "inst-1",
+                    "kind": "verify_device_coverage"
+                  },
+                  {
+                    "actor": "inst-2",
+                    "kind": "verify_device_coverage"
+                  }
+                ]
+              },
+              "rule_version": "nbe/0.1-unvalidated",
+              "tied": true
+            }
+          }
+        },
+        "EvidenceRequest|synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb": {
+          "evidence_assessment": {
+            "actual": [
+              {
+                "outcome": "support",
+                "qualified": true,
+                "reason": null,
+                "received": true,
+                "relevant": true
+              }
+            ],
+            "hypothetical": [
+              {
+                "outcome": "contradict",
+                "qualified": true,
+                "reason": null,
+                "received": true,
+                "relevant": true
+              }
+            ]
+          },
+          "outcomes": {
+            "actual": [
+              "support"
+            ],
+            "hypothetical": [
+              "contradict"
+            ]
+          }
+        },
+        "Hypothesis|synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10": {
+          "contributions": {
+            "actual": [
+              {
+                "evidence_id": "synthetic:mem1:coverage_verification:cv1",
+                "family": "H5",
+                "part": "presence",
+                "role": "supports"
+              },
+              {
+                "evidence_id": "synthetic:mem1:coverage_verification:cv1",
+                "family": "H5",
+                "part": "relationship",
+                "role": "supports"
+              }
+            ],
+            "hypothetical": []
+          },
+          "gaps": {
+            "actual": [],
+            "hypothetical": [
+              {
+                "addressable": true,
+                "applicability": "applicable",
+                "contradicting": [],
+                "family": "H5",
+                "gap_id": "H5:presence",
+                "interval": [
+                  "2026-03-11T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ],
+                "kind": "missing_sensing_verification",
+                "part": "presence",
+                "reason": "no_evidence",
+                "requirement": "coverage or device records showing a sensing limitation in the interval",
+                "spaces": [
+                  "kitchen"
+                ],
+                "supporting": [],
+                "unverified": []
+              },
+              {
+                "addressable": true,
+                "applicability": "applicable",
+                "contradicting": [],
+                "departure_days": [
+                  "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                  "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                  "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                  "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                  "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+                ],
+                "family": "H5",
+                "gap_id": "H5:relationship",
+                "interval": [
+                  "2026-03-11T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ],
+                "kind": "missing_sensing_verification",
+                "part": "relationship",
+                "reason": "no_evidence_links_factor_to_change",
+                "requirement": "coverage verification of the days on which the change was observed",
+                "spaces": [
+                  "kitchen"
+                ],
+                "supporting": [],
+                "unverified": []
+              }
+            ]
+          },
+          "independence": {
+            "actual": {
+              "circular": [],
+              "groups": [
+                [
+                  "synthetic:mem1:coverage_verification:cv1"
+                ]
+              ],
+              "independence_claimed": false,
+              "known_distinct_groups": 1,
+              "non_fact_inputs": [
+                "synthetic:mem1:coverage_verification:cv1"
+              ],
+              "pairs": [],
+              "verified_pairs": []
+            },
+            "hypothetical": {
+              "circular": [],
+              "groups": [],
+              "independence_claimed": false,
+              "known_distinct_groups": 0,
+              "non_fact_inputs": [],
+              "pairs": [],
+              "verified_pairs": []
+            }
+          },
+          "presence_reason": {
+            "actual": null,
+            "hypothetical": "no_evidence"
+          },
+          "presence_status": {
+            "actual": "independently_verified",
+            "hypothetical": "unresolved"
+          },
+          "relationship_reason": {
+            "actual": "verified_impairment_on_some_departure_days",
+            "hypothetical": "no_evidence_links_factor_to_change"
+          },
+          "relationship_scope": {
+            "actual": {
+              "confirmed_days": [],
+              "departure_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ],
+              "impaired_days": [
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0"
+              ],
+              "kind": "measurement_impact",
+              "resident_behaviour": "unknown",
+              "unverified_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ]
+            },
+            "hypothetical": {
+              "confirmed_days": [
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0"
+              ],
+              "departure_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ],
+              "impaired_days": [],
+              "kind": "measurement_impact",
+              "resident_behaviour": "unknown",
+              "unverified_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ]
+            }
+          },
+          "relationship_status": {
+            "actual": "supported",
+            "hypothetical": "unresolved"
+          }
+        }
+      },
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [
+      {
+        "key": [
+          "coverage_verification",
+          "cv1",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical_substitution"
+      },
+      {
+        "key": [
+          "coverage_verification",
+          "cv1",
+          null
+        ],
+        "outcome": "duplicate",
+        "reason": "",
+        "whatif_basis": "hypothetical_substitution"
+      }
+    ],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "substitution",
+      "params": {
+        "fields": {
+          "finding": "coverage_confirmed"
+        },
+        "key": [
+          "coverage_verification",
+          "cv1"
+        ]
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  }
+}

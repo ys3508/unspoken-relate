@@ -1,0 +1,1 @@
+Synthetic scientific-source fixtures for Phase 7A tests. Fabricated text with the same structural markers as the owner's scenario matrix (category labels, layer labels, enumeration markers, DOI lists). No real literature, no participant data. DOIs use the reserved-looking prefix 10.0000 and resolve to nothing.

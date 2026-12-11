@@ -1,0 +1,87 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "candidates": [
+      {
+        "cost_band": "low",
+        "dominated_by": [],
+        "evidence_quality": "limited",
+        "feasibility": "high",
+        "id": "bedroom-pir",
+        "modality": "motion",
+        "privacy_intrusion": "medium",
+        "property": "presence",
+        "spaces": [
+          "bedroom"
+        ],
+        "unknown_dimensions": [],
+        "unresolved_coverage": [
+          "bedroom:presence"
+        ]
+      },
+      {
+        "cost_band": "high",
+        "dominated_by": [
+          {
+            "better_on": [
+              "feasibility",
+              "cost_band",
+              "evidence_quality"
+            ],
+            "by": "bedroom-pir"
+          }
+        ],
+        "evidence_quality": "candidate_unreviewed",
+        "feasibility": "medium",
+        "id": "bedroom-radar",
+        "modality": "radar",
+        "privacy_intrusion": "medium",
+        "property": "presence",
+        "spaces": [
+          "bedroom"
+        ],
+        "unknown_dimensions": [],
+        "unresolved_coverage": [
+          "bedroom:presence"
+        ]
+      },
+      {
+        "cost_band": "unknown",
+        "dominated_by": [],
+        "evidence_quality": "limited",
+        "feasibility": "high",
+        "id": "kitchen-pir-2",
+        "modality": "motion",
+        "privacy_intrusion": "medium",
+        "property": "presence",
+        "spaces": [
+          "kitchen"
+        ],
+        "unknown_dimensions": [
+          "cost_band"
+        ],
+        "unresolved_coverage": [
+          "synthetic:mem1:channel:kitchen-pir:coverage_impaired_verified"
+        ]
+      }
+    ],
+    "dimensions": [
+      "unresolved_coverage",
+      "feasibility",
+      "privacy_intrusion",
+      "cost_band",
+      "evidence_quality"
+    ],
+    "frontier": [
+      "bedroom-pir",
+      "kitchen-pir-2"
+    ],
+    "method": "pareto_no_weighted_score",
+    "rule": "capability-planning/0.1-synthetic",
+    "statement": "a frontier is a set of trade-offs, not a ranking; unknown dimensions are not compared"
+  },
+  "interface": "python_api",
+  "kind": "capability_plan",
+  "status": "example_snapshot",
+  "synthetic": true
+}

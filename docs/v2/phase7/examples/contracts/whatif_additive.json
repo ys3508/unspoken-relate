@@ -1,0 +1,217 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [
+        [
+          "observation",
+          "kitchen-pir-16-50",
+          null
+        ]
+      ],
+      "removed": [],
+      "substituted": []
+    },
+    "comparison": {
+      "by_label": {
+        "CareCase": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "Feature": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "ObservationAssessment": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "RoutineVersion": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "CareCase|synthetic:mem1:care_case:63ff9677838f656a3dd0477a78c9c28d": {
+          "event": {
+            "actual": "open",
+            "hypothetical": "decision_revised"
+          },
+          "from_state": {
+            "actual": null,
+            "hypothetical": "OPEN"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86": {
+          "supporting_ids": {
+            "actual": [
+              "synthetic:mem1:observation:kitchen-pir-16-00",
+              "synthetic:mem1:observation:kitchen-pir-16-01"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:observation:kitchen-pir-16-00",
+              "synthetic:mem1:observation:kitchen-pir-16-01",
+              "synthetic:mem1:observation:kitchen-pir-16-50"
+            ]
+          },
+          "values": {
+            "actual": {
+              "count": 2.0
+            },
+            "hypothetical": {
+              "count": 3.0
+            }
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:3ff2869852811488a4830b4fcb78ce8a": {
+          "counts": {
+            "actual": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "verified_available": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 2,
+              "unusable": 0,
+              "verified_subwindows": [
+                [
+                  "2026-03-16T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ]
+              ]
+            },
+            "hypothetical": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "verified_available": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 3,
+              "unusable": 0,
+              "verified_subwindows": [
+                [
+                  "2026-03-16T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ]
+              ]
+            }
+          },
+          "supporting_ids": {
+            "actual": [
+              "synthetic:mem1:observation:kitchen-pir-16-00",
+              "synthetic:mem1:observation:kitchen-pir-16-01"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:observation:kitchen-pir-16-00",
+              "synthetic:mem1:observation:kitchen-pir-16-01",
+              "synthetic:mem1:observation:kitchen-pir-16-50"
+            ]
+          }
+        },
+        "RoutineVersion|synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0": {
+          "intervals": {
+            "actual": {
+              "count": {
+                "high": 2.0,
+                "low": 2.0,
+                "median": 2.0,
+                "n": 5
+              }
+            },
+            "hypothetical": {
+              "count": {
+                "high": 3.0,
+                "low": 2.0,
+                "median": 2.0,
+                "n": 5
+              }
+            }
+          }
+        }
+      },
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [
+      {
+        "key": [
+          "observation",
+          "kitchen-pir-16-50",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      }
+    ],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "additive",
+      "params": {
+        "records": [
+          {
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T00:00:00Z",
+            "channel_key": "kitchen-pir",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "observation",
+            "event_end": "2026-03-16T21:30:00Z",
+            "event_start": "2026-03-16T21:30:00Z",
+            "origin": "SYNTHETIC_LAB",
+            "precision": "second",
+            "quality": "ok",
+            "release": "mem1",
+            "result": "detected",
+            "source_key": "kitchen-pir-16-50",
+            "source_pointer": {
+              "kind": "fixture"
+            },
+            "subject_scope": {
+              "key": "home-a",
+              "kind": "household"
+            }
+          }
+        ]
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "interface": "python_api",
+  "kind": "whatif_report",
+  "status": "hypothetical_result",
+  "synthetic": true
+}

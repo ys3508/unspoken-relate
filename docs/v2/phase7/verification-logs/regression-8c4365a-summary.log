@@ -1,0 +1,4 @@
+commit 8c4365a (detached git worktree); UNSPOKEN_TEST_STORE=memory; python -m unittest discover -s tests/v2; Python 3.14.0
+Ran 596 tests in 1826.989s
+
+OK (skipped=1)

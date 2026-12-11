@@ -1,0 +1,69 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": [
+    {
+      "compound_grade": false,
+      "evidence_direction": "UNKNOWN",
+      "id": "science:synthetic-sci-s9:claim:S9:association@1",
+      "kind": "claim",
+      "label": "ScientificClaim",
+      "layer": "ASSOCIATION",
+      "logical_id": "science:synthetic-sci-s9:claim:S9:association",
+      "measurement_boundary": "NOT_APPLICABLE",
+      "policy_eligible": false,
+      "review_status": "IMPORTED_UNREVIEWED",
+      "reviewed_strength": "UNASSESSED",
+      "scenario_key": "S9",
+      "search_status": "FOUND",
+      "source_grade": "C",
+      "source_grade_raw": "C (synthetic)",
+      "text": "synthetic association statement S8",
+      "version": 1
+    },
+    {
+      "compound_grade": false,
+      "evidence_direction": "UNKNOWN",
+      "flags": [
+        "legacy_N_ambiguous"
+      ],
+      "id": "science:synthetic-sci-s9:claim:S9:decision@1",
+      "kind": "claim",
+      "label": "ScientificClaim",
+      "layer": "DECISION",
+      "logical_id": "science:synthetic-sci-s9:claim:S9:decision",
+      "measurement_boundary": "NOT_APPLICABLE",
+      "policy_eligible": false,
+      "review_status": "NEEDS_RECONCILIATION",
+      "reviewed_strength": "UNASSESSED",
+      "scenario_key": "S9",
+      "search_status": "NOT_REVIEWED",
+      "source_grade": "N",
+      "source_grade_raw": "N (no validated thresholds)",
+      "text": "synthetic decision search statement S8: none found",
+      "version": 1
+    },
+    {
+      "compound_grade": false,
+      "evidence_direction": "UNKNOWN",
+      "id": "science:synthetic-sci-s9:claim:S9:measurement@1",
+      "kind": "claim",
+      "label": "ScientificClaim",
+      "layer": "MEASUREMENT",
+      "logical_id": "science:synthetic-sci-s9:claim:S9:measurement",
+      "measurement_boundary": "UNKNOWN",
+      "policy_eligible": false,
+      "review_status": "NEEDS_RECONCILIATION",
+      "reviewed_strength": "UNASSESSED",
+      "scenario_key": "S9",
+      "search_status": "FOUND",
+      "source_grade": "C",
+      "source_grade_raw": "C (synthetic)",
+      "text": "synthetic measurement statement S8",
+      "version": 1
+    }
+  ],
+  "interface": "python_api",
+  "kind": "registry_claims",
+  "status": "example_snapshot",
+  "synthetic": true
+}

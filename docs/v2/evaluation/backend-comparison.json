@@ -1,0 +1,55 @@
+{
+  "environment": {
+    "code": "5e80927a1ac049b60f36b07361f6c871edd32891",
+    "os": "macOS-15.7.7-arm64-arm-64bit-Mach-O",
+    "python": "3.14.0"
+  },
+  "not_claimed": [
+    "that Relate is superior to SQLite",
+    "performance at scale",
+    "clinical benefit"
+  ],
+  "revision_scope": {
+    "note": "SQLite rebuilt from the journal including the correction; versions compared with Relate's before-correction versions",
+    "relate": [
+      "H5"
+    ],
+    "sqlite_replay": [
+      "H5"
+    ]
+  },
+  "runtime_seconds": {
+    "note": "one run, wall clock, this machine; not a benchmark",
+    "relate_build_world": 5.519,
+    "relate_full_replay_and_revision": 1.945,
+    "relate_incremental_revision": 0.11,
+    "sqlite_full_replay_and_revision": 0.2
+  },
+  "semantic_parity": {
+    "by_section": {
+      "care": true,
+      "evidence_requests": true,
+      "hypotheses": true,
+      "recommendation": true
+    },
+    "identical": true
+  },
+  "unsupported_on_sqlite_comparator": {
+    "read_only_cypher_raw_query": {
+      "refusal": "AccessDenied: raw_query_blocked",
+      "supported": false
+    },
+    "scientific_registry": {
+      "refusal": "by design: the registry is a separate Relate store (science/store.py); there is no SQLite registry",
+      "supported": false
+    },
+    "whatif_with_sqlite_as_the_actual_store": {
+      "note": "branches are always in-memory Relate stores; here the actual store compared against is the SQLite comparator",
+      "parity_identical": true,
+      "reason": null,
+      "status": "reported",
+      "supported": true
+    }
+  },
+  "what": "bounded backend comparison on one synthetic household (Phase 6/7 world, one late correction)"
+}

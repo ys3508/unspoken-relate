@@ -1,0 +1,281 @@
+{
+ "demo": "shared_ancestry_vs_independent_evidence",
+ "independent_pair_present": false,
+ "pairs": [
+  {
+   "a": "H1",
+   "b": "H2",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H1",
+   "b": "H3",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H1",
+   "b": "H4",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H1",
+   "b": "H5",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H1",
+   "b": "H6",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H2",
+   "b": "H3",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H2",
+   "b": "H4",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H2",
+   "b": "H5",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H2",
+   "b": "H6",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H3",
+   "b": "H4",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H3",
+   "b": "H5",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H3",
+   "b": "H6",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H4",
+   "b": "H5",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H4",
+   "b": "H6",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  },
+  {
+   "a": "H5",
+   "b": "H6",
+   "independent_direct_sources": false,
+   "lineage_complete": true,
+   "overlap_status": "known_shared_evidence"
+  }
+ ],
+ "question": "Do two competing explanations rest on the same evidence, or on independent sources?",
+ "requests": [
+  {
+   "body": {
+    "actor_id": "clin-1"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "query": {
+    "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "GET /api/1/read/hypotheses"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@1",
+     "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@1",
+     "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@1",
+     "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@1",
+     "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@1",
+     "synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@1",
+     "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@1",
+     "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@1",
+     "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@1",
+     "synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@1",
+     "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@1",
+     "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@1",
+     "synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@1",
+     "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@1",
+     "synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_ids": [
+     "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1",
+     "synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827@1"
+    ]
+   },
+   "request": "POST /api/1/graph/shared_ancestry"
+  }
+ ],
+ "state": "authoritative",
+ "statuses": [
+  "known_shared_evidence"
+ ]
+}

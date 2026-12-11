@@ -1,11 +1,11 @@
 {
-  "contract": "unspoken.read/0.1-provisional",
+  "contract": "unspoken.read/0.3-provisional",
   "data": {
     "configuration": {
       "params": null,
       "rule_version": "mem/0.1-unvalidated",
-      "schema": "unspoken-graph/2",
-      "schema_version": 2
+      "schema": "unspoken-graph/7",
+      "schema_version": 7
     },
     "contract": "unspoken.trace.receipt/0.1-provisional",
     "current_standing": {
@@ -248,9 +248,8 @@
       "disputed_ids": [],
       "erased_inputs": 0,
       "missing_intervals": [],
-      "unavailable_inputs": [],
       "unusable_intervals": [],
-      "withheld_outside_scope": 0
+      "inputs_not_available_to_caller": 0
     },
     "receipt_id": "f9c55f3ff6ad4c8ad6c007b1d5d113d3",
     "reproducibility": "reproducible_from_journal_prefix",
@@ -262,7 +261,7 @@
       "version": 1
     },
     "times": {
-      "computed_at": "2026-12-10T16:38:12.624403Z",
+      "computed_at": "2026-12-11T08:43:38.887632Z",
       "evidence_time_axis": "recorded_at = journal ordering time (strictly increasing)",
       "physical_receipt_time": "not_recorded",
       "trigger": "change:request:synthetic:mem1:request:kc@1"

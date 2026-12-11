@@ -21,6 +21,7 @@ CONTRACT = "unspoken.ingest/1"
 _NAMESPACE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _PART = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_VERSION_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*@[1-9][0-9]*$")   # an exact stored version
 _TEXT_MAX = 200
 INT64 = (-2**63, 2**63 - 1)         # what both stores can hold; a larger value would pass here and fail at write
 
@@ -34,8 +35,13 @@ def _clean_text(v: str) -> bool:
 ID_TYPE = {"release": "release", "platform": "platform", "household": "household",
            "participant": "participant", "channel": "channel", "observation": "observation",
            "coverage": "coverage", "context_fact": "context", "label": "label",
-           "placement": "placement", "device_status": "device_status", "request": "request"}
-VERSIONED = ("observation", "coverage", "context_fact", "label", "placement", "device_status", "request")
+           "placement": "placement", "device_status": "device_status", "request": "request",
+           "authority_grant": "authority", "placement_verification": "placement_verification",
+           "care_event": "care_event", "coverage_verification": "coverage_verification",
+           "independence_verification": "independence_verification", "evidence_request": "evidence_request"}
+VERSIONED = ("observation", "coverage", "context_fact", "label", "placement", "device_status", "request",
+             "authority_grant", "placement_verification", "care_event", "coverage_verification",
+             "independence_verification", "evidence_request")
 
 COMMON_REQUIRED = ("contract", "origin", "dataset_id", "release", "entity_type", "source_key")
 COMMON_OPTIONAL = ("supersedes_version",)
@@ -75,6 +81,36 @@ REQUIRED: dict[str, dict[str, Any]] = {
     # `state=retired`. Kind-specific fields: REQUEST_FIELDS below.
     "request": {"subject_scope": "scope", "request_kind": E.REQUEST_KINDS, "state": E.REQUEST_STATES,
                 "available_at": "time", "availability_basis": E.AVAILABILITY_BASES, "rule_version": "text"},
+    # Phase 5. Synthetic authority: an actor may perform `operations` for the household from
+    # `effective_from` (and until `effective_to`, if given). Revocation is a correction with
+    # state=revoked; it takes effect at its own available_at. Never an authenticated identity.
+    "authority_grant": {"subject_scope": "scope", "actor_id": "part", "actor_role": E.ACTOR_ROLES,
+                        "operations": "partlist", "effective_from": "time", "available_at": "time",
+                        "availability_basis": E.AVAILABILITY_BASES, "authentication": E.AUTHENTICATION,
+                        "state": E.GRANT_STATES},
+    # Who verified that a channel is where a placement says, how, on what evidence, for when.
+    "placement_verification": {"subject_scope": "scope", "placement_key": "part", "channel_key": "part",
+                               "spatial_scope": "part", "method": E.PLACEMENT_VERIFICATION_METHODS,
+                               "verifier_id": "part", "valid_from": "time", "available_at": "time",
+                               "availability_basis": E.AVAILABILITY_BASES, "state": E.GRANT_STATES},
+    # Who verified that a channel's sensing worked (or did not) in a space over an interval, how.
+    "coverage_verification": {"subject_scope": "scope", "channel_key": "part", "spatial_scope": "part",
+                              "finding": E.COVERAGE_FINDINGS, "method": E.COVERAGE_VERIFICATION_METHODS,
+                              "verifier_id": "part", "valid_from": "time", "valid_to": "time", "available_at": "time",
+                              "availability_basis": E.AVAILABILITY_BASES, "state": E.GRANT_STATES},
+    # Who verified that two named sources are independent for this household, how, for when.
+    "independence_verification": {"subject_scope": "scope", "source_kind": E.INDEPENDENCE_SOURCE_KINDS,
+                                  "source_a": "part", "source_b": "part",
+                                  "method": E.INDEPENDENCE_VERIFICATION_METHODS, "verifier_id": "part",
+                                  "valid_from": "time", "available_at": "time",
+                                  "availability_basis": E.AVAILABILITY_BASES, "state": E.GRANT_STATES},
+    # One event of an evidence request (open, accept, decline, fulfil, cancel).
+    "evidence_request": {"subject_scope": "scope", "request_key": "text", "event": E.EVIDENCE_REQUEST_EVENTS,
+                         "actor_id": "part", "occurred_at": "time", "available_at": "time",
+                         "availability_basis": E.AVAILABILITY_BASES},
+    # A care event: an authorised human (or the notification sandbox) acting on one care case.
+    "care_event": {"subject_scope": "scope", "case_key": "text", "event": E.CARE_EVENTS, "actor_id": "part",
+                   "occurred_at": "time", "available_at": "time", "availability_basis": E.AVAILABILITY_BASES},
 }
 REQUEST_FIELDS = {
     "observation_assessment": ("property", "spatial_scope", "predicate", "combine", "window_start", "window_end",
@@ -82,8 +118,35 @@ REQUEST_FIELDS = {
     # window_* is the reference period, monitor_* the monitoring period; whole UTC days.
     "memory": ("property", "spaces", "construct", "attribution", "window_start", "window_end", "monitor_start",
                "monitor_end", "first_cutoff"),
-    "baseline_approval": ("target_key", "target_version", "approver_role"),
+    "baseline_approval": ("target_key", "target_version", "approver_role", "approver_id"),
+    # A durable care-decision request: which monitoring requests it reads, under which policy.
+    "care_decision": ("policy_id", "policy_version", "sources", "episode_key", "first_cutoff"),
+    # Phase 7B: which pinned registry release (by content hash) the household uses as scientific
+    # context, and who adopted it (an `adopt_science_release` grant is checked when it is read).
+    "science_adoption": ("registry_release", "registry_hash", "adopted_by"),
 }
+# Care-event fields that depend on the event (one table for the Python check and the JSON Schema).
+CARE_EVENT_FIELDS = ("verification_scope", "source_kind", "outcome", "notification_key", "evidence_ids")
+CARE_EVENT_NEEDS = {"verified_outcome": ("verification_scope", "source_kind", "outcome"),
+                    # reviewed administrative cancellation: an explicit reason and supporting evidence
+                    "administrative_cancel": ("reason", "evidence_ids")}
+CARE_EVENT_MAY = {"start_verification": ("verification_scope",), "follow_up_verification": ("verification_scope",)}
+
+
+# Evidence request events: what each must carry (one table for the Python check and the JSON Schema).
+EVIDENCE_REQUEST_FIELDS = ("recommendation_id", "candidate_kind", "family", "change_key", "evidence_ids", "reason",
+                           "candidate_actor")
+EVIDENCE_REQUEST_NEEDS = {"request": ("recommendation_id", "candidate_kind", "change_key"),
+                          "decline": ("reason",), "cancel": ("reason",), "fulfil": ("evidence_ids",),
+                          "unable_to_obtain": ("reason",)}
+EVIDENCE_REQUEST_MAY = {"request": ("family", "reason", "candidate_actor"), "accept": ("reason",), "fulfil": ("reason",),
+                        "execute": ("reason",)}
+
+
+def care_event_needs(event: str) -> tuple:
+    return ("notification_key",) if event.startswith("notification_") else CARE_EVENT_NEEDS.get(event, ())
+
+
 OPTIONAL: dict[str, dict[str, Any]] = {
     "release": {"source_uri": "text", "manifest_sha256": "sha256"},
     "platform": {"description": "text"},
@@ -95,7 +158,7 @@ OPTIONAL: dict[str, dict[str, Any]] = {
                 "available_at": "time", "availability_basis": E.AVAILABILITY_BASES},
     "observation": {"value_num": "num", "value_text": "text", "unit": "part"},
     "coverage": {"reason": "text"},
-    "context_fact": {"value_text": "text", "valid_to": "time"},
+    "context_fact": {"value_text": "text", "valid_to": "time", "reported_by": "part"},
     "label": {"event_start": "time", "process_key": "part"},
     "placement": {"valid_to": "time", "reason": "text"},
     "device_status": {"reason": "text"},
@@ -103,7 +166,17 @@ OPTIONAL: dict[str, dict[str, Any]] = {
                 "combine": E.COMBINE_MODES, "window_start": "time", "window_end": "time", "first_cutoff": "time",
                 "spaces": "partlist", "construct": E.MEMORY_CONSTRUCTS, "attribution": E.ATTRIBUTIONS,
                 "monitor_start": "time", "monitor_end": "time", "target_key": "text", "target_version": "int",
-                "approver_role": E.SOURCE_ROLES, "reason": "text"},
+                "approver_role": E.SOURCE_ROLES, "approver_id": "part", "reason": "text", "policy_id": "part",
+                "policy_version": "part", "sources": "partlist", "episode_key": "part",
+                "registry_release": "part", "registry_hash": "part", "adopted_by": "part"},
+    "authority_grant": {"effective_to": "time", "reason": "text"},
+    "placement_verification": {"valid_to": "time", "source_evidence": "partlist", "reason": "text"},
+    "coverage_verification": {"source_evidence": "partlist", "reason": "text"},
+    "independence_verification": {"valid_to": "time", "source_evidence": "partlist", "reason": "text"},
+    "evidence_request": {"recommendation_id": "idlist", "candidate_kind": "part", "family": E.HYPOTHESIS_FAMILIES,
+                         "change_key": "text", "evidence_ids": "idlist", "reason": "text", "candidate_actor": "part"},
+    "care_event": {"verification_scope": "partlist", "source_kind": E.OUTCOME_SOURCES, "outcome": E.OUTCOMES,
+                   "notification_key": "text", "reason": "text", "evidence_ids": "idlist"},
 }
 
 
@@ -148,6 +221,11 @@ def _check(kind: Any, name: str, v: Any) -> Any:
         if not isinstance(v, list) or not 1 <= len(v) <= 32 or len(set(map(str, v))) != len(v):
             raise ContractError(f"bad_type:{name}", "expected 1 to 32 distinct identifier parts")
         return sorted(_check("part", name, x) for x in v)
+    if kind == "idlist":
+        if not isinstance(v, list) or not 1 <= len(v) <= 32 or len(set(map(str, v))) != len(v) or not all(
+                isinstance(x, str) and len(x) <= 200 and _VERSION_ID.fullmatch(x) for x in v):
+            raise ContractError(f"bad_type:{name}", "expected 1 to 32 distinct exact version ids")
+        return sorted(v)
     if kind == "sha256":
         if not isinstance(v, str) or not _SHA256.fullmatch(v):
             raise ContractError(f"bad_type:{name}", "expected a lower-case SHA-256")
@@ -266,8 +344,33 @@ def validate(obj: Any, basis_lookup: Callable[[str, str], str | None]) -> Ingest
             raise ContractError("missing_key:" + sorted(want - have)[0])
         if have - want - {"reason"}:
             raise ContractError("unknown_key", str(sorted(have - want - {"reason"})))
+    if et == "care_event":
+        need = care_event_needs(payload["event"])
+        for k in need:
+            if k not in payload:
+                raise ContractError("missing_key:" + k)
+        extra = set(CARE_EVENT_FIELDS) & set(payload) - set(need) - set(CARE_EVENT_MAY.get(payload["event"], ()))
+        if payload["event"] == "administrative_cancel" and not payload["evidence_ids"]:
+            raise ContractError("missing_key:evidence_ids", "administrative cancellation needs supporting evidence")
+        if extra:
+            raise ContractError("unknown_key", str(sorted(extra)))
+    if et == "evidence_request":
+        need = EVIDENCE_REQUEST_NEEDS.get(payload["event"], ())
+        for k in need:
+            if k not in payload:
+                raise ContractError("missing_key:" + k)
+        extra = set(EVIDENCE_REQUEST_FIELDS) & set(payload) - set(need) - set(EVIDENCE_REQUEST_MAY.get(payload["event"], ()))
+        if extra:
+            raise ContractError("unknown_key", str(sorted(extra)))
+        for k in ("recommendation_id", "evidence_ids"):
+            if k in payload and not payload[k]:
+                raise ContractError("missing_key:" + k)
+    if et == "independence_verification" and payload["source_a"] == payload["source_b"]:
+        raise ContractError("bad_type:source_b", "a source cannot be verified independent of itself")
+    if et == "authority_grant" and not set(payload["operations"]) <= set(E.OPERATIONS):
+        raise ContractError("bad_type:operations", str(sorted(set(payload["operations"]) - set(E.OPERATIONS))))
     if et == "coverage" and payload["status"] == "verified_available":
-        ok = ("device_report", "operator_record") + (("fixture_declared",) if origin == "SYNTHETIC_LAB" else ())
+        ok = ("device_report", "operator_record") + (("fixture_declared",) if origin in E.SYNTHETIC_MODES else ())
         if payload["basis"] not in ok:
             raise ContractError("coverage_basis_too_weak",
                                 f"verified_available cannot rest on basis {payload['basis']!r}")

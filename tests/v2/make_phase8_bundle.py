@@ -1,0 +1,89 @@
+"""Build the Phase 8 service release bundle (synthetic only). Not a test module.
+
+    python tests/v2/make_phase8_bundle.py <out-dir>
+
+The household is the Phase 7 judge household (`make_phase7_judge`: Phase 6 world, Phase 6 grants,
+the science adopter), plus two synthetic operation grants the product needs to exercise its
+commands: `analyst-1` (run_investigation, from the R28 tests) and `ops-1` (requeue_change). The
+registry is the judge's reviewed synthetic release. Store files stay out of git (V2-04): the
+bundle is built into the given directory (container build or local run).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE), str(ROOT / "src")]
+import _hyp as H  # noqa: E402
+import _inv as I  # noqa: E402
+import _mem as M  # noqa: E402
+import _support as S  # noqa: E402
+from make_phase7_judge import reviewed_registry  # noqa: E402
+from test_science_engine import ADOPTER  # noqa: E402
+
+OPS = M.grant("ops-1", ("requeue_change",), role="operator", key="grant-ops-1-home-a")
+EXTRA = list(H.PHASE6_GRANTS) + [ADOPTER, I.ANALYST, OPS]
+A, B = M.A, M.B
+ACTORS = [
+    {"actor_id": "carer-1", "role": "caregiver", "scopes": [A], "purpose": "care", "label": "Caregiver (home A)"},
+    {"actor_id": "carer-3", "role": "caregiver", "scopes": [A], "purpose": "care",
+     "label": "Caregiver who may request evidence (home A)"},
+    {"actor_id": "carer-b", "role": "caregiver", "scopes": [B], "purpose": "care", "label": "Caregiver (home B)"},
+    {"actor_id": "clin-1", "role": "investigator", "scopes": [A], "purpose": "research_replay",
+     "label": "Investigator (synthetic clinician; home A)"},
+    {"actor_id": "sci-1", "role": "investigator", "scopes": [A], "purpose": "research_replay",
+     "label": "Science adopter (home A)"},
+    {"actor_id": "analyst-1", "role": "investigator", "scopes": [A], "purpose": "research_replay",
+     "label": "Analyst who may run investigations (home A)"},
+    {"actor_id": "inst-2", "role": "installer", "scopes": [A], "purpose": "", "label": "Installer (home A)"},
+    {"actor_id": "ops-1", "role": "operator", "scopes": [A], "purpose": "", "label": "Operator (requeue; home A)"},
+    {"actor_id": "researcher-1", "role": "researcher", "scopes": [A], "purpose": "research_replay",
+     "label": "Researcher (home A)"},
+    {"actor_id": "scorer-1", "role": "offline_scorer", "scopes": [A], "purpose": "offline_scoring",
+     "label": "Offline scorer (labels only; home A)"},
+    {"actor_id": "resident-a", "role": "resident", "scopes": [A], "purpose": "self",
+     "label": "Resident (privacy requests; home A)"},
+]
+
+
+def sha(p: pathlib.Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def build(out: pathlib.Path) -> dict:
+    if out.exists():
+        raise SystemExit(f"refusing to write into an existing path: {out}")
+    (out / "registry").mkdir(parents=True)
+    recs = S.registry_first(H.records(EXTRA))
+    with (out / "household.records.jsonl").open("w", encoding="utf-8") as f:
+        for r in recs:
+            f.write(json.dumps(r, sort_keys=True) + "\n")
+    man = reviewed_registry(out / "registry" / "registry.rl")
+    head = os.environ.get("UNSPOKEN_ENGINE_COMMIT", "")
+    if not head:
+        try:
+            head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        except OSError:                              # no git (container build): commit passed in or unknown
+            head = ""
+    fixture_id = "phase8-judge-household-" + sha(out / "household.records.jsonl")[:12]
+    meta = {"bundle_id": f"phase8-synthetic-{fixture_id[-12:]}-{man['registry_hash'][:12]}", "synthetic": True,
+            "fixture_id": fixture_id, "records": len(recs), "actors": ACTORS,
+            "clock": {"journal_start": S.T0.isoformat(), "gateway_time": S.T0.isoformat(),
+                      "note": "synthetic lab clock: one second per journal entry, as in the test harness"},
+            "generator": "tests/v2/make_phase8_bundle.py", "code_commit": head or "unknown",
+            "science": {"release": man.get("registry_release"), "registry_hash": man.get("registry_hash")}}
+    (out / "bundle.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+    (out / "SHA256SUMS").write_text("".join(f"{sha(out / n)}  {n}\n" for n in files), encoding="utf-8")
+    return meta
+
+
+if __name__ == "__main__":
+    m = build(pathlib.Path(sys.argv[1]).resolve())
+    print(json.dumps({"bundle_id": m["bundle_id"], "records": m["records"], "science": m["science"]}, indent=2))

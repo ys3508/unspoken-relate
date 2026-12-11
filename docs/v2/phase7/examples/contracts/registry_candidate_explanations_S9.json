@@ -1,0 +1,77 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": [
+    {
+      "category": "CLINICAL",
+      "id": "science:synthetic-sci-s9:explanation:S9:clinical:0@1",
+      "kind": "explanation",
+      "label": "CandidateExplanation",
+      "logical_id": "science:synthetic-sci-s9:explanation:S9:clinical:0",
+      "origin": "source_cell",
+      "review_status": "IMPORTED_UNREVIEWED",
+      "scenario_key": "S9",
+      "text": "synthetic clinical candidate S8",
+      "usable": false,
+      "version": 1
+    },
+    {
+      "category": "ENVIRONMENTAL",
+      "eligible_uses": [
+        "candidate_reasoning"
+      ],
+      "id": "science:synthetic-sci-s9:explanation:S9:environmental:1@2",
+      "kind": "explanation",
+      "label": "CandidateExplanation",
+      "logical_id": "science:synthetic-sci-s9:explanation:S9:environmental:1",
+      "origin": "source_cell",
+      "review_status": "REVIEWED_APPROVED_FOR_SCOPE",
+      "scenario_key": "S9",
+      "text": "synthetic environment candidate",
+      "usable": true,
+      "version": 2
+    },
+    {
+      "category": "OTHER_OR_UNKNOWN",
+      "id": "science:synthetic-sci-s9:explanation:S9:other_or_unknown@1",
+      "kind": "explanation",
+      "label": "CandidateExplanation",
+      "logical_id": "science:synthetic-sci-s9:explanation:S9:other_or_unknown",
+      "origin": "required_by_specification",
+      "review_status": "IMPORTED_UNREVIEWED",
+      "scenario_key": "S9",
+      "text": "another explanation, or one not yet known",
+      "usable": true,
+      "version": 1
+    },
+    {
+      "category": "SENSOR_SYSTEM",
+      "id": "science:synthetic-sci-s9:explanation:S9:sensor_system:3@1",
+      "kind": "explanation",
+      "label": "CandidateExplanation",
+      "logical_id": "science:synthetic-sci-s9:explanation:S9:sensor_system:3",
+      "origin": "source_cell",
+      "review_status": "IMPORTED_UNREVIEWED",
+      "scenario_key": "S9",
+      "text": "synthetic coverage gap",
+      "usable": false,
+      "version": 1
+    },
+    {
+      "category": "SOCIAL",
+      "id": "science:synthetic-sci-s9:explanation:S9:social:2@1",
+      "kind": "explanation",
+      "label": "CandidateExplanation",
+      "logical_id": "science:synthetic-sci-s9:explanation:S9:social:2",
+      "origin": "source_cell",
+      "review_status": "IMPORTED_UNREVIEWED",
+      "scenario_key": "S9",
+      "text": "synthetic visitor candidate",
+      "usable": false,
+      "version": 1
+    }
+  ],
+  "interface": "python_api",
+  "kind": "registry_candidate_explanations",
+  "status": "example_snapshot",
+  "synthetic": true
+}

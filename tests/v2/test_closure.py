@@ -188,6 +188,7 @@ class Requests(unittest.TestCase):
             env.close()
 
 
+@S.file_store
 class PendingRevision(unittest.TestCase):
     """A2. Between "evidence committed" and "revised answer committed" a matched answer is not
     served as current."""

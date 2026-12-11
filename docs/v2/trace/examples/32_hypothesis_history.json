@@ -1,0 +1,378 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": [
+    {
+      "applicability": "applicable",
+      "applicability_reason": "activity_constructs_reflect_daily_routine",
+      "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+      "conflict": false,
+      "contributions": [],
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "factor": "routine_change",
+      "family": "H2",
+      "family_key": "routine",
+      "gaps": [
+        {
+          "addressable": true,
+          "applicability": "applicable",
+          "contradicting": [],
+          "family": "H2",
+          "gap_id": "H2:presence",
+          "interval": [
+            "2026-03-11T00:00:00.000000Z",
+            "2026-03-17T00:00:00.000000Z"
+          ],
+          "kind": "missing_information",
+          "part": "presence",
+          "reason": "no_evidence",
+          "requirement": "authorised report of a routine change in the interval",
+          "spaces": [
+            "kitchen"
+          ],
+          "supporting": [],
+          "unverified": []
+        },
+        {
+          "addressable": true,
+          "applicability": "applicable",
+          "contradicting": [],
+          "family": "H2",
+          "gap_id": "H2:relationship",
+          "interval": [
+            "2026-03-11T00:00:00.000000Z",
+            "2026-03-17T00:00:00.000000Z"
+          ],
+          "kind": "missing_information",
+          "part": "relationship",
+          "reason": "no_evidence_links_factor_to_change",
+          "requirement": "authorised report that the routine change accounts for the observed change (timing and spaces)",
+          "spaces": [
+            "kitchen"
+          ],
+          "supporting": [],
+          "unverified": []
+        }
+      ],
+      "id": "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@1",
+      "independence": {
+        "circular": [],
+        "groups": [],
+        "independence_claimed": false,
+        "known_distinct_groups": 0,
+        "non_fact_inputs": [],
+        "pairs": [],
+        "verified_pairs": []
+      },
+      "input_ids": [
+        "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+      ],
+      "presence_reason": "no_evidence",
+      "presence_status": "unresolved",
+      "relationship_reason": "no_evidence_links_factor_to_change",
+      "relationship_status": "unresolved",
+      "requirements": {
+        "presence": "authorised report of a routine change in the interval",
+        "presence_against": "authorised report that the routine did not change",
+        "relationship": "authorised report that the routine change accounts for the observed change (timing and spaces)"
+      },
+      "spaces": [
+        "kitchen"
+      ],
+      "trigger": "change:request:synthetic:mem1:request:kc@1",
+      "version": 1
+    },
+    {
+      "applicability": "applicable",
+      "applicability_reason": "activity_constructs_reflect_daily_routine",
+      "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+      "conflict": false,
+      "contributions": [
+        {
+          "evidence_id": "synthetic:mem1:context:r1@1",
+          "family": "H2",
+          "part": "presence",
+          "role": "supports"
+        }
+      ],
+      "cutoff": "2026-03-17T12:00:00.000000Z",
+      "factor": "routine_change",
+      "family": "H2",
+      "family_key": "routine",
+      "gaps": [
+        {
+          "addressable": true,
+          "applicability": "applicable",
+          "contradicting": [],
+          "family": "H2",
+          "gap_id": "H2:relationship",
+          "interval": [
+            "2026-03-11T00:00:00.000000Z",
+            "2026-03-17T00:00:00.000000Z"
+          ],
+          "kind": "missing_information",
+          "part": "relationship",
+          "reason": "no_evidence_links_factor_to_change",
+          "requirement": "authorised report that the routine change accounts for the observed change (timing and spaces)",
+          "spaces": [
+            "kitchen"
+          ],
+          "supporting": [],
+          "unverified": []
+        }
+      ],
+      "id": "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@2",
+      "independence": {
+        "circular": [],
+        "groups": [
+          [
+            "synthetic:mem1:context:r1@1"
+          ]
+        ],
+        "independence_claimed": false,
+        "known_distinct_groups": 1,
+        "non_fact_inputs": [],
+        "pairs": [],
+        "verified_pairs": []
+      },
+      "input_ids": [
+        "synthetic:mem1:context:r1@1",
+        "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+      ],
+      "presence_status": "supported",
+      "relationship_reason": "no_evidence_links_factor_to_change",
+      "relationship_status": "unresolved",
+      "requirements": {
+        "presence": "authorised report of a routine change in the interval",
+        "presence_against": "authorised report that the routine did not change",
+        "relationship": "authorised report that the routine change accounts for the observed change (timing and spaces)"
+      },
+      "spaces": [
+        "kitchen"
+      ],
+      "trigger": "change:context:synthetic:mem1:context:r1@1",
+      "version": 2
+    },
+    {
+      "applicability": "applicable",
+      "applicability_reason": "activity_constructs_reflect_daily_routine",
+      "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+      "conflict": false,
+      "contributions": [
+        {
+          "evidence_id": "synthetic:mem1:context:r1@1",
+          "family": "H2",
+          "part": "presence",
+          "role": "supports"
+        },
+        {
+          "evidence_id": "synthetic:mem1:context:r2@1",
+          "family": "H2",
+          "part": "presence",
+          "role": "supports"
+        }
+      ],
+      "cutoff": "2026-03-17T12:00:00.000000Z",
+      "factor": "routine_change",
+      "family": "H2",
+      "family_key": "routine",
+      "gaps": [
+        {
+          "addressable": true,
+          "applicability": "applicable",
+          "contradicting": [],
+          "family": "H2",
+          "gap_id": "H2:relationship",
+          "interval": [
+            "2026-03-11T00:00:00.000000Z",
+            "2026-03-17T00:00:00.000000Z"
+          ],
+          "kind": "missing_information",
+          "part": "relationship",
+          "reason": "no_evidence_links_factor_to_change",
+          "requirement": "authorised report that the routine change accounts for the observed change (timing and spaces)",
+          "spaces": [
+            "kitchen"
+          ],
+          "supporting": [],
+          "unverified": []
+        }
+      ],
+      "id": "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@3",
+      "independence": {
+        "circular": [],
+        "groups": [
+          [
+            "synthetic:mem1:context:r1@1",
+            "synthetic:mem1:context:r2@1"
+          ]
+        ],
+        "independence_claimed": false,
+        "known_distinct_groups": 1,
+        "non_fact_inputs": [],
+        "pairs": [
+          {
+            "a": "synthetic:mem1:context:r1@1",
+            "b": "synthetic:mem1:context:r2@1",
+            "basis": "reporter",
+            "category": "known_shared_source"
+          }
+        ],
+        "verified_pairs": []
+      },
+      "input_ids": [
+        "synthetic:mem1:context:r1@1",
+        "synthetic:mem1:context:r2@1",
+        "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+      ],
+      "presence_status": "supported",
+      "relationship_reason": "no_evidence_links_factor_to_change",
+      "relationship_status": "unresolved",
+      "requirements": {
+        "presence": "authorised report of a routine change in the interval",
+        "presence_against": "authorised report that the routine did not change",
+        "relationship": "authorised report that the routine change accounts for the observed change (timing and spaces)"
+      },
+      "spaces": [
+        "kitchen"
+      ],
+      "trigger": "change:context:synthetic:mem1:context:r2@1",
+      "version": 3
+    },
+    {
+      "applicability": "applicable",
+      "applicability_reason": "activity_constructs_reflect_daily_routine",
+      "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+      "conflict": true,
+      "contributions": [
+        {
+          "evidence_id": "synthetic:mem1:context:r3@1",
+          "family": "H2",
+          "part": "presence",
+          "role": "contradicts"
+        },
+        {
+          "evidence_id": "synthetic:mem1:context:r1@1",
+          "family": "H2",
+          "part": "presence",
+          "role": "supports"
+        },
+        {
+          "evidence_id": "synthetic:mem1:context:r2@1",
+          "family": "H2",
+          "part": "presence",
+          "role": "supports"
+        }
+      ],
+      "cutoff": "2026-03-17T12:00:00.000000Z",
+      "factor": "routine_change",
+      "family": "H2",
+      "family_key": "routine",
+      "gaps": [
+        {
+          "addressable": true,
+          "applicability": "applicable",
+          "contradicting": [
+            "synthetic:mem1:context:r3@1"
+          ],
+          "family": "H2",
+          "gap_id": "H2:presence",
+          "interval": [
+            "2026-03-11T00:00:00.000000Z",
+            "2026-03-17T00:00:00.000000Z"
+          ],
+          "kind": "conflicting_evidence",
+          "part": "presence",
+          "reason": "conflicting_evidence",
+          "requirement": "authorised report of a routine change in the interval",
+          "spaces": [
+            "kitchen"
+          ],
+          "supporting": [
+            "synthetic:mem1:context:r1@1",
+            "synthetic:mem1:context:r2@1"
+          ],
+          "unverified": []
+        },
+        {
+          "addressable": true,
+          "applicability": "applicable",
+          "contradicting": [],
+          "family": "H2",
+          "gap_id": "H2:relationship",
+          "interval": [
+            "2026-03-11T00:00:00.000000Z",
+            "2026-03-17T00:00:00.000000Z"
+          ],
+          "kind": "missing_information",
+          "part": "relationship",
+          "reason": "no_evidence_links_factor_to_change",
+          "requirement": "authorised report that the routine change accounts for the observed change (timing and spaces)",
+          "spaces": [
+            "kitchen"
+          ],
+          "supporting": [],
+          "unverified": []
+        }
+      ],
+      "id": "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@4",
+      "independence": {
+        "circular": [],
+        "groups": [
+          [
+            "synthetic:mem1:context:r1@1",
+            "synthetic:mem1:context:r2@1"
+          ],
+          [
+            "synthetic:mem1:context:r3@1"
+          ]
+        ],
+        "independence_claimed": false,
+        "known_distinct_groups": 2,
+        "non_fact_inputs": [],
+        "pairs": [
+          {
+            "a": "synthetic:mem1:context:r1@1",
+            "b": "synthetic:mem1:context:r2@1",
+            "basis": "reporter",
+            "category": "known_shared_source"
+          },
+          {
+            "a": "synthetic:mem1:context:r1@1",
+            "b": "synthetic:mem1:context:r3@1",
+            "basis": "reporter",
+            "category": "no_known_overlap"
+          },
+          {
+            "a": "synthetic:mem1:context:r2@1",
+            "b": "synthetic:mem1:context:r3@1",
+            "basis": "reporter",
+            "category": "no_known_overlap"
+          }
+        ],
+        "verified_pairs": []
+      },
+      "input_ids": [
+        "synthetic:mem1:context:r1@1",
+        "synthetic:mem1:context:r2@1",
+        "synthetic:mem1:context:r3@1",
+        "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+      ],
+      "presence_reason": "conflicting_evidence",
+      "presence_status": "unresolved",
+      "relationship_reason": "no_evidence_links_factor_to_change",
+      "relationship_status": "unresolved",
+      "requirements": {
+        "presence": "authorised report of a routine change in the interval",
+        "presence_against": "authorised report that the routine did not change",
+        "relationship": "authorised report that the routine change accounts for the observed change (timing and spaces)"
+      },
+      "spaces": [
+        "kitchen"
+      ],
+      "trigger": "change:context:synthetic:mem1:context:r3@1",
+      "version": 4
+    }
+  ],
+  "kind": "hypothesis_history",
+  "synthetic": true
+}

@@ -1,12 +1,14 @@
 {
-  "contract": "unspoken.read/0.1-provisional",
+  "contract": "unspoken.read/0.3-provisional",
   "data": {
     "pairs": [
       {
         "a": "synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b@1",
         "b": "synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd@1",
+        "device_relation_unknown": true,
         "independent_direct_sources": false,
         "lineage_complete": true,
+        "overlap_status": "known_shared_source",
         "shared_by_role": {
           "coverage": [
             "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1",
@@ -20,22 +22,27 @@
           "synthetic:mem1:channel:kitchen-pir"
         ],
         "shared_derived": [],
+        "shared_devices": [],
         "shared_direct_channels": [
           "synthetic:mem1:channel:kitchen-pir"
         ],
+        "shared_direct_devices": [],
         "shared_evidence": [
           "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1",
           "synthetic:mem1:device_status:kitchen-pir-completeness-01-16@1",
           "synthetic:mem1:placement:hall-pir-p@1",
           "synthetic:mem1:placement:kitchen-pir-p@1"
         ],
-        "shares_coverage_basis": true
+        "shares_coverage_basis": true,
+        "verified_independence": false
       },
       {
         "a": "synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b@1",
         "b": "synthetic:mem1:mem_summary:33c014f79210c16ace66a85b310afa91@1",
+        "device_relation_unknown": true,
         "independent_direct_sources": true,
         "lineage_complete": true,
+        "overlap_status": "known_shared_source",
         "shared_by_role": {
           "coverage": [
             "synthetic:mem1:placement:hall-pir-p@1",
@@ -47,18 +54,23 @@
           "synthetic:mem1:channel:kitchen-pir"
         ],
         "shared_derived": [],
+        "shared_devices": [],
         "shared_direct_channels": [],
+        "shared_direct_devices": [],
         "shared_evidence": [
           "synthetic:mem1:placement:hall-pir-p@1",
           "synthetic:mem1:placement:kitchen-pir-p@1"
         ],
-        "shares_coverage_basis": true
+        "shares_coverage_basis": true,
+        "verified_independence": false
       },
       {
         "a": "synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd@1",
         "b": "synthetic:mem1:mem_summary:33c014f79210c16ace66a85b310afa91@1",
+        "device_relation_unknown": true,
         "independent_direct_sources": true,
         "lineage_complete": true,
+        "overlap_status": "known_shared_source",
         "shared_by_role": {
           "coverage": [
             "synthetic:mem1:placement:hall-pir-p@1",
@@ -70,12 +82,15 @@
           "synthetic:mem1:channel:kitchen-pir"
         ],
         "shared_derived": [],
+        "shared_devices": [],
         "shared_direct_channels": [],
+        "shared_direct_devices": [],
         "shared_evidence": [
           "synthetic:mem1:placement:hall-pir-p@1",
           "synthetic:mem1:placement:kitchen-pir-p@1"
         ],
-        "shares_coverage_basis": true
+        "shares_coverage_basis": true,
+        "verified_independence": false
       }
     ],
     "sources": {
@@ -100,12 +115,18 @@
           "synthetic:mem1:channel:hall-pir",
           "synthetic:mem1:channel:kitchen-pir"
         ],
+        "channels_without_device": [
+          "synthetic:mem1:channel:hall-pir",
+          "synthetic:mem1:channel:kitchen-pir"
+        ],
         "derived": [
           "synthetic:mem1:obs_assessment:0642c9f88c983da0fe9388bf7cb82a34@1"
         ],
+        "devices": [],
         "direct_channels": [
           "synthetic:mem1:channel:kitchen-pir"
         ],
+        "direct_devices": [],
         "evidence": [
           "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1",
           "synthetic:mem1:device_status:kitchen-pir-completeness-01-16@1",
@@ -138,12 +159,18 @@
           "synthetic:mem1:channel:hall-pir",
           "synthetic:mem1:channel:kitchen-pir"
         ],
+        "channels_without_device": [
+          "synthetic:mem1:channel:hall-pir",
+          "synthetic:mem1:channel:kitchen-pir"
+        ],
         "derived": [
           "synthetic:mem1:obs_assessment:00c07a4fb7aa2db8cb9122ac326298e5@1"
         ],
+        "devices": [],
         "direct_channels": [
           "synthetic:mem1:channel:hall-pir"
         ],
+        "direct_devices": [],
         "evidence": [
           "synthetic:mem1:coverage:hall-pir-cov-01-03@1",
           "synthetic:mem1:device_status:hall-pir-completeness-01-03@1",
@@ -177,12 +204,18 @@
           "synthetic:mem1:channel:hall-pir",
           "synthetic:mem1:channel:kitchen-pir"
         ],
+        "channels_without_device": [
+          "synthetic:mem1:channel:hall-pir",
+          "synthetic:mem1:channel:kitchen-pir"
+        ],
         "derived": [
           "synthetic:mem1:obs_assessment:e7b295e41398f55dbe21a66f0e8808a6@1"
         ],
+        "devices": [],
         "direct_channels": [
           "synthetic:mem1:channel:kitchen-pir"
         ],
+        "direct_devices": [],
         "evidence": [
           "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1",
           "synthetic:mem1:device_status:kitchen-pir-completeness-01-16@1",

@@ -1,0 +1,49 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": {
+    "cases": {
+      "home-a-ep1:REVIEW#1": {
+        "computed_at": "2026-12-11T08:43:47.768685Z",
+        "cutoff": "2026-03-17T00:00:00.000000Z",
+        "freshness": "pending_revision",
+        "id": "synthetic:mem1:care_case:63ff9677838f656a3dd0477a78c9c28d@1",
+        "label": "CareCase",
+        "policy": "synthetic-care@0.1",
+        "policy_status": "synthetic_development",
+        "version": 1,
+        "withheld_values": true
+      }
+    },
+    "decision": {
+      "computed_at": "2026-12-11T08:43:47.767765Z",
+      "cutoff": "2026-03-17T00:00:00.000000Z",
+      "freshness": "pending_revision",
+      "id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
+      "label": "DecisionVersion",
+      "policy": "synthetic-care@0.1",
+      "policy_status": "synthetic_development",
+      "version": 1,
+      "withheld_values": true
+    },
+    "notifications": {
+      "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1": {
+        "case_key": "home-a-ep1:REVIEW#1",
+        "channel": "sandbox",
+        "computed_at": "2026-12-11T08:43:47.769152Z",
+        "cutoff": "2026-03-17T00:00:00.000000Z",
+        "decision_id": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1",
+        "freshness": "current",
+        "id": "synthetic:mem1:notification:609c23d47a89f4b0dcac61b5d79dcf4b@1",
+        "label": "Notification",
+        "notification_key": "synthetic:mem1:decision:a875775228b475c5009228b295e3936e@1|sandbox|caregiver|home-a-ep1:REVIEW#1",
+        "policy": "synthetic-care@0.1",
+        "policy_status": "synthetic_development",
+        "recipient_role": "caregiver",
+        "state": "QUEUED",
+        "version": 1
+      }
+    }
+  },
+  "kind": "care",
+  "synthetic": true
+}

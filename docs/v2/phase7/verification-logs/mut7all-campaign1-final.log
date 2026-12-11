@@ -1,0 +1,62 @@
+code: 3fb95414e4cc30fcd4d93a91c502b541feb49d57 + UNCOMMITTED CHANGES; mutants 29; jobs 2; timeout 900 s per run
+targeted mode; areas run against the full suite: none
+BASELINE OK  Ran 45 tests in 115.519s; OK
+CAUGHT P7D isolation assumed, not checked  ->  targeted test_whatif: Ran 18 tests in 84.411s; FAILED (failures=1) | caught by: test_a_changed_fingerprint_fails_the_report (test_whatif.IsolationGuard.test_a_changed_fingerprint_fails_the_report): + isolation_violated
+  [1/29] caught 1 missed 0 invalid 0 error_only 0 remaining 28
+CAUGHT P7D counterfactual reported without baseline parity  ->  targeted test_whatif: Ran 18 tests in 87.982s; FAILED (failures=1) | caught by: test_a_store_whose_revision_lags_is_not_branched (test_whatif.Parity.test_a_store_whose_revision_lags_is_not_branched): The actual store has accepted evidence its engines have not yet revised; a rebuilt
+  [2/29] caught 2 missed 0 invalid 0 error_only 0 remaining 27
+CAUGHT P7D historical replay ignores its horizon  ->  targeted test_whatif: Ran 18 tests in 89.519s; FAILED (failures=1) | caught by: test_historical_replay_is_a_reconstruction (test_whatif.WhatIf.test_historical_replay_is_a_reconstruction): AssertionError: True is not false
+  [3/29] caught 3 missed 0 invalid 0 error_only 0 remaining 26
+CAUGHT P7D added records marked actual  ->  targeted test_whatif: Ran 18 tests in 87.805s; FAILED (failures=1) | caught by: test_additive_records_are_marked_hypothetical (test_whatif.WhatIf.test_additive_records_are_marked_hypothetical): + ['hypothetical']
+  [4/29] caught 4 missed 0 invalid 0 error_only 0 remaining 25
+CAUGHT P7D fingerprint leaves the journal out  ->  targeted test_whatif: Ran 18 tests in 105.477s; FAILED (failures=6) | caught by: test_a_changed_fingerprint_fails_the_report (test_whatif.IsolationGuard.test_a_changed_fingerprint_fails_the_report): ?  +++++++++++ || test_additive_records_are_marked_hypothetical (test_whatif.WhatIf.test_additive_records_are_marked_hypothetical): ?  +++++++++++
+  [5/29] caught 5 missed 0 invalid 0 error_only 0 remaining 24
+CAUGHT P7D operation may add any record kind  ->  targeted test_whatif: Ran 18 tests in 109.997s; FAILED (failures=1) | caught by: test_an_operation_may_not_add_records_outside_its_kind (test_whatif.WhatIf.test_an_operation_may_not_add_records_outside_its_kind): + refused
+  [6/29] caught 6 missed 0 invalid 0 error_only 0 remaining 23
+CAUGHT P7D a WHAT_IF store may persist  ->  targeted test_whatif: Ran 18 tests in 133.130s; FAILED (failures=1) | caught by: test_a_whatif_store_cannot_be_a_file (test_whatif.IsolationGuard.test_a_whatif_store_cannot_be_a_file): AssertionError: StoreError not raised
+  [7/29] caught 7 missed 0 invalid 0 error_only 0 remaining 22
+CAUGHT P7D requester authority not checked  ->  targeted test_whatif: Ran 18 tests in 139.044s; FAILED (failures=1) | caught by: test_unauthorised_requester_is_refused_before_anything_is_built (test_whatif.WhatIf.test_unauthorised_requester_is_refused_before_anything_is_built): + refused
+  [8/29] caught 8 missed 0 invalid 0 error_only 0 remaining 21
+CAUGHT P7B adoption authority not checked  ->  targeted test_science_engine: Ran 6 tests in 31.882s; FAILED (failures=1) | caught by: test_unauthorised_adoption_cites_nothing (test_science_engine.Adoption.test_unauthorised_adoption_cites_nothing): AssertionError: False is not true
+  [9/29] caught 9 missed 0 invalid 0 error_only 0 remaining 20
+CAUGHT P7B registry used without its adopted hash  ->  targeted test_science_engine: Ran 6 tests in 35.760s; FAILED (failures=1) | caught by: test_a_release_with_another_hash_is_not_used (test_science_engine.Adoption.test_a_release_with_another_hash_is_not_used): + registry_unavailable
+  [10/29] caught 10 missed 0 invalid 0 error_only 0 remaining 19
+CAUGHT P7B science replaces the requirement  ->  targeted test_science_engine: Ran 6 tests in 38.707s; FAILED (failures=1) | caught by: test_science_adds_a_rationale_and_moves_no_personal_state (test_science_engine.Adoption.test_science_adds_a_rationale_and_moves_no_personal_state): +                  'observed'}
+  [11/29] caught 11 missed 0 invalid 0 error_only 0 remaining 18
+INVALID P7B scientific context counted as contributing  ->  full suite: timeout after 900 s
+  [12/29] caught 11 missed 0 invalid 1 error_only 0 remaining 17
+CAUGHT P7B retired adoption still applied  ->  targeted test_science_engine: Ran 6 tests in 20.236s; FAILED (failures=1) | caught by: test_retiring_the_adoption_removes_the_context_and_nothing_else (test_science_engine.Adoption.test_retiring_the_adoption_removes_the_context_and_nothing_else): AssertionError: {'adoption_id': 'synthetic:mem1:request:sci-adopt@2', 'blocked_promotions': ['baseline_replacement', 'diagnosis'], 'boundaries': ['science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1'], '
+  [13/29] caught 12 missed 0 invalid 1 error_only 0 remaining 16
+CAUGHT P7B TRACE science section contributes  ->  targeted test_science_engine: Ran 6 tests in 31.235s; FAILED (failures=1) | caught by: test_science_adds_a_rationale_and_moves_no_personal_state (test_science_engine.Adoption.test_science_adds_a_rationale_and_moves_no_personal_state): AssertionError: True != False
+  [14/29] caught 13 missed 0 invalid 1 error_only 0 remaining 15
+INVALID P7B adoption does not trigger revision  ->  full suite: timeout after 900 s
+  [15/29] caught 13 missed 0 invalid 2 error_only 0 remaining 14
+CAUGHT P7B template proposition presented as supported  ->  targeted test_science_engine: Ran 6 tests in 21.614s; FAILED (failures=1) | caught by: test_reviewed_templates_expand_candidates_and_inform_nbe_without_changing_selection (test_science_engine.Adoption.test_reviewed_templates_expand_candidates_and_inform_nbe_without_changing_selection): Science informs the questions (candidate propositions) and the NBE rationale; the
+  [16/29] caught 14 missed 0 invalid 2 error_only 0 remaining 13
+CAUGHT P7B unreviewed evidence candidates cited  ->  targeted test_science_engine: Ran 6 tests in 20.355s; FAILED (failures=1) | caught by: test_reviewed_templates_expand_candidates_and_inform_nbe_without_changing_selection (test_science_engine.Adoption.test_reviewed_templates_expand_candidates_and_inform_nbe_without_changing_selection): Science informs the questions (candidate propositions) and the NBE rationale; the
+  [17/29] caught 15 missed 0 invalid 2 error_only 0 remaining 12
+CAUGHT P7E episodes ignore the knowledge horizon  ->  targeted test_episodes_labels: Ran 7 tests in 25.339s; FAILED (failures=1) | caught by: test_a_record_not_known_by_the_horizon_is_not_used (test_episodes_labels.ComparableEpisodes.test_a_record_not_known_by_the_horizon_is_not_used): -  [])
+  [18/29] caught 16 missed 0 invalid 2 error_only 0 remaining 11
+INVALID P7B TRACE omits the scientific section  ->  full suite: timeout after 900 s
+  [19/29] caught 16 missed 0 invalid 3 error_only 0 remaining 10
+CAUGHT P7E episodes treat an unassessed period as a pattern  ->  targeted test_episodes_labels: Ran 7 tests in 18.180s; FAILED (failures=1) | caught by: test_an_earlier_period_without_change_is_reported_not_matched (test_episodes_labels.ComparableEpisodes.test_an_earlier_period_without_change_is_reported_not_matched): + ['no_sustained_change']
+  [20/29] caught 17 missed 0 invalid 3 error_only 0 remaining 9
+INVALID P7E episodes read every household  ->  full suite: timeout after 900 s
+  [21/29] caught 17 missed 0 invalid 4 error_only 0 remaining 8
+CAUGHT P7E label circularity not flagged  ->  targeted test_episodes_labels: Ran 7 tests in 18.275s; FAILED (failures=2) | caught by: test_audit_over_the_label_partition (test_episodes_labels.LabelAudit.test_audit_over_the_label_partition): + ['circular_with_sensing'] || test_findings_rules (test_episodes_labels.LabelAudit.test_findings_rules): ?  +++++++++++++++++++++++++
+  [22/29] caught 18 missed 0 invalid 4 error_only 0 remaining 7
+CAUGHT P7E label process presence assumed  ->  targeted test_episodes_labels: Ran 7 tests in 18.486s; FAILED (failures=1) | caught by: test_audit_over_the_label_partition (test_episodes_labels.LabelAudit.test_audit_over_the_label_partition): + ['onset_not_established', 'process_unknown']
+  [23/29] caught 19 missed 0 invalid 4 error_only 0 remaining 6
+CAUGHT P7E label partition always respected  ->  targeted test_episodes_labels: Ran 7 tests in 20.258s; FAILED (failures=1) | caught by: test_a_derived_version_resting_on_a_label_is_reported (test_episodes_labels.LabelAudit.test_a_derived_version_resting_on_a_label_is_reported): ?  ^^^^
+  [24/29] caught 20 missed 0 invalid 4 error_only 0 remaining 5
+CAUGHT P7EF verified impairment leaves a channel usable  ->  targeted test_selfaudit_capability: Ran 14 tests in 4.323s; FAILED (failures=1) | caught by: test_pure_classification (test_selfaudit_capability.SelfAudit.test_pure_classification): AssertionError: True is not false
+  [25/29] caught 21 missed 0 invalid 4 error_only 0 remaining 4
+MISSED P7E episodes look forwards  ->  full suite: Ran 521 tests in 867.354s; OK
+  [26/29] caught 21 missed 1 invalid 4 error_only 0 remaining 3
+CAUGHT P7EF gap sets compared by size  ->  targeted test_selfaudit_capability: Ran 14 tests in 4.160s; FAILED (failures=1) | caught by: test_disjoint_gap_sets_are_a_trade_off (test_selfaudit_capability.CapabilityPlanning.test_disjoint_gap_sets_are_a_trade_off): + ['door', 'hall']
+  [27/29] caught 22 missed 1 invalid 4 error_only 0 remaining 2
+CAUGHT P7EF a gap without a stated need is guessed  ->  targeted test_selfaudit_capability: Ran 14 tests in 4.311s; FAILED (failures=1) | caught by: test_a_gap_without_a_stated_need_makes_coverage_unknown (test_selfaudit_capability.CapabilityPlanning.test_a_gap_without_a_stated_need_makes_coverage_unknown): AssertionError: ['g-hall'] is not None
+  [28/29] caught 23 missed 1 invalid 4 error_only 0 remaining 1
+ERROR_ONLY P7EF unknown dimension compared  ->  full suite: Ran 521 tests in 831.513s; FAILED (errors=3) | errors only: test_candidate_order_does_not_change_the_frontier (test_selfaudit_capability.CapabilityPlanning.test_candidate_order_does_not_change_the_frontier): TypeError: '>' not supported between instances of 'NoneType' and 'int' || test_disjoint_gap_sets_are_a_trade_off (test_selfaudit_capability.CapabilityPlanning.test_disjoint_gap_sets_are_a_trade_off): TypeError: '>' not supported between instances of 'NoneType' and 'int'
+  [29/29] caught 23 missed 1 invalid 4 error_only 1 remaining 0
+23/29 mutations caught; missed 1; invalid 4; error_only 1

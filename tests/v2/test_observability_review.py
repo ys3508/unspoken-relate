@@ -203,6 +203,7 @@ class IndependentVerification(unittest.TestCase):
             w.close()
 
 
+@S.file_store
 class FoundationInterfaces(unittest.TestCase):
     """OBS-R07 and OBS-R08."""
 
@@ -253,6 +254,7 @@ def child(*args) -> int:
                           capture_output=True, timeout=300).returncode
 
 
+@S.file_store
 class RevisionSurvivesAKill(unittest.TestCase):
     """6.4 interrupted revision with a real process: the child dies inside the revision
     transaction; the parent reopens the files. Pins behaviour that was already right."""

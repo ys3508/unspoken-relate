@@ -18,7 +18,7 @@ A receipt is **computed on request** from one stored derived version (`Observati
 | `conclusion` or `historical_conclusion` | `conclusion` only when fit for current use. Otherwise the same values appear under `historical_conclusion`, as history, not as an answer. |
 | `evidence.contributions` | Each input by role, with its exact version: `direct_support`, `direct_contradiction`, `coverage`, `context`, `registry`, `derived_input` |
 | `evidence.excluded` | Days a baseline left out, each with its completeness and reasons. They are cited, never traced into. |
-| `missing_disputed_unavailable` | The version's own record: uncertainty reasons, missing requirements, invalid, unusable and unplaced counts, conflicts; for a Feature, missing and unusable intervals and `disputed_ids`. Also `unavailable_inputs`, `withheld_outside_scope` (a count) and `erased_inputs` (a count). |
+| `missing_disputed_unavailable` | The version's own record: uncertainty reasons, missing requirements, invalid, unusable and unplaced counts, conflicts; for a Feature, missing and unusable intervals and `disputed_ids`. Also `inputs_not_available_to_caller` (a count) and `erased_inputs` (a count). |
 | `knowledge_horizon` | `knowledge_seq`, `known_by`, `cutoff`, the journal context (store, dataset, release), and `breaches` (evidence recorded after `known_by`, or contributing evidence available after the cut-off; expected to be empty) |
 | `configuration` | `rule_version`, memory `params` (marked unvalidated), graph schema id and version |
 | `times` | `computed_at` (runtime), `trigger`, `evidence_time_axis` (recorded_at is journal ordering time), `physical_receipt_time: not_recorded` |
@@ -31,7 +31,7 @@ A receipt is **computed on request** from one stored derived version (`Observati
 
 - **Exact versions only.** Lineage follows edges between version ids and never resolves a logical id, so a newer version of an input never enters an older version's lineage. Registry `Channel` nodes are the only unversioned nodes.
 - **What is followed.** Traversal follows `DEPENDS_ON` (the backbone) and the role edges. Only derived inputs that *contributed* are traced further. Context, registry entries and excluded inputs are cited but not followed.
-- **Authorisation.** The subject is read with the caller's grant under the subject's household, and a refusal is raised (`AccessDenied`). Inputs of another household are never read or named, only counted (`withheld_outside_scope`). Inputs that no longer exist are `unavailable`. A tombstone is `erased`, and its content is not shown.
+- **Authorisation.** The subject is read with the caller's grant under the subject's household, and a refusal is raised (`AccessDenied`) if the caller holds no grant for that household. A version id of another household is answered exactly like one that does not exist. Inputs the caller cannot read in the household (they no longer exist, or they are not this household's) are one category, never read, named or traversed, only counted (`inputs_not_available_to_caller`); the reason is never given (Gate 3, G3-08). Any such input makes `lineage_access` `incomplete` and `reproducibility` `not_reproducible:inputs_not_available`. A tombstone is `erased`, and its content is not shown.
 - **Time labels.** A derived node's `recorded_at` is its write time (runtime), so lineage reports it as `computed_at`. Only evidence carries `recorded_at`, which is the journal ordering time.
 
 ## 3. Role edges (direction: derived → input; all parallel `DEPENDS_ON`, none drives revision)
@@ -61,7 +61,9 @@ Context facts cited by a ChangeRecord are reached through `DEPENDS_ON` (role `de
 - `shares_coverage_basis`;
 - `lineage_complete`.
 
-`independent_direct_sources` is true only when both lineages are complete and the pair shares no direct evidence, no derived object and no channel that produced direct evidence. Several detections from one channel are one source. A shared coverage basis (for example the same placement) is reported separately: it correlates the two, and Phase 6 must decide how much weight it carries.
+`overlap_status` is the field to read: `independence_unknown` (a lineage is incomplete), `known_shared_evidence` (shared evidence in any role but coverage, or a shared derived object), `known_shared_source` (a shared channel), `shared_coverage_basis` (only coverage records shared), `no_known_overlap` (nothing shared in complete lineages; this is **not** independence). `verified_independence` is always false at this layer: graph separation never establishes independence, only a scoped verification record can (Phase 6).
+
+**Deprecated:** `independent_direct_sources` is kept for 0.2/0.3 readers. It is true only when both lineages are complete and the pair shares no direct evidence, no derived object and no channel that produced direct evidence. Several detections from one channel are one source. A shared coverage basis (for example the same placement) is reported separately: it correlates the two, and Phase 6 must decide how much weight it carries.
 
 ## 5. Selective invalidation
 

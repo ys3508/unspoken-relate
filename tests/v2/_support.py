@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -74,16 +75,43 @@ class JournalClock:
         return T0 + dt.timedelta(seconds=self.n)
 
 
+
+def file_store(cls):
+    """Class decorator: these tests need a real store file (bytes on disk, restart, kill,
+    copying the file), so they use the file store even when the run defaults to in-memory Relate
+    (UNSPOKEN_TEST_STORE=memory). Applies to setUp, the test and cleanups."""
+    orig = cls.run
+
+    def run(self, result=None):
+        old = os.environ.get("UNSPOKEN_TEST_STORE")
+        os.environ["UNSPOKEN_TEST_STORE"] = "file"
+        try:
+            return orig(self, result)
+        finally:
+            if old is None:
+                os.environ.pop("UNSPOKEN_TEST_STORE", None)
+            else:
+                os.environ["UNSPOKEN_TEST_STORE"] = old
+    cls.run = run
+    return cls
+
 class Env:
     """A store with its journal and gateway in a temporary directory."""
 
     def __init__(self, kind: str = "relate", mode: str = "SYNTHETIC_LAB", *, tmp: Path | None = None,
-                 name: str = "main", journal: Journal | None = None, gateway: Gateway | None = None) -> None:
+                 name: str = "main", journal: Journal | None = None, gateway: Gateway | None = None,
+                 in_memory: bool | None = None) -> None:
         self.owns_tmp = tmp is None
         self.tmp = tmp or Path(tempfile.mkdtemp(prefix="unspoken-test-"))
         self.kind, self.mode, self.name = kind, mode, name
         self.gw = gateway or Gateway(clock=lambda: T0)
-        self.path = self.tmp / (name + (".rl" if kind == "relate" else ".db"))
+        # In-memory Relate (relate.connect(":memory:")) for tests whose property does not need a
+        # file: durability, restart, recovery and physical erasure tests keep a file store.
+        # Default: file, unless UNSPOKEN_TEST_STORE=memory or the test asks for memory.
+        if in_memory is None:
+            in_memory = os.environ.get("UNSPOKEN_TEST_STORE") == "memory"
+        self.in_memory = bool(in_memory and kind == "relate")
+        self.path = None if self.in_memory else self.tmp / (name + (".rl" if kind == "relate" else ".db"))
         self.store = Store.open(kind, self.path, gateway=self.gw, mode=mode, store_id=name)
         self.owns_journal = journal is None
         self.journal = journal or Journal(self.tmp / (name + ".journal"),

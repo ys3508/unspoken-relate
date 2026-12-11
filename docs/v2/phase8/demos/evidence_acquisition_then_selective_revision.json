@@ -1,0 +1,246 @@
+{
+ "commands": [
+  {
+   "journal_seq": 111,
+   "outcome": "accepted"
+  },
+  {
+   "journal_seq": 112,
+   "outcome": "accepted"
+  },
+  {
+   "journal_seq": 113,
+   "outcome": "accepted"
+  },
+  {
+   "journal_seq": 114,
+   "outcome": "accepted"
+  }
+ ],
+ "demo": "evidence_acquisition_then_selective_revision",
+ "question": "Which conclusions change when a requested coverage check is actually done, and which do not?",
+ "request_states": [
+  "FULFILLED"
+ ],
+ "requests": [
+  {
+   "body": {
+    "actor_id": "clin-1"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "query": {
+    "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "GET /api/1/read/hypotheses"
+  },
+  {
+   "body": {
+    "actor_id": "carer-3"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "body": {
+    "command_id": "demo-cmd-1",
+    "kind": "evidence_request_command",
+    "record": {
+     "actor_id": "carer-3",
+     "availability_basis": "fixture",
+     "available_at": "2026-03-17T18:00:00Z",
+     "candidate_kind": "verify_device_coverage",
+     "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+     "contract": "unspoken.ingest/1",
+     "dataset_id": "synthetic",
+     "entity_type": "evidence_request",
+     "event": "request",
+     "family": "H5",
+     "occurred_at": "2026-03-17T18:00:00Z",
+     "origin": "SYNTHETIC_LAB",
+     "recommendation_id": [
+      "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@6"
+     ],
+     "release": "mem1",
+     "request_key": "demo-rq",
+     "source_key": "demo-e1",
+     "subject_scope": {
+      "key": "home-a",
+      "kind": "household"
+     }
+    }
+   },
+   "request": "POST /api/1/command?wait_ms=60000"
+  },
+  {
+   "body": {
+    "actor_id": "inst-2"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "body": {
+    "command_id": "demo-cmd-2",
+    "kind": "evidence_request_command",
+    "record": {
+     "actor_id": "inst-2",
+     "availability_basis": "fixture",
+     "available_at": "2026-03-17T18:10:00Z",
+     "contract": "unspoken.ingest/1",
+     "dataset_id": "synthetic",
+     "entity_type": "evidence_request",
+     "event": "accept",
+     "occurred_at": "2026-03-17T18:10:00Z",
+     "origin": "SYNTHETIC_LAB",
+     "release": "mem1",
+     "request_key": "demo-rq",
+     "source_key": "demo-e2",
+     "subject_scope": {
+      "key": "home-a",
+      "kind": "household"
+     }
+    }
+   },
+   "request": "POST /api/1/command?wait_ms=60000"
+  },
+  {
+   "body": {
+    "command_id": "demo-cmd-3",
+    "kind": "verification_command",
+    "record": {
+     "availability_basis": "fixture",
+     "available_at": "2026-03-17T18:20:00Z",
+     "channel_key": "kitchen-pir",
+     "contract": "unspoken.ingest/1",
+     "dataset_id": "synthetic",
+     "entity_type": "coverage_verification",
+     "finding": "coverage_impaired",
+     "method": "on_site_walk_test",
+     "origin": "SYNTHETIC_LAB",
+     "release": "mem1",
+     "source_key": "demo-cv",
+     "spatial_scope": "kitchen",
+     "state": "active",
+     "subject_scope": {
+      "key": "home-a",
+      "kind": "household"
+     },
+     "valid_from": "2026-03-13T00:00:00Z",
+     "valid_to": "2026-03-14T00:00:00Z",
+     "verifier_id": "inst-2"
+    }
+   },
+   "request": "POST /api/1/command?wait_ms=60000"
+  },
+  {
+   "body": {
+    "command_id": "demo-cmd-4",
+    "kind": "evidence_request_command",
+    "record": {
+     "actor_id": "inst-2",
+     "availability_basis": "fixture",
+     "available_at": "2026-03-17T18:30:00Z",
+     "contract": "unspoken.ingest/1",
+     "dataset_id": "synthetic",
+     "entity_type": "evidence_request",
+     "event": "fulfil",
+     "evidence_ids": [
+      "synthetic:mem1:coverage_verification:demo-cv@1"
+     ],
+     "occurred_at": "2026-03-17T18:30:00Z",
+     "origin": "SYNTHETIC_LAB",
+     "release": "mem1",
+     "request_key": "demo-rq",
+     "source_key": "demo-e3",
+     "subject_scope": {
+      "key": "home-a",
+      "kind": "household"
+     }
+    }
+   },
+   "request": "POST /api/1/command?wait_ms=60000"
+  },
+  {
+   "body": {
+    "actor_id": "clin-1"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "query": {
+    "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "GET /api/1/read/hypotheses"
+  },
+  {
+   "query": {
+    "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "GET /api/1/read/evidence_requests"
+  },
+  {
+   "body": {
+    "scope": "synthetic:mem1:household:home-a",
+    "version_a": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1",
+    "version_b": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@2"
+   },
+   "request": "POST /api/1/graph/revision_compare"
+  }
+ ],
+ "revised": [
+  {
+   "family": "H5",
+   "from": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1",
+   "presence_status": [
+    "unresolved",
+    "independently_verified"
+   ],
+   "revision_compare": {
+    "authority": "engine",
+    "lineage_only_in_newer": [
+     "synthetic:mem1:coverage_verification:demo-cv@1",
+     "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@2"
+    ],
+    "logical_id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10",
+    "supersedes": [
+     "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1"
+    ],
+    "trigger": "change:request:synthetic:mem1:coverage_verification:demo-cv@1",
+    "versions": [
+     {
+      "conclusion": {
+       "applicability": "applicable",
+       "presence_status": "unresolved",
+       "relationship_status": "unresolved"
+      },
+      "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1",
+      "state": "present",
+      "version": 1
+     },
+     {
+      "conclusion": {
+       "applicability": "applicable",
+       "presence_status": "independently_verified",
+       "relationship_status": "supported"
+      },
+      "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@2",
+      "state": "present",
+      "version": 2
+     }
+    ]
+   },
+   "to": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@2"
+  }
+ ],
+ "state": "authoritative",
+ "unchanged_families": [
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H6"
+ ]
+}

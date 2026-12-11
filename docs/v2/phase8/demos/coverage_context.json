@@ -1,0 +1,72 @@
+{
+ "changed": {
+  "Hypothesis|synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10": {
+   "presence_status": {
+    "actual": "unresolved",
+    "hypothetical": "independently_verified"
+   },
+   "relationship_status": {
+    "actual": "unresolved",
+    "hypothetical": "independently_verified"
+   }
+  }
+ },
+ "demo": "coverage_context",
+ "isolation": {
+  "journal": true,
+  "notifications": true,
+  "queue": true,
+  "store": true
+ },
+ "journal_unchanged": true,
+ "only_actual": [],
+ "only_hypothetical": [],
+ "operation": "coverage_variation",
+ "question": "The same observations, with and without a verified coverage impairment: what changes in the explanations?",
+ "reason": null,
+ "requests": [
+  {
+   "body": {
+    "actor_id": "clin-1"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "body": {
+    "operation": {
+     "kind": "coverage_variation",
+     "params": {
+      "records": [
+       {
+        "availability_basis": "fixture",
+        "available_at": "2026-03-17T06:00:00Z",
+        "channel_key": "kitchen-pir",
+        "contract": "unspoken.ingest/1",
+        "dataset_id": "synthetic",
+        "entity_type": "coverage_verification",
+        "finding": "coverage_impaired",
+        "method": "on_site_walk_test",
+        "origin": "SYNTHETIC_LAB",
+        "release": "mem1",
+        "source_key": "demo-imp",
+        "spatial_scope": "kitchen",
+        "state": "active",
+        "subject_scope": {
+         "key": "home-a",
+         "kind": "household"
+        },
+        "valid_from": "2026-03-12T00:00:00Z",
+        "valid_to": "2026-03-17T00:00:00Z",
+        "verifier_id": "inst-1"
+       }
+      ]
+     }
+    },
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "POST /api/1/what_if"
+  }
+ ],
+ "state": "hypothetical",
+ "status": "reported"
+}

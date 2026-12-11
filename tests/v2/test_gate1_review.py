@@ -240,7 +240,7 @@ class ApprovalAndActivation(unittest.TestCase):
     """G1-R06 to R08. Approval must name a current candidate of the same household, and the
     producer cannot approve its own output."""
 
-    RECS = M.base(kitchen={n: 2 for n in range(12, 17)}) + [M.memory_request("kc")]
+    RECS = M.base(kitchen={n: 2 for n in range(12, 17)}) + [M.memory_request("kc"), M.grant()]
 
     def setUp(self):
         self.w = M.World(self.RECS)

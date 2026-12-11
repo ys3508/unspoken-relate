@@ -1,0 +1,216 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [],
+      "removed": [
+        [
+          "channel",
+          "help-btn",
+          null
+        ],
+        [
+          "coverage",
+          "help-btn-cov-01-16",
+          null
+        ],
+        [
+          "device_status",
+          "help-btn-completeness-01-16",
+          null
+        ],
+        [
+          "placement",
+          "help-btn-p",
+          null
+        ]
+      ],
+      "substituted": []
+    },
+    "comparison": {
+      "by_label": {
+        "DecisionVersion": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "ObservationAssessment": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "DecisionVersion|synthetic:mem1:decision:a875775228b475c5009228b295e3936e": {
+          "abstain_reasons": {
+            "actual": [
+              "placement_unverified:synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e"
+            ],
+            "hypothetical": [
+              "unresolved:property_not_measurable"
+            ]
+          },
+          "placement_basis": {
+            "actual": "unverified",
+            "hypothetical": "not_used"
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "capability": {
+            "actual": "verified_available",
+            "hypothetical": "not_applicable"
+          },
+          "counts": {
+            "actual": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "verified_available": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 0,
+              "unusable": 0,
+              "verified_subwindows": [
+                [
+                  "2026-03-16T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ]
+              ]
+            },
+            "hypothetical": {
+              "conflicts": [],
+              "declared_missing": 0,
+              "durations_s": {
+                "not_applicable": 86400.0
+              },
+              "explicit_negatives": 0,
+              "invalid": 0,
+              "outside_scope_or_unplaced": 0,
+              "received_detections": 0,
+              "unusable": 0,
+              "verified_subwindows": []
+            }
+          },
+          "coverage_basis_ids": {
+            "actual": [
+              "synthetic:mem1:coverage:help-btn-cov-01-16",
+              "synthetic:mem1:device_status:help-btn-completeness-01-16",
+              "synthetic:mem1:placement:help-btn-p"
+            ],
+            "hypothetical": []
+          },
+          "missing_requirements": {
+            "actual": [],
+            "hypothetical": [
+              "valid_observation"
+            ]
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:help-btn"
+            ],
+            "hypothetical": []
+          },
+          "result": {
+            "actual": "not_detected",
+            "hypothetical": "no_record"
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:help-btn"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:help-btn",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-17T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:help-btn"
+                ],
+                "reasons": [],
+                "start": "2026-03-16T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [],
+                "capability": "not_applicable",
+                "channels": [],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-17T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [],
+                "reasons": [
+                  "property_not_measurable"
+                ],
+                "start": "2026-03-16T00:00:00.000000Z"
+              }
+            ]
+          },
+          "status": {
+            "actual": "contradicted",
+            "hypothetical": "unresolved"
+          },
+          "uncertainty_reasons": {
+            "actual": [],
+            "hypothetical": [
+              "property_not_measurable"
+            ]
+          }
+        }
+      },
+      "changed_knowledge_time_only": [],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "modality_ablation",
+      "params": {
+        "modality": "synthetic_help_signal"
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "interface": "python_api",
+  "kind": "whatif_report",
+  "status": "hypothetical_result",
+  "synthetic": true
+}

@@ -1,0 +1,172 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "channels": [
+      {
+        "channel_id": "synthetic:mem1:channel:help-btn",
+        "coverage_verification": {
+          "last_finding": null,
+          "last_id": null,
+          "last_verified_until": null
+        },
+        "gap_classes": [
+          "coverage_unverified"
+        ],
+        "modality": "synthetic_help_signal",
+        "placement": {
+          "id": "synthetic:mem1:placement:help-btn-p@1",
+          "verification_ids": [],
+          "verified": true
+        },
+        "property": "synthetic_help_signal",
+        "space": "bathroom",
+        "usable": true
+      },
+      {
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "coverage_verification": {
+          "last_finding": "coverage_impaired",
+          "last_id": "synthetic:mem1:coverage_verification:cv1@1",
+          "last_verified_until": "2026-03-14T00:00:00+00:00"
+        },
+        "gap_classes": [
+          "coverage_impaired_verified"
+        ],
+        "modality": "motion",
+        "placement": {
+          "id": "synthetic:mem1:placement:kitchen-pir-p@1",
+          "verification_ids": [],
+          "verified": true
+        },
+        "property": "presence",
+        "space": "kitchen",
+        "usable": false
+      }
+    ],
+    "cutoff": "2026-03-18T00:00:00+00:00",
+    "gap_counts": {
+      "conflicting_evidence": 0,
+      "coverage_impaired_verified": 1,
+      "coverage_unverified": 1,
+      "coverage_window_gap": 0,
+      "device_reported_fault": 0,
+      "missing_information": 0,
+      "missing_sensing_verification": 0,
+      "no_active_placement": 0,
+      "not_establishable_by_modality": 0,
+      "outside_model": 0,
+      "placement_unverified": 0,
+      "structurally_unobservable": 3,
+      "unverified_context": 0
+    },
+    "gaps": [
+      {
+        "channel_id": "synthetic:mem1:channel:help-btn",
+        "class": "coverage_unverified",
+        "kind": "technical"
+      },
+      {
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "class": "coverage_impaired_verified",
+        "kind": "technical"
+      },
+      {
+        "boundary_id": "science:synthetic-sci-s9:boundary:S1:product_constraint:motion_pir@1",
+        "class": "structurally_unobservable",
+        "kind": "epistemic",
+        "promotions": [
+          "resident_inactivity",
+          "fall",
+          "safety"
+        ]
+      },
+      {
+        "boundary_id": "science:synthetic-sci-s9:boundary:S2:product_constraint:motion_pir@1",
+        "class": "structurally_unobservable",
+        "kind": "epistemic",
+        "promotions": [
+          "continuous_occupancy",
+          "toileting",
+          "uti_diagnosis"
+        ]
+      },
+      {
+        "boundary_id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+        "class": "structurally_unobservable",
+        "kind": "epistemic",
+        "promotions": [
+          "diagnosis",
+          "baseline_replacement"
+        ]
+      }
+    ],
+    "observable": {
+      "synthetic_help_signal": [
+        "bathroom"
+      ]
+    },
+    "rule": "selfaudit/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "sensing_questions": [
+      {
+        "addressable": true,
+        "from_gap": "coverage_unverified",
+        "id": "synthetic:mem1:channel:help-btn:coverage_unverified",
+        "needs_property": "synthetic_help_signal",
+        "needs_space": "bathroom"
+      },
+      {
+        "addressable": true,
+        "from_gap": "coverage_impaired_verified",
+        "id": "synthetic:mem1:channel:kitchen-pir:coverage_impaired_verified",
+        "needs_property": "presence",
+        "needs_space": "kitchen"
+      }
+    ],
+    "statement": "technical and epistemic gaps only; no statement about the resident's safety or health",
+    "unsupported_claims": {
+      "by_hypothesis_gap": [],
+      "by_scientific_boundary": [
+        {
+          "boundary_id": "science:synthetic-sci-s9:boundary:S1:product_constraint:motion_pir@1",
+          "measurement_boundary": "STRUCTURALLY_UNOBSERVABLE",
+          "modality": "motion_pir",
+          "prohibited_promotions": [
+            "resident_inactivity",
+            "fall",
+            "safety"
+          ],
+          "property": "presence"
+        },
+        {
+          "boundary_id": "science:synthetic-sci-s9:boundary:S2:product_constraint:motion_pir@1",
+          "measurement_boundary": "STRUCTURALLY_UNOBSERVABLE",
+          "modality": "motion_pir",
+          "prohibited_promotions": [
+            "continuous_occupancy",
+            "toileting",
+            "uti_diagnosis"
+          ],
+          "property": "presence"
+        },
+        {
+          "boundary_id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+          "measurement_boundary": "STRUCTURALLY_UNOBSERVABLE",
+          "modality": "motion_pir",
+          "prohibited_promotions": [
+            "diagnosis",
+            "baseline_replacement"
+          ],
+          "property": "activity"
+        }
+      ]
+    },
+    "usable_channels": [
+      "synthetic:mem1:channel:help-btn"
+    ]
+  },
+  "interface": "python_api",
+  "kind": "self_audit",
+  "status": "example_snapshot",
+  "synthetic": true
+}

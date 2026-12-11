@@ -1,0 +1,2032 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unspoken.read/0.3-provisional",
+  "title": "Unspoken read-only UI contract (provisional, synthetic development)",
+  "description": "Envelope and the stable parts of each payload. Payload fields not listed are informative and may grow; listed fields and enums are the contract. Generated examples: docs/v2/trace/examples/.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/envelope"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ],
+  "$defs": {
+    "freshness": {
+      "enum": [
+        "current",
+        "pending_revision",
+        "stale",
+        "superseded",
+        "not_fit_for_current_use",
+        "unknown"
+      ]
+    },
+    "versionId": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+:[^:]+:[a-z_]+:[^@]+(@[0-9]+)?$"
+    },
+    "envelope": {
+      "type": "object",
+      "required": [
+        "contract",
+        "kind",
+        "synthetic",
+        "data"
+      ],
+      "properties": {
+        "contract": {
+          "const": "unspoken.read/0.3-provisional"
+        },
+        "kind": {
+          "enum": [
+            "capabilities",
+            "observation_assessment",
+            "assessment_history",
+            "explain",
+            "coverage",
+            "monitoring_summary",
+            "memory_objects",
+            "lineage",
+            "shared_ancestry",
+            "receipt",
+            "care",
+            "care_case_history",
+            "care_policy",
+            "hypotheses",
+            "hypothesis_history",
+            "evidence_requests",
+            "investigation_findings"
+          ]
+        },
+        "synthetic": {
+          "type": "boolean",
+          "description": "true for SYNTHETIC_LAB data; the UI must label it"
+        },
+        "data": {}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "receipt"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/receipt"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "lineage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/lineage"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "memory_objects"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/memoryObject"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "care"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/care"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "hypotheses"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/hypotheses"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "shared_ancestry"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/sharedAncestry"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "evidence_requests"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidenceRequest"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "investigation_findings"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/investigationFinding"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "contract",
+        "kind",
+        "error"
+      ],
+      "properties": {
+        "contract": {
+          "const": "unspoken.read/0.3-provisional"
+        },
+        "kind": {
+          "const": "error"
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "access_denied",
+                "not_found",
+                "error"
+              ]
+            },
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "memoryObject": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "window",
+        "cutoff",
+        "rule_version"
+      ],
+      "properties": {
+        "label": {
+          "enum": [
+            "Feature",
+            "RoutineVersion",
+            "ChangeRecord"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "current_freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "historical": {
+          "const": true
+        },
+        "withheld_values": {
+          "type": "object",
+          "description": "present instead of values when not current"
+        }
+      }
+    },
+    "lineageNode": {
+      "type": "object",
+      "required": [
+        "label",
+        "depth",
+        "roles",
+        "state"
+      ],
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "direct_support",
+              "direct_contradiction",
+              "coverage",
+              "context",
+              "registry",
+              "derived_input",
+              "excluded",
+              "dependency"
+            ]
+          }
+        },
+        "state": {
+          "enum": [
+            "present",
+            "stale",
+            "erased"
+          ]
+        },
+        "version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "required": [
+        "subject",
+        "nodes",
+        "edges",
+        "inputs_not_available_to_caller",
+        "horizon_breaches"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/lineageNode"
+          }
+        },
+        "inputs_not_available_to_caller": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Inputs named by edges of returned nodes that the caller cannot read in this household: an input that no longer exists and an input of another household are one category, with no ids and no split (Gate 3, G3-08). Greater than 0 means the lineage is incomplete for this caller."
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "required": [
+        "receipt_id",
+        "contract",
+        "kind",
+        "subject",
+        "evidence",
+        "missing_disputed_unavailable",
+        "knowledge_horizon",
+        "configuration",
+        "times",
+        "current_standing",
+        "reproducibility",
+        "lineage_access"
+      ],
+      "properties": {
+        "contract": {
+          "const": "unspoken.trace.receipt/0.1-provisional"
+        },
+        "kind": {
+          "enum": [
+            "historical_assessment",
+            "replay"
+          ]
+        },
+        "conclusion": {
+          "type": "object",
+          "description": "only when fit for current use"
+        },
+        "historical_conclusion": {
+          "type": "object",
+          "description": "when not current: history, not an answer"
+        },
+        "current_standing": {
+          "type": "object",
+          "required": [
+            "fitness"
+          ],
+          "properties": {
+            "fitness": {
+              "$ref": "#/$defs/freshness"
+            }
+          }
+        },
+        "reproducibility": {
+          "enum": [
+            "reproducible_from_journal_prefix",
+            "not_verified:journal_entries_redacted",
+            "not_reproducible:evidence_erased",
+            "not_reproducible:inputs_not_available",
+            "unchecked:no_journal"
+          ]
+        },
+        "lineage_access": {
+          "enum": [
+            "complete",
+            "incomplete"
+          ]
+        },
+        "times": {
+          "type": "object",
+          "required": [
+            "computed_at",
+            "physical_receipt_time"
+          ],
+          "properties": {
+            "physical_receipt_time": {
+              "const": "not_recorded"
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "conclusion"
+          ]
+        },
+        {
+          "required": [
+            "historical_conclusion"
+          ]
+        }
+      ]
+    },
+    "actionClass": {
+      "enum": [
+        "RECORD",
+        "REVIEW",
+        "URGENT_VERIFY",
+        "COVERAGE_LOST",
+        "ABSTAIN"
+      ]
+    },
+    "caseState": {
+      "enum": [
+        "OPEN",
+        "ACKNOWLEDGED",
+        "VERIFYING",
+        "REOPENED",
+        "RESOLVED",
+        "UNRESOLVED",
+        "SUPERSEDED",
+        "CANCELLED_BY_POLICY",
+        "CANCELLED_ADMINISTRATIVELY"
+      ]
+    },
+    "notificationState": {
+      "enum": [
+        "QUEUED",
+        "SENT",
+        "DELIVERED",
+        "ACKNOWLEDGED",
+        "FAILED"
+      ]
+    },
+    "careDecision": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "policy",
+        "policy_status"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "computed_at": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "policy_status": {
+          "enum": [
+            "synthetic_development",
+            "reviewed"
+          ]
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "current_freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "historical": {
+          "const": true
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "action_classes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actionClass"
+          }
+        },
+        "actions": {
+          "type": "object",
+          "description": "class -> {rules, basis_ids (exact versions), spaces}"
+        },
+        "abstain_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "placement_basis": {
+          "enum": [
+            "not_used",
+            "unverified",
+            "fixture_assumption",
+            "independently_verified"
+          ]
+        },
+        "input_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        }
+      },
+      "description": "Values appear only when freshness is current, or on a historical read."
+    },
+    "careCase": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "computed_at": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "policy_status": {
+          "enum": [
+            "synthetic_development",
+            "reviewed"
+          ]
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "current_freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "historical": {
+          "const": true
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "case_key": {
+          "type": "string"
+        },
+        "action_class": {
+          "$ref": "#/$defs/actionClass"
+        },
+        "state": {
+          "$ref": "#/$defs/caseState"
+        },
+        "from_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event": {
+          "type": "string"
+        },
+        "applied": {
+          "type": "boolean"
+        },
+        "refusal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "case_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "obligations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unresolved_reason": {
+          "enum": [
+            "verification_scope_narrower_than_case",
+            "verification_inconclusive",
+            "verification_lapsed"
+          ],
+          "description": "Why the case is UNRESOLVED. An UNRESOLVED URGENT_VERIFY keeps the obligation urgent_verification_outstanding."
+        },
+        "basis_superseded": {
+          "type": "object",
+          "description": "Phase 7 R30, current reads only: basis versions a later version (a correction) has replaced, mapped to the newest version id. The case state stays lifecycle history; its basis is not fit for current use.",
+          "additionalProperties": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "basis_fit_for_current_use": {
+          "const": false
+        },
+        "reopen_rule": {
+          "type": "string",
+          "description": "Rule that reopened the case: new acquired evidence under the basis after the closure horizon, or renewed verification when provenance is unknown (Phase 7G)."
+        },
+        "reopen_evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "cancel_reason": {
+          "enum": [
+            "confirmed_duplicate",
+            "test_case",
+            "incorrectly_attributed"
+          ],
+          "description": "Reviewed administrative cancellation. Never a resolution or a safety verification."
+        },
+        "cancel_evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "reopen_underlying_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          },
+          "description": "The new acquired evidence versions under the new basis (Phase 7G)."
+        }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "computed_at": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "policy_status": {
+          "enum": [
+            "synthetic_development",
+            "reviewed"
+          ]
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "current_freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "historical": {
+          "const": true
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "channel": {
+          "const": "sandbox"
+        },
+        "state": {
+          "$ref": "#/$defs/notificationState"
+        },
+        "recipient_role": {
+          "type": "string"
+        },
+        "case_key": {
+          "type": "string"
+        }
+      },
+      "description": "Sandbox only: nothing is ever sent. Delivery never moves a care case."
+    },
+    "care": {
+      "type": "object",
+      "required": [
+        "decision",
+        "cases",
+        "notifications"
+      ],
+      "properties": {
+        "decision": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/careDecision"
+            }
+          ]
+        },
+        "cases": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/careCase"
+          }
+        },
+        "notifications": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/notification"
+          }
+        }
+      }
+    },
+    "hypothesisState": {
+      "enum": [
+        "supported",
+        "contradicted",
+        "unresolved",
+        "independently_verified"
+      ],
+      "description": "Epistemic state of one part of a proposition. Not a probability. 'superseded' is a version status, never a state."
+    },
+    "applicability": {
+      "enum": [
+        "applicable",
+        "not_applicable",
+        "undetermined"
+      ],
+      "description": "Whether the family applies to this change. not_applicable is not contradicted; undetermined is not excluded."
+    },
+    "independenceCategory": {
+      "enum": [
+        "known_shared_evidence",
+        "known_shared_source",
+        "shared_coverage_basis",
+        "no_known_overlap",
+        "independence_unknown",
+        "verified_independent"
+      ],
+      "description": "no_known_overlap is NOT independence. verified_independent only with a scoped, authorised IndependenceVerification over an otherwise no_known_overlap pair (the pair then carries verification_id)."
+    },
+    "eligibility": {
+      "enum": [
+        "executable_now",
+        "requires_authorization",
+        "requires_external_availability",
+        "not_currently_executable",
+        "unsupported_or_prohibited"
+      ]
+    },
+    "hypothesis": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "family",
+        "cutoff",
+        "known_by",
+        "rule_version",
+        "change_id"
+      ],
+      "description": "One competing hypothesis family for one observed change, as a two-part proposition: the factor was present (presence_*), and it explains the change (relationship_*). Values appear only when freshness is current, or on a historical read.",
+      "properties": {
+        "label": {
+          "const": "Hypothesis"
+        },
+        "id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "family": {
+          "enum": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+            "H6"
+          ]
+        },
+        "family_key": {
+          "type": "string"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "known_by": {
+          "type": "string"
+        },
+        "knowledge_seq": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "computed_at": {
+          "type": "string"
+        },
+        "rule_version": {
+          "type": "string"
+        },
+        "change_id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "current_freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "historical": {
+          "const": true
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "pending_reason": {
+          "type": "string"
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicability"
+        },
+        "applicability_reason": {
+          "type": "string"
+        },
+        "factor": {
+          "type": "string"
+        },
+        "presence_status": {
+          "$ref": "#/$defs/hypothesisState"
+        },
+        "presence_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relationship_status": {
+          "$ref": "#/$defs/hypothesisState"
+        },
+        "relationship_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conflict": {
+          "type": "boolean"
+        },
+        "requirements": {
+          "type": "object",
+          "description": "what would support / contradict each part; `scientific_rationale` (Phase 7B) is a cited rationale only, never a changed requirement"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "gap_id",
+              "family",
+              "part",
+              "kind",
+              "addressable"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "missing_information",
+                  "missing_sensing_verification",
+                  "unverified_context",
+                  "conflicting_evidence",
+                  "not_establishable_by_modality",
+                  "outside_model"
+                ]
+              },
+              "addressable": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "contributions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "evidence_id",
+              "family",
+              "role"
+            ],
+            "properties": {
+              "evidence_id": {
+                "$ref": "#/$defs/versionId"
+              },
+              "part": {
+                "enum": [
+                  "presence",
+                  "relationship",
+                  null
+                ]
+              },
+              "role": {
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "coverage_basis",
+                  "unverified",
+                  "excluded"
+                ]
+              }
+            }
+          }
+        },
+        "independence": {
+          "type": "object",
+          "required": [
+            "pairs",
+            "groups",
+            "known_distinct_groups",
+            "independence_claimed"
+          ],
+          "properties": {
+            "known_distinct_groups": {
+              "type": "integer"
+            },
+            "independence_claimed": {
+              "type": "boolean",
+              "description": "true only when every pair across groups is verified_independent (hyp/0.2); false otherwise"
+            },
+            "verified_pairs": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "pairs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "$ref": "#/$defs/independenceCategory"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "input_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "spaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "relationship_scope": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "H5 only (Phase 7G): measurement-impact scope over the departure days; resident_behaviour is always unknown.",
+          "properties": {
+            "kind": {
+              "const": "measurement_impact"
+            },
+            "resident_behaviour": {
+              "const": "unknown"
+            }
+          }
+        },
+        "science_context": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Phase 7B: the household's adopted scientific registry release as context. Never evidence: contributes is always false and no epistemic state depends on it.",
+          "required": [
+            "role",
+            "contributes",
+            "status",
+            "adoption_id",
+            "registry_release",
+            "registry_hash"
+          ],
+          "properties": {
+            "role": {
+              "const": "scientific_context"
+            },
+            "contributes": {
+              "const": false
+            },
+            "status": {
+              "type": "string"
+            },
+            "adoption_id": {
+              "type": "string"
+            },
+            "registry_release": {
+              "type": "string"
+            },
+            "registry_hash": {
+              "type": "string"
+            },
+            "cited": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rationale": {
+              "type": "array"
+            },
+            "templates": {
+              "type": "array"
+            },
+            "boundaries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "blocked_promotions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "candidate_propositions": {
+              "type": "array",
+              "description": "versioned template expansion: scoped, unresolved propositions with provenance",
+              "items": {
+                "type": "object",
+                "required": [
+                  "template_ref",
+                  "template_rule",
+                  "proposition",
+                  "status",
+                  "limitations"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "unresolved"
+                  }
+                }
+              }
+            },
+            "review_basis": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "R29: review depths of the registry objects this context uses. synthetic_fixture_reviews true means they were reviewed only as synthetic fixtures, never a reading of any source.",
+              "properties": {
+                "depths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "synthetic_fixture_reviews": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "analytical_findings": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Phase 7 R28: executed research-derived investigations that bear on this family's question. Derived analytical findings: never new evidence, never independent corroboration, never counted toward the hypothesis's state. An entry not fit for current use (change revised, input replaced) is history, not a current answer.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "tests",
+              "outcome",
+              "answer",
+              "reason",
+              "evidence_class",
+              "new_source",
+              "independent_corroboration",
+              "counts_toward_state",
+              "limitations",
+              "config",
+              "fit_for_current_use"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "tests": {
+                "type": "array"
+              },
+              "outcome": {
+                "enum": [
+                  "support",
+                  "contradict",
+                  "inconclusive"
+                ]
+              },
+              "answer": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "evidence_class": {
+                "const": "derived_analytical_finding"
+              },
+              "new_source": {
+                "const": false
+              },
+              "independent_corroboration": {
+                "const": false
+              },
+              "counts_toward_state": {
+                "const": false
+              },
+              "limitations": {
+                "type": "string"
+              },
+              "config": {
+                "type": "string"
+              },
+              "inputs": {
+                "type": "integer"
+              },
+              "fit_for_current_use": {
+                "type": "boolean"
+              },
+              "not_fit_because": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "change_record_revised",
+                    "inputs_superseded",
+                    "change_record_unavailable"
+                  ]
+                }
+              },
+              "inputs_superseded": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidenceRecommendation": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "cutoff",
+        "known_by",
+        "rule_version",
+        "change_id"
+      ],
+      "description": "Next best evidence for one observed change. A recommendation is never evidence. No scores: priority classes, hard constraints and Pareto dominance; ties are kept.",
+      "properties": {
+        "label": {
+          "const": "EvidenceRecommendation"
+        },
+        "id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "known_by": {
+          "type": "string"
+        },
+        "rule_version": {
+          "type": "string"
+        },
+        "change_id": {
+          "$ref": "#/$defs/versionId"
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "current_freshness": {
+          "$ref": "#/$defs/freshness"
+        },
+        "historical": {
+          "const": true
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "status": {
+          "enum": [
+            "recommend",
+            "urgent_obligation_first",
+            "abstain"
+          ]
+        },
+        "recommended": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "actor"
+            ]
+          }
+        },
+        "abstain_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "eligibility",
+              "priority_class",
+              "reason"
+            ],
+            "properties": {
+              "eligibility": {
+                "$ref": "#/$defs/eligibility"
+              },
+              "priority_class": {
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "tests": {
+                "type": "array"
+              },
+              "new_source": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "source_overlap": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "known_shared_source, or reanalysis_of_existing_observations: a kind that re-reads the household's own observations is never a new source and never corroborates them."
+              },
+              "unmet_prerequisites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Phase 7 R28: research-derived kinds only. Every unmet prerequisite, with its numbers: comparable_history, same_season_history, device_status_records, second_channel."
+              },
+              "research_basis": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Scenario and candidate markers in the owner's research matrix (text kept local)."
+              },
+              "scientific_narrowing": {
+                "type": "array",
+                "description": "Phase 7 R28: parts removed by an admitted measurement boundary, with the construct and boundary ids."
+              },
+              "eligibility_before_science": {
+                "$ref": "#/$defs/eligibility"
+              },
+              "evidence_class": {
+                "enum": [
+                  "analysis_of_authorised_records",
+                  "request_for_unavailable_records"
+                ],
+                "description": "Phase 7 R28, research-derived kinds only: an analysis of records the household already holds, or a request for records it does not hold (prerequisite unmet)."
+              },
+              "config": {
+                "type": "string",
+                "description": "The investigation configuration (id@version) the prerequisites were evaluated with; declared development values, unvalidated."
+              },
+              "finding_id": {
+                "type": "string",
+                "description": "already_investigated: the finding recorded for this version of the change."
+              },
+              "previous_finding": {
+                "type": "string",
+                "description": "An earlier finding about an earlier version of the change; history, not a current answer."
+              }
+            }
+          }
+        },
+        "selection": {
+          "type": "object",
+          "properties": {
+            "tied": {
+              "type": "boolean"
+            },
+            "deferred": {
+              "type": "array"
+            },
+            "excluded": {
+              "type": "array"
+            },
+            "operational_order": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "basis": {
+                  "const": "operational_tiebreak_not_scientific"
+                }
+              }
+            }
+          }
+        },
+        "hypothesis_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "care_case_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionId"
+          }
+        },
+        "science_context": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Phase 7B: science-informed NBE context. Informs candidate rationale and names what the available modality cannot establish; never changes authorisation, privacy, availability, urgency or care constraints. Phase 7 R28: admitted measurement boundaries may narrow or exclude a candidate whose answer relies on household sensing (suitability); selection_changed_by_science is computed by comparing the selection with and without that step. Never evidence.",
+          "required": [
+            "role",
+            "contributes",
+            "status",
+            "registry_hash"
+          ],
+          "properties": {
+            "role": {
+              "const": "scientific_context"
+            },
+            "contributes": {
+              "const": false
+            },
+            "selection_changed_by_science": {
+              "type": "boolean"
+            },
+            "suitability": {
+              "type": "array",
+              "description": "Phase 7 R28: one decision per candidate that relies on household sensing: no_admitted_boundary_applies, narrowed, excluded or tests_nothing_before_suitability, with the unsuitable parts and the boundary ids.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "outcome",
+                  "unsuitable_parts",
+                  "suitable_parts"
+                ]
+              }
+            },
+            "suitability_rule": {
+              "type": "string"
+            },
+            "selection_parts_changed_by_science": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "status",
+                  "recommended",
+                  "deferred",
+                  "excluded"
+                ]
+              }
+            },
+            "status": {
+              "type": "string"
+            },
+            "registry_hash": {
+              "type": "string"
+            },
+            "candidate_rationale": {
+              "type": "object"
+            },
+            "unobservable_questions": {
+              "type": "array"
+            },
+            "registry_evidence_candidates": {
+              "type": "array"
+            },
+            "cited": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "review_basis": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "R29: review depths of the registry objects this context uses. synthetic_fixture_reviews true means they were reviewed only as synthetic fixtures, never a reading of any source.",
+              "properties": {
+                "depths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "synthetic_fixture_reviews": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "object",
+      "required": [
+        "change_key",
+        "hypotheses",
+        "recommendation"
+      ],
+      "properties": {
+        "change_key": {
+          "type": "string"
+        },
+        "hypotheses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hypothesis"
+          }
+        },
+        "recommendation": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/evidenceRecommendation"
+            }
+          ]
+        }
+      }
+    },
+    "ancestryPair": {
+      "type": "object",
+      "required": [
+        "a",
+        "b",
+        "lineage_complete",
+        "overlap_status",
+        "verified_independence",
+        "shared_evidence",
+        "shared_derived",
+        "shared_channels",
+        "shared_direct_channels",
+        "shares_coverage_basis"
+      ],
+      "properties": {
+        "overlap_status": {
+          "enum": [
+            "independence_unknown",
+            "known_shared_evidence",
+            "known_shared_source",
+            "shared_coverage_basis",
+            "no_known_overlap"
+          ],
+          "description": "What the graph shows. no_known_overlap is NOT independence; independence_unknown when a lineage is incomplete."
+        },
+        "verified_independence": {
+          "const": false,
+          "description": "Lineage never establishes independence; only a scoped verification record can (Phase 6 hypotheses)."
+        },
+        "independent_direct_sources": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "DEPRECATED (kept for 0.2/0.3 readers): only 'no known direct-source overlap in complete lineages'. Never display as independence; read overlap_status."
+        },
+        "lineage_complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sharedAncestry": {
+      "type": "object",
+      "required": [
+        "pairs",
+        "sources"
+      ],
+      "properties": {
+        "pairs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ancestryPair"
+          }
+        }
+      }
+    },
+    "evidenceRequest": {
+      "type": "object",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "freshness",
+        "is_evidence"
+      ],
+      "properties": {
+        "label": {
+          "const": "EvidenceRequest"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "freshness": {
+          "enum": [
+            "current",
+            "pending_revision"
+          ]
+        },
+        "is_evidence": {
+          "const": false
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "state": {
+          "enum": [
+            "REQUESTED",
+            "ACCEPTED",
+            "FULFILLED",
+            "DECLINED",
+            "CANCELLED",
+            "UNOBTAINABLE"
+          ]
+        },
+        "fulfilled_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recommendation_id": {
+          "type": "string"
+        },
+        "candidate_kind": {
+          "type": "string"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "version",
+              "event",
+              "state",
+              "applied"
+            ]
+          }
+        },
+        "candidate_actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requested_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "When the request was made (Phase 7G); evidence known before it cannot fulfil it."
+        },
+        "evidence_assessment": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Phase 7G: per named evidence id, whether it was received, relevant and qualified, and why not. Ids outside the household are reported only as not found.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "received",
+              "relevant",
+              "qualified"
+            ]
+          }
+        },
+        "outcomes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "enum": [
+              "support",
+              "contradict",
+              "inconclusive"
+            ]
+          }
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why the request ended or was declined; for an investigation made UNOBTAINABLE at execution, prerequisite:<the first unmet prerequisite>."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "freshness": {
+                "const": "pending_revision"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "withheld_values"
+            ],
+            "not": {
+              "required": [
+                "state"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "freshness": {
+                "const": "current"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "state",
+              "history",
+              "fulfilled_by",
+              "recommendation_id"
+            ]
+          }
+        }
+      ]
+    },
+    "investigationFinding": {
+      "type": "object",
+      "description": "Phase 7 R28: the recorded result of one executed research-derived investigation (HypothesisEngine.investigation_findings). It re-reads records already held: input_ids names every input version (TRACE lineage follows them). Its outcome answers the investigation's own question (`answer`), never a hypothesis's state. Current read: `pending_revision` (values withheld) while the change's hypotheses await revision, else `current` with fit_for_current_use. Historical read (as_of): `historical` with today's current_fit_for_use alongside.",
+      "required": [
+        "label",
+        "id",
+        "version",
+        "is_new_evidence"
+      ],
+      "properties": {
+        "label": {
+          "const": "InvestigationFinding"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "is_new_evidence": {
+          "const": false
+        },
+        "investigation_kind": {
+          "enum": [
+            "multi_week_trend_review",
+            "seasonal_baseline_comparison",
+            "sensor_health_log_review",
+            "cross_sensor_consistency_check"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "support",
+            "contradict",
+            "inconclusive"
+          ]
+        },
+        "answer": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "measures": {
+          "type": "object"
+        },
+        "tests": {
+          "type": "array"
+        },
+        "evidence_class": {
+          "const": "derived_analytical_finding"
+        },
+        "new_source": {
+          "const": false
+        },
+        "independent_corroboration": {
+          "const": false
+        },
+        "source_overlap": {
+          "enum": [
+            "reanalysis_of_existing_observations",
+            "analysis_of_existing_device_records"
+          ]
+        },
+        "input_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "config": {
+          "type": "string"
+        },
+        "config_status": {
+          "type": "string"
+        },
+        "config_values": {
+          "type": "object"
+        },
+        "executed_by": {
+          "type": "string"
+        },
+        "grant_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limitations": {
+          "type": "string"
+        },
+        "change_id": {
+          "type": "string"
+        },
+        "change_key": {
+          "type": "string"
+        },
+        "request_key": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "scientific_narrowing": {
+          "type": "array"
+        },
+        "science_basis": {
+          "type": "object"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "computed_at": {
+          "type": "string"
+        },
+        "rule_version": {
+          "type": "string"
+        },
+        "freshness": {
+          "enum": [
+            "current",
+            "pending_revision"
+          ]
+        },
+        "withheld_values": {
+          "const": true
+        },
+        "historical": {
+          "const": true
+        },
+        "fit_for_current_use": {
+          "type": "boolean"
+        },
+        "not_fit_because": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "change_record_revised",
+              "inputs_superseded",
+              "change_record_unavailable"
+            ]
+          }
+        },
+        "inputs_superseded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "current_fit_for_use": {
+          "type": "boolean"
+        },
+        "current_not_fit_because": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "change_record_revised",
+              "inputs_superseded",
+              "change_record_unavailable"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "freshness": {
+                "const": "pending_revision"
+              }
+            },
+            "required": [
+              "freshness"
+            ]
+          },
+          "then": {
+            "required": [
+              "withheld_values"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "outcome"
+                  ]
+                },
+                {
+                  "required": [
+                    "input_ids"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "freshness": {
+                "const": "current"
+              }
+            },
+            "required": [
+              "freshness"
+            ]
+          },
+          "then": {
+            "required": [
+              "investigation_kind",
+              "outcome",
+              "answer",
+              "reason",
+              "evidence_class",
+              "new_source",
+              "independent_corroboration",
+              "input_ids",
+              "config",
+              "config_status",
+              "executed_by",
+              "limitations",
+              "change_id",
+              "request_key",
+              "fit_for_current_use"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "historical"
+            ]
+          },
+          "then": {
+            "required": [
+              "investigation_kind",
+              "outcome",
+              "answer",
+              "reason",
+              "evidence_class",
+              "new_source",
+              "independent_corroboration",
+              "input_ids",
+              "config",
+              "config_status",
+              "executed_by",
+              "limitations",
+              "change_id",
+              "request_key",
+              "current_fit_for_use"
+            ],
+            "not": {
+              "required": [
+                "freshness"
+              ]
+            }
+          }
+        },
+        {
+          "oneOf": [
+            {
+              "required": [
+                "freshness"
+              ]
+            },
+            {
+              "required": [
+                "historical"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

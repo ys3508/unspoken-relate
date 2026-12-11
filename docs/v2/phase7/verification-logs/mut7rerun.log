@@ -1,0 +1,20 @@
+code: 3fb95414e4cc30fcd4d93a91c502b541feb49d57 + UNCOMMITTED CHANGES; mutants 8; jobs 2; timeout 900 s per run
+targeted mode; areas run against the full suite: none
+BASELINE OK  Ran 35 tests in 86.316s; OK
+CAUGHT P7B adoption does not trigger revision  ->  targeted test_science_engine: Ran 7 tests in 19.761s; FAILED (failures=1, errors=4) | caught by: test_science_adds_a_rationale_and_moves_no_personal_state (test_science_engine.Adoption.test_science_adds_a_rationale_and_moves_no_personal_state): AssertionError: 1 not greater than 1
+  [1/8] caught 1 missed 0 invalid 0 error_only 0 remaining 7
+CAUGHT P7B scientific context counted as contributing  ->  targeted test_science_engine: Ran 7 tests in 20.497s; FAILED (failures=1) | caught by: test_science_adds_a_rationale_and_moves_no_personal_state (test_science_engine.Adoption.test_science_adds_a_rationale_and_moves_no_personal_state): AssertionError: True is not False : scientific context is never evidence
+  [2/8] caught 2 missed 0 invalid 0 error_only 0 remaining 6
+CAUGHT P7B TRACE omits the scientific section  ->  targeted test_science_engine: Ran 7 tests in 21.094s; FAILED (failures=1) | caught by: test_science_adds_a_rationale_and_moves_no_personal_state (test_science_engine.Adoption.test_science_adds_a_rationale_and_moves_no_personal_state): AssertionError: 'scientific_context' not found in {'receipt_id': 'a2cc312110ae8456f9481d4b9e435612', 'contract': 'unspoken.trace.receipt/0.1-provisional', 'kind': 'historical_assessment', 'subject': {'id': 'synthetic:mem
+  [3/8] caught 3 missed 0 invalid 0 error_only 0 remaining 5
+CAUGHT P7E episodes read every household  ->  targeted test_episodes_labels: Ran 8 tests in 20.538s; FAILED (failures=1, errors=4) | caught by: test_another_household_is_never_joined_or_read (test_episodes_labels.ComparableEpisodes.test_another_household_is_never_joined_or_read): AssertionError: a carer of home-a must be able to retrieve home-a's own history: AccessDenied('scope_not_granted: request names a subject outside the grant')
+  [4/8] caught 4 missed 0 invalid 0 error_only 0 remaining 4
+CAUGHT P7E episodes look forwards  ->  targeted test_episodes_labels: Ran 8 tests in 21.690s; FAILED (failures=1) | caught by: test_a_later_period_is_never_an_earlier_episode_even_when_known (test_episodes_labels.ComparableEpisodes.test_a_later_period_is_never_an_earlier_episode_even_when_known): The horizon admits the later change (its journal position is earlier than this view's),
+  [5/8] caught 5 missed 0 invalid 0 error_only 0 remaining 3
+CAUGHT P7DF context removal ignored  ->  targeted test_whatif_families: Ran 5 tests in 47.146s; FAILED (failures=1) | caught by: test_8_context_variation_adds_and_removes_household_context (test_whatif_families.Families.test_8_context_variation_adds_and_removes_household_context): + [['context_fact', 'r1', None]]
+  [6/8] caught 6 missed 0 invalid 0 error_only 0 remaining 2
+CAUGHT P7EF unknown dimension compared  ->  targeted test_selfaudit_capability: Ran 15 tests in 3.903s; FAILED (failures=1, errors=3) | caught by: test_an_unknown_dimension_makes_candidates_incomparable (test_selfaudit_capability.CapabilityPlanning.test_an_unknown_dimension_makes_candidates_incomparable): AssertionError: an unknown dimension must give 'not comparable', not TypeError("'>' not supported between instances of 'NoneType' and 'int'")
+  [7/8] caught 7 missed 0 invalid 0 error_only 0 remaining 1
+ERROR_ONLY P7DF capability simulation may add observations  ->  full suite: Ran 533 tests in 757.602s; FAILED (errors=1) | errors only: test_10_capability_adds_a_sensor_but_never_its_data (test_whatif_families.Families.test_10_capability_adds_a_sensor_but_never_its_data): KeyError: 'reason'
+  [8/8] caught 7 missed 0 invalid 0 error_only 1 remaining 0
+7/8 mutations caught; missed 0; invalid 0; error_only 1

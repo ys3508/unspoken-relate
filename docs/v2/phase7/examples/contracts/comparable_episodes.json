@@ -1,0 +1,25 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+    "comparable_episodes": [],
+    "current_pattern": [
+      [
+        "count",
+        "lower"
+      ]
+    ],
+    "earlier_without_pattern_change": [],
+    "knowledge_horizon": {
+      "knowledge_seq": 98
+    },
+    "rule": "episodes/0.1-synthetic",
+    "statement": "descriptive comparison with the same household's own earlier change records; not a prediction, not a cause, not a clinical finding",
+    "status": "no_comparable_episode_in_recorded_history",
+    "subject": "synthetic:mem1:household:home-a"
+  },
+  "interface": "python_api",
+  "kind": "comparable_episodes",
+  "status": "example_snapshot",
+  "synthetic": true
+}

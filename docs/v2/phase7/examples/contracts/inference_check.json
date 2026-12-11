@@ -1,0 +1,31 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": [
+    {
+      "allowed": false,
+      "boundaries": [
+        "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+      ],
+      "promotion": "diagnosis",
+      "reason": "prohibited_by_product_constraint"
+    },
+    {
+      "allowed": false,
+      "boundaries": [
+        "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+      ],
+      "promotion": "baseline_replacement",
+      "reason": "prohibited_by_product_constraint"
+    },
+    {
+      "allowed": true,
+      "boundaries": [],
+      "promotion": "routine_change",
+      "reason": "not_named_by_any_constraint"
+    }
+  ],
+  "interface": "python_api",
+  "kind": "inference_check",
+  "status": "example_snapshot",
+  "synthetic": true
+}

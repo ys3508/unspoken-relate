@@ -1,0 +1,29 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": [
+    {
+      "computed_at": "2026-12-11T08:44:28.133912Z",
+      "cutoff": "2026-03-17T19:20:00.000000Z",
+      "freshness": "pending_revision",
+      "id": "synthetic:mem1:investigation_finding:59bdf6b9f5d65b5b5e7c2942d37da25a@1",
+      "is_new_evidence": false,
+      "label": "InvestigationFinding",
+      "rule_version": "investigation/0.1-synthetic",
+      "version": 1,
+      "withheld_values": true
+    },
+    {
+      "computed_at": "2026-12-11T08:44:27.755080Z",
+      "cutoff": "2026-03-17T18:20:00.000000Z",
+      "freshness": "pending_revision",
+      "id": "synthetic:mem1:investigation_finding:5c49a1bd89e958fca51bb71136a4cc69@1",
+      "is_new_evidence": false,
+      "label": "InvestigationFinding",
+      "rule_version": "investigation/0.1-synthetic",
+      "version": 1,
+      "withheld_values": true
+    }
+  ],
+  "kind": "investigation_findings",
+  "synthetic": true
+}

@@ -98,9 +98,17 @@ class LineageAndReceipts(unittest.TestCase):
         with self.assertRaises(AccessDenied) as e:                       # a refusal, not "not found"
             rc(self.w, feature(self.w, 3)["id"], scope=M.A, grant=g)
         self.assertEqual(e.exception.code, "scope_not_granted")
-        with self.assertRaises(AccessDenied) as e:                       # named under the wrong household
-            rc(self.w, feature(self.w, 3)["id"], scope=M.B)
-        self.assertEqual(e.exception.code, "scope_not_granted")
+        # Named under a household the caller may read, but not the record's own: answered exactly as
+        # for an id that does not exist, so the answer does not confirm it exists (Gate 3, G3-08).
+        # (Until the G3-08 correction this was a scope_not_granted refusal carrying a count.)
+        fid = feature(self.w, 3)["id"]
+        missing = fid.rsplit(":", 1)[0] + ":0000000000000000000000000000dead@1"
+        answers = []
+        for i in (fid, missing):
+            with self.assertRaises(LookupError) as e:
+                rc(self.w, i, scope=M.B)
+            answers.append((type(e.exception), str(e.exception).replace(i, "<id>")))
+        self.assertEqual(answers[0], answers[1])
 
     def test_a_replay_is_labelled_as_a_replay(self):
         from unspoken.observability.engine import WindowRequest
@@ -288,7 +296,7 @@ class ReadContractExamples(unittest.TestCase):
         import json
         import pathlib
         root = pathlib.Path(__file__).parents[2]
-        schema = json.loads((root / "schemas/read-0.1-provisional.schema.json").read_text())["$defs"]
+        schema = json.loads((root / "schemas/read-0.3-provisional.schema.json").read_text())["$defs"]
         files = sorted((root / "docs/v2/trace/examples").glob("*.json"))
         self.assertGreaterEqual(len(files), 18)
         kinds = schema["envelope"]["properties"]["kind"]["enum"]
@@ -296,7 +304,7 @@ class ReadContractExamples(unittest.TestCase):
         fresh = schema["freshness"]["enum"]
         for f in files:
             d = json.loads(f.read_text())
-            self.assertEqual(d["contract"], "unspoken.read/0.1-provisional", f.name)
+            self.assertEqual(d["contract"], "unspoken.read/0.3-provisional", f.name)
             if d["kind"] == "error":
                 self.assertIn(d["error"]["type"], schema["error"]["properties"]["error"]["properties"]["type"]["enum"])
                 continue
@@ -312,6 +320,20 @@ class ReadContractExamples(unittest.TestCase):
                 self.assertEqual(r["times"]["physical_receipt_time"], "not_recorded")
                 # Only a current receipt shows a conclusion.
                 self.assertEqual("conclusion" in r, r["current_standing"]["fitness"] == "current", f.name)
+            if d["kind"] == "care":
+                c = d["data"]
+                for part in [c["decision"], *c["cases"].values(), *c["notifications"].values()]:
+                    if part is None:
+                        continue
+                    st = part.get("freshness") or part.get("current_freshness")
+                    self.assertIn(st, fresh, f.name)
+                    if part.get("freshness") not in (None, "current"):
+                        self.assertNotIn("state", part, f.name)
+                        self.assertNotIn("action_classes", part, f.name)
+                    self.assertEqual(part["policy_status"], "synthetic_development", f.name)
+                for n in c["notifications"].values():
+                    if "channel" in n:
+                        self.assertEqual(n["channel"], "sandbox", f.name)
             if d["kind"] == "memory_objects":
                 for o in d["data"].values():
                     st = o.get("freshness") or o.get("current_freshness")

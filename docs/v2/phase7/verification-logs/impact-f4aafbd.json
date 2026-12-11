@@ -1,0 +1,1765 @@
+{
+  "final_commit": "f4aafbd",
+  "mutants": 74,
+  "carry_forward": [
+    "G2-D2 known evidence reopens a closed case"
+  ],
+  "must_rerun": [
+    "CARE closed case never reopens",
+    "HYP a hypothesis accepted as acquired evidence for a request",
+    "HYP non-executable candidate may be requested",
+    "P7B TRACE omits the scientific section",
+    "P7B TRACE science section contributes",
+    "P7B adoption authority not checked",
+    "P7B adoption does not trigger revision",
+    "P7B registry used without its adopted hash",
+    "P7B retired adoption still applied",
+    "P7B science replaces the requirement",
+    "P7B scientific context counted as contributing",
+    "P7B template proposition presented as supported",
+    "P7B unreviewed evidence candidates cited",
+    "P7D a WHAT_IF store may persist",
+    "P7D added records marked actual",
+    "P7D counterfactual reported without baseline parity",
+    "P7D fingerprint leaves the journal out",
+    "P7D historical replay ignores its horizon",
+    "P7D isolation assumed, not checked",
+    "P7D operation may add any record kind",
+    "P7D requester authority not checked",
+    "P7DF capability simulation may add observations",
+    "P7DF context removal ignored",
+    "P7E episodes ignore the knowledge horizon",
+    "P7E episodes look forwards",
+    "P7E episodes read every household",
+    "P7E episodes treat an unassessed period as a pattern",
+    "P7E label circularity not flagged",
+    "P7E label partition always respected",
+    "P7E label process presence assumed",
+    "P7EF a gap without a stated need is guessed",
+    "P7EF gap sets compared by size",
+    "P7EF unknown dimension compared",
+    "P7EF verified impairment leaves a channel usable",
+    "P7G attribution evidence about any channel",
+    "P7G cancellation reason is not checked against its evidence",
+    "P7G duplicate needs no shared basis",
+    "P7G future cancellation evidence accepted",
+    "P7G partial H5 impairment called verified",
+    "P7G partly unverified departure days contradict H5",
+    "P7G recomputed version counted as new evidence",
+    "P7G test provenance need not name this case",
+    "P7G two channels of one device are separate sources",
+    "P7I a deferred research kind can be recommended",
+    "P7I a missing fulfilment contract is ignored",
+    "P7I an inadequate baseline accepted",
+    "P7I one channel counts as cross-sensor",
+    "P7I prerequisites never evaluated",
+    "P7I reanalysis not marked as an existing source",
+    "P7I same-season history not required",
+    "P7R a branch that refused a record is still reported",
+    "P7R every source looks like a fixture",
+    "P7R fixture content may claim a real review depth",
+    "P7R fixture depth accepted on real-source content",
+    "P7R fixture review supports policy-scope approval",
+    "P7R fixture review worded as a reading",
+    "P7R importer accepts a mislabelled fixture source",
+    "P7R journal forgets the last time on reopen",
+    "P7R reference hides a fixture review",
+    "P7R retracted claim still informs the requirement",
+    "P7S a duplicate counts as a rejection",
+    "P7S a partly refused hypothetical branch is reported",
+    "P7S an added kind may replace a built-in one",
+    "P7S an unsuitable candidate keeps its priority",
+    "P7S boundary origin presented as real",
+    "P7S care read ignores a superseded basis",
+    "P7S fixture release adopted in any mode",
+    "P7S receipt drops the review basis",
+    "P7S receipt ignores a superseded input",
+    "P7S refusal reason loses its scope",
+    "P7S selection change never reported",
+    "P7S suitability never narrows",
+    "TRACE one channel counted as independent sources"
+  ],
+  "by_mutant": {
+    "TRACE one channel counted as independent sources": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/trace/lineage.py",
+      "tests": [
+        "test_trace",
+        "test_memory"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "CARE closed case never reopens": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/care/engine.py",
+      "tests": [
+        "test_care"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "HYP a hypothesis accepted as acquired evidence for a request": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/requests.py",
+      "tests": [
+        "test_hypothesis_rules"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "HYP non-executable candidate may be requested": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/requests.py",
+      "tests": [
+        "test_hypothesis_rules"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7G cancellation reason is not checked against its evidence": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/care/engine.py",
+      "tests": [
+        "test_phase7_semantics",
+        "test_gate2_closure"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7G duplicate needs no shared basis": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/care/lifecycle.py",
+      "tests": [
+        "test_phase7_semantics",
+        "test_gate2_closure"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7G test provenance need not name this case": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/care/lifecycle.py",
+      "tests": [
+        "test_phase7_semantics",
+        "test_gate2_closure"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7G attribution evidence about any channel": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/care/lifecycle.py",
+      "tests": [
+        "test_phase7_semantics",
+        "test_gate2_closure"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7G future cancellation evidence accepted": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/care/lifecycle.py",
+      "tests": [
+        "test_phase7_semantics",
+        "test_gate2_closure"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7G recomputed version counted as new evidence": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/care/lifecycle.py",
+      "tests": [
+        "test_phase7_semantics",
+        "test_gate2_closure"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7G partial H5 impairment called verified": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/rules.py",
+      "tests": [
+        "test_phase7_semantics",
+        "test_gate2_closure"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7G partly unverified departure days contradict H5": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/rules.py",
+      "tests": [
+        "test_phase7_semantics",
+        "test_gate2_closure"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7G two channels of one device are separate sources": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/trace/lineage.py",
+      "tests": [
+        "test_phase7_semantics",
+        "test_gate2_closure"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7D isolation assumed, not checked": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/engine.py",
+      "tests": [
+        "test_whatif"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7D counterfactual reported without baseline parity": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/engine.py",
+      "tests": [
+        "test_whatif"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7D historical replay ignores its horizon": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/engine.py",
+      "tests": [
+        "test_whatif"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7D added records marked actual": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/engine.py",
+      "tests": [
+        "test_whatif"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7D operation may add any record kind": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/branch.py",
+      "tests": [
+        "test_whatif"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7D fingerprint leaves the journal out": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/engine.py",
+      "tests": [
+        "test_whatif"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7D a WHAT_IF store may persist": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/store/base.py",
+      "tests": [
+        "test_whatif"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7D requester authority not checked": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/engine.py",
+      "tests": [
+        "test_whatif"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B scientific context counted as contributing": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/engine.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B adoption authority not checked": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/engine.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B registry used without its adopted hash": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/engine.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B science replaces the requirement": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/engine.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B adoption does not trigger revision": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/engine.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B retired adoption still applied": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/engine.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B TRACE science section contributes": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/trace/receipt.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B TRACE omits the scientific section": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/trace/receipt.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B template proposition presented as supported": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/reasoning.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7B unreviewed evidence candidates cited": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/engine.py",
+      "tests": [
+        "test_science_engine"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7E episodes ignore the knowledge horizon": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/memory/episodes.py",
+      "tests": [
+        "test_episodes_labels"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7E episodes read every household": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/memory/episodes.py",
+      "tests": [
+        "test_episodes_labels"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7E episodes treat an unassessed period as a pattern": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/memory/episodes.py",
+      "tests": [
+        "test_episodes_labels"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7E episodes look forwards": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/memory/episodes.py",
+      "tests": [
+        "test_episodes_labels"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7E label circularity not flagged": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/audit/labels.py",
+      "tests": [
+        "test_episodes_labels"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7E label process presence assumed": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/audit/labels.py",
+      "tests": [
+        "test_episodes_labels"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7E label partition always respected": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/audit/labels.py",
+      "tests": [
+        "test_episodes_labels"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7DF capability simulation may add observations": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/branch.py",
+      "tests": [
+        "test_whatif_families"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7DF context removal ignored": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/branch.py",
+      "tests": [
+        "test_whatif_families"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7EF verified impairment leaves a channel usable": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/audit/selfaudit.py",
+      "tests": [
+        "test_selfaudit_capability"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7EF unknown dimension compared": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/capability/planning.py",
+      "tests": [
+        "test_selfaudit_capability"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7EF gap sets compared by size": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/capability/planning.py",
+      "tests": [
+        "test_selfaudit_capability"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7EF a gap without a stated need is guessed": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/capability/planning.py",
+      "tests": [
+        "test_selfaudit_capability"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R a branch that refused a record is still reported": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/engine.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R fixture depth accepted on real-source content": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/governance.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R fixture content may claim a real review depth": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/governance.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R fixture review supports policy-scope approval": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/governance.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R importer accepts a mislabelled fixture source": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/importer.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R every source looks like a fixture": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/governance.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R reference hides a fixture review": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/registry.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R fixture review worded as a reading": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/reasoning.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R retracted claim still informs the requirement": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/registry.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7R journal forgets the last time on reopen": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/journal/journal.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S suitability never narrows": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/reasoning.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S an unsuitable candidate keeps its priority": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/reasoning.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S selection change never reported": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/engine.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S an added kind may replace a built-in one": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/nbe.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S boundary origin presented as real": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/reasoning.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S fixture release adopted in any mode": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/science/governance.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S receipt drops the review basis": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/trace/receipt.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S receipt ignores a superseded input": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/trace/receipt.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S care read ignores a superseded basis": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/care/engine.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S a duplicate counts as a rejection": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/branch.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S refusal reason loses its scope": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/engine.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7S a partly refused hypothetical branch is reported": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/whatif/engine.py",
+      "tests": [
+        "test_science_registry",
+        "test_science_engine",
+        "test_whatif_families",
+        "test_reopen_time"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py"
+      ],
+      "carry_forward": false
+    },
+    "P7I prerequisites never evaluated": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/nbe.py",
+      "tests": [
+        "test_investigation_rules",
+        "test_nbe_inventory"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py",
+        "tests/v2/test_investigation_rules.py",
+        "tests/v2/test_nbe_inventory.py"
+      ],
+      "carry_forward": false
+    },
+    "P7I a missing fulfilment contract is ignored": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/nbe.py",
+      "tests": [
+        "test_investigation_rules",
+        "test_nbe_inventory"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py",
+        "tests/v2/test_investigation_rules.py",
+        "tests/v2/test_nbe_inventory.py"
+      ],
+      "carry_forward": false
+    },
+    "P7I a deferred research kind can be recommended": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/nbe.py",
+      "tests": [
+        "test_investigation_rules",
+        "test_nbe_inventory"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py",
+        "tests/v2/test_investigation_rules.py",
+        "tests/v2/test_nbe_inventory.py"
+      ],
+      "carry_forward": false
+    },
+    "P7I reanalysis not marked as an existing source": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/nbe.py",
+      "tests": [
+        "test_investigation_rules",
+        "test_nbe_inventory"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py",
+        "tests/v2/test_investigation_rules.py",
+        "tests/v2/test_nbe_inventory.py"
+      ],
+      "carry_forward": false
+    },
+    "P7I an inadequate baseline accepted": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/investigation.py",
+      "tests": [
+        "test_investigation_rules",
+        "test_nbe_inventory"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py",
+        "tests/v2/test_investigation_rules.py",
+        "tests/v2/test_nbe_inventory.py"
+      ],
+      "carry_forward": false
+    },
+    "P7I one channel counts as cross-sensor": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/investigation.py",
+      "tests": [
+        "test_investigation_rules",
+        "test_nbe_inventory"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py",
+        "tests/v2/test_investigation_rules.py",
+        "tests/v2/test_nbe_inventory.py"
+      ],
+      "carry_forward": false
+    },
+    "P7I same-season history not required": {
+      "campaign": "M9",
+      "snapshot": "6d4a86f",
+      "target": "src/unspoken/hypothesis/investigation.py",
+      "tests": [
+        "test_investigation_rules",
+        "test_nbe_inventory"
+      ],
+      "anchor_unique": true,
+      "changed_in_scope": [
+        "src/unspoken/__init__.py",
+        "src/unspoken/contracts/enums.py",
+        "src/unspoken/contracts/records.py",
+        "src/unspoken/hypothesis/engine.py",
+        "src/unspoken/hypothesis/investigation.py",
+        "src/unspoken/hypothesis/nbe.py",
+        "src/unspoken/hypothesis/requests.py",
+        "src/unspoken/store/schema.py",
+        "src/unspoken/trace/lineage.py",
+        "src/unspoken/trace/receipt.py",
+        "tests/v2/test_investigation_rules.py",
+        "tests/v2/test_nbe_inventory.py"
+      ],
+      "carry_forward": false
+    },
+    "G2-D2 known evidence reopens a closed case": {
+      "campaign": "M6",
+      "snapshot": "184008a",
+      "target": "src/unspoken/care/lifecycle.py",
+      "tests": [],
+      "anchor_unique": true,
+      "changed_in_scope": [],
+      "carry_forward": true
+    }
+  }
+}

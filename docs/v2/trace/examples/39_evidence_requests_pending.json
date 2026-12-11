@@ -1,0 +1,18 @@
+{
+  "contract": "unspoken.read/0.3-provisional",
+  "data": [
+    {
+      "computed_at": "2026-12-11T08:44:13.951737Z",
+      "cutoff": "2026-03-17T18:00:00.000000Z",
+      "freshness": "pending_revision",
+      "id": "synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb@1",
+      "is_evidence": false,
+      "label": "EvidenceRequest",
+      "rule_version": "evreq/0.2-synthetic",
+      "version": 1,
+      "withheld_values": true
+    }
+  ],
+  "kind": "evidence_requests",
+  "synthetic": true
+}

@@ -1,0 +1,73 @@
+# To activate: copy to .github/workflows/phase8-linux.yml (pushing it needs a token with the
+# GitHub "workflow" scope, or add it in the GitHub web editor). Kept here until then.
+# Phase 8 Linux verification (R43/R44): builds deploy/Dockerfile (base image pinned by digest) on
+# x86_64 and arm64 Linux runners, runs deploy/verify-linux.sh (native Relate stores, the Phase 8
+# service suite with its SIGKILL crash drills, the Gate 3 correction tests), then starts the
+# service container and checks it over HTTP. Synthetic data only; no secrets are used.
+name: phase8-linux
+
+on:
+  push:
+    branches: [v2/phase8-backend]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+      - name: Build the service image
+        run: |
+          docker build -f deploy/Dockerfile --build-arg ENGINE_COMMIT=${GITHUB_SHA} -t unspoken-service .
+          mkdir -p evidence
+          docker image inspect unspoken-service --format '{{.Id}} {{.Architecture}} {{.Os}}' | tee evidence/image.txt
+          grep '^FROM ' deploy/Dockerfile | tee -a evidence/image.txt
+
+      - name: Verify inside the image (native stores and test suites)
+        run: |
+          docker run --rm --entrypoint /app/deploy/verify-linux.sh unspoken-service 2>&1 | tee evidence/verify-linux.log
+          test ${PIPESTATUS[0]} -eq 0
+
+      - name: Run the service and check it over HTTP
+        run: |
+          docker run -d --name svc -p 8765:8765 unspoken-service
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:8765/ready >/dev/null && break; sleep 2; done
+          curl -fs http://127.0.0.1:8765/ready | tee evidence/ready.json
+          curl -fs http://127.0.0.1:8765/api/1/version | tee evidence/version.json
+          curl -fs http://127.0.0.1:8765/api/1/capabilities > evidence/capabilities.json
+          tok=$(curl -fs -X POST http://127.0.0.1:8765/api/1/session | python3 -c 'import json,sys;print(json.load(sys.stdin)["data"]["token"])')
+          curl -fs -X POST -H "Authorization: Bearer $tok" -H 'Content-Type: application/json' \
+               -d '{"actor_id":"clin-1"}' http://127.0.0.1:8765/api/1/session/actor > /dev/null
+          scope=synthetic:mem1:household:home-a
+          curl -fs -H "Authorization: Bearer $tok" \
+               "http://127.0.0.1:8765/api/1/read/coverage?scope=$scope&property=presence&space=kitchen&start=2026-03-10T01:00:00+01:00&end=2026-03-11T00:00:00Z&cutoff=2026-03-12T00:00:00Z" \
+               > evidence/coverage.json
+          curl -fs -H "Authorization: Bearer $tok" \
+               "http://127.0.0.1:8765/api/1/capabilities/availability?scope=$scope" > evidence/availability.json
+          python3 - <<'PY'
+          import json
+          v = json.load(open("evidence/version.json"))
+          assert v["synthetic"] is True and v["contract"] == "unspoken.api/1", v
+          c = json.load(open("evidence/coverage.json"))
+          assert c["kind"] == "coverage" and c["data"]["segments"], c
+          a = json.load(open("evidence/availability.json"))
+          assert len(a["data"]["capabilities"]) == 18, a
+          print("http checks ok; engine", v["data"]["engine"])
+          PY
+          docker logs svc > evidence/service.log 2>&1
+          docker rm -f svc
+
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: phase8-linux-${{ matrix.runner }}
+          path: evidence/
