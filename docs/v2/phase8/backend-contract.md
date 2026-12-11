@@ -408,6 +408,29 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
   - Caller-safe: the code is the engine's existing refusal, which already treats a missing object
     and another household's object the same way.
   - Tests: `RequestEffect` (2). Mutants P8M30–32 were caught.
+- **EF-001 (candidate engineering contract issue; corrected on the integration branch, not independently reviewed).**
+  - **Finding:** the public overlap category `known_shared_source` ("one physical source") was set
+    whenever two conclusions shared any channel or device, including through coverage records
+    only, which are a contextual dependency.
+  - **Consequences:**
+    - `shared_coverage_basis` was unreachable whenever coverage records carry a channel;
+    - two features whose evidence came from separate devices were labelled one source;
+    - the label did not match the detailed fields (`shared_direct_*`).
+  - **Correction** (`trace/lineage.py`): a source is shared only through evidence-bearing roles
+    (every contributing role except `coverage`; new additive fields `shared_evidence_channels`
+    and `shared_evidence_devices`). A channel or device shared only through coverage is
+    `shared_coverage_basis`. Pair dicts without the role split keep the earlier rule.
+  - **Not changed:** only the label changes, and only between two overlap categories.
+    Corroboration groups, `known_distinct_groups` and `independence_claimed` cannot change,
+    nothing moves toward independence, and verification still upgrades only `no_known_overlap`.
+  - **Tests:**
+    - `test_ef001_source_overlap` (3); mutant P8M40 caught;
+    - impacted suites: Phase 7 semantics, Gate 2 gaps, hypothesis, hypothesis rules, Phase 6
+      completion, trace (130 OK in total);
+    - the frozen public connected-context evaluation reruns identically (12/12 cases; CC02 is a
+      real shared source and stays `known_shared_source`).
+  - **Frozen artifacts:** the Gate 3 engine at `fae6a2b` and both judge releases are unchanged.
+  - **Pending:** independent review.
 - **Hosted staging (Devin Session 2 deploys; the backend team does not run a competing one).** See
   `staging-deployment.md`.
   - The image is configured from the environment: platform `PORT`, `UNSPOKEN_ALLOW_ORIGIN`, mode,

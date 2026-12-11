@@ -191,9 +191,11 @@ def sources(lin: dict) -> dict[str, Any]:
     chan = lambda ids_: sorted({lin["nodes"][i]["channel_id"] for i in ids_ if lin["nodes"][i].get("channel_id")})
     channels = chan(leaves)
     direct = chan(by_role.get("direct_support", []) + by_role.get("direct_contradiction", []))
+    # Evidence-bearing leaves: every contributing role except coverage (a contextual dependency).
+    bearing = chan([i for r, v in by_role.items() if r != "coverage" for i in v])
     derived = sorted(i for i, n in lin["nodes"].items() if n["label"] in DERIVED and i != lin["subject"])
     return {"evidence": leaves, "by_role": by_role, "channels": channels, "direct_channels": direct,
-            "derived": derived}
+            "evidence_channels": bearing, "derived": derived}
 
 
 OVERLAP_STATUSES = ("independence_unknown", "known_shared_evidence", "known_shared_source", "shared_coverage_basis",
@@ -209,7 +211,13 @@ def overlap_status(pair: dict) -> str:
         known_shared_source     a shared channel or a shared device (platform) behind two
                                 channels: one physical source, however many records
         shared_coverage_basis   only the coverage records deciding what could be observed
-        no_known_overlap        nothing shared in complete lineages: NOT verified independence"""
+        no_known_overlap        nothing shared in complete lineages: NOT verified independence
+
+    EF-001: a source is shared only through evidence-bearing roles (every contributing role except
+    `coverage`; `shared_evidence_channels` / `shared_evidence_devices`). A channel or device that
+    the two share only through coverage records is a contextual dependency: a shared coverage
+    basis, not one physical evidence source. Both categories are overlap (never independence).
+    Pairs built without the evidence-bearing fields keep the earlier rule (any shared channel)."""
     if not pair.get("lineage_complete"):
         return "independence_unknown"
     roles = pair.get("shared_by_role")
@@ -218,8 +226,17 @@ def overlap_status(pair: dict) -> str:
                  else bool(pair.get("shared_evidence")))
     if shared_ev or pair.get("shared_derived"):
         return "known_shared_evidence"
-    if pair.get("shared_direct_channels") or pair.get("shared_channels") or pair.get("shared_devices"):
+    if "shared_evidence_channels" in pair:
+        shared_src = bool(pair.get("shared_direct_channels") or pair.get("shared_direct_devices")
+                          or pair.get("shared_evidence_channels") or pair.get("shared_evidence_devices"))
+        context_only = bool(pair.get("shared_channels") or pair.get("shared_devices")) and not shared_src
+    else:                                     # a pair dict without the role split: the earlier rule
+        shared_src = bool(pair.get("shared_direct_channels") or pair.get("shared_channels") or pair.get("shared_devices"))
+        context_only = False
+    if shared_src:
         return "known_shared_source"          # one channel, or two channels of one device
+    if context_only:
+        return "shared_coverage_basis"        # the shared channel/device enters only through coverage
     if pair.get("shares_coverage_basis"):
         return "shared_coverage_basis"
     return "no_known_overlap"
@@ -247,6 +264,7 @@ def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) 
     for s in src.values():
         s["devices"] = sorted({device[c] for c in s["channels"] if device.get(c)})
         s["direct_devices"] = sorted({device[c] for c in s["direct_channels"] if device.get(c)})
+        s["evidence_devices"] = sorted({device[c] for c in s["evidence_channels"] if device.get(c)})
         s["channels_without_device"] = sorted(c for c in s["channels"] if not device.get(c))
     pairs = []
     for i, a in enumerate(subject_ids):
@@ -259,6 +277,8 @@ def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) 
             dch = sorted(set(src[a]["direct_channels"]) & set(src[b]["direct_channels"]))
             dev = sorted(set(src[a]["devices"]) & set(src[b]["devices"]))
             ddev = sorted(set(src[a]["direct_devices"]) & set(src[b]["direct_devices"]))
+            ech = sorted(set(src[a]["evidence_channels"]) & set(src[b]["evidence_channels"]))
+            edev = sorted(set(src[a]["evidence_devices"]) & set(src[b]["evidence_devices"]))
             direct_ev = [e for r in ("direct_support", "direct_contradiction") for e in roles.get(r, [])]
             # Erased evidence makes a lineage incomplete too: what it was cannot be compared.
             complete = all(not lins[s]["inputs_not_available_to_caller"]
@@ -268,6 +288,7 @@ def shared_ancestry(store, grant: Grant, subject_ids: list[str], scope_id: str) 
                           "shared_derived": dv, "shared_channels": ch,
                           "shared_direct_channels": dch,
                           "shared_devices": dev, "shared_direct_devices": ddev,
+                          "shared_evidence_channels": ech, "shared_evidence_devices": edev,
                           "device_relation_unknown": bool(src[a]["channels_without_device"]
                                                           or src[b]["channels_without_device"]),
                           # Never claimed from an incomplete lineage.
