@@ -1,0 +1,87 @@
+{
+ "contract": "unspoken.demos/1",
+ "demos": [
+  {
+   "demo": "coverage_context",
+   "file": "coverage_context.json",
+   "question": "The same observations, with and without a verified coverage impairment: what changes in the explanations?",
+   "sha256": "3fba9dcb6bfa41565dfa5f54e8658e00803b247b03831efa041036a694d06b2d",
+   "state": "hypothetical"
+  },
+  {
+   "demo": "household_context_present_vs_absent",
+   "file": "household_context_present_vs_absent.json",
+   "question": "The same sensing, with and without a caregiver's report of a routine change: what changes?",
+   "sha256": "e34b417c9272b733043f160b12eaf20024b3c742d7b2609b7d3da06762bb1bae",
+   "state": "hypothetical"
+  },
+  {
+   "demo": "historical_memory_present_vs_absent",
+   "file": "historical_memory_present_vs_absent.json",
+   "question": "What did the engine know before the household's history accumulated (journal position 60), compared with now?",
+   "sha256": "3c148ab33f33d81baa59447f444bfeeec68acfd264fe42fd5920b540e94966b2",
+   "state": "historical"
+  },
+  {
+   "demo": "evidence_ancestry_source_removed",
+   "file": "evidence_ancestry_source_removed.json",
+   "question": "If one sensor's evidence were removed, which derived conclusions depend on it?",
+   "sha256": "2c3d1f1817182e6a7a004d286801f2f9425d19da4c95e876db63a6a12c01ed0f",
+   "state": "hypothetical"
+  },
+  {
+   "demo": "shared_ancestry_vs_independent_evidence",
+   "file": "shared_ancestry_vs_independent_evidence.json",
+   "question": "Do two competing explanations rest on the same evidence, or on independent sources?",
+   "sha256": "b46fe44600c5fe44da36546c0300425433c27769d36010d18b652b7dd33f2978",
+   "state": "authoritative"
+  },
+  {
+   "demo": "scientific_measurement_boundaries",
+   "file": "scientific_measurement_boundaries.json",
+   "question": "What can this household's sensing support, and what may it never be promoted to?",
+   "sha256": "21187a04285c886c2b7d2944937fbd7aa680c5196a00785b458daf7b1a75b054",
+   "state": "authoritative"
+  },
+  {
+   "demo": "evidence_acquisition_then_selective_revision",
+   "file": "evidence_acquisition_then_selective_revision.json",
+   "question": "Which conclusions change when a requested coverage check is actually done, and which do not?",
+   "sha256": "4ba8f99facb4cd07c42a5de9e5081c4b63dad25fe7c34e998aa39a3d415be3e3",
+   "state": "authoritative"
+  }
+ ],
+ "not_supported": [
+  {
+   "comparison": "removing a single graph edge (relationship ablation) while keeping both records",
+   "why": "no engine operation removes a relationship alone; ablations remove or replace records (scoped_removal, source_ablation, modality_ablation), and the engine re-derives the relationships"
+  },
+  {
+   "comparison": "the same reasoning without the graph store (Relate) at all",
+   "why": "not an engine operation, and no causal claim about the store is made without an experiment"
+  }
+ ],
+ "provenance": {
+  "api": "unspoken.api/1",
+  "care_policy": [],
+  "engine": "af9b0ea238145b03941e8a4d0f8e441c33b11f1d",
+  "fixture": {
+   "id": "phase8-judge-household-df0e73a5c10e",
+   "sha256": "df0e73a5c10eb57cafc617e69565cd71f231fce9ca20c2412fc38ccf4788d63b"
+  },
+  "gateway_policy": "gateway-policy/0",
+  "graph_schema": "unspoken-graph/7",
+  "ingest": "unspoken.ingest/1",
+  "phase7": "unspoken.phase7/0.1-provisional",
+  "product": "unspoken.product/0.1-provisional",
+  "read": "unspoken.read/0.3-provisional",
+  "receipt": "unspoken.trace.receipt/0.1-provisional",
+  "science_release": {
+   "manifest_sha256": "4c6442de3ebd9f56ed62287d658f6c7eb085477004b280a99bd341ea5e842b71",
+   "registry_hash": "83e9fcd2551b881c4815944dc9709fbd62dc1c32a3fc5f379ad44eca187594c6",
+   "release": "synthetic-sci-s9"
+  },
+  "whatif_input": "unspoken.whatif-input/0.1-provisional"
+ },
+ "synthetic": true
+}

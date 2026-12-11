@@ -1,0 +1,67 @@
+{
+ "demo": "scientific_measurement_boundaries",
+ "inference_check": {
+  "allowed": false,
+  "boundaries": [
+   "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+  ],
+  "promotion": "diagnosis",
+  "reason": "prohibited_by_product_constraint"
+ },
+ "narrowed_candidates": [],
+ "product_constraints": [
+  {
+   "applicability": "partially_applicable",
+   "enforced": true,
+   "id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+   "modality": "motion_pir",
+   "prohibited_promotions": [
+    "diagnosis",
+    "baseline_replacement"
+   ],
+   "retracted": false,
+   "review_status": "IMPORTED_UNREVIEWED"
+  }
+ ],
+ "question": "What can this household's sensing support, and what may it never be promoted to?",
+ "recommendation_science_context": {},
+ "requests": [
+  {
+   "body": {
+    "actor_id": "researcher-1"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "query": {
+    "promotion": "diagnosis",
+    "property": "activity",
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "GET /api/1/read/inference_check"
+  },
+  {
+   "query": {
+    "modality": "motion_pir",
+    "query": "boundaries",
+    "scenario": "S9",
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "GET /api/1/read/science_registry"
+  },
+  {
+   "body": {
+    "actor_id": "clin-1"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "query": {
+    "change_key": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "GET /api/1/read/hypotheses"
+  }
+ ],
+ "state": "authoritative"
+}

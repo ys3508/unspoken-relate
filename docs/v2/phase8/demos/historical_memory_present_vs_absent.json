@@ -1,0 +1,85 @@
+{
+ "changed": {},
+ "demo": "historical_memory_present_vs_absent",
+ "isolation": {
+  "journal": true,
+  "notifications": true,
+  "queue": true,
+  "store": true
+ },
+ "journal_unchanged": true,
+ "only_actual": [
+  "CareCase|synthetic:mem1:care_case:63ff9677838f656a3dd0477a78c9c28d",
+  "ChangeRecord|synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+  "DecisionVersion|synthetic:mem1:decision:a875775228b475c5009228b295e3936e",
+  "EvidenceRecommendation|synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb",
+  "Feature|synthetic:mem1:mem_summary:03e672c5a36c6b81b60bdebae18e4f74",
+  "Feature|synthetic:mem1:mem_summary:1fb61f40a4ca5f923b24e71486a8d083",
+  "Feature|synthetic:mem1:mem_summary:24e87580912806cedc4408b4f296c58b",
+  "Feature|synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b",
+  "Feature|synthetic:mem1:mem_summary:302bad5614bab2a7b59343b948c3abab",
+  "Feature|synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+  "Feature|synthetic:mem1:mem_summary:6da073347cb542d050844c0f081e74b1",
+  "Feature|synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+  "Feature|synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+  "Feature|synthetic:mem1:mem_summary:8a0645a1dd88e73da334194d74d11955",
+  "Feature|synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+  "Feature|synthetic:mem1:mem_summary:b798d016e3012fc0ec3741aba91b2ab0",
+  "Feature|synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02",
+  "Feature|synthetic:mem1:mem_summary:d1a06cbcd56eaa2347e363edc67ae056",
+  "Feature|synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd",
+  "Feature|synthetic:mem1:mem_summary:fcef5eb797d8c7096334e8b2b0170985",
+  "Hypothesis|synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123",
+  "Hypothesis|synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b",
+  "Hypothesis|synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1",
+  "Hypothesis|synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10",
+  "Hypothesis|synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d",
+  "Hypothesis|synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827",
+  "Notification|synthetic:mem1:notification:609c23d47a89f4b0dcac61b5d79dcf4b",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:0642c9f88c983da0fe9388bf7cb82a34",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:0db8e8d4868d91e56f0d04bc4931765c",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:264e723827d4ef120dd381a1aab6ea97",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:2e91086ae0b98e426e43963de506bf3b",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:382d47bfa87a8aba5bc59dc20539719b",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:3ff2869852811488a4830b4fcb78ce8a",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:46d2e6a561f141f9d604d555c33910ba",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:4f4c5fdb5ef9f43d43e4a047625b622f",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:65546c0773f7c8e2323dd409ca50597d",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:6fa826a2f0897be86054bd7deef57bfb",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:a04dc12d60b097d0de6ea478fab75f16",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:a40fb8687ff97209c4310f4a27778f1e",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:a747307d1ce573ad1d113fe4b9e50d21",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:bee727dcbd32171595d1770c3c340c14",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:e7b295e41398f55dbe21a66f0e8808a6",
+  "ObservationAssessment|synthetic:mem1:obs_assessment:eee8310b1807878496267777ceba0e48",
+  "RoutineVersion|synthetic:mem1:mem_baseline:41a23a23895d064264b3e3195bd9a87e",
+  "RoutineVersion|synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0"
+ ],
+ "only_hypothetical": [],
+ "operation": "horizon_replay",
+ "question": "What did the engine know before the household's history accumulated (journal position 60), compared with now?",
+ "reason": null,
+ "requests": [
+  {
+   "body": {
+    "actor_id": "clin-1"
+   },
+   "request": "POST /api/1/session/actor"
+  },
+  {
+   "body": {
+    "operation": {
+     "kind": "horizon_replay",
+     "params": {
+      "seq": 60
+     }
+    },
+    "scope": "synthetic:mem1:household:home-a"
+   },
+   "request": "POST /api/1/what_if"
+  }
+ ],
+ "state": "historical",
+ "status": "reported"
+}
