@@ -1,0 +1,22 @@
+{
+  "answer": {
+    "first": "urgent_verification",
+    "frozen_lookup_value": null,
+    "priority_class": 0,
+    "resolved_from": "candidates[] entry matching recommended[0] by (kind, actor)",
+    "routine_deferred_behind_urgent": [
+      "clarify_environment",
+      "clarify_household_composition",
+      "clarify_routine_change",
+      "verify_device_coverage"
+    ]
+  },
+  "check": "cc07-lookup-followup",
+  "diagnosis": "evaluator assumption: priority_class was read from a recommended[] reference; the public contract defines it on candidates[]. Not a missing interface field.",
+  "evaluated_code": "933cfae1d6e07c118c0f8493992f7170b4975a2a",
+  "frozen_result_unchanged": "the frozen evaluation still reports CC07 not met (11/12)",
+  "met": true,
+  "predicate": "frozen met() applied unchanged",
+  "reproducible": true,
+  "separate_from": "connected-context/0.1 (frozen; unchanged)"
+}

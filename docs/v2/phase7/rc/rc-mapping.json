@@ -1,0 +1,130 @@
+{
+  "base": "2a86aac",
+  "original_tip": "28a5abf8f30f45d355fadcefe2609a1851e0132f",
+  "branch": "v2/science-whatif-intelligence-rc",
+  "sanitized_tip": "933cfae1d6e07c118c0f8493992f7170b4975a2a",
+  "commits": [
+    {
+      "original": "dccf0b875608efcdb8cc54afb20de65cde983049",
+      "sanitized": "a595fd7fe797dc7168dcdfb903b525e425a287b5",
+      "subject": "Phase 7G: semantic completion of Phase 6",
+      "files_sanitized": [
+        "docs/v2/science/phase7-preflight.md"
+      ],
+      "tree_identical": false
+    },
+    {
+      "original": "6314ae0f1ea1e0f7e7ba07d4f1e36fa517d8a7c6",
+      "sanitized": "a819f979009f6a650211b427d8cbec4ad24564a3",
+      "subject": "Phase 7A/7C: scientific knowledge registry, importer and governance; pure 7B reasoning",
+      "files_sanitized": [
+        "docs/v2/science/phase7-preflight.md",
+        "tests/v2/test_science_registry.py"
+      ],
+      "tree_identical": false
+    },
+    {
+      "original": "3fb95414e4cc30fcd4d93a91c502b541feb49d57",
+      "sanitized": "93bc3e1828c9e118c0b575bc82c694178109b427",
+      "subject": "Phase 7H: freeze the connected-context evaluation protocol before execution",
+      "files_sanitized": [
+        "docs/v2/science/phase7-preflight.md",
+        "tests/v2/test_science_registry.py"
+      ],
+      "tree_identical": false
+    },
+    {
+      "original": "184008a7c04d4b6014d5bdf345fd116fd4c4aa7f",
+      "sanitized": "6ec9a6674ef9620a8fc2a7dbcdd6fe9db1fb88dd",
+      "subject": "Phase 7B/7D/7E/7F: science in the engines, general What-if, self-audit, capability planning",
+      "files_sanitized": [
+        "docs/v2/science/phase7-preflight.md",
+        "tests/v2/test_science_registry.py"
+      ],
+      "tree_identical": false
+    },
+    {
+      "original": "5e80927a1ac049b60f36b07361f6c871edd32891",
+      "sanitized": "94814535429533573fa15b14c37eb86ded6488cb",
+      "subject": "Phase 7H: frozen connected-context evaluation results, bounded backend comparison, docs",
+      "files_sanitized": [
+        "docs/v2/science/phase7-preflight.md",
+        "tests/v2/test_science_registry.py"
+      ],
+      "tree_identical": false
+    },
+    {
+      "original": "feae61d60ddf0ac38c63a29d7ad59d322ac93fa8",
+      "sanitized": "0f57bcb075acfb59a4a9c9cb88d61eaed1ee1f36",
+      "subject": "Phase 7H: judge artifact outputs generated at 5e80927 (store binaries in a release bundle, not in git)",
+      "files_sanitized": [
+        "docs/v2/science/phase7-preflight.md",
+        "tests/v2/test_science_registry.py"
+      ],
+      "tree_identical": false
+    },
+    {
+      "original": "6a18864f505d00b47bd6fc67cb84e16aa91e19fc",
+      "sanitized": "5dbab04426dd55056ad8dd014fe19bd3054d663f",
+      "subject": "Phase 7: verification ledger and Gate 3 boundary; remove absolute local paths",
+      "files_sanitized": [],
+      "tree_identical": true
+    },
+    {
+      "original": "82209f76e79fa34188feccb5d7610dec6f868340",
+      "sanitized": "c792aebc332afb32a21b560a828e26ddf14ace8b",
+      "subject": "Phase 7 ledger: rerun after the path fix",
+      "files_sanitized": [],
+      "tree_identical": true
+    },
+    {
+      "original": "2c5102b8c904e2808500ebee2bc78e31265da7b3",
+      "sanitized": "c0cb85dba2bbc7900da4bc8b2ee14d94579ee263",
+      "subject": "Phase 7 delivery report",
+      "files_sanitized": [],
+      "tree_identical": true
+    },
+    {
+      "original": "e5fdabff433ce2264a97f35a509dfe61dc61ab61",
+      "sanitized": "fbfa9d24e99059ff4d348e7a7e1184ab6049dafa",
+      "subject": "Phase 7 acceptance reconciliation: R28-R30, R33 engine changes and tests",
+      "files_sanitized": [],
+      "tree_identical": true
+    },
+    {
+      "original": "0298f28636299433be5e20b1fa0db13d570c93b4",
+      "sanitized": "8ee3bd0dd50e06b42a49b06c10cf0c6e4a1db7c2",
+      "subject": "Phase 7 remaining reconciliation: R28 suitability, R29 adoption and TRACE basis, R30 current fitness, R33 rejection semantics",
+      "files_sanitized": [],
+      "tree_identical": true
+    },
+    {
+      "original": "6d4a86f769ea653580a20387e3c0ce97fa5bfb22",
+      "sanitized": "67df1f3fcdb5c7a3eb5e51d72bf54ae554b2f530",
+      "subject": "Phase 7 R28 candidate inventory: research-derived household kinds with explicit prerequisites",
+      "files_sanitized": [],
+      "tree_identical": true
+    },
+    {
+      "original": "f4aafbdf00e097240eb906e6ee2aa92169ce1d6c",
+      "sanitized": "b4025aa944a2f2f0185ee52d84ce9c641b3c09f1",
+      "subject": "Phase 7 R28: complete research-derived investigation lifecycle",
+      "files_sanitized": [],
+      "tree_identical": true
+    },
+    {
+      "original": "8c4365a6a2386c731848c00f376f1f8a1f60dade",
+      "sanitized": "40ce206808df93aa46acf2898888f3b46dd3f1d8",
+      "subject": "Phase 7 R28: investigation findings read; mutation-safe lifecycle tests",
+      "files_sanitized": [],
+      "tree_identical": true
+    },
+    {
+      "original": "28a5abf8f30f45d355fadcefe2609a1851e0132f",
+      "sanitized": "933cfae1d6e07c118c0f8493992f7170b4975a2a",
+      "subject": "Phase 7 R28: acceptance, ledger (M9-M11, final regression) and handoff docs",
+      "files_sanitized": [],
+      "tree_identical": true
+    }
+  ]
+}
