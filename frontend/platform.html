@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unspoken — Integration shell (development)</title>
+<link rel="stylesheet" href="assets/unified.css"><link rel="stylesheet" href="assets/platform/platform.css"></head>
+<body><main id="main" class="u-shell">
+<p class="eyebrow">Development build · not connected</p>
+<h1>Unspoken integration shell</h1>
+<p>Capabilities appear as live only after the agreed backend contract is bound and capability discovery confirms them. Nothing on this page is an engine result.</p>
+<div id="workflows"></div>
+</main>
+<script type="module">
+import {createClient} from "./assets/platform/transport.js";
+import {capabilityIndex} from "./assets/platform/components.js";
+const client = createClient();                        // unbound until the backend contract is agreed
+document.getElementById("workflows").innerHTML = ["caregiver", "investigator", "researcher"].map(w => capabilityIndex(w, client)).join("");
+</script></body></html>
