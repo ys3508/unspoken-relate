@@ -2800,8 +2800,7 @@
     "missing_disputed_unavailable": {
       "erased_inputs": 0,
       "reasons": [],
-      "unavailable_inputs": [],
-      "withheld_outside_scope": 0
+      "inputs_not_available_to_caller": 0
     },
     "receipt_id": "2b1a551055080b2988bd9ed2c3d100fe",
     "reproducibility": "reproducible_from_journal_prefix",

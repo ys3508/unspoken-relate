@@ -26,15 +26,21 @@ FX = S.ROOT / "fixtures/science"
 REL = "synthetic-sci-s9"
 
 
-def registry(path=None):
+def registry(path=None, *, also=None):
     """The synthetic fixture with its S8 rows re-keyed to S9 (motion, sustained change).
-    In memory, or in a file store at `path` (the judge artifact)."""
+    In memory, or in a file store at `path` (the judge artifact). `also` (e.g. {"S2": "S4"}) copies
+    further fixture rows under another scenario key, for tests that need a second applicable
+    scenario; the default registry is unchanged."""
     d = Path(tempfile.mkdtemp(prefix="sci-fx-"))
     try:
         for f in FX.iterdir():
             text = f.read_text(encoding="utf-8")
             if f.suffix == ".csv":
-                text = "\n".join(("S9" + line[2:]) if line.startswith("S8,") else line for line in text.split("\n"))
+                lines = text.split("\n")
+                text = "\n".join(("S9" + line[2:]) if line.startswith("S8,") else line for line in lines)
+                for src, dst in (also or {}).items():
+                    extra = [dst + line[len(src):] for line in lines if line.startswith(src + ",")]
+                    text = text.rstrip("\n") + "\n" + "\n".join(extra) + ("\n" if text.endswith("\n") else "")
             (d / f.name).write_text(text, encoding="utf-8")
         st = RegistryStore(path)
         I.import_registry(st, release=REL, matrices=["m1", "m2"], spec_key="spec", sources=[
@@ -471,6 +477,196 @@ class ScientificSuitability(unittest.TestCase):
             N.validate_contracts({"x": {**AMBIENT, "answers_construct": {"H1:presence": "diagnosis"}}})
         with self.assertRaisesRegex(ValueError, "contract_incomplete"):
             N.validate_contracts({"x": {"tests": []}})
+
+class RetractionSemantics(unittest.TestCase):
+    """Gate 3 retraction semantics. A product constraint whose current version was retracted by a
+    governed correction no longer restricts current candidates. It stays in history: earlier
+    versions, the correction, the release that still contains it, and earlier recommendations.
+    Unreviewed constraints stay enforced. A restriction that another current constraint
+    independently imposes stays. A retraction never widens a candidate beyond its contract and
+    changes nothing else."""
+    KINDS = ("multi_week_trend_review", "seasonal_baseline_comparison")
+
+    @classmethod
+    def release(cls, steps, *, also=None):
+        reg = registry(also=also)
+        G.grant_authority(reg, release=REL, actor_id="corrector-1", operations=["record_correction"],
+                          effective_from="2026-01-01")
+        from unspoken.science import registry as RG
+        for scen, kind in steps:
+            b = next(x for x in RG.get_boundaries(reg, scenario=scen)
+                     if x["boundary_kind"] == "product_constraint" and x.get("modality") == "motion_pir")
+            kw = {"retract": True} if kind == "retract" else {"changes": {"prohibited_promotions": kind}}
+            G.record_correction(reg, subject_id=b["id"], actor_id="corrector-1", reason="synthetic check",
+                                at="2026-06-03", release=REL, **kw)
+        return reg
+
+    @classmethod
+    def setUpClass(cls):
+        S2_PLUS = ["continuous_occupancy", "toileting", "uti_diagnosis"]
+        cls.regs = {
+            "fixture": cls.release([]),
+            "retracted": cls.release([("S9", "retract")]),
+            "corrected_unchanged": cls.release([("S9", ["diagnosis", "baseline_replacement"])]),
+            "corrected_narrower": cls.release([("S9", ["baseline_replacement"])]),
+            "unrelated_retraction": cls.release([("S1", "retract")]),
+            # S4 (kitchen) present: its motion constraint is corrected to prohibit diagnosis too,
+            # then S9's is retracted. The overlap keeps the restriction, now on S4's basis.
+            "overlap_kept": cls.release([("S4", ["intake_quantity", "malnutrition_diagnosis", "diagnosis"]),
+                                         ("S9", "retract")], also={"S2": "S4"}),
+            "overlap_base": cls.release([("S4", ["intake_quantity", "malnutrition_diagnosis", "diagnosis"])],
+                                        also={"S2": "S4"}),
+        }
+        del S2_PLUS
+
+    @classmethod
+    def tearDownClass(cls):
+        for r in cls.regs.values():
+            r.close()
+
+    def run_adoptions(self, labels):
+        """Adopt each release in turn (journalled adoptions); return the recommendation after each,
+        and the world (closed by the caller)."""
+        w = H.world((ADOPTER,))
+        w.hyp.science = {r.content_hash(): r for r in self.regs.values()}
+        out = [H.view(w)["recommendation"]]
+        for i, label in enumerate(labels):
+            w.offer({**adoption(self.regs[label].content_hash(), at=f"{19 + i}:00"), "source_key": f"sci-adopt-r{i}"})
+            w.run()
+            out.append(H.view(w)["recommendation"])
+        return w, out
+
+    def kinds(self, rec):
+        return {c["kind"]: c for c in rec["candidates"] if c["kind"] in self.KINDS}
+
+    def test_a_retraction_restores_the_contract_and_keeps_history(self):
+        w, (none, fixture, retracted) = self.run_adoptions(["fixture", "retracted"])
+        try:
+            self.assertTrue(all("scientific_narrowing" in c for c in self.kinds(fixture).values()))
+            # restored exactly to the candidate without science: no wider, nothing else changed
+            self.assertEqual(self.kinds(retracted), self.kinds(none))
+            self.assertEqual(differences_apart_from_scientific_narrowing(none["candidates"], retracted["candidates"]), [])
+            self.assertEqual([c["kind"] for c in retracted["candidates"]], [c["kind"] for c in none["candidates"]])
+            self.assertEqual(retracted["selection"] if "selection" in retracted else None,
+                             none["selection"] if "selection" in none else None)
+            ctx = retracted["science_context"]
+            self.assertEqual(ctx["status"], "applied")
+            ref = [d["ref"] for d in ctx["retracted_boundaries"]]
+            self.assertEqual(len(ref), 1)
+            self.assertNotIn(ref[0], ctx["cited"])                    # a historical reference, not a basis
+            self.assertEqual(ctx["unobservable_questions"], [])
+            # history: the earlier recommendation version still records the narrowing it made
+            recs = [n for n in w.nodes("EvidenceRecommendation") if n["scope_id"] == H.A]
+            narrowed = [n for n in recs if "scientific_narrowing" in str(n)]
+            self.assertTrue(narrowed)
+            self.assertLess(max(x["version"] for x in narrowed), max(x["version"] for x in recs))
+            self.assertNotIn("scientific_narrowing", str(max(recs, key=lambda n: n["version"])))
+        finally:
+            w.close()
+        # the release that contained the constraint still enforces it; the retracting release keeps
+        # every version and the correction
+        from unspoken.science import registry as RG
+        old = [b for b in RG.get_boundaries(self.regs["fixture"], modality="motion_pir") if b["scenario_key"] == "S9"]
+        self.assertTrue(old[0]["enforced"])
+        new = self.regs["retracted"]
+        versions = new.nodes("InferenceBoundary", {"logical_id": old[0]["logical_id"]})
+        self.assertEqual(sorted(v["review_status"] for v in versions),
+                         sorted([old[0]["review_status"], "RETRACTED_OR_SUPERSEDED"]))
+        self.assertTrue(new.nodes("Correction"))
+
+    def test_retracted_constraints_restrict_no_other_check(self):
+        mods = {"motion_pir"}
+        before = SR.inference_check(self.regs["fixture"], modalities=mods, prop="activity", promotion="diagnosis")
+        after = SR.inference_check(self.regs["retracted"], modalities=mods, prop="activity", promotion="diagnosis")
+        self.assertFalse(before["allowed"])
+        self.assertEqual((after["allowed"], after["boundaries"]), (True, []))
+        # other constraints of the same release still hold
+        still = SR.inference_check(self.regs["retracted"], modalities=mods, prop="presence", promotion="fall")
+        self.assertFalse(still["allowed"])
+
+    def test_corrections_keep_unreviewed_constraints_protective(self):
+        _, (none, fixture, same) = self.run_adoptions(["fixture", "corrected_unchanged"])
+        tests = lambda rec: {k: (c["tests"], c["eligibility"], c["priority_class"]) for k, c in self.kinds(rec).items()}
+        self.assertEqual(tests(same), tests(fixture))                  # awaiting reconciliation: still enforced
+        _, (none, narrower) = self.run_adoptions(["corrected_narrower"])
+        self.assertEqual(tests(narrower), tests(none))                 # the corrected content is what applies
+
+    def test_an_overlapping_current_constraint_keeps_the_restriction(self):
+        _, (none, base, kept) = self.run_adoptions(["overlap_base", "overlap_kept"])
+        self.assertEqual({k: c["tests"] for k, c in self.kinds(kept).items()},
+                         {k: c["tests"] for k, c in self.kinds(base).items()})
+        self.assertNotEqual(self.kinds(kept), self.kinds(none))
+        basis = {r for d in kept["science_context"]["suitability"] for u in d["unsuitable_parts"] for r in u["boundary_refs"]}
+        retracted = {d["ref"] for d in kept["science_context"]["retracted_boundaries"]}
+        self.assertTrue(basis)
+        self.assertFalse(basis & retracted)                             # the basis is the current constraint
+        self.assertTrue(all(":s4:" in r.lower() or "S4" in r for r in basis), basis)
+
+    def test_superseded_versions_never_act_as_current_restrictions(self):
+        mods = {"motion_pir"}
+        reg = self.regs["corrected_narrower"]          # S9 v2 prohibits baseline_replacement only
+        self.assertTrue(SR.inference_check(reg, modalities=mods, prop="activity", promotion="diagnosis")["allowed"])
+        self.assertFalse(SR.inference_check(reg, modalities=mods, prop="activity",
+                                            promotion="baseline_replacement")["allowed"])
+
+    def test_historical_reads_keep_the_boundary_that_applied(self):
+        w, (none, fixture, retracted) = self.run_adoptions(["fixture", "retracted"])
+        try:
+            # as known before the retraction was adopted (adoptions at 19:00 and 20:00 on D17)
+            then = H.view(w, as_of=M.ts(17, "19:30"))["recommendation"]
+            self.assertEqual({k: c["tests"] for k, c in self.kinds(then).items()},
+                             {k: c["tests"] for k, c in self.kinds(fixture).items()})
+            self.assertTrue(then.get("historical"))
+            now = H.view(w)["recommendation"]
+            self.assertEqual(self.kinds(now), self.kinds(none))
+        finally:
+            w.close()
+
+    def test_deployment_added_kinds_use_the_same_mechanism(self):
+        w = H.world((ADOPTER,))
+        try:
+            w.hyp.science = {r.content_hash(): r for r in self.regs.values()}
+            w.hyp.nbe_contracts = {"synthetic_ambient_trend_review": AMBIENT,
+                                   "synthetic_ambient_decline_screen": DECLINE}
+            got = []
+            for i, label in enumerate(("fixture", "retracted")):
+                w.offer({**adoption(self.regs[label].content_hash(), at=f"{19 + i}:00"), "source_key": f"sci-adopt-k{i}"})
+                w.run()
+                got.append({c["kind"]: c for c in H.view(w)["recommendation"]["candidates"]
+                            if c["kind"].startswith("synthetic_ambient")})
+            excluded, restored = got[0]["synthetic_ambient_decline_screen"], got[1]["synthetic_ambient_decline_screen"]
+            self.assertEqual((excluded["eligibility"], excluded["priority_class"]), ("unsupported_or_prohibited", 3))
+            self.assertEqual((restored["eligibility"], restored["priority_class"], restored["reason"]),
+                             (excluded["eligibility_before_science"], 1, excluded["reason_before_science"]))
+            self.assertNotIn("scientific_narrowing", restored)
+            self.assertEqual(restored["tests"], [["H1", "presence"]])          # its contract, no wider
+            trend = got[1]["synthetic_ambient_trend_review"]
+            self.assertEqual(trend["tests"], [["H1", "presence"], ["H2", "presence"]])
+        finally:
+            w.close()
+
+    def test_urgent_candidates_stay_untouched(self):
+        ctx = SR.context_for_change(self.regs["retracted"], {"status": "observed_pattern_change", "spaces": ["kitchen"],
+                                                              "property": "activity", "channel_modalities": ["motion"]})
+        live = SR.context_for_change(self.regs["fixture"], {"status": "observed_pattern_change", "spaces": ["kitchen"],
+                                                             "property": "activity", "channel_modalities": ["motion"]})
+        self.assertTrue(live["boundary_details"])
+        self.assertEqual(ctx["boundary_details"], [])                      # nothing current restricts
+        self.assertEqual(len(ctx["retracted_boundaries"]), 1)
+        urgent = {"kind": "urgent_verification", "actor": "x", "tests": [], "eligibility": "executable_now",
+                  "reason": "urgent", "priority_class": 0}
+        for sci in (live, ctx):
+            out, _ = SR.nbe_suitability({**sci, "modalities": ["motion_pir"]}, [urgent], {"urgent_verification": {}})
+            self.assertIs(out[0], urgent)
+
+    def test_an_unrelated_retraction_changes_nothing(self):
+        _, (none, fixture, unrelated) = self.run_adoptions(["fixture", "unrelated_retraction"])
+        strip = lambda rec: {k: v for k, v in rec["science_context"].items()
+                             if k not in ("adoption_id", "registry_hash")}
+        self.assertEqual(self.kinds(unrelated), self.kinds(fixture))
+        self.assertEqual(strip(unrelated), strip(fixture))
+        self.assertNotIn("retracted_boundaries", unrelated["science_context"])
+
 
 if __name__ == "__main__":
     unittest.main()

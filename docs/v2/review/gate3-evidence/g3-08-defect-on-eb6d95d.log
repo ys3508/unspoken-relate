@@ -1,0 +1,49 @@
+# test_gate3_privacy run against the eb6d95d source (G3-08 reproduction)
+F.EFF.
+======================================================================
+ERROR: test_authorised_lineage_and_receipt_are_unchanged (test_gate3_privacy.ForeignIdIsAMissingId.test_authorised_lineage_and_receipt_are_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual(lin["inputs_not_available_to_caller"], 0)
+                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'inputs_not_available_to_caller'
+
+======================================================================
+FAIL: test_foreign_and_nonexistent_inputs_are_byte_identical (test_gate3_privacy.ForeignAndMissingInputsAreOneCategory.test_foreign_and_nonexistent_inputs_are_byte_identical)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual(foreign[k], missing[k], k)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '{"ed[86410 chars]e": [], "withheld_outside_scope": 1}' != '{"ed[86410 chars]e": ["synthetic:mem1:context:does-not-exist@1"[27 chars]: 0}' : lineage
+
+======================================================================
+FAIL: test_lineage_receipt_and_explain_do_not_distinguish (test_gate3_privacy.ForeignIdIsAMissingId.test_lineage_receipt_and_explain_do_not_distinguish)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual(foreign[:2], missing[:2], name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('AccessDenied', 'scope_not_granted') != ('LookupError', None)
+
+First differing element 0:
+'AccessDenied'
+'LookupError'
+
+- ('AccessDenied', 'scope_not_granted')
++ ('LookupError', None) : lineage
+
+======================================================================
+FAIL: test_engine_paths_create_none_and_the_store_refuses_one (test_gate3_privacy.NoRelationshipAcrossHouseholds.test_engine_paths_create_none_and_the_store_refuses_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    with self.assertRaises(SchemaViolation) as cm:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: SchemaViolation not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 27.246s
+
+FAILED (failures=3, errors=1)
+
+# lineage of one home-a version given one extra input (frozen source):
+foreign withheld_outside_scope= 1 unavailable= []
+nonexistent withheld_outside_scope= 0 unavailable= ['synthetic:mem1:context:does-not-exist@1']

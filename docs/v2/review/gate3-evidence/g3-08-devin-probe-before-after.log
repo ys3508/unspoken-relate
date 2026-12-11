@@ -1,0 +1,8 @@
+# Devin's independent probe docs/v2/review/gate3-probes/g308_foreign_vs_missing.py (33fe782), run unchanged
+# except its sys.path line, pointed at each tree's tests/v2; the loaded module is printed.
+## frozen target eb6d95d
+[G3-08] readable: [] | withheld_as_foreign: ['synthetic:mem1:observation:lounge-pir-01-00@1'] | foreign id disclosed in withheld set: True | nonexistent classified separately: True
+[loaded] <tree>/src/unspoken/trace/lineage.py
+## correction branch
+[G3-08] readable: [] | withheld_as_foreign: ['synthetic:mem1:observation:does-not-exist@1', 'synthetic:mem1:observation:lounge-pir-01-00@1'] | foreign id disclosed in withheld set: True | nonexistent classified separately: False
+[loaded] <tree>/src/unspoken/trace/lineage.py

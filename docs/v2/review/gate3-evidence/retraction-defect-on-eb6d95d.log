@@ -1,0 +1,98 @@
+# test_science_engine.RetractionSemantics (9 tests, correction branch) run against the eb6d95d source (G3-09 reproduction)
+[loaded] <eb6d95d-tree>/src/unspoken/science/registry.py
+test_a_retraction_restores_the_contract_and_keeps_history (test_science_engine.RetractionSemantics.test_a_retraction_restores_the_contract_and_keeps_history) ... FAIL
+test_an_overlapping_current_constraint_keeps_the_restriction (test_science_engine.RetractionSemantics.test_an_overlapping_current_constraint_keeps_the_restriction) ... ERROR
+test_an_unrelated_retraction_changes_nothing (test_science_engine.RetractionSemantics.test_an_unrelated_retraction_changes_nothing) ... ok
+test_corrections_keep_unreviewed_constraints_protective (test_science_engine.RetractionSemantics.test_corrections_keep_unreviewed_constraints_protective) ... ok
+test_deployment_added_kinds_use_the_same_mechanism (test_science_engine.RetractionSemantics.test_deployment_added_kinds_use_the_same_mechanism) ... FAIL
+test_historical_reads_keep_the_boundary_that_applied (test_science_engine.RetractionSemantics.test_historical_reads_keep_the_boundary_that_applied) ... FAIL
+test_retracted_constraints_restrict_no_other_check (test_science_engine.RetractionSemantics.test_retracted_constraints_restrict_no_other_check) ... FAIL
+test_superseded_versions_never_act_as_current_restrictions (test_science_engine.RetractionSemantics.test_superseded_versions_never_act_as_current_restrictions) ... ok
+test_urgent_candidates_stay_untouched (test_science_engine.RetractionSemantics.test_urgent_candidates_stay_untouched) ... FAIL
+
+======================================================================
+ERROR: test_an_overlapping_current_constraint_keeps_the_restriction (test_science_engine.RetractionSemantics.test_an_overlapping_current_constraint_keeps_the_restriction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    retracted = {d["ref"] for d in kept["science_context"]["retracted_boundaries"]}
+                                   ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'retracted_boundaries'
+
+======================================================================
+FAIL: test_a_retraction_restores_the_contract_and_keeps_history (test_science_engine.RetractionSemantics.test_a_retraction_restores_the_contract_and_keeps_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual(self.kinds(retracted), self.kinds(none))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'mul[294 chars]: ['H2'], 'eligibility': 'requires_external_av[2335 chars]4']}} != {'mul[294 chars]: ['H1', 'H2'], 'eligibility': 'requires_exter[2041 chars]4']}}
+Diff is 7310 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_deployment_added_kinds_use_the_same_mechanism (test_science_engine.RetractionSemantics.test_deployment_added_kinds_use_the_same_mechanism)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual((restored["eligibility"], restored["priority_class"], restored["reason"]),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     (excluded["eligibility_before_science"], 1, excluded["reason_before_science"]))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('unsupported_or_prohibited', 3, 'scientifically_unsuitable_measurement') != ('executable_now', 1, 'tests_open_parts')
+
+First differing element 0:
+'unsupported_or_prohibited'
+'executable_now'
+
+- ('unsupported_or_prohibited', 3, 'scientifically_unsuitable_measurement')
++ ('executable_now', 1, 'tests_open_parts')
+
+======================================================================
+FAIL: test_historical_reads_keep_the_boundary_that_applied (test_science_engine.RetractionSemantics.test_historical_reads_keep_the_boundary_that_applied)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual(self.kinds(now), self.kinds(none))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'mul[294 chars]: ['H2'], 'eligibility': 'requires_external_av[2335 chars]4']}} != {'mul[294 chars]: ['H1', 'H2'], 'eligibility': 'requires_exter[2041 chars]4']}}
+Diff is 7310 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_retracted_constraints_restrict_no_other_check (test_science_engine.RetractionSemantics.test_retracted_constraints_restrict_no_other_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual((after["allowed"], after["boundaries"]), (True, []))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (False, ['science:synthetic-sci-s9:boundar[34 chars]@2']) != (True, [])
+
+First differing element 0:
+False
+True
+
++ (True, [])
+- (False,
+-  ['science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@2'])
+
+======================================================================
+FAIL: test_urgent_candidates_stay_untouched (test_science_engine.RetractionSemantics.test_urgent_candidates_stay_untouched)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual(ctx["boundary_details"], [])                      # nothing current restricts
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'ref': 'science:synthetic-sci-s9:boundar[363 chars]re'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'ref': 'science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@2', 'scenario': 'S9', 'applicability': 'partially_applicable', 'modality': 'motion_pir', 'property': 'activity', 'measurement_boundary': 'STRUCTURALLY_UNOBSERVABLE', 'prohibited_promotions': ['baseline_replacement', 'diagnosis'], 'spec_pointer': 'scientific-evidence-integration-spec.md §8 S9', 'source_origin': 'synthetic_fixture'}
+
++ []
+- [{'applicability': 'partially_applicable',
+-   'measurement_boundary': 'STRUCTURALLY_UNOBSERVABLE',
+-   'modality': 'motion_pir',
+-   'prohibited_promotions': ['baseline_replacement', 'diagnosis'],
+-   'property': 'activity',
+-   'ref': 'science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@2',
+-   'scenario': 'S9',
+-   'source_origin': 'synthetic_fixture',
+-   'spec_pointer': 'scientific-evidence-integration-spec.md §8 S9'}]
+
+----------------------------------------------------------------------
+Ran 9 tests in 47.335s
+
+FAILED (failures=5, errors=1)

@@ -193,19 +193,59 @@ as implementation evidence. No fabricated recommendation change is required.
    | A again | as A | H2 (narrowed again) | H2, H4 (narrowed again) |
    | **R (retracted)** | `RETRACTED_OR_SUPERSEDED`, still lists diagnosis | **H2 (still narrowed)** | **H2, H4 (still narrowed)** |
 
-   **Remaining semantic limitation (identified; code not modified):**
-   - **What happens.** A governed retraction of a product-constraint boundary does not lift its
+   **Defect (reproduced on `eb6d95d`, then fixed on this branch; G3-09).**
+   - **What happened.** A governed retraction of a product-constraint boundary did not lift its
      restriction.
-   - **Where.** `science/registry.py:45-61` `get_boundaries()` enforces product constraints
-     "whatever their review status", using the latest version. `science/reasoning.py:119-125`
-     `context_for_change()` adds every latest product constraint for the household's modality to
-     `boundary_details`, without excluding `RETRACTED_OR_SUPERSEDED`.
-   - **Design intent.** Enforcing *unreviewed* constraints is deliberate: they are conservative
-     restrictions. Enforcing *retracted* ones is not stated anywhere as intended.
-   - **Wider reach.** The same rows also feed the H5 boundary citations and `blocked_promotions`.
-   - **Status.** A candidate defect, for Devin's independent confirmation and the owner's decision
-     on whether a retracted constraint should stop restricting. It is not fixed in the frozen target
-     or on this branch.
+   - **Cause.** `science/registry.py` `get_boundaries()` enforced product constraints "whatever
+     their review status". `science/reasoning.py` `context_for_change()` then added every latest
+     product constraint for the household's modality to `boundary_details`, without excluding
+     `RETRACTED_OR_SUPERSEDED`.
+   - **Same cause elsewhere.** `inference_check` and the self-audit boundaries used the same
+     enforcement, so they also still blocked on a retracted constraint.
+   - **Reproduction.** The 9 `test_science_engine.RetractionSemantics` tests, run against the
+     `eb6d95d` source, give 5 failures and 1 error
+     (`gate3-evidence/retraction-defect-on-eb6d95d.log`). The three controls that need no fix pass
+     on both versions: correction keeps unreviewed constraints protective, superseded versions do
+     not act, and an unrelated retraction changes nothing.
+
+   **Fix (minimal; the suitability mechanism is not redesigned).**
+   - `get_boundaries()` now marks a product constraint `retracted` when its current version is
+     `RETRACTED_OR_SUPERSEDED`, and does not enforce it.
+   - `context_for_change()` neither cites nor applies a retracted constraint. It lists it under
+     `retracted_boundaries`, which `nbe_context` passes on. That key appears only when a retraction
+     exists, so every other context is byte-identical.
+   - Scenario relevance (`scenario_applicability`) still reads the constraint's modality and
+     property, because that describes what the scenario concerns, not a restriction.
+
+   **How each class of record is now treated:**
+   | Class | Treatment |
+   |---|---|
+   | Active protective constraint | Enforced |
+   | Unreviewed constraint, or one awaiting reconciliation (a correction that is not a retraction) | Enforced: stays protective until governance removes it |
+   | Retracted constraint (current version `RETRACTED_OR_SUPERSEDED`) | Not enforced; listed as a historical reference |
+   | Superseded version | Never acts: only the latest version of each boundary is read |
+   | Historical references | Kept: earlier boundary versions, the `Correction` node, the earlier release, which still enforces it under its own pinned hash, and earlier recommendation versions that recorded the narrowing |
+   | Independently authorised operational safety policy | Untouched: care policy is a separate engine, and science is `contributes: false` |
+
+   **Tests** (`test_science_engine.RetractionSemantics`, 9 tests, all pass on this branch), mapped
+   to the nine controls of Devin's Update 5:
+   | # | Required control | Test |
+   |---|---|---|
+   | 1 | Adoption narrows suitability | `test_a_retraction_restores_the_contract_and_keeps_history` (fixture release narrows first); `ScientificSuitability` |
+   | 2 | Governed correction restores where appropriate | `test_corrections_keep_unreviewed_constraints_protective` (a narrower correction applies its corrected content; an unreviewed one stays protective) |
+   | 3 | Governed retraction restores where appropriate | `test_a_retraction_restores_the_contract_and_keeps_history`: candidates equal the no-science candidates exactly, so nothing is widened beyond the contract; the retracted ref is not cited |
+   | 4 | An independent active constraint still prevents restoration | `test_an_overlapping_current_constraint_keeps_the_restriction` (S4 keeps `diagnosis` prohibited after S9's retraction, on S4's basis) |
+   | 5 | An unrelated retraction changes nothing | `test_an_unrelated_retraction_changes_nothing` (S1) |
+   | 6 | Superseded versions do not act as current restrictions | `test_superseded_versions_never_act_as_current_restrictions` (S9 v1 prohibited `diagnosis`; its corrected v2 does not, and `diagnosis` is allowed) |
+   | 7 | Historical queries keep the historically applicable boundary | `test_historical_reads_keep_the_boundary_that_applied` (an as-of read between adoption and retraction equals the narrowed recommendation; a current read equals the contract); also the old release still enforces under its own hash, and the earlier recommendation version keeps its narrowing |
+   | 8 | Built-in and deployment-added candidates use the same mechanism | `test_deployment_added_kinds_use_the_same_mechanism` (an added kind excluded by the boundary is restored to its pre-science eligibility, reason and class 1, with its contract's tests only); built-in kinds in test 3 |
+   | 9 | Urgent candidate protection remains intact | `test_urgent_candidates_stay_untouched` (the same urgent object is returned, unchanged, under both the live and the retracted context) |
+   - `test_retracted_constraints_restrict_no_other_check`: `inference_check` allows `diagnosis`
+     after the retraction, and other constraints still hold.
+
+   The retraction does not create evidence, grant authorisation, change feasibility, widen a
+   contract or touch care decisions. The tests compare whole candidates, including eligibility,
+   priority, actor and cost.
 
 ## 2. Review areas A, D, E, F, G: locator
 
@@ -289,24 +329,140 @@ Applied in the commit after `3271d04`. The V1-locked `REPRODUCIBILITY.md` and `r
 | G3-06 | `README.md:38` (`pip install -e .`, without the extra) and `:51`; dependency declared in `pyproject.toml:15` (`dev = ["jsonschema==4.26.0"]`) and `requirements-v2-dev.txt` | Install with `pip install -e '.[dev]'` (or `-r requirements-v2-dev.txt`). `jsonschema` is imported by `test_science_engine`, `test_gate2_gaps`, `test_phase6_completion` and `test_investigation_lifecycle` (`:14`) |
 | G3-07 (proposed, P3) | `tests/v2/test_science_engine.py:360`; `tests/v2/make_phase7_judge.py:166` | Remove the false statement that no built-in kind relies on household sensing (§1.5). The frozen archive is not regenerated |
 
-### 5.1 Engine observation for review (G3-08, not corrected)
+### 5.1 G3-08: engine-level privacy (reproduced on `eb6d95d`, fixed on this branch)
 
-Found during the Phase 8 graph privacy review. The engine's lineage read reports
-`withheld_outside_scope` as a **count** of inputs that belong to another household:
-- `src/unspoken/trace/lineage.py:132`;
-- the receipt carries it at `src/unspoken/trace/receipt.py:170`, and it sets `lineage_access` at `:218`;
-- shared ancestry turns it into `lineage_complete` at `lineage.py:265`.
+**Two leaks, both confirmed on `eb6d95d` and both fixed here at the engine and store:**
 
-**Why it may matter.** Edge validation (`store/writer.py:121`) forbids edges between namespaces
-(releases), not between households, so within one dataset a cross-household input is structurally
-possible. Where it occurs, the count discloses how many such relationships exist. The
-`lineage_complete` / `lineage_access` flags are needed: without them independence would be claimed
-from incomplete lineage. But they also combine erased and unavailable inputs, so they do not
-isolate the cause.
+1. **Count / classification leak (Devin, Update 5 and the runtime reproduction in Update 6).**
+   `trace/lineage.py` `_read` split unreadable inputs into "withheld as another household's" and
+   "unavailable" (nonexistent). `lineage` returned `withheld_outside_scope` (a count) beside
+   `unavailable` (ids). Receipts carried both (`missing_disputed_unavailable`), and
+   `shared_ancestry` branched on them. So a caller could tell a foreign input from a nonexistent
+   one.
+   - Devin's probe (`docs/v2/review/gate3-probes/g308_foreign_vs_missing.py`, `33fe782`), run
+     unchanged except for its `sys.path` line: on `eb6d95d` the nonexistent id is classified
+     separately (`True`); on this branch it is not (`False`). Both ids fall in one set, which holds
+     only the ids the caller itself asked about. Log: `gate3-evidence/g3-08-devin-probe-before-after.log`.
+   - At the lineage level, on `eb6d95d`: a version given one foreign input returns
+     `withheld_outside_scope: 1, unavailable: []`, and given one nonexistent input
+     `withheld_outside_scope: 0, unavailable: [<id>]` (`gate3-evidence/g3-08-defect-on-eb6d95d.log`).
+2. **Refusal leak (found while investigating).** `lineage`, `receipt` and `explain`, given a
+   version id of another household, raised `AccessDenied: scope_not_granted: 1 records found
+   outside the named subjects`. For a missing id they raised `LookupError` or `ContractError`.
 
-**Disposition.** Phase 8 graph queries now drop the count (`v2/phase8-backend` `02d4a6f`). The
-engine reads are served unchanged, to keep engine parity and receipt ids. Whether the engine count
-should become a boolean, or be removed, is for Devin's review and the owner's decision.
+Engine-written stores contain no cross-household edge: a scan of two two-household worlds found 0
+of 2,258 edges, including with hostile references (`gate3-evidence/g3_cross_household_scan.py`).
+But the store did not forbid one, and the read paths classified it if present. Both are fixed.
+
+**Fix (engine and store; nothing relies on the service, HTTP or frontend layer):**
+- `trace/lineage.py`: `_read` returns readable nodes and one set of ids not available to the
+  caller, with no reason. `lineage` returns `inputs_not_available_to_caller` (a count, no ids) in
+  place of `withheld_outside_scope` and `unavailable`. Such inputs are never read, named or
+  traversed, so they change no depth, `max_nodes` limit, node or edge returned.
+- `trace/receipt.py`: `missing_disputed_unavailable.inputs_not_available_to_caller` replaces
+  `unavailable_inputs` and `withheld_outside_scope`. Any such input makes `lineage_access`
+  `incomplete` and `reproducibility` `not_reproducible:inputs_not_available`, so a scoped receipt
+  never claims complete or reproducible evidence.
+- `trace/lineage.shared_ancestry`: `lineage_complete` is false when any input is not available,
+  so independence becomes `independence_unknown`, without saying why.
+- `Store.get_in_scope` (`store/base.py`): the grant and household are checked first (a caller
+  without access is still refused); a record of another subject is then answered exactly like an
+  absent id. `lineage` (so `receipt`), `shared_ancestry` and `ObservationEngine.explain` read
+  through it.
+- `Store._check_subjects` (`store/base.py`): every write refuses an edge that joins two data
+  subjects (`cross_subject_edge`); records that name no subject may still be shared.
+- Contract: `schemas/read-0.3-provisional.schema.json` (lineage field; reproducibility value),
+  `docs/v2/trace/receipt-contract-draft.md`, `docs/v2/trace/frontend-read-contract.md`, and the
+  13 affected `docs/v2/trace/examples` (field renamed only; all values were 0 / empty).
+  The reviewed judge archive (`phase7-rc.1`) is not changed; a new artifact is built from the
+  correction commit.
+
+**Paths inspected:** lineage, receipt, shared ancestry, `explain`, the TRACE API wrappers that call
+them, and the hypothesis independence analysis (it consumes `lineage_complete` only). Historical
+receipts and as-of reads go through the same lineage, so they get the same treatment. Internal
+audit paths use the store with an operator grant and are unchanged.
+
+**Tests** (`tests/v2/test_gate3_privacy.py`, 7 tests):
+- `ForeignAndMissingInputsAreOneCategory.test_foreign_and_nonexistent_inputs_are_byte_identical`:
+  one home-a version given a real home-b input, and the same version given a nonexistent input,
+  produce byte-identical lineage, receipt and shared ancestry (`json.dumps`, sorted keys). Neither
+  contains the foreign id, `home-b` or "withheld". Both say incomplete
+  (`inputs_not_available_to_caller: 1`, `lineage_access: incomplete`, `independence_unknown`).
+  The edge is presented through a read-only view (`InjectedInput`), since the store refuses it.
+- `…test_authorised_positive_control`: without the injected input the lineage is complete
+  (count 0); with it, nodes, edges, depths and breaches are unchanged (no effect on traversal).
+- `ForeignIdIsAMissingId` (3): the same exception type, code and message (id masked) for a foreign
+  and a missing subject id across `lineage`, `receipt` and `explain`; a caller without access
+  still refused; authorised lineage and receipt unchanged.
+- `NoRelationshipAcrossHouseholds` (2): the store refuses a cross-household edge; hostile
+  references create none.
+- Against the `eb6d95d` source, 4 of these 6 applicable tests fail or error
+  (`gate3-evidence/g3-08-defect-on-eb6d95d.log`).
+
+The Phase 8 graph layer (`v2/phase8-backend` `02d4a6f`) already drops the count and maps a
+foreign id to not-found; it receives these engine fixes with provenance.
+
+### 5.2 Targeted mutants (G3-08, G3-09)
+
+Eight targeted mutants, one per decision the fixes make. Each runs on a full copy of this tree,
+with a check that the mutated module is the one loaded. **8/8 caught.** Runner:
+`gate3-evidence/g3_targeted_mutants.py`; results: `gate3-evidence/g3-targeted-mutants.log`.
+This is not a broad mutation campaign: no earlier campaign was rerun.
+
+| Id | Mutation | Caught by |
+|---|---|---|
+| G3M01 | `get_boundaries` enforces a retracted constraint again | `test_retracted_constraints_restrict_no_other_check` |
+| G3M02 | `context_for_change` still cites a retracted constraint | 5 `RetractionSemantics` tests |
+| G3M03 | a reconciliation-pending (unreviewed) constraint is treated as retracted | 3 tests, including `test_corrections_keep_unreviewed_constraints_protective` |
+| G3M04 | `get_in_scope` returns a foreign record | 3 privacy tests |
+| G3M05 | the store admits a cross-household edge | `test_engine_paths_create_none_and_the_store_refuses_one` |
+| G3M06 | the receipt claims complete lineage despite an unavailable input | `test_foreign_and_nonexistent_inputs_are_byte_identical` |
+| G3M07 | shared ancestry claims completeness despite an unavailable input | same |
+| G3M08 | a nonexistent input is classified apart from a foreign one | same |
+
+### 5.3 Regression
+
+**Full V2 suite** (`python -m unittest discover -s . -p "test_*.py"` in `tests/v2`, in-memory
+Relate): `Ran 612 tests in 3292.9s`, with 2 failures, 1 error and 1 skip. All three were caused by
+this correction, and both causes are fixed:
+- `test_phase7_semantics.DeviceSourceIndependence` (2): the first version of `_check_subjects`
+  treated a subject node (`Platform`, `Resident`, `Household` are Scope labels) as its own
+  subject, so a channel's link to its device was refused. An edge to a subject node is structure,
+  governed by the scope rules, and is no longer compared.
+- `test_trace.LineageAndReceipts.test_another_household_cannot_read_a_receipt` asserted the old
+  answer that G3-08 removes: a record of household A, named under household B (which the caller
+  may read), was refused with `scope_not_granted`, so the refusal confirmed it existed. It now
+  asserts that the answer equals the answer for a nonexistent id. The no-grant case, which the
+  same test checks first, is still refused.
+
+**After the fix (impact-based):** `test_trace`, `test_phase7_semantics` and `test_gate3_privacy`
+give 31 tests, all OK. Mutants G3M04 and G3M05 were rerun on the changed store and are still caught.
+The store change only relaxes the invariant for edges that end on a subject node, so it can change
+only writes that were refused before. In the full run, the only refused writes were in the
+two `DeviceSourceIndependence` tests. A full rerun on the correction commit is recorded below
+when it completes.
+
+### 5.4 Independent verification instructions (Devin)
+
+From a checkout of the correction commit (`v2/gate3-corrections`), with the usual environment
+(Python 3.14, relate-db 1.6.0, jsonschema 4.26.0):
+
+```bash
+cd tests/v2 && PYTHONPATH=../../src UNSPOKEN_TEST_STORE=memory python -m unittest test_gate3_privacy test_science_engine.RetractionSemantics
+```
+
+1. **G3-08, your probe.** Run `docs/v2/review/gate3-probes/g308_foreign_vs_missing.py` with its
+   `sys.path` line pointed at this checkout's `tests/v2` and `PYTHONPATH` at its `src`. Expect
+   `nonexistent classified separately: False`. On `eb6d95d` it prints `True`.
+2. **G3-08, public outputs.** Criterion 3 (byte-identical structure for a foreign and a nonexistent
+   input): `ForeignAndMissingInputsAreOneCategory`. Pagination and depth: the positive control
+   shows the unavailable input changes no node, edge, depth or breach. Refusals:
+   `ForeignIdIsAMissingId`.
+3. **G3-09.** The nine controls map to tests as in §1.6. To reproduce the defect, run
+   `RetractionSemantics` with `PYTHONPATH` at an `eb6d95d` checkout's `src`.
+4. **Mutants.** `python gate3-evidence/g3_targeted_mutants.py <empty-work-dir>` after setting
+   `SRC` and `PY` at its top to your checkout and interpreter.
+5. **Regression.** The whole V2 suite: `python -m unittest discover -s . -p "test_*.py"` in `tests/v2`.
 
 ## 6. Summary
 
@@ -314,7 +470,7 @@ should become a boolean, or be removed, is for Devin's review and the owner's de
 |---|---|---|---|---|---|---|
 | G3-01 discrimination | `science/reasoning.py:195`; `hypothesis/engine.py:565-572` | `nbe_suitability` | `test_nbe_inventory.py:117`; `test_investigation_lifecycle.py:342` | §1.2 | built-in `tests` narrowed (§1.3) | none for discrimination |
 | G3-01 eligibility | same; `hypothesis/nbe.py:152` | `nbe_suitability`, `validate_contracts` | `test_science_engine.py:391` | §1.2 | `executable_now` → `unsupported_or_prohibited`, class 1 → 3, selection changed (added kinds) | accepted by owner ruling (§1.6) |
-| G3-01 restoration | `science/registry.py:45-61`; `science/reasoning.py:119-125` | `get_boundaries`, `context_for_change` | `gate3-evidence/g3_science_restoration_check.py` | §1.6 | corrected boundary → restored; retracted → still narrowed | **retracted product constraint stays enforced (candidate defect)** |
+| G3-09 retraction | `science/registry.py` `get_boundaries`; `science/reasoning.py` `context_for_change` | `get_boundaries`, `context_for_change` | `test_science_engine.RetractionSemantics` (9) | `python -m unittest test_science_engine.RetractionSemantics` | retracted → restored to contract; overlap kept; history kept | fixed on this branch; awaiting Devin's confirmation |
 | G3-01 controls | `hypothesis/engine.py:898-903`, `:274` | revision trigger, `_science_context` | `test_science_engine.py:254`, `:296`, `:440`, `:247` | §1.2 | unrelated update changes nothing; relevant correction revises | — |
 | A1–A5 | §2 | §2 | §2 | `python -m unittest test_science_registry test_science_engine` | — | A4 test, A5 HTTP (Phase 8) |
 | D1–D6 | `whatif/engine.py`, `whatif/branch.py` | `what_if`, `apply` | `test_whatif`, `test_whatif_families` | `python -m unittest test_whatif test_whatif_families` | — | D6 exception injection |
@@ -324,4 +480,4 @@ should become a boolean, or be removed, is for Devin's review and the owner's de
 | G3-02 | — | — | `verify_judge_archive.py` | §3 | 9/9 identical, neutral ownership | publish the pre-release (owner) |
 | G3-03 | `public_verify/verify_public.py` | — | — | §4 | PASS 21 (rerun today) | none on `eb6d95d` |
 | G3-04–07 | §5 | — | — | — | — | applied on this branch |
-| G3-08 (observation) | `trace/lineage.py:132`; `trace/receipt.py:170`, `:218` | `lineage`, `receipt` | — | — | — | engine count of other households' inputs; decision open |
+| G3-08 privacy | `store/base.py` `_check_subjects`, `get_in_scope`; `trace/lineage.py`; `trace/receipt.py`; `observability/engine.py` `explain` | `lineage`, `receipt`, `shared_ancestry`, `explain` | `test_gate3_privacy` (7) | `python -m unittest test_gate3_privacy` | foreign input ≡ nonexistent input (byte-identical); foreign id ≡ missing id; no cross-household edge | fixed on this branch; awaiting Devin's confirmation |

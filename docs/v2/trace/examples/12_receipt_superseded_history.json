@@ -252,9 +252,8 @@
       "disputed_ids": [],
       "erased_inputs": 0,
       "missing_intervals": [],
-      "unavailable_inputs": [],
       "unusable_intervals": [],
-      "withheld_outside_scope": 0
+      "inputs_not_available_to_caller": 0
     },
     "receipt_id": "f9c55f3ff6ad4c8ad6c007b1d5d113d3",
     "reproducibility": "reproducible_from_journal_prefix",

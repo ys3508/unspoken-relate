@@ -67,8 +67,8 @@ Read-only: the UI never writes and never computes conclusions. Provisional until
 | `superseded` | Same; `superseded_by` | A newer version exists | Show as history, link to the newer one |
 | `not_fit_for_current_use` | Receipt | The version stands, but an input is stale or erased, or the horizon was breached (`reasons`) | Show as history with the reasons |
 | `historical: true` and `current_freshness` | `memory_objects(as_of=…)` | What was known then, plus today's standing | Two separate labels |
-| `withheld_outside_scope` (a count) | Lineage, receipt | Inputs of another household | Show the count only |
-| `unavailable_inputs`, `erased_inputs`, `reproducibility` | Receipt | Evidence no longer exists, or the journal was redacted | Never claim the result can be reproduced |
+| `inputs_not_available_to_caller` (a count) | Lineage, receipt | Inputs the caller cannot read in this household: they no longer exist or are not this household's, never distinguished (Gate 3, G3-08) | Show the count only; say the record is incomplete, never why |
+| `erased_inputs`, `reproducibility` | Receipt | Evidence was erased or is not available, or the journal was redacted | Never claim the result can be reproduced |
 | `missing_disputed_unavailable` | Receipt | Missing and unusable intervals, disputed detections, conflicts, uncertainty reasons | Show; never as zero activity |
 | `access_denied` and `not_found` | Error | No grant or consent, or no such version | Show the state, not a guess |
 | `ABSTAIN` with `abstain_reasons` | Care decision | The system declines to recommend a substantive action, and says why | Show as a decision of its own, never as "all clear" |

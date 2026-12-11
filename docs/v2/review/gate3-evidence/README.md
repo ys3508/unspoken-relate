@@ -10,6 +10,11 @@ was produced on synthetic data only.
 | `science-nbe-tests-eb6d95d.log` | Verbose run of the science suitability, adoption and lifecycle tests (9 tests, OK) | See command A |
 | `g3_science_nbe_demo.py`, `g3-science-nbe-demo-eb6d95d.json` | Built-in NBE candidates before and after an admitted release (engine output) | See command B |
 | `g3_science_restoration_check.py`, `g3-science-restoration-eb6d95d.json` | Adoption switched between the fixture release, a governed correction and a governed retraction (locator §1.6) | See command B, with this script |
+| `retraction-defect-on-eb6d95d.log` | `test_science_engine.RetractionSemantics` run against the `eb6d95d` source: the retraction defect (G3-09) reproduced | The branch's tests with the frozen `src` |
+| `g3-08-defect-on-eb6d95d.log` | `test_gate3_privacy` run against the `eb6d95d` source: a foreign input counted apart from a nonexistent one; a foreign id refused differently from a missing id; cross-household edge accepted | The same way |
+| `g3-08-devin-probe-before-after.log` | Devin's probe `gate3-probes/g308_foreign_vs_missing.py` (`33fe782`), run on `eb6d95d` (nonexistent classified separately: True) and on this branch (False) | Its `sys.path` line pointed at each tree's `tests/v2` |
+| `g3_targeted_mutants.py`, `g3-targeted-mutants.log` | Eight targeted mutants of the G3-08 and G3-09 fixes, each on a full tree copy: 8/8 caught | `python g3_targeted_mutants.py <work-dir>` |
+| `g3_cross_household_scan.py` | Scans two-household worlds for relationships between households (0 found, at `eb6d95d` and on this branch) | Run from `tests/v2`, like command B |
 | `v1-pass21-eb6d95d.log` | Complete output of the V1 Level-1 public check on `eb6d95d`: PASS 21, exit 0 | See command C |
 | `verify_judge_archive.py` | Independent verifier for the judge archive | See command D |
 

@@ -50,6 +50,9 @@ def scenario_applicability(reg: RegistryStore, scenario: str, *, modalities: set
     """(class, reason) for one scenario and the household's registry modalities and property."""
     if not reg.nodes("ScenarioDefinition", {"scenario_key": scenario}):
         return "undetermined", "scenario_not_in_registry"
+    # Product constraints describe which modality and property a scenario concerns; that relevance
+    # does not depend on whether a constraint is still enforced (a retracted one restricts nothing,
+    # see `get_boundaries` and `context_for_change`, but its scenario is still about that modality).
     pcs = [b for b in RG.get_boundaries(reg, scenario=scenario) if b["boundary_kind"] == "product_constraint"]
     if not modalities:
         return "undetermined", "household_modality_unknown"
@@ -110,13 +113,17 @@ def context_for_change(reg: RegistryStore, change: dict) -> dict:
     prop = change.get("property")
     scen = []
     fam: dict[str, dict] = {f: {"templates": [], "rationale": [], "refs": []} for f in CATEGORY_FAMILY.values()}
-    boundaries, blocked, details = [], set(), []
+    boundaries, blocked, details, retracted = [], set(), [], []
     for s in scenarios_for(change):
         appl, why = scenario_applicability(reg, s, modalities=mods, prop=prop)
         scen.append({"scenario": s, "applicability": appl, "reason": why})
         if appl == "not_applicable":
             continue
         for b in RG.get_boundaries(reg, scenario=s):
+            if b["boundary_kind"] == "product_constraint" and b.get("modality") in mods and b.get("retracted"):
+                # A governed retraction: a historical reference only, never a current restriction.
+                retracted.append({"ref": b["id"], "scenario": s, "review_status": b["review_status"]})
+                continue
             if b["boundary_kind"] == "product_constraint" and b.get("modality") in mods:
                 boundaries.append(RG.ref(reg, b, "inference_boundary"))
                 blocked |= set(b.get("prohibited_promotions") or [])
@@ -152,7 +159,10 @@ def context_for_change(reg: RegistryStore, change: dict) -> dict:
             "modalities": sorted(mods), "property": prop, "scenarios": scen,
             "boundaries": sorted({b["object_id"]: b for b in boundaries}.values(), key=lambda b: b["object_id"]),
             "blocked_promotions": sorted(blocked), "families": fam,
-            "boundary_details": sorted({d["ref"]: d for d in details}.values(), key=lambda d: d["ref"])}
+            "boundary_details": sorted({d["ref"]: d for d in details}.values(), key=lambda d: d["ref"]),
+            # present only when a retraction exists, so every other context is unchanged
+            **({"retracted_boundaries": sorted({d["ref"]: d for d in retracted}.values(), key=lambda d: d["ref"])}
+               if retracted else {})}
 
 
 PERSONAL = ("presence_status", "relationship_status", "presence_reason", "relationship_reason", "conflict",
@@ -265,6 +275,8 @@ def nbe_context(sci: dict, candidates: list[dict], *, suitability: list[dict] | 
             "unobservable_questions": [{"promotion": b, "modalities": sci["modalities"], "boundaries": sci["boundaries"]}
                                        for b in sci["blocked_promotions"]],
             "registry_evidence_candidates": sci.get("evidence_candidates", []),
+            # Retracted boundaries: historical references, not a basis for any decision above.
+            **({"retracted_boundaries": sci["retracted_boundaries"]} if sci.get("retracted_boundaries") else {}),
             "cited": sorted(set(sci["boundaries"]) | {r["ref"] for r in h5}
                             | {r for d in (suitability or []) for u in d["unsuitable_parts"] for r in u["boundary_refs"]}
                             | {e["ref"] for e in sci.get("evidence_candidates", [])})}

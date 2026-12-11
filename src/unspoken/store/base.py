@@ -154,6 +154,38 @@ class Store:
 
     def _validate(self, batch: Batch) -> None:
         validate_batch(batch, mode=self.mode, node_info=self._b.get_nodes, out_edges=self._b.out_edges)
+        self._check_subjects(batch)
+
+    def _check_subjects(self, batch: Batch) -> None:
+        """No relationship joins the records of two data subjects (households). Writer validation
+        keeps edges inside one namespace (release); this keeps them inside one subject, so another
+        household's records can never appear in a household's lineage, not even as a count.
+        Records that name no subject (NON_SUBJECT_LABELS, registry rows) may be shared. An edge to a
+        subject node itself (a Scope: household, resident, platform) is structure, not data, and is
+        governed by the scope rules, not here. (Gate 3, G3-08.)"""
+        if not batch.edges:
+            return
+        rows = {n.id: {**n.props, "id": n.id, "label": n.label} for n in batch.nodes}
+        ends = sorted({x for e in batch.edges for x in (e.src, e.dst)} - set(rows))
+        rows.update(self._b.get_nodes(ends))
+        chans = sorted({r["channel_id"] for r in rows.values() if not r.get("scope_id") and r.get("channel_id")}
+                       - set(rows))
+        known = {**rows, **self._b.get_nodes(chans)}
+
+        def owner(i: str) -> str | None:
+            r = known.get(i)
+            if r is None:
+                return None
+            if r.get("scope_id"):
+                return r["scope_id"]
+            if r["label"] in S.LABELS and "Scope" in S.LABELS[r["label"]].supers:
+                return None                                    # a subject node: structure, not data
+            ch = known.get(r.get("channel_id")) if r.get("channel_id") else None
+            return ch.get("scope_id") if ch else None
+        for e in batch.edges:
+            a, b = owner(e.src), owner(e.dst)
+            if a and b and a != b:
+                raise SchemaViolation("cross_subject_edge", f"{e.type} would join two data subjects")
 
     def check(self, grant: Grant, batch: Batch) -> None:
         """Validate without writing. Raises SchemaViolation or AccessDenied."""
@@ -282,6 +314,20 @@ class Store:
         found = self._b.get_nodes(ids)
         self._auth(grant, "read", {S.record_kind(n["label"]) for n in found.values()}, scope_ids)
         return {n["id"]: n for n in self._released(grant, list(found.values()), scope_ids)}
+
+    def get_in_scope(self, grant: Grant, ids: list[str], scope_id: str) -> dict[str, dict]:
+        """The named records that belong to `scope_id`. A record of another data subject, or one
+        whose subject cannot be established, is answered exactly like an id that does not exist:
+        left out, with no refusal and no count. The grant and the household are still checked first
+        (a caller without access to `scope_id` gets AccessDenied, whatever the ids). For reads
+        addressed by id, where a refusal would confirm that a foreign id exists. (Gate 3, G3-08.)"""
+        self._auth(grant, "read", (), [scope_id])
+        found = list(self._b.get_nodes(ids).values())
+        owner = self._row_scopes(found)
+        own = [r for r in found if owner[r["id"]] == scope_id
+               or (owner[r["id"]] is None and r["label"] in NON_SUBJECT_LABELS)]
+        self._auth(grant, "read", {S.record_kind(r["label"]) for r in own}, [scope_id])
+        return {r["id"]: r for r in own}
 
     def edges_from(self, grant: Grant, ids: list[str], types: tuple[str, ...], *,
                    scope_ids: Iterable[str] | None) -> list[tuple[str, str]]:
