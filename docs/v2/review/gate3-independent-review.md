@@ -233,3 +233,15 @@ Reviewed: frozen target `eb6d95d`; correction candidate `ac8815b`; release `phas
 **FAIL (blocking P1 defects).** This changes the earlier CONDITIONAL PASS: two confirmed P1 defects (G3-08, G3-09) are unresolved, and the acceptance matrix requires FAIL in that case. Gate 3 can move to PASS after:
 - both are corrected on an identified correction candidate and independently re-verified against the criteria above;
 - the remaining independent probes are executed.
+
+## Update 6 (2026-12-11): pre-fix runtime evidence on `eb6d95d`
+
+- **G3-08, runtime reproduction (independent, in-memory Relate, `eb6d95d`).** I called `trace.lineage._read` with a caregiver grant for home-a on two ids: one home-b observation and one nonexistent id.
+  - Result: the home-b id is returned in the *withheld-as-foreign* set; the nonexistent id is classified separately (it later becomes `unavailable`).
+  - `lineage()` returns the size of the first set as `withheld_outside_scope`. That is the disclosure in G3-08, now shown at runtime rather than only from source.
+  - Probe: `docs/v2/review/gate3-probes/g308_foreign_vs_missing.py`.
+- **G3-09, runtime reproduction: not yet obtained.** The developer evidence script `gate3-evidence/g3_science_restoration_check.py` (from `ac8815b`) did not start from my invocation path. The finding rests on the source proof (Update 5, `science/registry.py:45-51`) plus the developer's report. An independent pre-fix runtime reproduction is still owed.
+- **Independent probes A1–A5, D1–D5, E1–E4, F1–F2 and G1: not executed in this update.**
+  - Classification for later: A1–A5 and the scientific parts of F2 are **correction-impacted** (G3-09 changes boundary enforcement). The G3-08 fix may affect lineage-dependent parts of E (independence) and G1. D1–D5, F1 and the non-scientific parts of E are unaffected.
+
+**Verdict: FAIL (unchanged).** Open: G3-08 and G3-09 corrections; the G3-09 runtime reproduction; the independent probes listed above.
