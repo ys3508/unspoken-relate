@@ -182,7 +182,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 23 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 24 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;
