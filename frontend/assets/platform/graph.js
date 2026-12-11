@@ -46,3 +46,40 @@ export function filterRoles(model, classes) {
   const keep = new Set(classes);
   return {...model, edges: model.edges.filter(e => keep.has(e.role))};
 }
+
+/** Merge an engine expansion response into a model (typed expansion). Nodes and edges are
+ *  de-duplicated by id and (from, to, rel); nothing outside the response is added. */
+export function mergeExpansion(model, response) {
+  const more = buildModel({nodes: [...model.nodes, ...(response.nodes || [])],
+                           edges: [...model.edges, ...model.dangling, ...(response.edges || [])].map(({role, ...e}) => e)});
+  const seen = new Set();
+  more.edges = more.edges.filter(e => { const k = `${e.from}\u0000${e.to}\u0000${e.rel}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  const nodes = new Map(more.nodes.map(n => [n.id, n]));
+  return {...more, nodes: [...nodes.values()]};
+}
+
+/** Ids reachable from `id` along response edges (dependency inspection is the reverse direction). */
+export function reach(model, id, {reverse = false} = {}) {
+  const adj = new Map();
+  for (const e of model.edges) { const [a, b] = reverse ? [e.to, e.from] : [e.from, e.to]; if (!adj.has(a)) adj.set(a, []); adj.get(a).push(b); }
+  const out = new Set(), stack = [id];
+  while (stack.length) for (const n of adj.get(stack.pop()) || []) if (!out.has(n)) { out.add(n); stack.push(n); }
+  return out;
+}
+
+/** Diff of two models (version comparison or actual vs hypothetical). Purely structural: the
+ *  engine decides what each side is; the browser only shows what differs between the responses. */
+export function diff(a, b) {
+  const ek = e => `${e.from}\u0000${e.to}\u0000${e.rel}`;
+  const an = new Set(a.nodes.map(n => n.id)), bn = new Set(b.nodes.map(n => n.id));
+  const ae = new Set(a.edges.map(ek)), be = new Set(b.edges.map(ek));
+  return {addedNodes: [...bn].filter(x => !an.has(x)).sort(), removedNodes: [...an].filter(x => !bn.has(x)).sort(),
+          addedEdges: b.edges.filter(e => !ae.has(ek(e))), removedEdges: a.edges.filter(e => !be.has(ek(e)))};
+}
+
+/** Highlight sets for an engine shared-ancestry answer; the classification comes from the engine
+ *  (known shared, no known shared, unknown), never from absence of drawn edges. */
+export function ancestryHighlight(answer) {
+  const shared = new Set(answer?.shared_ids || []);
+  return {shared, classification: answer?.classification || "unknown"};
+}

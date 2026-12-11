@@ -8,3 +8,4 @@ data/raw/
 data/extracted/
 data/final/.id_salt
 *.part
+frontend/node_modules/

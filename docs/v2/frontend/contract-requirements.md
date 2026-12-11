@@ -35,7 +35,7 @@ Every object that can be revised must carry its freshness (`current | pending_re
 | Care | cases (state, case_scope, refusals), notifications (separate), policy id, version and hash, case history |
 | Revision compare | two version ids, their conclusions, and the triggering change id |
 | Science | claims with `source_origin`, `review_basis`, status (candidate or confirmed), conflicts, release id; applicability; inference boundaries |
-| What-if (11 kinds) | for each kind, an **operation input schema** (JSON Schema) so forms are generated, not hand-coded; report with `result_kind`, actual vs branch summaries, `hypothetical_records[{id, outcome: applied|duplicate|rejected|quarantined}]`, `refused` plus `refusal_reason` |
+| What-if (11 kinds) | for each kind, an **operation input schema** (JSON Schema) with *proposed* `x-unspoken-role` annotations on fields (`evidence`, `selection`, `scope`, `source`, `modality`, `position`, `window`, `capability`, `context`, `request`, `outcome`, `sensor`, `time`, `space`). These let the UI pick purpose-built controls (journal scrubber, evidence selector, room picker…) while validation stays schema-driven; report with `result_kind`, actual vs branch summaries, `hypothetical_records[{id, outcome: applied|duplicate|rejected|quarantined}]`, `refused` plus `refusal_reason` |
 | Self-audit / planning | gaps (technical, epistemic), unsupported propositions; Pareto candidates with unknown dimensions |
 | Episodes / replay | comparable episodes (same subject); replay labelled `reconstructed_replay` with its journal position |
 | Label audit | offline-scorer only; 403 for every other role |

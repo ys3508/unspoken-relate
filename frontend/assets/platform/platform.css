@@ -15,3 +15,12 @@
 .u-node.is-selected circle{fill:#2b2b33}.u-node.is-unreachable{opacity:.55}.u-node:focus{outline:2px solid #2b2b33;outline-offset:2px}
 @media (max-width:760px){.u-compare{grid-template-columns:1fr}.u-panel{padding:.8rem}.u-dl{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.u-dims{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.4rem 0}
+.u-dim{font:500 .74rem/1.4 Inter,system-ui,sans-serif;border:1px solid rgba(0,0,0,.14);border-radius:8px;padding:.1rem .45rem}.u-dim__k{color:#6b6b73}
+.u-dim[data-value="pending_revision"],.u-dim[data-value="stale"],.u-dim[data-value="superseded"]{border-color:#9a4b1c}
+.u-dim[data-value="refused"],.u-dim[data-value="failed"],.u-dim[data-value="rejected"]{border-color:#9b2335}
+.u-dim--mode[data-value="hypothetical"]{border-style:dashed;border-color:#5b4b8a}
+.u-whatif{display:grid;gap:.6rem;max-width:40rem}.u-field{display:grid;gap:.2rem}.u-field small,.u-muted{color:#6b6b73}
+.u-whatif input,.u-whatif select{font:inherit;padding:.35rem .5rem;border:1px solid rgba(0,0,0,.2);border-radius:8px}
+.u-whatif button{justify-self:start;padding:.5rem 1rem;border-radius:999px;border:1px solid #2b2b33;background:#2b2b33;color:#fff;font:inherit}
+.u-errors:empty{display:none}.u-errors{color:#9b2335}
