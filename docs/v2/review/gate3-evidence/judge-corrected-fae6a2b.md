@@ -38,6 +38,31 @@ decompressed archive, binaries included (0 findings).
 - the store content hashes were identical;
 - the only differing output fields were runtime `computed_at` timestamps, in 12 files.
 
-**Not published.** The archive is kept locally (`var/release/corrected-fae6a2b/`, git-ignored),
-and store files are never tracked (V2-04). Attaching it to a GitHub Release needs the owner's
-approval.
+**Published (owner-approved).** GitHub pre-release `judge-corrected.1`, published
+2026-12-11T19:33:38Z: https://github.com/ys3508/unspoken-relate/releases/tag/judge-corrected.1.
+- The annotated tag `judge-corrected.1` peels to `fae6a2b`.
+- The release is not marked latest.
+- Store files are still never tracked in the repository (V2-04).
+
+**Assets verified after upload.** Both assets were downloaded from their public URLs into an empty
+directory:
+
+| Asset | Size | SHA-256 |
+|---|---|---|
+| `unspoken-judge-corrected-fae6a2b.tar.gz` | 359,135 | `1f0e377cde9eac0532359d921a7d3878980c3a73455f49836f73a164e8acdeaa` |
+| `SHA256SUMS.txt` | 4,644 | `eb0062c4ed38776b3a54233eb8edc5885623f894914fcc69f1e6c9e7c7daf1ca` |
+
+- Both are byte-identical to the prepared files, and GitHub's own asset digests agree.
+- `verify_judge_archive.py` on the downloaded copy:
+  1. the archive checksum matches;
+  2. all 44 entries are neutral and safe;
+  3. every extracted file matches its checksum;
+  4. after reopening the stores read-only, the 9 queries return identical rows, and both store
+     files are unchanged.
+- The published description contains the full archive checksum, the store content hashes and the
+  statement that this is not full Gate 3 acceptance.
+
+**`phase7-rc.1` is unchanged:**
+- its tag object is still `89f6a256…`, peeling to `933cfae`;
+- `unspoken-phase7-judge-933cfae.tar.gz` is still `c9ca4571…cb4a`;
+- `SHA256SUMS.txt` is still `abba4478…1308`, identical to the original local files.
