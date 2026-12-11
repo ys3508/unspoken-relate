@@ -203,6 +203,12 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 - the persistent store across a restart;
 - HTTP status and error mapping.
 
+Targeted mutants (P8M01–P8M12): 12/12 caught. They remove the service scope check,
+idempotency hash, record-actor check, command scope check, privacy role check, persistent-reset
+refusal, durable command log, major-version negotiation, the transport's 406, What-if schema
+errors, the manifest's missing-registry listing, and the graph's withheld count. P8M12 survived
+the first run; `GraphWithholding` was added and catches it.
+
 ## Not yet done (blockers and next increments)
 
 - **R43 Linux.** `deploy/Dockerfile` and `deploy/verify-linux.sh` are written. relate-db 1.6.0 publishes

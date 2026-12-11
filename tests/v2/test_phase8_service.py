@@ -137,6 +137,33 @@ class Contracts(unittest.TestCase):
         self.assertTrue(V.accepts("something.else/4")[0])                 # no served family named
 
 
+class GraphWithholding(unittest.TestCase):
+    """A walk that reaches another household's version counts it and never names it (no store
+    needed: a stub with the store's read semantics, AccessDenied for the other household)."""
+
+    class Stub:
+        NODES = {"a1": {"label": "Hypothesis", "version": 1, "scope": "A"},
+                 "a2": {"label": "Observation", "version": 1, "scope": "A"},
+                 "b1": {"label": "Observation", "version": 1, "scope": "B"}}
+        EDGES = [("a1", "a2"), ("a1", "b1")]
+
+        def get(self, grant, ids, *, scope_ids):
+            from unspoken.governance.gateway import AccessDenied
+            if any(self.NODES[i]["scope"] not in scope_ids for i in ids if i in self.NODES):
+                raise AccessDenied("scope_not_granted", "other household")
+            return {i: dict(self.NODES[i]) for i in ids if i in self.NODES}
+
+        def edges_from(self, grant, ids, types, *, scope_ids):
+            return [(s, d) for s, d in self.EDGES if s in ids]
+
+    def test_other_households_versions_are_counted_not_named(self):
+        out = GQ.expand(self.Stub(), None, "a1", "A", "DEPENDS_ON")
+        self.assertEqual(out["withheld_outside_scope"], 1)
+        self.assertEqual([n["id"] for n in out["nodes"]], ["a1", "a2"])
+        self.assertNotIn("b1", canon(out))
+        self.assertEqual(out["edges"], [{"from": "a1", "to": "a2", "rel": "DEPENDS_ON"}])
+
+
 # ============================================================================ service (one session)
 class ServiceReads(unittest.TestCase):
     @classmethod
