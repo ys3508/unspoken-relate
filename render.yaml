@@ -6,7 +6,7 @@ services:
   - type: web
     name: unspoken-relate
     runtime: docker
-    plan: free
+    plan: starter                   # owner decision 2026-12-11: Starter (0.5 CPU, 512 MB); no paid disk
     region: ohio
     branch: v2/phase8-product-integration
     dockerfilePath: ./deploy/staging/Dockerfile

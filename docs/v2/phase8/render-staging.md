@@ -1,4 +1,4 @@
-# Phase 8 reviewer staging on Render (Free)
+# Phase 8 staging and public demo on Render (Starter)
 
 **Status:** unaccepted staging candidate, for independent product review. All data is synthetic. Every page carries a fixed label reading "Staging candidate · synthetic data only · not independently accepted" with the deployed commit.
 
@@ -28,7 +28,7 @@ The `backend` image in `deploy/Dockerfile` is the service alone. It is not the r
 | Language / Runtime | Docker |
 | Branch | `v2/phase8-product-integration` |
 | Region | Ohio (US East) |
-| Instance type | Free |
+| Instance type | Starter (0.5 CPU, 512 MB RAM); the owner upgraded from Free on 2026-12-11. No persistent disk and no other paid services. |
 | Root Directory | leave blank |
 | Dockerfile Path | `./deploy/staging/Dockerfile` |
 | Docker Build Context Directory | `.` (or leave blank, which means the root) |
@@ -66,14 +66,14 @@ Rotating the key means changing the variable in the dashboard. That redeploys th
 - **Never exposed:** `/api/1/metrics`, the gateway source, tests and tools all return 404.
 - **Never forwarded:** the key is not passed to the service. Only the service's own per-session Bearer token is.
 
-## Free-instance behaviour (declared, not worked around)
+## Instance behaviour (declared, not worked around)
 
 - **Native Relate is the store.** In ephemeral mode, each session gets its own native Relate store (in memory), built from the bundle's synthetic records through the ordinary ingest path. Its journal is in a private temporary directory. There is no JSON, SQLite or simulated fallback.
-- **On-disk persistence versus durability across restarts.** These are different things.
-  - Native Relate can persist a household on disk (`persistent` mode: `household.rl` plus journal, reopened on restart). That needs a durable disk, which Render Free does not provide.
-  - On Free, everything a reviewer does lives only as long as the process. Suspension after inactivity, a redeploy or a restart discards it.
+- **On-disk persistence versus durability across restarts** (the same on Free and Starter). These are different things.
+  - Native Relate can persist a household on disk (`persistent` mode: `household.rl` plus journal, reopened on restart). That needs a durable disk; none is attached (a paid disk needs the owner's approval).
+  - Without a disk, everything a visitor does lives only as long as the process. Suspension after inactivity, a redeploy or a restart discards it.
   - Durable hosting would need a paid persistent disk and `UNSPOKEN_MODE=persistent`. That mode serves only the judge household (no household selector, no reset).
-- **Cold start.** Render suspends a Free service after about 15 minutes without traffic, so the first request afterwards waits for the container to start again. No keep-alive traffic is sent to prevent this.
+- **No idle suspension on Starter.** A Starter service is not suspended when idle (the earlier Free plan suspended it after about 15 minutes). A redeploy or a platform restart still discards in-memory sessions. No keep-alive traffic is sent.
 - **After a restart:**
   - The reviewer cookie remains valid, because it is derived from the key, not from a per-process secret.
   - The old session is gone. The workspace reports "The session is no longer valid" and withholds every live value, never showing stale data as current. Reloading starts a fresh synthetic household.
