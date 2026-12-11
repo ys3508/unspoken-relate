@@ -1,0 +1,32 @@
+code: 184008a7c04d4b6014d5bdf345fd116fd4c4aa7f (clean); mutants 14; jobs 2; timeout 900 s per run
+targeted mode; areas run against the full suite: none
+BASELINE OK  Ran 160 tests in 225.567s; OK
+CAUGHT CARE closed case never reopens  ->  targeted test_care: Ran 31 tests in 82.153s; FAILED (failures=1) | caught by: test_new_material_evidence_reopens_a_resolved_case (test_care.Revision.test_new_material_evidence_reopens_a_resolved_case): + ('REOPENED', 'new_material_evidence')
+  [1/14] caught 1 missed 0 invalid 0 error_only 0 remaining 13
+CAUGHT TRACE one channel counted as independent sources  ->  targeted test_trace,test_memory: Ran 37 tests in 92.019s; FAILED (failures=1) | caught by: test_shared_channel_is_not_independent_and_separate_channels_are (test_trace.LineageAndReceipts.test_shared_channel_is_not_independent_and_separate_channels_are): AssertionError: True is not false
+  [2/14] caught 2 missed 0 invalid 0 error_only 0 remaining 12
+CAUGHT HYP a hypothesis accepted as acquired evidence for a request  ->  targeted test_hypothesis_rules: Ran 52 tests in 0.005s; FAILED (failures=1) | caught by: test_received_evidence_that_does_not_match_the_candidate_is_refused (test_hypothesis_rules.EvidenceRequestLifecycle.test_received_evidence_that_does_not_match_the_candidate_is_refused): : Hypothesis
+  [3/14] caught 3 missed 0 invalid 0 error_only 0 remaining 11
+CAUGHT HYP non-executable candidate may be requested  ->  targeted test_hypothesis_rules: Ran 52 tests in 0.005s; FAILED (failures=1) | caught by: test_request_needs_authority_and_an_executable_candidate_of_that_recommendation (test_hypothesis_rules.EvidenceRequestLifecycle.test_request_needs_authority_and_an_executable_candidate_of_that_recommendation): AssertionError: None != 'candidate_not_executable_in_recommendation'
+  [4/14] caught 4 missed 0 invalid 0 error_only 0 remaining 10
+CAUGHT G2-D2 known evidence reopens a closed case  ->  targeted test_gate2_review,test_gate2_closure: Ran 30 tests in 52.882s; FAILED (failures=1) | caught by: test_rule_on_underlying_evidence_and_the_closure_horizon (test_gate2_closure.Reopening.test_rule_on_underlying_evidence_and_the_closure_horizon): Phase 7G: a new derived version is not new evidence; its underlying evidence is.
+  [5/14] caught 5 missed 0 invalid 0 error_only 0 remaining 9
+CAUGHT P7G cancellation reason is not checked against its evidence  ->  targeted test_phase7_semantics,test_gate2_closure: Ran 33 tests in 48.521s; FAILED (failures=1) | caught by: test_only_a_listed_reason_with_household_evidence_cancels_and_it_is_not_a_resolution (test_gate2_closure.AdministrativeCancellation.test_only_a_listed_reason_with_household_evidence_cancels_and_it_is_not_a_resolution): AssertionError: None != 'test_case_requires_authorised_test_provenance'
+  [6/14] caught 6 missed 0 invalid 0 error_only 0 remaining 8
+CAUGHT P7G duplicate needs no shared basis  ->  targeted test_phase7_semantics,test_gate2_closure: Ran 33 tests in 51.343s; FAILED (failures=1) | caught by: test_duplicate_needs_a_canonical_case_sharing_basis (test_phase7_semantics.CancellationEvidence.test_duplicate_needs_a_canonical_case_sharing_basis): AssertionError: None != 'duplicate_requires_canonical_case_sharing_basis'
+  [7/14] caught 7 missed 0 invalid 0 error_only 0 remaining 7
+CAUGHT P7G test provenance need not name this case  ->  targeted test_phase7_semantics,test_gate2_closure: Ran 33 tests in 51.790s; FAILED (failures=1) | caught by: test_test_case_needs_authorised_provenance_naming_this_case (test_phase7_semantics.CancellationEvidence.test_test_case_needs_authorised_provenance_naming_this_case): AssertionError: unexpectedly None
+  [8/14] caught 8 missed 0 invalid 0 error_only 0 remaining 6
+CAUGHT P7G attribution evidence about any channel  ->  targeted test_phase7_semantics,test_gate2_closure: Ran 33 tests in 49.552s; FAILED (failures=1) | caught by: test_attribution_error_needs_device_evidence_for_the_case_channels (test_phase7_semantics.CancellationEvidence.test_attribution_error_needs_device_evidence_for_the_case_channels): AssertionError: unexpectedly None
+  [9/14] caught 9 missed 0 invalid 0 error_only 0 remaining 5
+CAUGHT P7G future cancellation evidence accepted  ->  targeted test_phase7_semantics,test_gate2_closure: Ran 33 tests in 49.413s; FAILED (failures=1) | caught by: test_test_case_needs_authorised_provenance_naming_this_case (test_phase7_semantics.CancellationEvidence.test_test_case_needs_authorised_provenance_naming_this_case): AssertionError: None != 'cancel_evidence_not_known_when_reported'
+  [10/14] caught 10 missed 0 invalid 0 error_only 0 remaining 4
+CAUGHT P7G recomputed version counted as new evidence  ->  targeted test_phase7_semantics,test_gate2_closure: Ran 33 tests in 50.737s; FAILED (failures=1) | caught by: test_rule_on_underlying_evidence_and_the_closure_horizon (test_gate2_closure.Reopening.test_rule_on_underlying_evidence_and_the_closure_horizon): Phase 7G: a new derived version is not new evidence; its underlying evidence is.
+  [11/14] caught 11 missed 0 invalid 0 error_only 0 remaining 3
+CAUGHT P7G partial H5 impairment called verified  ->  targeted test_phase7_semantics,test_gate2_closure: Ran 33 tests in 50.416s; FAILED (failures=1) | caught by: test_partial_impairment_supports_only_the_named_days (test_phase7_semantics.H5MeasurementImpact.test_partial_impairment_supports_only_the_named_days): ?   ^^ ^^^                              ^^^^
+  [12/14] caught 12 missed 0 invalid 0 error_only 0 remaining 2
+CAUGHT P7G partly unverified departure days contradict H5  ->  targeted test_phase7_semantics,test_gate2_closure: Ran 33 tests in 50.274s; FAILED (failures=1) | caught by: test_unverified_days_leave_it_unresolved_and_absent_factor_stays_absent (test_phase7_semantics.H5MeasurementImpact.test_unverified_days_leave_it_unresolved_and_absent_factor_stays_absent): + unresolved
+  [13/14] caught 13 missed 0 invalid 0 error_only 0 remaining 1
+CAUGHT P7G two channels of one device are separate sources  ->  targeted test_phase7_semantics,test_gate2_closure: Ran 33 tests in 49.578s; FAILED (failures=1) | caught by: test_two_channels_of_one_device_are_a_shared_source (test_phase7_semantics.DeviceSourceIndependence.test_two_channels_of_one_device_are_a_shared_source): AssertionError: True is not false
+  [14/14] caught 14 missed 0 invalid 0 error_only 0 remaining 0
+14/14 mutations caught; missed 0; invalid 0; error_only 0

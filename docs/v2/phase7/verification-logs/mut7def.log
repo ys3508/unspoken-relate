@@ -1,0 +1,11 @@
+code: 6314ae0f1ea1e0f7e7ba07d4f1e36fa517d8a7c6 + UNCOMMITTED CHANGES; mutants 12; jobs 2; timeout 900 s per run
+targeted mode; areas run against the full suite: none
+BASELINE OK  Ran 31 tests in 82.466s; OK
+CAUGHT P7D isolation assumed, not checked  ->  targeted test_whatif: Ran 17 tests in 84.672s; FAILED (failures=1) | caught by: test_a_changed_fingerprint_fails_the_report (test_whatif.IsolationGuard.test_a_changed_fingerprint_fails_the_report): + isolation_violated
+  [1/12] caught 1 missed 0 invalid 0 error_only 0 remaining 11
+CAUGHT P7D counterfactual reported without baseline parity  ->  targeted test_whatif: Ran 17 tests in 88.520s; FAILED (failures=1) | caught by: test_a_store_whose_revision_lags_is_not_branched (test_whatif.Parity.test_a_store_whose_revision_lags_is_not_branched): The actual store has accepted evidence its engines have not yet revised; a rebuilt
+  [2/12] caught 2 missed 0 invalid 0 error_only 0 remaining 10
+CAUGHT P7D historical replay ignores its horizon  ->  targeted test_whatif: Ran 17 tests in 94.412s; FAILED (failures=1) | caught by: test_historical_replay_is_a_reconstruction (test_whatif.WhatIf.test_historical_replay_is_a_reconstruction): AssertionError: True is not false
+  [3/12] caught 3 missed 0 invalid 0 error_only 0 remaining 9
+CAUGHT P7D added records marked actual  ->  targeted test_whatif: Ran 17 tests in 93.037s; FAILED (failures=1) | caught by: test_additive_records_are_marked_hypothetical (test_whatif.WhatIf.test_additive_records_are_marked_hypothetical): + ['hypothetical']
+  [4/12] caught 4 missed 0 invalid 0 error_only 0 remaining 8

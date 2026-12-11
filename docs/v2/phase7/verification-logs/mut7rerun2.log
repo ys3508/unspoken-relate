@@ -1,0 +1,8 @@
+code: 3fb95414e4cc30fcd4d93a91c502b541feb49d57 + UNCOMMITTED CHANGES; mutants 2; jobs 2; timeout 900 s per run
+targeted mode; areas run against the full suite: none
+BASELINE OK  Ran 5 tests in 43.983s; OK
+CAUGHT P7DF context removal ignored  ->  targeted test_whatif_families: Ran 5 tests in 43.191s; FAILED (failures=1) | caught by: test_8_context_variation_adds_and_removes_household_context (test_whatif_families.Families.test_8_context_variation_adds_and_removes_household_context): + [['context_fact', 'r1', None]]
+  [1/2] caught 1 missed 0 invalid 0 error_only 0 remaining 1
+CAUGHT P7DF capability simulation may add observations  ->  targeted test_whatif_families: Ran 5 tests in 49.455s; FAILED (failures=1) | caught by: test_10_capability_adds_a_sensor_but_never_its_data (test_whatif_families.Families.test_10_capability_adds_a_sensor_but_never_its_data): + ('refused', 'capability_cannot_add:observation')
+  [2/2] caught 2 missed 0 invalid 0 error_only 0 remaining 0
+2/2 mutations caught; missed 0; invalid 0; error_only 0
