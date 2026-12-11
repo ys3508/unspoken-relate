@@ -83,3 +83,11 @@ export function ancestryHighlight(answer) {
   const shared = new Set(answer?.shared_ids || []);
   return {shared, classification: answer?.classification || "unknown"};
 }
+
+/** A returned subgraph is complete only if the engine says so; otherwise it is partial and must be
+ *  labelled as such (depth or fan-out limits, unauthorised or erased regions). */
+export function completeness(response) {
+  return response?.complete === true ? "complete" : "partial";
+}
+/** Client-side differences are structural only; they are not the engine's revision result. */
+export function labelledDiff(a, b) { return {...diff(a, b), kind: "structural", authoritative: false}; }
