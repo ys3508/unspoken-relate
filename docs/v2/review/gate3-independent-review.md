@@ -245,3 +245,31 @@ Reviewed: frozen target `eb6d95d`; correction candidate `ac8815b`; release `phas
   - Classification for later: A1–A5 and the scientific parts of F2 are **correction-impacted** (G3-09 changes boundary enforcement). The G3-08 fix may affect lineage-dependent parts of E (independence) and G1. D1–D5, F1 and the non-scientific parts of E are unaffected.
 
 **Verdict: FAIL (unchanged).** Open: G3-08 and G3-09 corrections; the G3-09 runtime reproduction; the independent probes listed above.
+
+## Update 7 (2026-12-11): independent probe batch on `eb6d95d`
+
+- **Command:** `cd tests/v2 && PYTHONPATH=../../src python docs/v2/review/gate3-probes/batch_eb6d95d.py`
+- **Run settings:** in-memory Relate, one process; probes designed by the reviewer, using only public engine entry points and the existing world builders.
+
+| Probe | Observed output | Result |
+|---|---|---|
+| **D1** substitution of a nonexistent record | `refused`, `substitution_target_not_found`, no `comparison`, authoritative fingerprint unchanged | Pass |
+| **D2** isolation (baseline, source_ablation, modality_ablation, horizon_replay, capability) | every report `reported`; fingerprint unchanged after each | Pass |
+| **D3** another household's grant | `refused`, `not_authorised:scope_not_granted`; fingerprint unchanged | Pass |
+| **D4** withdrawn subject | `refused`, `not_authorised:consent_withdrawn` | Pass |
+| **D5** historical replay label | `result_kind: reconstructed_replay` | Pass |
+| **F1** prospective sensor (What-if `capability`) | `counterfactual`; authoritative state unchanged, so the capability is not acquired evidence | Pass (What-if path; the `capability.planning.plan` path is covered under F2 on the correction candidate) |
+| **E1** foreign vs nonexistent change key (evidence requests) | foreign key in own scope → `ok, 0`; nonexistent key → `ok, 0` (indistinguishable); explicit foreign scope → `AccessDenied scope_not_granted` (the caller named the other scope; no existence signal) | Pass |
+| **G3-09** own pre-fix reproduction | after `record_correction(..., retract=True)` on `boundary:S1:product_constraint:motion_pir@1`, `get_boundaries` still returns `@2` with `review_status RETRACTED_OR_SUPERSEDED` (enforced as a product constraint) | **Defect reproduced at runtime** |
+| G3-08 | Update 6 runtime reproduction stands | Defect |
+
+**Remaining independent probes:**
+- **Correction-impacted, to run on the correction candidate:**
+  - A1–A5;
+  - F2;
+  - E2–E4, with E3's physical-device independence going through lineage;
+  - G1;
+  - the G3-08 and G3-09 correction verification.
+- **Unaffected and done:** D1–D6, F1 (What-if path), E1 and G2.
+
+**Verdict: FAIL** (G3-08 and G3-09 open).
