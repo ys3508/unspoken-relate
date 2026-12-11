@@ -20,6 +20,6 @@ services:
       - key: ACCESS_KEY             # reviewer key (16+ characters), only used when PUBLIC_DEMO is not true
         sync: false                 # entered in the dashboard; never committed
       - key: UNSPOKEN_MAX_SESSIONS  # concurrent synthetic households held in memory
-        value: "6"
-      - key: UNSPOKEN_TTL           # idle session lifetime, seconds
-        value: "3600"
+        value: "12"
+      - key: UNSPOKEN_TTL           # idle timeout, seconds: each use extends it; an abandoned session frees its slot
+        value: "900"

@@ -746,6 +746,24 @@ class Privacy(unittest.TestCase):
 
 # ============================================================================ sessions and modes
 class Sessions(unittest.TestCase):
+    def test_ttl_is_an_idle_timeout(self):
+        clock = [1000.0]
+        svc = APP.Service(BUNDLE, ttl_seconds=60, max_sessions=2, now=lambda: clock[0])
+        try:
+            active = svc.create_session()["data"]["token"]
+            idle = svc.create_session()["data"]["token"]
+            for _ in range(4):                       # used every 40 s for 160 s: never expires
+                clock[0] += 40
+                svc.session(active)
+            self.assertIn(active, svc.sessions)
+            self.assertNotIn(idle, svc.sessions)     # unused for 160 s: expired and its slot freed
+            svc.create_session()                     # capacity is available again
+            clock[0] += 61
+            with self.assertRaises(APP.SessionInvalid):
+                svc.session(active)                  # idle longer than the TTL: expired
+        finally:
+            svc.close()
+
     def test_expiry_reset_isolation_and_capacity(self):
         clock = [1000.0]
         svc = APP.Service(BUNDLE, ttl_seconds=60, max_sessions=2, now=lambda: clock[0])

@@ -34,7 +34,7 @@ const cookieValue = KEY ? createHmac("sha256", KEY).update("unspoken-staging-acc
 // Every page served here says what it is: an unaccepted staging candidate on synthetic data. The strip
 // does not take clicks (pointer-events: none) and the page keeps room for it.
 const COMMIT = String(process.env.UNSPOKEN_ENGINE_COMMIT || "unknown").replace(/[^\w.-]/g, "").slice(0, 40) || "unknown";
-const BANNER = `<style>body{padding-bottom:26px}</style><div data-staging-banner role="note" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:#3b2f00;color:#fff7d6;font:12px/26px system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${PUBLIC ? "Public demo" : "Staging candidate"} · synthetic data only · not independently accepted · commit ${COMMIT.slice(0, 12)}</div>`;
+const BANNER = `<style>body{padding-bottom:26px}@media(max-width:640px){body{padding-bottom:44px}[data-staging-banner]{white-space:normal!important;line-height:16px!important;padding:5px 10px}}</style><div data-staging-banner role="note" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:#3b2f00;color:#fff7d6;font:12px/26px system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${PUBLIC ? "Public demo" : "Staging candidate"} · synthetic data only · not independently accepted · commit ${COMMIT.slice(0, 12)}</div>`;
 
 // The visitor's address as the platform's edge reports it (Cloudflare in front of Render sets
 // cf-connecting-ip itself); the socket address otherwise.

@@ -38,8 +38,8 @@ The `backend` image in `deploy/Dockerfile` is the service alone. It is not the r
 | Auto-Deploy | On Commit (each push redeploys; every verification report names the deployed commit) |
 | Environment: `ACCESS_KEY` | secret, at least 16 characters (see below) |
 | Environment: `PORT` | do not set; Render assigns it |
-| Environment: `UNSPOKEN_MAX_SESSIONS` | optional; default `6` |
-| Environment: `UNSPOKEN_TTL` | optional; default `3600` seconds |
+| Environment: `UNSPOKEN_MAX_SESSIONS` | optional; default `12` |
+| Environment: `UNSPOKEN_TTL` | optional; default `900` seconds of inactivity |
 | Persistent disk | none |
 
 `render.yaml` records the same settings as a Blueprint.
@@ -107,3 +107,16 @@ The owner authorised a public competition demo. With `PUBLIC_DEMO=true` (set in 
 - **Capacity.** `UNSPOKEN_MAX_SESSIONS` (default 6) still caps the households held in memory. When every slot is taken, the workspace says "The demo is at capacity" with a Retry button. It never substitutes fixture data.
 - **Label.** Every page reads "Public demo · synthetic data only · not independently accepted · commit …" until independent acceptance.
 - **Returning to reviewer-only access.** Delete `PUBLIC_DEMO` (or set it to `false`) and keep `ACCESS_KEY`.
+
+## Session capacity (measured 2026-12-11)
+
+- **Idle timeout.** `UNSPOKEN_TTL` is an idle timeout: every use of a session extends it. An active visitor is never cut off. A session whose tab closed without ending it frees its slot after 15 minutes of inactivity.
+  - Before this change, sessions expired a fixed time after creation, so abandoned sessions held slots for the full hour.
+  - That exhausted the 6 slots on Render during the browser runs, which then returned 503 `session_capacity` to new visitors.
+- **The browser suite cleans up.** It now ends every session it opens, including when a section fails.
+- **Memory.**
+  - Locally (macOS RSS, approximate), the service used about 57 MB with no sessions and 60–72 MB with 1–6 households.
+  - Service RSS peaked at about 83 MB during a full suite run.
+  - The Starter instance has 512 MB, so 12 concurrent households is a conservative limit.
+  - CPU (0.5) is the tighter constraint: one household took about 17 s to build on Render.
+  - The Render Metrics page is the authority for production memory.

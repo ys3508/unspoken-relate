@@ -58,7 +58,7 @@ function changeColumn(m, t) {
       <li><span class="fact-icon unknown">?</span><div><strong>Unknown</strong><p>Cause: ${esc(nice(c.cause))}.</p></div></li></ul>
     <div class="p-actions">${receiptLink(c.id, "View evidence receipt")}${graphLink(c.id)}</div>`, t);
   const head = document.querySelector('[data-route="investigation"] .investigation-header');
-  if (head) paint(head, `<div><p class="eyebrow">Investigation · ${esc(shortId(c.id))}</p><h1 id="investigation-title">${esc(s ? `${nice(s.direction)[0].toUpperCase()}${nice(s.direction).slice(1)} household ${nice(s.key)}` : "A household pattern change")}</h1><p>${esc(nice(m.request.attribution))}-level records · ${esc(fmtDay(c.window?.[0]))}–${esc(fmtDay(c.window?.[1]))} · live engine, synthetic</p></div><div class="status-cluster"><span class="source-badge engine">Live engine</span>${statusStrip({source: "live", mode: "actual", freshness: c.freshness})}</div>`, t);
+  if (head) paint(head, `<div><p class="eyebrow" title="${esc(c.id)}">Investigation <span class="calm-id">· ${esc(shortId(c.id))}</span></p><h1 id="investigation-title">${esc(s ? `${nice(s.direction)[0].toUpperCase()}${nice(s.direction).slice(1)} household ${nice(s.key)}` : "A household pattern change")}</h1><p>${esc(nice(m.request.attribution))}-level records · ${esc(fmtDay(c.window?.[0]))}–${esc(fmtDay(c.window?.[1]))} · live engine, synthetic</p></div><div class="status-cluster"><span class="source-badge engine">Live engine</span>${statusStrip({source: "live", mode: "actual", freshness: c.freshness})}</div>`, t);
 }
 
 function hypothesisList(h, t) {

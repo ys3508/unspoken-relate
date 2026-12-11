@@ -37,7 +37,7 @@ function decisionPanel(d, t) {
   const dec = d.decision;
   if (!dec) return paint($("#dc-decision"), `<div class="decision-head"><div><p class="eyebrow">Current care decision</p><h2>No decision returned</h2></div></div><p>The engine returned no decision for this request.</p>`, t);
   const actions = Object.entries(dec.actions || {});
-  paint($("#dc-decision"), `<div class="decision-head"><div><p class="eyebrow">Current care decision · ${esc(dec.episode_key || "")}</p><h2>${esc(actions.map(([k]) => nice(k)).join(" · ") || "No action")}</h2></div>${statusStrip({source: "live", mode: "actual", freshness: dec.freshness})}</div>
+  paint($("#dc-decision"), `<div class="decision-head"><div><p class="eyebrow" title="${esc(dec.episode_key || "")}">Current care decision <span class="calm-id">· ${esc(dec.episode_key || "")}</span></p><h2>${esc(actions.map(([k]) => nice(k)).join(" · ") || "No action")}</h2></div>${statusStrip({source: "live", mode: "actual", freshness: dec.freshness})}</div>
     <p>The decision is the engine's, under a synthetic development policy. The browser computes no action, urgency or expiry.</p>
     ${actions.map(([k, a]) => `<div class="p-card"><p class="eyebrow">${esc(nice(k))}</p>${dl([["Rules", esc((a.rules || []).map(nice).join(", "))], ["Spaces", esc((a.spaces || []).map(nice).join(", "))], ["Basis", (a.basis_ids || []).map(idChip).join(" ")]])}</div>`).join("")}
     ${dl([["Abstains because", esc((dec.abstain_reasons || []).map(r => nice(r.split(":")[0])).join(", ") || "—")], ["Limitations", esc((dec.limitations || []).map(nice).join(", ") || "none")], ["Placement basis", esc(nice(dec.placement_basis))], ["Cut-off", esc(fmtTime(dec.cutoff))], ["Inputs", (dec.input_ids || []).map(idChip).join(" ")]])}

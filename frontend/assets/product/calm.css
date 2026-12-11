@@ -1,0 +1,76 @@
+/* Calm layer: brings the workspace closer to the homepage (Instrument Serif headings, cream paper,
+   sentence-case prose, few boxes). Visual only: no element, attribute, state or value is removed or
+   renamed, and every epistemic status keeps its text label. Loaded last. */
+
+/* ---- status badges: a small dot and a word, not an outlined uppercase pill ---- */
+.u-state{display:inline-flex;align-items:center;gap:.4em;padding:0;border:0;border-radius:0;background:none;
+  font:500 12.5px/1.3 var(--sans);letter-spacing:0;text-transform:none;vertical-align:baseline}
+.u-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.u-state--ok{color:#4f6e45}.u-state--wait{color:#93702a}.u-state--wait::before{animation:calm-breathe 1.6s ease-in-out infinite}
+.u-state--branch{color:#5b4b8a;font-style:italic}.u-state--branch::before{background:none;border:1.5px dashed currentColor}
+.u-state--warn{color:#9a5a2a}.u-state--stop{color:#9b3a35}.u-state--muted{color:#7a776d}.u-state--muted::before{background:none;border:1px solid currentColor}
+@keyframes calm-breathe{50%{opacity:.25}}
+
+/* ---- epistemic dimensions: one quiet line ("Source live engine · Mode actual record · …") ---- */
+.u-dims{display:flex;flex-wrap:wrap;gap:0;margin:6px 0;padding:0;list-style:none}
+.u-dim{margin:0;padding:0;border:0!important;border-radius:0!important;background:none!important;font-size:12.5px;color:var(--muted);min-height:0!important}
+.u-dim+.u-dim::before{content:"·";margin:0 .55em;color:#b9b1a2}
+.u-dim__k{font-size:11px;color:#9a9385;margin-right:.15em}
+.u-dim__v{color:#4d574f}
+.u-dim[data-value=hypothetical] .u-dim__v{font-style:italic;color:#5b4b8a;border-bottom:1px dashed currentColor}
+.u-dim[data-value=stale] .u-dim__v,.u-dim[data-value=superseded] .u-dim__v,.u-dim[data-value=not_fit_for_current_use] .u-dim__v,.u-dim[data-value=unknown] .u-dim__v{color:#9a5a2a}
+
+/* ---- chips: softer, sentence case, fewer of them visually competing ---- */
+.p-chip{padding:2px 9px;background:#efe9dd;font-size:11.5px;font-weight:550;letter-spacing:0;text-transform:none;color:#4d574f}
+.p-chip--ok{background:#e3e9da;color:#3f5638}.p-chip--warn{background:#f2e4cf}.p-chip--stop{background:#f3dfda}.p-chip--info{background:#e8e8ee}
+
+/* ---- labels: the homepage kicker, used sparingly ---- */
+.p-live .eyebrow,.route .eyebrow{font-size:11px;font-weight:650;letter-spacing:.12em;color:#8a8478}
+.p-live legend,.p-live dt,.decision-workspace dt{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#8a8478}
+.p-live h3,.p-live .p-card h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15;letter-spacing:-.005em}
+.p-live code,.p-live .p-code{padding:0;background:none;font-size:.86em;color:#6c675d}
+
+/* ---- surfaces: paper and hairlines instead of cards inside cards ---- */
+.p-live .p-card,.p-case,.p-request,.p-cmd,.p-panel-block{border-color:#e4dccd!important;box-shadow:none!important;background:transparent}
+.p-live .p-card .p-card,.p-card .p-request,.p-card .p-cmd{border:0!important;border-top:1px solid #e4dccd!important;border-radius:0!important;padding-left:0;padding-right:0}
+.memory-shell,.graph-layout,.history-layout,.home-composition,.whatif-shell{box-shadow:0 1px 0 rgba(30,36,32,.04)}
+.whatif-shell,.whatif-result,.whatif-stage{background-image:none!important}
+.decision-workspace>article{box-shadow:none}
+
+/* ---- buttons: homepage pills ---- */
+.button.dark,.p-live .button.dark{background:var(--ink);color:var(--cream)}
+
+/* ---- the session bar: one slim, quiet row ---- */
+.live-session{top:96px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px clamp(1rem,4vw,3.2rem);
+  background:rgba(246,241,231,.94);border-bottom:1px solid #e4dccd;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.live-session>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-width:0;flex:1 1 26rem}
+.live-session .ls-kicker{font:italic 400 17px/1.2 var(--serif);color:#5e665d;white-space:nowrap}
+.live-session #live-state{display:inline-flex;align-items:baseline;gap:8px;font:500 14px/1.3 var(--sans);white-space:nowrap}
+.live-session #live-detail{flex-basis:100%;font-size:12px;line-height:1.4;color:#8a8478}
+.live-session label{display:flex!important;align-items:center;gap:8px;font:500 12.5px var(--sans)!important;color:#8a8478}
+.live-session select{max-width:17rem;padding:6px 28px 6px 12px!important;border:1px solid #ddd4c4!important;border-radius:999px!important;background-color:#fbf8f1!important;
+  font:500 13px var(--sans)!important;color:var(--ink)}
+.live-session__actions{display:flex;gap:4px}
+.live-session__actions button{padding:6px 12px;border:0!important;border-radius:999px;background:transparent;font:500 12.5px var(--sans);color:#5e665d;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c9c0ae}
+.live-session__actions button:hover:not(:disabled){color:var(--ink);text-decoration-color:var(--ink)}
+.live-session .p-access{flex-basis:100%;margin:0}
+.live-session .p-access summary{font-size:12px;font-weight:500;color:#8a8478}
+.live-session .p-connection{flex-basis:100%}
+
+/* ---- the preparing state: say what is happening, warmly ---- */
+.ls-preparing{display:inline-flex;align-items:baseline;gap:10px}
+.ls-preparing__time{font:400 15px var(--serif);color:#93702a;font-variant-numeric:tabular-nums}
+.ls-preparing-note{display:block;max-width:44rem;margin-top:2px;font-size:12.5px;color:#7a776d}
+
+@media(max-width:1100px){.live-session{top:84px}}
+@media(max-width:760px){.live-session{position:relative;top:auto;gap:8px 14px}.live-session>div:first-child{flex-basis:100%;flex-wrap:wrap}.live-session label{flex:1 1 100%}.live-session select{flex:1;max-width:none}}
+
+/* ids stay available (title, smaller) without shouting in the heading line */
+.calm-id{font-weight:500;letter-spacing:.04em;color:#b0a898;text-transform:none}
+/* the "Live engine" source badge: a quiet word with a dot, like the status badges */
+.source-badge{display:inline-flex;align-items:center;gap:.4em;padding:0!important;border:0!important;background:none!important;
+  font:500 12.5px/1.3 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#4f6e45!important;box-shadow:none!important}
+.source-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+@media(max-width:760px){.investigation-header{flex-direction:column;align-items:flex-start;gap:14px;padding-top:44px}
+  .investigation-header h1{font-size:44px}.live-session__actions{margin-left:-12px}}

@@ -322,6 +322,10 @@ class Service:
         s = self.sessions.get(token or "")
         if s is None:
             raise SessionInvalid("session_invalid", "no such session or it has expired")
+        # The TTL is an idle timeout: every use of the session extends it, so an active visitor is never
+        # cut off, and an abandoned session (a closed tab that sent no end) frees its household after
+        # `ttl` seconds without use.
+        s.expires = max(s.expires, self.now() + self.ttl)
         return s
 
     def select_actor(self, token: str, actor_id: str) -> dict:

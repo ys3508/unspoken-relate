@@ -33,18 +33,29 @@ const loaded = new Set();
 function sessionShell() {
   const el = document.createElement("section");
   el.className = "live-session"; el.id = "live-session";
-  el.innerHTML = `<div><p class="eyebrow">Phase 8 live application service</p><strong id="live-state">Connecting…</strong><small id="live-detail">No fixture fallback</small></div>
+  el.innerHTML = `<div><span class="ls-kicker">Your demo household</span><strong id="live-state">Connecting…</strong><small id="live-detail">No fixture fallback</small></div>
     <label>Household<select id="scenario-select" disabled title="Each household is a separate synthetic scenario; changing it starts a new session"><option>…</option></select></label>
-    <label>Actor<select id="actor-select" disabled><option>Starting session…</option></select></label>
-    <div class="live-session__actions"><button id="session-reset" disabled>Reset</button><button id="session-end" disabled>End session</button></div>
+    <label>Viewing as<select id="actor-select" disabled><option>Starting session…</option></select></label>
+    <div class="live-session__actions"><button id="session-reset" disabled title="Rebuild this household from the start">Start over</button><button id="session-end" disabled>End session</button></div>
     <details id="live-access" class="p-access"><summary>Your access · <span>checking…</span></summary><div class="p-access-body"></div></details>
     <div id="live-connection" class="p-connection" role="alert" hidden></div>`;
   document.querySelector(".topbar").after(el);
 }
+let preparingTimer = null;
 function setGlobal(state, message, detail = "") {
+  clearInterval(preparingTimer); preparingTimer = null; $("#live-state").title = "";
   $("#live-state").innerHTML = `${stateBadge(state)} ${esc(message)}`;
   $("#live-detail").textContent = detail;
   $("#workspace-source").textContent = state === "live" ? "Live Phase 8 engine" : state[0].toUpperCase() + state.slice(1);
+}
+
+/** While the service builds a household: say what is happening and how long it has taken. The
+ *  badge stays the pending state (values withheld); nothing is shown in its place. */
+function preparing(message, note) {
+  setGlobal("pending", message, note);
+  const t0 = Date.now();
+  $("#live-state").innerHTML = `<span class="u-state u-state--wait" data-state="pending" role="status" aria-label="Preparing: values are withheld until the household is ready">Preparing</span> <span class="ls-preparing">${esc(message)} <span class="ls-preparing__time" aria-hidden="true">0 s</span></span>`;
+  preparingTimer = setInterval(() => { const el = $(".ls-preparing__time"); if (el) el.textContent = `${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
 }
 
 /** Withhold every live value: used before an actor change, a reset, an end or a lost session. */
@@ -86,7 +97,8 @@ async function selectActor(id) {
   if (scope !== app.scope) app.clock = null;          // household knowledge time is per household, not per actor
   app.actor = env.data.actor; app.scope = scope;
   $("#actor-select").value = id;
-  setGlobal("live", app.actor.label, `${app.scope} · ${app.version.data.engine} · synthetic unauthenticated`);
+  setGlobal("live", app.actor.label, `Synthetic household · engine ${String(app.version.data.engine || "unknown").slice(0, 7)}`);
+  $("#live-state").title = `${app.scope} · engine ${app.version.data.engine} · synthetic, unauthenticated actor`;
   availability.load();
 }
 export async function switchActor(id) {
@@ -165,7 +177,7 @@ async function begin() {
     const c = await connectClient({baseUrl, timeoutMs: 180000});
     app.client = c.client; app.version = c.version; origRequest(app.client);
     try { app.entry = await (await fetch("data/phase8-entry-points.json")).json(); } catch { app.entry = null; }
-    setGlobal("pending", "Building isolated synthetic session", "The service builds a private household for this session (about 10–25 s).");
+    preparing("Preparing your private demo household", "The engine is building a synthetic home just for this visit: nothing is shared with other visitors or pre-recorded. This usually takes about 20 seconds.");
     // A household scenario is chosen when the session is created (?scenario=…); changing it starts a
     // new session, so nothing of one household is ever shown in another.
     const scenarios = app.version?.data?.bundle?.scenarios || [];
@@ -205,7 +217,7 @@ async function begin() {
     select.onchange = () => switchActor(select.value);
     $("#session-reset").disabled = false; $("#session-end").disabled = false;
     $("#session-reset").onclick = async () => {
-      withholdAll("Resetting the session: values withheld."); setGlobal("pending", "Resetting session", "A fresh household is being built.");
+      withholdAll("Resetting the session: values withheld."); preparing("Starting over with a fresh household", "The engine is rebuilding the synthetic home from its original records. This usually takes about 20 seconds.");
       await app.client.request("session_reset", {method: "POST", body: {}}); app.clock = null; app.commandLog = []; app.tasks = []; guided.resetGuide();
       await selectActor(select.value); await loadRoute(true);
     };

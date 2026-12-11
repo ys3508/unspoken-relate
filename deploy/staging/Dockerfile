@@ -47,7 +47,7 @@ RUN python tests/v2/make_phase8_bundle.py /app/bundle && chown -R unspoken /app/
 
 USER unspoken
 ENV UNSPOKEN_BUNDLE=/app/bundle UNSPOKEN_HOST=127.0.0.1 UNSPOKEN_PORT=8775 UNSPOKEN_MODE=ephemeral \
-    UNSPOKEN_TTL=3600 UNSPOKEN_MAX_SESSIONS=6 PORT=8080
+    UNSPOKEN_TTL=900 UNSPOKEN_MAX_SESSIONS=12 PORT=8080
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s CMD \
     node -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

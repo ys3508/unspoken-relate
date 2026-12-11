@@ -56,11 +56,22 @@ function day(s, departures, t) {
     <div class="p-actions">${receiptLink(s.id, "Why was this included?")}${graphLink(s.id, "Trace this day")}</div>`, t);
 }
 
+// The last approval this page sent. Its effect is read back from the engine's memory, never assumed:
+// a journal "accepted" only means the record was stored, not that the engine applied it.
+let lastApproval = null;
+function approvalEffect(m) {
+  const a = lastApproval;
+  if (!a || a.actor !== app.actor?.actor_id || !m.candidate || a.target !== logicalOf(m.candidate.id) || a.version !== m.candidate.version) return "";
+  const applied = !!m.approved;
+  return `<div class="p-note" data-approval-effect="${applied ? "applied" : "not_applied"}">${applied
+    ? `The engine applied the approval: the approved baseline is now the comparison basis.`
+    : `The approval was recorded in the journal, but the engine's memory shows no approved baseline afterwards: it did not take effect for ${esc(a.label)}.`}</div>`;
+}
 function baselines(m, t) {
   const line = (b, stage, active) => b ? `<div class="baseline-line ${active ? "active" : ""}" data-stage="${stage}"><span>${esc(nice(stage))} · v${esc(b.version)}</span><strong>${esc(stage === "reference" ? "Current comparison" : stage === "candidate" ? (m.approved ? "Superseded by approval" : "Not approved") : "Approved")}</strong><small>${esc(fmtDay(b.window?.[0]))}–${esc(fmtDay(b.window?.[1]))} · ${esc(plural(b.support_days || 0, "support day"))} · ${esc(nice(b.status))}${b.intervals?.count ? ` · median ${esc(b.intervals.count.median)}` : ""}</small></div>`
     : `<div class="baseline-line muted" data-stage="${stage}"><span>${esc(nice(stage))} baseline</span><strong>None</strong><small>${stage === "approved" ? "No approval record" : "Not returned"}</small></div>`;
   const canApprove = m.candidate && !m.approved && !asOf;
-  paint($("#mem-baselines"), `${line(m.reference, "reference", !m.approved)}${line(m.candidate, "candidate", false)}${line(m.approved, "approved", !!m.approved)}
+  paint($("#mem-baselines"), `${line(m.reference, "reference", !m.approved)}${line(m.candidate, "candidate", false)}${line(m.approved, "approved", !!m.approved)}${approvalEffect(m)}
     ${canApprove ? `<div class="p-approve"><p class="eyebrow">Baseline approval</p><p>Approving makes the candidate the comparison basis. It needs an <code>approve_baseline</code> grant; the engine refuses anyone else.</p>
       <label>Approval time <input type="datetime-local" id="mem-approve-at" value="${esc(nextTime(clock()).slice(0, 16))}"></label>
       <button type="button" class="button dark" id="mem-approve">Approve candidate as ${esc(app.actor?.label || "actor")}</button><div id="mem-approve-out"></div></div>` : ""}`, t);
@@ -68,6 +79,7 @@ function baselines(m, t) {
     const at = new Date($("#mem-approve-at").value + "Z").toISOString(); advanceClock(at);
     try {
       const cmd = await command("baseline_approval", {record: baselineApproval(app.scope, {target: logicalOf(m.candidate.id), version: m.candidate.version, approver: app.actor.actor_id, at})}, t);
+      lastApproval = {actor: app.actor.actor_id, label: app.actor.label, target: logicalOf(m.candidate.id), version: m.candidate.version};
       paint($("#mem-approve-out"), commandResult(cmd), t);
       setTimeout(() => load(), 300);
     } catch (e) { paint($("#mem-approve-out"), problem(e, "Approval"), t); }

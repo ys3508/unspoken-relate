@@ -60,10 +60,13 @@ async function section(name, fn) {
   if (ONLY.length && !ONLY.includes(name)) return;
   console.log(`\n== ${name}`);
   try { await fn(); } catch (e) { record(`${name}:crash`, name, "FAIL", e.message.replace(/\s+/g, " ").slice(0, 900)); }
+  // A crashed (or careless) section must not leave sessions holding the service's capacity.
+  finally { for (const p of [...openPages]) await close(p); }
 }
+const openPages = new Set();
 async function live(actor = "analyst-1", hash = "overview", {viewport = {width: 1440, height: 1000}, context, scenario} = {}) {
   const ctx = context || await browser.newContext({viewport});
-  const page = await ctx.newPage(); page.errors = [];
+  const page = await ctx.newPage(); page.errors = []; openPages.add(page);
   page.on("pageerror", e => page.errors.push(e.message)); page.on("dialog", d => d.accept());
   await page.goto(`${UI}/workspace.html?test=1${STAGING ? "" : `&api=${encodeURIComponent(API)}`}&actor=${actor}${scenario ? `&scenario=${scenario}` : ""}#${hash}`);
   await page.waitForFunction(a => window.__unspoken?.actor?.actor_id === a && document.querySelector("#live-state [data-state=live]"), actor, {timeout: 180000});
@@ -73,7 +76,12 @@ async function asActor(page, id) {
   await page.selectOption("#actor-select", id);
   await page.waitForFunction(a => window.__unspoken?.actor?.actor_id === a && document.querySelector("#live-state [data-state=live]"), id, {timeout: 60000});
 }
-async function close(page) { try { await page.click("#session-end", {timeout: 5000}); await page.waitForTimeout(300); } catch {} await page.context().close(); }
+async function close(page) {
+  openPages.delete(page);
+  // End the session through the app's own client (works whatever the page shows), then close.
+  await page.evaluate(() => window.__unspoken?.client?.request("session_end", {method: "DELETE"})).catch(() => {});
+  await page.context().close().catch(() => {});
+}
 const go = (page, hash) => page.evaluate(h => { location.hash = h; }, hash);
 const text = (page, sel) => page.locator(sel).first().innerText({timeout: 60000}).catch(() => "");
 const shot = async (page, name) => { await mkdir(shots, {recursive: true}); await page.screenshot({path: join(shots, `${name}.png`), fullPage: true}); };
@@ -83,7 +91,10 @@ await section("discovery", async () => {
   const page = await live("analyst-1", "overview");
   const caps = await page.evaluate(() => { const c = window.__unspoken.client.capabilities; return {impl: [...c.implemented], raw: c.raw.data.capabilities}; });
   check("discovery.18-capabilities", "discovery", caps.raw.length === 18 && caps.raw.every(c => c.available), `${caps.raw.filter(c => c.available).length}/18 available from discovery`);
-  check("discovery.11-whatif-kinds", "discovery", (await page.evaluate(() => Object.keys(window.__unspoken.schemas).length)) === 11, "published What-if schemas");
+  // The schemas are read after the actor is live; on a slower host they may arrive a moment later.
+  const nKinds = await page.waitForFunction(() => window.__unspoken.schemas && Object.keys(window.__unspoken.schemas).length, null, {timeout: 60000})
+    .then(h => h.jsonValue(), () => 0);
+  check("discovery.11-whatif-kinds", "discovery", nKinds === 11, `${nKinds} published What-if schemas`);
   const fx = await page.evaluate(() => [window.__unspoken.session.fixture.sha256, window.__unspoken.entry?.fixture?.sha256]);
   check("discovery.entry-points-pinned", "discovery", fx[0] === fx[1], `session fixture ${fx[0].slice(0, 12)} = entry points ${String(fx[1]).slice(0, 12)}`);
   await page.waitForFunction(() => /available to you/.test(document.querySelector("#live-access summary")?.textContent || ""), null, {timeout: 60000});
@@ -355,6 +366,7 @@ if (PUBLIC) await section("public-access", async () => {
   const [ra, rb] = [await get("/api/1/session", hdr(a.tok)), await get("/api/1/session", hdr(b.tok))];
   check("public.ended-session-released", "public", ra.status === 401 && rb.status === 200, `A after end → ${ra.status}; B → ${rb.status}`);
   check("public.no-script-errors", "public", a.pg.errors.length + b.pg.errors.length === 0, [...a.pg.errors, ...b.pg.errors].join("; ") || "none");
+  await get("/api/1/session", {method: "DELETE", ...hdr(b.tok)});
   await a.ctx.close(); await b.ctx.close();
 });
 
@@ -365,21 +377,19 @@ if (PUBLIC) await section("public-access", async () => {
 await section("baseline-approval", async () => {
   const page = await live("analyst-1", "memory");
   const approved = "#mem-baselines .baseline-line[data-stage=approved]:not(.muted)";
-  await page.waitForSelector("#mem-approve", {timeout: 120000});
-  await page.click("#mem-approve");
-  await page.waitForSelector("#mem-approve-out .p-cmd, #mem-approve-out .p-problem", {timeout: 120000});
-  const refusedOut = await text(page, "#mem-approve-out");
-  await page.waitForTimeout(1500);
-  check("baseline.refused-without-grant", "baseline", !/committed/i.test(await page.$eval("#mem-approve-out .p-cmd", e => e.dataset.outcome).catch(() => "none"))
-    && await page.locator(approved).count() === 0, refusedOut.slice(0, 200));
+  // The approve button of the current actor's own view (a button left from a superseded view is withheld).
+  const ownButton = async () => { const label = await page.evaluate(() => window.__unspoken.actor.label);
+    await page.waitForFunction(l => document.querySelector("#mem-approve")?.textContent.includes(l), label, {timeout: 120000}); };
+  await ownButton(); await page.click("#mem-approve");
+  const refused = await page.waitForSelector("[data-approval-effect]", {timeout: 120000}).then(e => e.getAttribute("data-approval-effect"), () => "none");
+  check("baseline.refused-without-grant", "baseline", refused === "not_applied" && await page.locator(approved).count() === 0,
+    `effect ${refused}: ${(await text(page, "[data-approval-effect]")).slice(0, 160)}`);
   await asActor(page, "clin-1"); await go(page, "memory");
-  await page.waitForSelector("#mem-approve", {timeout: 120000});
-  await page.click("#mem-approve");
-  await page.waitForSelector("#mem-approve-out .p-cmd, #mem-approve-out .p-problem", {timeout: 120000});
-  const out = await text(page, "#mem-approve-out");
-  const ok = await page.waitForSelector(approved, {timeout: 120000}).then(() => true, () => false);
+  await ownButton(); await page.click("#mem-approve");
+  const effect = await page.waitForSelector("[data-approval-effect]", {timeout: 120000}).then(e => e.getAttribute("data-approval-effect"), () => "none");
+  const ok = effect === "applied" && await page.locator(approved).count() === 1;
   check("baseline.approved-by-grant-holder", "baseline", ok && await page.locator("#mem-approve").count() === 0,
-    ok ? `approved: ${await text(page, approved)} · command: ${out.slice(0, 160)}` : out.slice(0, 300));
+    `effect ${effect}; approved line: ${await text(page, approved)}`);
   check("baseline.no-script-errors", "baseline", page.errors.length === 0, page.errors.join("; ") || "none");
   await close(page);
 });
