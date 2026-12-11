@@ -1,0 +1,23 @@
+# Render Blueprint for the Phase 8 reviewer staging (unaccepted candidate; synthetic data only).
+# The same settings can be entered by hand in the Render dashboard: docs/v2/phase8/render-staging.md.
+# One Docker web service: the real application service (native Relate, ephemeral sessions) on
+# 127.0.0.1 inside the container, and the protected reviewer gateway on Render's $PORT.
+services:
+  - type: web
+    name: unspoken-relate
+    runtime: docker
+    plan: free
+    region: ohio
+    branch: v2/phase8-product-integration
+    dockerfilePath: ./deploy/staging/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    numInstances: 1                 # sessions live in one process: never scale out
+    autoDeploy: true
+    envVars:
+      - key: ACCESS_KEY             # reviewer key (16+ characters); never committed
+        sync: false                 # entered in the dashboard
+      - key: UNSPOKEN_MAX_SESSIONS  # concurrent synthetic households held in memory
+        value: "6"
+      - key: UNSPOKEN_TTL           # idle session lifetime, seconds
+        value: "3600"

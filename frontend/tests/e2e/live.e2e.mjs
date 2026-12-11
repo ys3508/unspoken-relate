@@ -315,6 +315,35 @@ if (STAGING) await section("staging-access", async () => {
   await page.goto(`${STAGING}/workspace.html?test=1&actor=carer-1#overview`);
   const ok = await page.waitForFunction(() => window.__unspoken?.actor?.actor_id === "carer-1" && document.querySelector("#live-state [data-state=live]"), null, {timeout: 180000}).then(() => true, () => false);
   check("staging.basic-sign-in-works", "staging", ok, ok ? "Basic sign-in reached a live session (cookie issued for the app's Bearer calls)" : await text(page, "#live-state"));
+  const banner = await page.$eval("[data-staging-banner]", b => ({t: b.textContent, pe: getComputedStyle(b).pointerEvents})).catch(() => null);
+  check("staging.labelled-unaccepted", "staging", !!banner && /not independently accepted/.test(banner.t) && /synthetic data only/.test(banner.t) && banner.pe === "none",
+    banner ? `${banner.t} (pointer-events ${banner.pe})` : "no staging label");
+  await close(page);
+});
+
+// ------------------------------------------------------------------ baseline approval (D-12)
+// The engine decides: an actor without an approve_baseline grant is refused and nothing is approved;
+// clin-1 (who holds the grant in the judge household) approves, and the approved baseline becomes
+// the comparison basis on the next read.
+await section("baseline-approval", async () => {
+  const page = await live("analyst-1", "memory");
+  const approved = "#mem-baselines .baseline-line[data-stage=approved]:not(.muted)";
+  await page.waitForSelector("#mem-approve", {timeout: 120000});
+  await page.click("#mem-approve");
+  await page.waitForSelector("#mem-approve-out .p-cmd, #mem-approve-out .p-problem", {timeout: 120000});
+  const refusedOut = await text(page, "#mem-approve-out");
+  await page.waitForTimeout(1500);
+  check("baseline.refused-without-grant", "baseline", !/committed/i.test(await page.$eval("#mem-approve-out .p-cmd", e => e.dataset.outcome).catch(() => "none"))
+    && await page.locator(approved).count() === 0, refusedOut.slice(0, 200));
+  await asActor(page, "clin-1"); await go(page, "memory");
+  await page.waitForSelector("#mem-approve", {timeout: 120000});
+  await page.click("#mem-approve");
+  await page.waitForSelector("#mem-approve-out .p-cmd, #mem-approve-out .p-problem", {timeout: 120000});
+  const out = await text(page, "#mem-approve-out");
+  const ok = await page.waitForSelector(approved, {timeout: 120000}).then(() => true, () => false);
+  check("baseline.approved-by-grant-holder", "baseline", ok && await page.locator("#mem-approve").count() === 0,
+    ok ? `approved: ${await text(page, approved)} · command: ${out.slice(0, 160)}` : out.slice(0, 300));
+  check("baseline.no-script-errors", "baseline", page.errors.length === 0, page.errors.join("; ") || "none");
   await close(page);
 });
 

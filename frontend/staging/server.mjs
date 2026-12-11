@@ -7,7 +7,7 @@
 // Usage: ACCESS_KEY=<key> BACKEND=http://127.0.0.1:8775 PORT=4190 node staging/server.mjs
 import {createServer, request as httpRequest} from "node:http";
 import {readFile} from "node:fs/promises";
-import {createHmac, timingSafeEqual, randomBytes} from "node:crypto";
+import {createHmac, timingSafeEqual} from "node:crypto";
 import {extname, join, normalize} from "node:path";
 
 const KEY = process.env.ACCESS_KEY;
@@ -18,8 +18,13 @@ const PORT = Number(process.env.PORT || 4190);
 const HOST = process.env.HOST || "127.0.0.1";
 const ROOT = new URL("..", import.meta.url).pathname;
 const START = process.env.START || "/workspace.html#guided";
-const SECRET = randomBytes(32);
-const cookieValue = createHmac("sha256", SECRET).update(KEY).digest("hex");
+// The access cookie is derived from the key, so it survives a restart (a free host suspends idle
+// services) and stops working when the key is rotated. It never contains the key.
+const cookieValue = createHmac("sha256", KEY).update("unspoken-staging-access-cookie/1").digest("hex");
+// Every page served here says what it is: an unaccepted staging candidate on synthetic data. The strip
+// does not take clicks (pointer-events: none) and the page keeps room for it.
+const COMMIT = String(process.env.UNSPOKEN_ENGINE_COMMIT || "unknown").replace(/[^\w.-]/g, "").slice(0, 40) || "unknown";
+const BANNER = `<style>body{padding-bottom:26px}</style><div data-staging-banner role="note" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:#3b2f00;color:#fff7d6;font:12px/26px system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Staging candidate · synthetic data only · not independently accepted · commit ${COMMIT.slice(0, 12)}</div>`;
 const TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm"};
 const API = /^\/(api\/1\/|health$|ready$)/;
 // Proxied API paths the product does not use and that report on other reviewers' sessions.
@@ -67,6 +72,7 @@ const server = createServer(async (req, res) => {
   try {
     let body = await readFile(p);
     if (p.endsWith("workspace.html")) body = Buffer.from(body.toString().replace("<head>", '<head>\n  <meta name="unspoken-api" content="same-origin">'));
+    if (p.endsWith(".html")) { const t = body.toString(); body = Buffer.from(t.includes("</body>") ? t.replace("</body>", BANNER + "</body>") : t + BANNER); }
     res.writeHead(200, headers({"Content-Type": TYPES[extname(p)] || "application/octet-stream", "Cache-Control": "no-store", ...viaBasic})).end(body);
   } catch { res.writeHead(404, headers()).end(); }
 });

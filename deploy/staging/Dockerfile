@@ -4,6 +4,10 @@
 #   docker build -f deploy/staging/Dockerfile --build-arg ENGINE_COMMIT=$(git rev-parse HEAD) -t unspoken-staging .
 #   docker run --rm -p 8080:8080 -e PORT=8080 -e ACCESS_KEY=<16+ chars, secret> unspoken-staging
 #
+# Render (Web Service, Docker runtime): Dockerfile path deploy/staging/Dockerfile, build context the
+# repository root, health check path /healthz, secret ACCESS_KEY; leave PORT to Render. See
+# docs/v2/phase8/render-staging.md.
+#
 # - The service (unspoken.api/1) listens on 127.0.0.1:8775 inside the container only.
 # - The gateway (frontend/staging/server.mjs) is the only listener on $PORT. It serves the frontend
 #   and proxies /api/1/*, /health and /ready, and requires the reviewer key: a one-time
@@ -34,7 +38,10 @@ COPY deploy ./deploy
 COPY frontend ./frontend
 RUN pip install --no-deps . && rm -rf frontend/node_modules && chmod +x deploy/staging/run.sh
 
-ARG ENGINE_COMMIT=unknown
+# The exact commit: --build-arg ENGINE_COMMIT=..., or Render's RENDER_GIT_COMMIT (Render passes its
+# environment to Docker builds as build arguments). run.sh also takes it at run time; never guessed.
+ARG RENDER_GIT_COMMIT=
+ARG ENGINE_COMMIT=${RENDER_GIT_COMMIT}
 ENV UNSPOKEN_ENGINE_COMMIT=${ENGINE_COMMIT}
 RUN python tests/v2/make_phase8_bundle.py /app/bundle && chown -R unspoken /app/bundle
 
