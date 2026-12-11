@@ -1,0 +1,72 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "candidate_references": [
+      "doi:10.0000/synthetic.s8.1",
+      "doi:10.0000/synthetic.shared"
+    ],
+    "candidate_references_are_support": false,
+    "current_id": "science:synthetic-sci-s9:claim:S9:association@1",
+    "is_current": true,
+    "object": {
+      "compound_grade": false,
+      "evidence_direction": "UNKNOWN",
+      "id": "science:synthetic-sci-s9:claim:S9:association@1",
+      "kind": "claim",
+      "label": "ScientificClaim",
+      "layer": "ASSOCIATION",
+      "logical_id": "science:synthetic-sci-s9:claim:S9:association",
+      "measurement_boundary": "NOT_APPLICABLE",
+      "policy_eligible": false,
+      "review_status": "IMPORTED_UNREVIEWED",
+      "reviewed_strength": "UNASSESSED",
+      "scenario_key": "S9",
+      "search_status": "FOUND",
+      "source_grade": "C",
+      "source_grade_raw": "C (synthetic)",
+      "text": "synthetic association statement S8",
+      "version": 1
+    },
+    "reviews": [],
+    "source_cells": [
+      {
+        "artifact": "synthetic_matrix_final.csv",
+        "artifact_sha256": "8a7ffb1817d87a8884798c3f19be41633a05b2169ec755dae574f10686db207e",
+        "cell_id": "science:synthetic-sci-s9:cell:scenario_matrix:S9:association_evidence@2",
+        "cell_sha256": "5320f11d30655bdb690ac527d39abda8934bb07c5954cfd2a8c2c693dee6c313",
+        "column": "association_evidence",
+        "row": "S9"
+      },
+      {
+        "artifact": "synthetic_matrix_final.csv",
+        "artifact_sha256": "8a7ffb1817d87a8884798c3f19be41633a05b2169ec755dae574f10686db207e",
+        "cell_id": "science:synthetic-sci-s9:cell:scenario_matrix:S9:evidence_grade@2",
+        "cell_sha256": "9c3a36ac6dc183665f54ea1254d0d2dd129bb8f5d2c81349cabc6fb8a02e1c4e",
+        "column": "evidence_grade",
+        "row": "S9"
+      },
+      {
+        "artifact": "synthetic_matrix_final.csv",
+        "artifact_sha256": "8a7ffb1817d87a8884798c3f19be41633a05b2169ec755dae574f10686db207e",
+        "cell_id": "science:synthetic-sci-s9:cell:scenario_matrix:S9:review_depth@2",
+        "cell_sha256": "dae89160e0cceb3705d780b744e6bb30cd52abd63892b157b0c0e518a9892035",
+        "column": "review_depth",
+        "row": "S9"
+      }
+    ],
+    "unresolved_reconciliation": [
+      "SE-R05"
+    ],
+    "versions": [
+      {
+        "id": "science:synthetic-sci-s9:claim:S9:association@1",
+        "review_status": "IMPORTED_UNREVIEWED",
+        "version": 1
+      }
+    ]
+  },
+  "interface": "python_api",
+  "kind": "registry_provenance",
+  "status": "example_snapshot",
+  "synthetic": true
+}

@@ -1,0 +1,140 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "applicability": "applicable",
+    "applicability_reason": "change_is_derived_from_sensors",
+    "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+    "computed_at": "2026-12-11T01:47:07.153885Z",
+    "conflict": false,
+    "contributions": [
+      {
+        "evidence_id": "synthetic:mem1:coverage_verification:cv1@1",
+        "family": "H5",
+        "part": "presence",
+        "role": "supports"
+      },
+      {
+        "evidence_id": "synthetic:mem1:coverage_verification:cv1@1",
+        "family": "H5",
+        "part": "relationship",
+        "role": "supports"
+      }
+    ],
+    "cutoff": "2026-03-17T19:00:00.000000Z",
+    "factor": "sensing_limitation",
+    "family": "H5",
+    "family_key": "sensing_technical",
+    "freshness": "current",
+    "gaps": [],
+    "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@3",
+    "independence": {
+      "circular": [],
+      "groups": [
+        [
+          "synthetic:mem1:coverage_verification:cv1@1"
+        ]
+      ],
+      "independence_claimed": false,
+      "known_distinct_groups": 1,
+      "non_fact_inputs": [
+        "synthetic:mem1:coverage_verification:cv1@1"
+      ],
+      "pairs": [],
+      "verified_pairs": []
+    },
+    "input_ids": [
+      "synthetic:mem1:coverage_verification:cv1@1",
+      "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+      "synthetic:mem1:placement:kitchen-pir-p@1"
+    ],
+    "knowledge_seq": 113,
+    "known_by": "2026-02-01T00:01:53.000000Z",
+    "label": "Hypothesis",
+    "presence_status": "independently_verified",
+    "relationship_reason": "verified_impairment_on_some_departure_days",
+    "relationship_scope": {
+      "confirmed_days": [],
+      "departure_days": [
+        "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1",
+        "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1",
+        "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+        "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+        "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1"
+      ],
+      "impaired_days": [
+        "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0@1"
+      ],
+      "kind": "measurement_impact",
+      "resident_behaviour": "unknown",
+      "unverified_days": [
+        "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86@1",
+        "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95@1",
+        "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3@1",
+        "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02@1"
+      ]
+    },
+    "relationship_status": "supported",
+    "requirements": {
+      "presence": "coverage or device records showing a sensing limitation in the interval",
+      "presence_against": "independently verified placement of every channel and an authorised coverage verification (coverage_confirmed) of every channel over the whole interval",
+      "relationship": "coverage verification of the days on which the change was observed",
+      "scientific_rationale": [
+        {
+          "ref": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+          "text": "measurement boundary (STRUCTURALLY_UNOBSERVABLE): comparable past-only features with coverage. Boundary: no diagnosis or approved baseline replacement from drift alone"
+        }
+      ]
+    },
+    "rule_version": "hyp/0.2-unvalidated",
+    "science_context": {
+      "adoption_id": "synthetic:mem1:request:sci-adopt@1",
+      "blocked_promotions": [
+        "baseline_replacement",
+        "diagnosis"
+      ],
+      "boundaries": [
+        "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+      ],
+      "candidate_propositions": [],
+      "cited": [
+        "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+      ],
+      "contributes": false,
+      "modalities": [
+        "motion_pir"
+      ],
+      "rationale": [
+        {
+          "ref": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+          "text": "measurement boundary (STRUCTURALLY_UNOBSERVABLE): comparable past-only features with coverage. Boundary: no diagnosis or approved baseline replacement from drift alone"
+        }
+      ],
+      "registry_hash": "0f402de06e168b4ce19beebbf27e5ac1cf2af7d25c3cf85b89bda6f7f5ccfbac",
+      "registry_release": "synthetic-sci-s9",
+      "role": "scientific_context",
+      "rule": "science-reasoning/0.1-synthetic",
+      "scenarios": [
+        {
+          "applicability": "undetermined",
+          "reason": "scenario_not_in_registry",
+          "scenario": "S4"
+        },
+        {
+          "applicability": "partially_applicable",
+          "reason": "modality_matches_property_differs",
+          "scenario": "S9"
+        }
+      ],
+      "status": "applied",
+      "templates": []
+    },
+    "spaces": [
+      "kitchen"
+    ],
+    "version": 3
+  },
+  "interface": "python_api",
+  "kind": "hypothesis",
+  "status": "example_snapshot",
+  "synthetic": true
+}

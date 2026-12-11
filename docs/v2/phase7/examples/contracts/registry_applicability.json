@@ -1,0 +1,53 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": [
+    {
+      "modalities": [
+        "motion_pir"
+      ],
+      "property": "presence",
+      "result": [
+        "partially_applicable",
+        "modality_and_property_match_population_and_configuration_not_established"
+      ],
+      "scenario": "S1"
+    },
+    {
+      "modalities": [
+        "motion_pir"
+      ],
+      "property": "presence",
+      "result": [
+        "partially_applicable",
+        "modality_and_property_match_population_and_configuration_not_established"
+      ],
+      "scenario": "S2"
+    },
+    {
+      "modalities": [
+        "motion_pir"
+      ],
+      "property": "presence",
+      "result": [
+        "undetermined",
+        "scenario_not_in_registry"
+      ],
+      "scenario": "S4"
+    },
+    {
+      "modalities": [
+        "motion_pir"
+      ],
+      "property": "presence",
+      "result": [
+        "partially_applicable",
+        "modality_matches_property_differs"
+      ],
+      "scenario": "S9"
+    }
+  ],
+  "interface": "python_api",
+  "kind": "applicability",
+  "status": "example_snapshot",
+  "synthetic": true
+}

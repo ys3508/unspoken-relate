@@ -1,0 +1,25 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "engine_versions_depending_on_labels": [],
+    "finding_meanings": {
+      "circular_with_sensing": "the label was produced from the sensing it would be used to evaluate",
+      "independence_unknown": "the independence of the label is not declared",
+      "model_selected": "the labelled cases were selected by a model; prevalence and timing are biased",
+      "onset_not_established": "the label time is a review or assessment time, not the event onset",
+      "outcome_eligible_but_not_independent": "declared outcome-eligible although not independent",
+      "process_unknown": "no generating process is recorded",
+      "time_semantic_unknown": "what the label time means is unknown"
+    },
+    "label_partition_respected": true,
+    "labels": [],
+    "real_data": "governance_blocked: applying this audit to real labels is a governed research activity",
+    "rule": "label-audit/0.1-synthetic",
+    "scope": "synthetic:mem1:household:home-a",
+    "usable_as_independent_outcome": []
+  },
+  "interface": "python_api",
+  "kind": "label_audit",
+  "status": "example_snapshot",
+  "synthetic": true
+}

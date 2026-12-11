@@ -1,0 +1,74 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": [
+    {
+      "applicability": "partially_applicable",
+      "boundary_kind": "product_constraint",
+      "enforced": true,
+      "id": "science:synthetic-sci-s9:boundary:S1:product_constraint:motion_pir@1",
+      "kind": "boundary",
+      "label": "InferenceBoundary",
+      "logical_id": "science:synthetic-sci-s9:boundary:S1:product_constraint:motion_pir",
+      "measurement_boundary": "STRUCTURALLY_UNOBSERVABLE",
+      "modality": "motion_pir",
+      "prohibited_promotions": [
+        "resident_inactivity",
+        "fall",
+        "safety"
+      ],
+      "property": "presence",
+      "review_status": "IMPORTED_UNREVIEWED",
+      "scenario_key": "S1",
+      "spec_pointer": "scientific-evidence-integration-spec.md \u00a78 S1",
+      "text": "absence of received PIR records or valid motion nondetection; coverage separate. Boundary: not resident inactivity, fall or safety from silence",
+      "version": 1
+    },
+    {
+      "applicability": "partially_applicable",
+      "boundary_kind": "product_constraint",
+      "enforced": true,
+      "id": "science:synthetic-sci-s9:boundary:S2:product_constraint:motion_pir@1",
+      "kind": "boundary",
+      "label": "InferenceBoundary",
+      "logical_id": "science:synthetic-sci-s9:boundary:S2:product_constraint:motion_pir",
+      "measurement_boundary": "STRUCTURALLY_UNOBSERVABLE",
+      "modality": "motion_pir",
+      "prohibited_promotions": [
+        "continuous_occupancy",
+        "toileting",
+        "uti_diagnosis"
+      ],
+      "property": "presence",
+      "review_status": "IMPORTED_UNREVIEWED",
+      "scenario_key": "S2",
+      "spec_pointer": "scientific-evidence-integration-spec.md \u00a78 S2",
+      "text": "door/contact and motion events; compatible bounded episode proxy. Boundary: no continuous occupancy, named toileting or UTI diagnosis from ambient events",
+      "version": 1
+    },
+    {
+      "applicability": "partially_applicable",
+      "boundary_kind": "product_constraint",
+      "enforced": true,
+      "id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+      "kind": "boundary",
+      "label": "InferenceBoundary",
+      "logical_id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir",
+      "measurement_boundary": "STRUCTURALLY_UNOBSERVABLE",
+      "modality": "motion_pir",
+      "prohibited_promotions": [
+        "diagnosis",
+        "baseline_replacement"
+      ],
+      "property": "activity",
+      "review_status": "IMPORTED_UNREVIEWED",
+      "scenario_key": "S9",
+      "spec_pointer": "scientific-evidence-integration-spec.md \u00a78 S9",
+      "text": "comparable past-only features with coverage. Boundary: no diagnosis or approved baseline replacement from drift alone",
+      "version": 1
+    }
+  ],
+  "interface": "python_api",
+  "kind": "registry_boundaries",
+  "status": "example_snapshot",
+  "synthetic": true
+}

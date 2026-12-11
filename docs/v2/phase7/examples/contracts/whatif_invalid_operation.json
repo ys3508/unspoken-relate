@@ -1,0 +1,56 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "context_variation",
+      "params": {
+        "records": [
+          {
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T00:00:00Z",
+            "channel_key": "kitchen-pir",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "observation",
+            "event_end": "2026-03-16T21:31:00Z",
+            "event_start": "2026-03-16T21:31:00Z",
+            "origin": "SYNTHETIC_LAB",
+            "precision": "second",
+            "quality": "ok",
+            "release": "mem1",
+            "result": "detected",
+            "source_key": "kitchen-pir-16-51",
+            "source_pointer": {
+              "kind": "fixture"
+            },
+            "subject_scope": {
+              "key": "home-a",
+              "kind": "household"
+            }
+          }
+        ]
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "reason": "context_variation_cannot_add:observation",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "refused"
+  },
+  "interface": "python_api",
+  "kind": "whatif_report",
+  "status": "refusal",
+  "synthetic": true
+}

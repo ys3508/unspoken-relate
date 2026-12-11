@@ -1,0 +1,48 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": [
+    {
+      "eligible_uses": [
+        "candidate_reasoning"
+      ],
+      "id": "science:synthetic-sci-s9:evidence_candidate:S9:a@2",
+      "kind": "evidence_candidate",
+      "label": "EvidenceCandidate",
+      "logical_id": "science:synthetic-sci-s9:evidence_candidate:S9:a",
+      "marker": "a",
+      "review_status": "REVIEWED_APPROVED_FOR_SCOPE",
+      "scenario_key": "S9",
+      "text": "synthetic device check",
+      "usable": true,
+      "version": 2
+    },
+    {
+      "id": "science:synthetic-sci-s9:evidence_candidate:S9:b@1",
+      "kind": "evidence_candidate",
+      "label": "EvidenceCandidate",
+      "logical_id": "science:synthetic-sci-s9:evidence_candidate:S9:b",
+      "marker": "b",
+      "review_status": "IMPORTED_UNREVIEWED",
+      "scenario_key": "S9",
+      "text": "synthetic context report",
+      "usable": false,
+      "version": 1
+    },
+    {
+      "id": "science:synthetic-sci-s9:evidence_candidate:S9:c@1",
+      "kind": "evidence_candidate",
+      "label": "EvidenceCandidate",
+      "logical_id": "science:synthetic-sci-s9:evidence_candidate:S9:c",
+      "marker": "c",
+      "review_status": "IMPORTED_UNREVIEWED",
+      "scenario_key": "S9",
+      "text": "synthetic human verification",
+      "usable": false,
+      "version": 1
+    }
+  ],
+  "interface": "python_api",
+  "kind": "registry_evidence_candidates",
+  "status": "example_snapshot",
+  "synthetic": true
+}

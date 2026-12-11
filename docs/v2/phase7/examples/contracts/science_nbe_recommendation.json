@@ -1,0 +1,506 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "candidates": [
+      {
+        "actor": null,
+        "burden": "low",
+        "cannot_establish": "what happened in the household; any resident's activity",
+        "cost": "medium",
+        "distinguishes": [],
+        "eligibility": "unsupported_or_prohibited",
+        "establishes": "context_only",
+        "kind": "verify_device_placement",
+        "new_source": null,
+        "operation": "verify_placement",
+        "outcomes": {
+          "contradict": "every channel behind the change was verified in place for the interval",
+          "support": "a channel behind the change was not where it was recorded",
+          "unresolved": "verification not possible for one or more channels"
+        },
+        "priority_class": 3,
+        "privacy": "low",
+        "reason": "already_verified",
+        "reliability": "high",
+        "source": "technical_check",
+        "tests": []
+      },
+      {
+        "actor": null,
+        "burden": "low",
+        "cannot_establish": "whether the household's routine changed",
+        "cost": "medium",
+        "distinguishes": [],
+        "eligibility": "unsupported_or_prohibited",
+        "establishes": "tests_relationship",
+        "kind": "verify_device_coverage",
+        "new_source": null,
+        "operation": "verify_coverage",
+        "outcomes": {
+          "contradict": "coverage was verified complete on the compared days",
+          "support": "coverage was degraded on the compared days",
+          "unresolved": "coverage records for the days cannot be checked"
+        },
+        "priority_class": 3,
+        "privacy": "low",
+        "reason": "already_verified",
+        "reliability": "high",
+        "source": "technical_check",
+        "tests": []
+      },
+      {
+        "actor": "carer-1",
+        "burden": "low",
+        "cannot_establish": "a health or functional change; who produced the sensor activity",
+        "cost": "low",
+        "distinguishes": [
+          "H2"
+        ],
+        "eligibility": "executable_now",
+        "establishes": "tests_relationship",
+        "kind": "clarify_routine_change",
+        "new_source": true,
+        "operation": "report_context",
+        "outcomes": {
+          "contradict": "an authorised report that the routine did not change",
+          "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+          "unresolved": "no answer, or an answer without timing"
+        },
+        "priority_class": 1,
+        "privacy": "medium",
+        "reason": "tests_open_parts",
+        "reliability": "medium",
+        "source": "human_report",
+        "source_overlap": null,
+        "tests": [
+          [
+            "H2",
+            "presence"
+          ],
+          [
+            "H2",
+            "relationship"
+          ]
+        ]
+      },
+      {
+        "actor": "carer-2",
+        "burden": "low",
+        "cannot_establish": "a health or functional change; who produced the sensor activity",
+        "cost": "low",
+        "distinguishes": [
+          "H2"
+        ],
+        "eligibility": "executable_now",
+        "establishes": "tests_relationship",
+        "kind": "clarify_routine_change",
+        "new_source": true,
+        "operation": "report_context",
+        "outcomes": {
+          "contradict": "an authorised report that the routine did not change",
+          "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+          "unresolved": "no answer, or an answer without timing"
+        },
+        "priority_class": 1,
+        "privacy": "medium",
+        "reason": "tests_open_parts",
+        "reliability": "medium",
+        "source": "human_report",
+        "source_overlap": null,
+        "tests": [
+          [
+            "H2",
+            "presence"
+          ],
+          [
+            "H2",
+            "relationship"
+          ]
+        ]
+      },
+      {
+        "actor": "carer-1",
+        "burden": "low",
+        "cannot_establish": "which person produced any given sensor event",
+        "cost": "low",
+        "distinguishes": [
+          "H3"
+        ],
+        "eligibility": "executable_now",
+        "establishes": "tests_relationship",
+        "kind": "clarify_household_composition",
+        "new_source": true,
+        "operation": "report_context",
+        "outcomes": {
+          "contradict": "an authorised report of no visitors and no composition change",
+          "support": "an authorised report of visitors or new occupants during the interval",
+          "unresolved": "no answer, or visitors at other times only"
+        },
+        "priority_class": 1,
+        "privacy": "medium",
+        "reason": "tests_open_parts",
+        "reliability": "medium",
+        "source": "human_report",
+        "source_overlap": null,
+        "tests": [
+          [
+            "H3",
+            "presence"
+          ],
+          [
+            "H3",
+            "relationship"
+          ]
+        ]
+      },
+      {
+        "actor": "carer-2",
+        "burden": "low",
+        "cannot_establish": "which person produced any given sensor event",
+        "cost": "low",
+        "distinguishes": [
+          "H3"
+        ],
+        "eligibility": "executable_now",
+        "establishes": "tests_relationship",
+        "kind": "clarify_household_composition",
+        "new_source": true,
+        "operation": "report_context",
+        "outcomes": {
+          "contradict": "an authorised report of no visitors and no composition change",
+          "support": "an authorised report of visitors or new occupants during the interval",
+          "unresolved": "no answer, or visitors at other times only"
+        },
+        "priority_class": 1,
+        "privacy": "medium",
+        "reason": "tests_open_parts",
+        "reliability": "medium",
+        "source": "human_report",
+        "source_overlap": null,
+        "tests": [
+          [
+            "H3",
+            "presence"
+          ],
+          [
+            "H3",
+            "relationship"
+          ]
+        ]
+      },
+      {
+        "actor": "carer-1",
+        "burden": "low",
+        "cannot_establish": "a resident's health; a routine change",
+        "cost": "low",
+        "distinguishes": [
+          "H4"
+        ],
+        "eligibility": "executable_now",
+        "establishes": "tests_relationship",
+        "kind": "clarify_environment",
+        "new_source": true,
+        "operation": "report_context",
+        "outcomes": {
+          "contradict": "an authorised report of no environmental change",
+          "support": "an authorised report of an environmental change in the interval",
+          "unresolved": "no answer"
+        },
+        "priority_class": 1,
+        "privacy": "low",
+        "reason": "tests_open_parts",
+        "reliability": "medium",
+        "source": "human_report",
+        "source_overlap": null,
+        "tests": [
+          [
+            "H4",
+            "presence"
+          ],
+          [
+            "H4",
+            "relationship"
+          ]
+        ]
+      },
+      {
+        "actor": "carer-2",
+        "burden": "low",
+        "cannot_establish": "a resident's health; a routine change",
+        "cost": "low",
+        "distinguishes": [
+          "H4"
+        ],
+        "eligibility": "executable_now",
+        "establishes": "tests_relationship",
+        "kind": "clarify_environment",
+        "new_source": true,
+        "operation": "report_context",
+        "outcomes": {
+          "contradict": "an authorised report of no environmental change",
+          "support": "an authorised report of an environmental change in the interval",
+          "unresolved": "no answer"
+        },
+        "priority_class": 1,
+        "privacy": "low",
+        "reason": "tests_open_parts",
+        "reliability": "medium",
+        "source": "human_report",
+        "source_overlap": null,
+        "tests": [
+          [
+            "H4",
+            "presence"
+          ],
+          [
+            "H4",
+            "relationship"
+          ]
+        ]
+      },
+      {
+        "actor": "clin-1",
+        "burden": "high",
+        "cannot_establish": "that a functional change explains the household sensor change; a diagnosis",
+        "cost": "high",
+        "distinguishes": [
+          "H1"
+        ],
+        "eligibility": "executable_now",
+        "establishes": "context_only",
+        "kind": "authorised_functional_observation",
+        "new_source": true,
+        "operation": "record_functional_observation",
+        "outcomes": {
+          "contradict": "an independently verified observation finding no functional change",
+          "support": "an independently verified functional change within the observation's own scope",
+          "unresolved": "observation not possible, or outside the interval"
+        },
+        "priority_class": 1,
+        "privacy": "high",
+        "reason": "tests_open_parts",
+        "reliability": "high",
+        "source": "clinical_observation",
+        "source_overlap": null,
+        "tests": [
+          [
+            "H1",
+            "presence"
+          ]
+        ]
+      },
+      {
+        "actor": null,
+        "burden": "low",
+        "cannot_establish": "any explanation: more data from the same sensors repeats the same source and cannot observe routine, visitors, environment, health or device placement",
+        "cost": "low",
+        "distinguishes": [],
+        "eligibility": "unsupported_or_prohibited",
+        "establishes": "context_only",
+        "kind": "additional_ambient_observation",
+        "new_source": null,
+        "operation": null,
+        "outcomes": {
+          "contradict": "-",
+          "support": "-",
+          "unresolved": "-"
+        },
+        "priority_class": 3,
+        "privacy": "medium",
+        "reason": "unsupported_by_modality",
+        "reliability": "medium",
+        "source": "same_sensors",
+        "tests": []
+      }
+    ],
+    "care_case_ids": [],
+    "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+    "computed_at": "2026-12-11T01:47:07.155625Z",
+    "cutoff": "2026-03-17T19:00:00.000000Z",
+    "family": null,
+    "freshness": "current",
+    "hypothesis_ids": [
+      "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@2",
+      "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@2",
+      "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@2",
+      "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@3",
+      "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@2",
+      "synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827@2"
+    ],
+    "id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@8",
+    "knowledge_seq": 113,
+    "known_by": "2026-02-01T00:01:53.000000Z",
+    "label": "EvidenceRecommendation",
+    "recommended": [
+      {
+        "actor": "carer-1",
+        "kind": "clarify_environment"
+      },
+      {
+        "actor": "carer-2",
+        "kind": "clarify_environment"
+      },
+      {
+        "actor": "carer-1",
+        "kind": "clarify_household_composition"
+      },
+      {
+        "actor": "carer-2",
+        "kind": "clarify_household_composition"
+      },
+      {
+        "actor": "carer-1",
+        "kind": "clarify_routine_change"
+      },
+      {
+        "actor": "carer-2",
+        "kind": "clarify_routine_change"
+      }
+    ],
+    "rule_version": "nbe/0.1-unvalidated",
+    "science_context": {
+      "adoption_id": "synthetic:mem1:request:sci-adopt@1",
+      "candidate_rationale": {
+        "additional_ambient_observation": {
+          "boundary_refs": [
+            "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+          ],
+          "could_not_establish": [
+            "baseline_replacement",
+            "diagnosis"
+          ],
+          "rationale": "more of the same modality cannot establish what the registry's product constraints prohibit concluding from it"
+        },
+        "verify_device_coverage": {
+          "boundary_refs": [
+            "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+          ],
+          "measurement_conditions": [
+            {
+              "ref": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+              "text": "measurement boundary (STRUCTURALLY_UNOBSERVABLE): comparable past-only features with coverage. Boundary: no diagnosis or approved baseline replacement from drift alone"
+            }
+          ],
+          "rationale": "the registry's measurement boundary names the conditions a verification must check before the channel's records can count as coverage"
+        },
+        "verify_device_placement": {
+          "boundary_refs": [
+            "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+          ],
+          "measurement_conditions": [
+            {
+              "ref": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+              "text": "measurement boundary (STRUCTURALLY_UNOBSERVABLE): comparable past-only features with coverage. Boundary: no diagnosis or approved baseline replacement from drift alone"
+            }
+          ],
+          "rationale": "the registry's measurement boundary names the conditions a verification must check before the channel's records can count as coverage"
+        }
+      },
+      "cited": [
+        "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+        "science:synthetic-sci-s9:evidence_candidate:S9:a@2"
+      ],
+      "contributes": false,
+      "registry_evidence_candidates": [
+        {
+          "eligibility": "not_mapped_to_an_executable_kind",
+          "reason": "registry candidates inform; only the household's authorised kinds are executable",
+          "ref": "science:synthetic-sci-s9:evidence_candidate:S9:a@2",
+          "scenario": "S9",
+          "text": "synthetic device check"
+        }
+      ],
+      "registry_hash": "0f402de06e168b4ce19beebbf27e5ac1cf2af7d25c3cf85b89bda6f7f5ccfbac",
+      "registry_release": "synthetic-sci-s9",
+      "role": "scientific_context",
+      "selection_changed_by_science": false,
+      "status": "applied",
+      "unobservable_questions": [
+        {
+          "boundaries": [
+            "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+          ],
+          "modalities": [
+            "motion_pir"
+          ],
+          "promotion": "baseline_replacement"
+        },
+        {
+          "boundaries": [
+            "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+          ],
+          "modalities": [
+            "motion_pir"
+          ],
+          "promotion": "diagnosis"
+        }
+      ]
+    },
+    "selection": {
+      "deferred": [
+        {
+          "actor": "clin-1",
+          "kind": "authorised_functional_observation",
+          "reason": "proportionality_lower_burden_candidates_first"
+        }
+      ],
+      "excluded": [
+        {
+          "actor": null,
+          "eligibility": "unsupported_or_prohibited",
+          "kind": "verify_device_placement",
+          "reason": "already_verified"
+        },
+        {
+          "actor": null,
+          "eligibility": "unsupported_or_prohibited",
+          "kind": "verify_device_coverage",
+          "reason": "already_verified"
+        },
+        {
+          "actor": null,
+          "eligibility": "unsupported_or_prohibited",
+          "kind": "additional_ambient_observation",
+          "reason": "unsupported_by_modality"
+        }
+      ],
+      "operational_order": {
+        "basis": "operational_tiebreak_not_scientific",
+        "order": [
+          {
+            "actor": "carer-1",
+            "kind": "clarify_environment"
+          },
+          {
+            "actor": "carer-2",
+            "kind": "clarify_environment"
+          },
+          {
+            "actor": "carer-1",
+            "kind": "clarify_household_composition"
+          },
+          {
+            "actor": "carer-2",
+            "kind": "clarify_household_composition"
+          },
+          {
+            "actor": "carer-1",
+            "kind": "clarify_routine_change"
+          },
+          {
+            "actor": "carer-2",
+            "kind": "clarify_routine_change"
+          }
+        ]
+      },
+      "rule_version": "nbe/0.1-unvalidated",
+      "tied": true
+    },
+    "status": "recommend",
+    "version": 8
+  },
+  "interface": "python_api",
+  "kind": "evidence_recommendation",
+  "status": "example_snapshot",
+  "synthetic": true
+}

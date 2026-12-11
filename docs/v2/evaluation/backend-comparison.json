@@ -1,6 +1,6 @@
 {
   "environment": {
-    "code": "184008a7c04d4b6014d5bdf345fd116fd4c4aa7f",
+    "code": "5e80927a1ac049b60f36b07361f6c871edd32891",
     "os": "macOS-15.7.7-arm64-arm-64bit-Mach-O",
     "python": "3.14.0"
   },
@@ -20,10 +20,10 @@
   },
   "runtime_seconds": {
     "note": "one run, wall clock, this machine; not a benchmark",
-    "relate_build_world": 5.464,
-    "relate_full_replay_and_revision": 1.975,
-    "relate_incremental_revision": 0.111,
-    "sqlite_full_replay_and_revision": 0.202
+    "relate_build_world": 5.519,
+    "relate_full_replay_and_revision": 1.945,
+    "relate_incremental_revision": 0.11,
+    "sqlite_full_replay_and_revision": 0.2
   },
   "semantic_parity": {
     "by_section": {

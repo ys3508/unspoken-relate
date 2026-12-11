@@ -1,0 +1,12 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "reason": "not_authorised:scope_not_granted",
+    "rule": "whatif/0.1-synthetic",
+    "status": "refused"
+  },
+  "interface": "python_api",
+  "kind": "whatif_report",
+  "status": "refusal",
+  "synthetic": true
+}

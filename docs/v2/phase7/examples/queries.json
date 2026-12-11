@@ -1,0 +1,294 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "note": "executed against the generated stores; rows are actual results",
+  "queries": [
+    {
+      "key": "exact_version_lineage",
+      "ok": true,
+      "params": {
+        "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@3"
+      },
+      "query": "MATCH (h {id: $id})-[r]->(x) RETURN type(r) AS rel, x.id AS id ORDER BY rel, id",
+      "rows": [
+        {
+          "id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+          "rel": "ABOUT_CHANGE"
+        },
+        {
+          "id": "synthetic:mem1:coverage_verification:cv1@1",
+          "rel": "COVERAGE_VERIFIED_BY"
+        },
+        {
+          "id": "synthetic:mem1:coverage_verification:cv1@1",
+          "rel": "DEPENDS_ON"
+        },
+        {
+          "id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+          "rel": "DEPENDS_ON"
+        },
+        {
+          "id": "synthetic:mem1:placement:kitchen-pir-p@1",
+          "rel": "DEPENDS_ON"
+        },
+        {
+          "id": "synthetic:mem1:coverage_verification:cv1@1",
+          "rel": "FACTOR_SUPPORTED_BY"
+        },
+        {
+          "id": "synthetic:mem1:coverage_verification:cv1@1",
+          "rel": "LINK_SUPPORTED_BY"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@2",
+          "rel": "SUPERSEDES"
+        }
+      ],
+      "store": "household",
+      "what": "Exact-version evidence lineage of the current H5 hypothesis"
+    },
+    {
+      "key": "reverse_impact",
+      "ok": true,
+      "params": {
+        "id": "synthetic:mem1:coverage_verification:cv1@1"
+      },
+      "query": "MATCH (d)-[:DEPENDS_ON*1..4]->(x {id: $id}) RETURN DISTINCT d.id AS id ORDER BY id",
+      "rows": [
+        {
+          "id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@7"
+        },
+        {
+          "id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@8"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@2"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@3"
+        }
+      ],
+      "store": "household",
+      "what": "Derived versions that depend (directly or transitively) on one coverage verification"
+    },
+    {
+      "key": "recommendation_dependencies",
+      "ok": true,
+      "params": {
+        "id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@8"
+      },
+      "query": "MATCH (r {id: $id})-[e:TESTS|DEPENDS_ON|CONSTRAINED_BY]->(x) RETURN type(e) AS rel, x.id AS id ORDER BY rel, id",
+      "rows": [
+        {
+          "id": "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@2",
+          "rel": "DEPENDS_ON"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@2",
+          "rel": "DEPENDS_ON"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@2",
+          "rel": "DEPENDS_ON"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@3",
+          "rel": "DEPENDS_ON"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@2",
+          "rel": "DEPENDS_ON"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827@2",
+          "rel": "DEPENDS_ON"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@2",
+          "rel": "TESTS"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@2",
+          "rel": "TESTS"
+        },
+        {
+          "id": "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@2",
+          "rel": "TESTS"
+        }
+      ],
+      "store": "household",
+      "what": "What the current recommendation tests and depends on"
+    },
+    {
+      "key": "selective_revision",
+      "ok": true,
+      "params": {
+        "s": "synthetic:mem1:household:home-a"
+      },
+      "query": "MATCH (n:Hypothesis)-[:SUPERSEDES]->(p) WHERE n.scope_id = $s RETURN n.family AS family, n.id AS id, p.id AS supersedes ORDER BY family, id",
+      "rows": [
+        {
+          "family": "H1",
+          "id": "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@2",
+          "supersedes": "synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1@1"
+        },
+        {
+          "family": "H2",
+          "id": "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@2",
+          "supersedes": "synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d@1"
+        },
+        {
+          "family": "H3",
+          "id": "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@2",
+          "supersedes": "synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b@1"
+        },
+        {
+          "family": "H4",
+          "id": "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@2",
+          "supersedes": "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@1"
+        },
+        {
+          "family": "H5",
+          "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@2",
+          "supersedes": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@1"
+        },
+        {
+          "family": "H5",
+          "id": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@3",
+          "supersedes": "synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10@2"
+        },
+        {
+          "family": "H6",
+          "id": "synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827@2",
+          "supersedes": "synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827@1"
+        }
+      ],
+      "store": "household",
+      "what": "Every version of each hypothesis of the household, and what superseded what"
+    },
+    {
+      "key": "coverage_to_observation",
+      "ok": true,
+      "params": {},
+      "query": "MATCH (c:Channel)-[:PRODUCED]->(o:Observation) RETURN c.id AS channel, count(o) AS observations ORDER BY channel",
+      "rows": [
+        {
+          "channel": "synthetic:mem1:channel:kitchen-pir",
+          "observations": 85
+        }
+      ],
+      "store": "household",
+      "what": "Observations each channel produced, and its coverage windows"
+    },
+    {
+      "key": "coverage_windows",
+      "ok": true,
+      "params": {},
+      "query": "MATCH (c:Channel)-[:HAS_COVERAGE]->(w:CoverageWindow) RETURN c.id AS channel, w.id AS window, w.status AS status, w.basis AS basis ORDER BY channel, window",
+      "rows": [
+        {
+          "basis": "fixture_declared",
+          "channel": "synthetic:mem1:channel:help-btn",
+          "status": "verified_available",
+          "window": "synthetic:mem1:coverage:help-btn-cov-01-16@1"
+        },
+        {
+          "basis": "fixture_declared",
+          "channel": "synthetic:mem1:channel:kitchen-pir",
+          "status": "verified_available",
+          "window": "synthetic:mem1:coverage:kitchen-pir-cov-01-16@1"
+        }
+      ],
+      "store": "household",
+      "what": "Coverage windows per channel, with their status and basis"
+    },
+    {
+      "key": "request_fulfilment",
+      "ok": true,
+      "params": {},
+      "query": "MATCH (q)-[e:FULFILLED_BY|FOR_RECOMMENDATION]->(x) RETURN q.id AS request, type(e) AS rel, x.id AS id ORDER BY request, rel",
+      "rows": [
+        {
+          "id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@6",
+          "rel": "FOR_RECOMMENDATION",
+          "request": "synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb@1"
+        },
+        {
+          "id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@6",
+          "rel": "FOR_RECOMMENDATION",
+          "request": "synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb@2"
+        },
+        {
+          "id": "synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb@6",
+          "rel": "FOR_RECOMMENDATION",
+          "request": "synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb@3"
+        },
+        {
+          "id": "synthetic:mem1:coverage_verification:cv1@1",
+          "rel": "FULFILLED_BY",
+          "request": "synthetic:mem1:evidence_request:a5916ae563703c570a6344c7f85dd7cb@3"
+        }
+      ],
+      "store": "household",
+      "what": "The evidence request and the exact evidence that fulfilled it"
+    },
+    {
+      "key": "typed_scientific_relationships",
+      "ok": true,
+      "params": {
+        "id": "science:synthetic-sci-s9:claim:S9:association@1"
+      },
+      "query": "MATCH (c {id: $id})-[r]->(x) RETURN type(r) AS rel, x.id AS id ORDER BY rel, id",
+      "rows": [
+        {
+          "id": "science:synthetic-sci-s9:study:10.0000_synthetic.s8.1@1",
+          "rel": "CANDIDATE_REFERENCE"
+        },
+        {
+          "id": "science:synthetic-sci-s9:study:10.0000_synthetic.shared@1",
+          "rel": "CANDIDATE_REFERENCE"
+        },
+        {
+          "id": "science:synthetic-sci-s9:cell:scenario_matrix:S9:association_evidence@2",
+          "rel": "EXTRACTED_FROM"
+        },
+        {
+          "id": "science:synthetic-sci-s9:cell:scenario_matrix:S9:evidence_grade@2",
+          "rel": "EXTRACTED_FROM"
+        },
+        {
+          "id": "science:synthetic-sci-s9:cell:scenario_matrix:S9:review_depth@2",
+          "rel": "EXTRACTED_FROM"
+        }
+      ],
+      "store": "registry",
+      "what": "Typed relationships out of one S9 claim in the registry"
+    },
+    {
+      "key": "applicability_path",
+      "ok": true,
+      "params": {
+        "m": "motion_pir"
+      },
+      "query": "MATCH (b:InferenceBoundary)-[r]->(x) WHERE b.modality = $m RETURN b.id AS boundary, type(r) AS rel, x.id AS id ORDER BY boundary, rel, id",
+      "rows": [
+        {
+          "boundary": "science:synthetic-sci-s9:boundary:S1:product_constraint:motion_pir@1",
+          "id": "science:synthetic-sci-s9:modality:motion_pir@1",
+          "rel": "ABOUT_MODALITY"
+        },
+        {
+          "boundary": "science:synthetic-sci-s9:boundary:S2:product_constraint:motion_pir@1",
+          "id": "science:synthetic-sci-s9:modality:motion_pir@1",
+          "rel": "ABOUT_MODALITY"
+        },
+        {
+          "boundary": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+          "id": "science:synthetic-sci-s9:modality:motion_pir@1",
+          "rel": "ABOUT_MODALITY"
+        }
+      ],
+      "store": "registry",
+      "what": "Product constraints of the motion modality and the scenarios they bound"
+    }
+  ]
+}

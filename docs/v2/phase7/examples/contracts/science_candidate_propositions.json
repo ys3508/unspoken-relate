@@ -1,0 +1,158 @@
+{
+  "contract": "unspoken.phase7/0.1-provisional",
+  "data": {
+    "applicability": "undetermined",
+    "applicability_reason": "no_environmental_information",
+    "change_id": "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1",
+    "computed_at": "2026-12-11T01:47:07.153382Z",
+    "conflict": false,
+    "contributions": [],
+    "cutoff": "2026-03-17T19:00:00.000000Z",
+    "factor": "environmental_change",
+    "family": "H4",
+    "family_key": "environmental",
+    "freshness": "current",
+    "gaps": [
+      {
+        "addressable": true,
+        "applicability": "undetermined",
+        "contradicting": [],
+        "family": "H4",
+        "gap_id": "H4:presence",
+        "interval": [
+          "2026-03-11T00:00:00.000000Z",
+          "2026-03-17T00:00:00.000000Z"
+        ],
+        "kind": "missing_information",
+        "part": "presence",
+        "reason": "no_evidence",
+        "requirement": "authorised report of an environmental change (season, heating, works)",
+        "spaces": [
+          "kitchen"
+        ],
+        "supporting": [],
+        "unverified": []
+      },
+      {
+        "addressable": true,
+        "applicability": "undetermined",
+        "contradicting": [],
+        "family": "H4",
+        "gap_id": "H4:relationship",
+        "interval": [
+          "2026-03-11T00:00:00.000000Z",
+          "2026-03-17T00:00:00.000000Z"
+        ],
+        "kind": "missing_information",
+        "part": "relationship",
+        "reason": "no_evidence_links_factor_to_change",
+        "requirement": "authorised report linking the environmental change to the observed change",
+        "spaces": [
+          "kitchen"
+        ],
+        "supporting": [],
+        "unverified": []
+      }
+    ],
+    "id": "synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123@2",
+    "independence": {
+      "circular": [],
+      "groups": [],
+      "independence_claimed": false,
+      "known_distinct_groups": 0,
+      "non_fact_inputs": [],
+      "pairs": [],
+      "verified_pairs": []
+    },
+    "input_ids": [
+      "synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9@1"
+    ],
+    "knowledge_seq": 113,
+    "known_by": "2026-02-01T00:01:53.000000Z",
+    "label": "Hypothesis",
+    "presence_reason": "no_evidence",
+    "presence_status": "unresolved",
+    "relationship_reason": "no_evidence_links_factor_to_change",
+    "relationship_status": "unresolved",
+    "requirements": {
+      "presence": "authorised report of an environmental change (season, heating, works)",
+      "presence_against": "authorised report of no environmental change",
+      "relationship": "authorised report linking the environmental change to the observed change"
+    },
+    "rule_version": "hyp/0.2-unvalidated",
+    "science_context": {
+      "adoption_id": "synthetic:mem1:request:sci-adopt@1",
+      "blocked_promotions": [
+        "baseline_replacement",
+        "diagnosis"
+      ],
+      "boundaries": [
+        "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1"
+      ],
+      "candidate_propositions": [
+        {
+          "applicability": "partially_applicable",
+          "family": "H4",
+          "limitations": [
+            "a cohort-level scientific association is not personal evidence",
+            "not_establishable_by_available_modality:baseline_replacement",
+            "not_establishable_by_available_modality:diagnosis"
+          ],
+          "personal_evidence_requirements": {
+            "presence": "authorised report of an environmental change (season, heating, works)",
+            "presence_against": "authorised report of no environmental change",
+            "relationship": "authorised report linking the environmental change to the observed change"
+          },
+          "proposition": "synthetic environment candidate: accounts for the observed change in kitchen during its interval",
+          "review_eligibility": "reviewed_for_candidate_reasoning",
+          "scenario": "S9",
+          "status": "unresolved",
+          "template_ref": "science:synthetic-sci-s9:explanation:S9:environmental:1@2",
+          "template_rule": "science-templates/0.1-synthetic",
+          "would_test": "authorised report linking the environmental change to the observed change"
+        }
+      ],
+      "cited": [
+        "science:synthetic-sci-s9:explanation:S9:environmental:1@2"
+      ],
+      "contributes": false,
+      "modalities": [
+        "motion_pir"
+      ],
+      "rationale": [],
+      "registry_hash": "0f402de06e168b4ce19beebbf27e5ac1cf2af7d25c3cf85b89bda6f7f5ccfbac",
+      "registry_release": "synthetic-sci-s9",
+      "role": "scientific_context",
+      "rule": "science-reasoning/0.1-synthetic",
+      "scenarios": [
+        {
+          "applicability": "undetermined",
+          "reason": "scenario_not_in_registry",
+          "scenario": "S4"
+        },
+        {
+          "applicability": "partially_applicable",
+          "reason": "modality_matches_property_differs",
+          "scenario": "S9"
+        }
+      ],
+      "status": "applied",
+      "templates": [
+        {
+          "applicability": "partially_applicable",
+          "ref": "science:synthetic-sci-s9:explanation:S9:environmental:1@2",
+          "scenario": "S9",
+          "text": "synthetic environment candidate"
+        }
+      ]
+    },
+    "spaces": [
+      "kitchen"
+    ],
+    "version": 2
+  },
+  "interface": "python_api",
+  "kind": "hypothesis",
+  "status": "example_snapshot",
+  "synthetic": true
+}

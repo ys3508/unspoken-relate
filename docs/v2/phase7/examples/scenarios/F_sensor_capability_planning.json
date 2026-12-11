@@ -1,0 +1,2849 @@
+{
+  "capability_whatif": {
+    "actual_records": 112,
+    "baseline_rejected": [],
+    "branch_rejected": [],
+    "changes": {
+      "added": [
+        [
+          "channel",
+          "whatif-bedroom-pir",
+          null
+        ],
+        [
+          "coverage",
+          "whatif-bedroom-pir-cov",
+          null
+        ],
+        [
+          "placement",
+          "whatif-bedroom-pir-p0",
+          null
+        ]
+      ],
+      "removed": [],
+      "substituted": []
+    },
+    "comparison": {
+      "by_label": {
+        "CareCase": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "ChangeRecord": {
+          "changed": 0,
+          "changed_knowledge_time_only": 1,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "DecisionVersion": {
+          "changed": 0,
+          "changed_knowledge_time_only": 1,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "EvidenceRecommendation": {
+          "changed": 1,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "Feature": {
+          "changed": 0,
+          "changed_knowledge_time_only": 16,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "Hypothesis": {
+          "changed": 1,
+          "changed_knowledge_time_only": 5,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "ObservationAssessment": {
+          "changed": 16,
+          "changed_knowledge_time_only": 0,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        },
+        "RoutineVersion": {
+          "changed": 0,
+          "changed_knowledge_time_only": 2,
+          "only_actual": 0,
+          "only_hypothetical": 0
+        }
+      },
+      "changed": {
+        "CareCase|synthetic:mem1:care_case:63ff9677838f656a3dd0477a78c9c28d": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "event": {
+            "actual": "open",
+            "hypothetical": "decision_revised"
+          },
+          "from_state": {
+            "actual": null,
+            "hypothetical": "OPEN"
+          }
+        },
+        "ChangeRecord|synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "DecisionVersion|synthetic:mem1:decision:a875775228b475c5009228b295e3936e": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "EvidenceRecommendation|synthetic:mem1:evidence_recommendation:df80c8fbc6e79eaeb15db0e38e3d93eb": {
+          "candidates": {
+            "actual": [
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "what happened in the household; any resident's activity",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "verify_device_placement",
+                "new_source": null,
+                "operation": "verify_placement",
+                "outcomes": {
+                  "contradict": "every channel behind the change was verified in place for the interval",
+                  "support": "a channel behind the change was not where it was recorded",
+                  "unresolved": "verification not possible for one or more channels"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": null,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "clin-1",
+                "burden": "high",
+                "cannot_establish": "that a functional change explains the household sensor change; a diagnosis",
+                "cost": "high",
+                "distinguishes": [
+                  "H1"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "authorised_functional_observation",
+                "new_source": true,
+                "operation": "record_functional_observation",
+                "outcomes": {
+                  "contradict": "an independently verified observation finding no functional change",
+                  "support": "an independently verified functional change within the observation's own scope",
+                  "unresolved": "observation not possible, or outside the interval"
+                },
+                "priority_class": 1,
+                "privacy": "high",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "clinical_observation",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H1",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "any explanation: more data from the same sensors repeats the same source and cannot observe routine, visitors, environment, health or device placement",
+                "cost": "low",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "additional_ambient_observation",
+                "new_source": null,
+                "operation": null,
+                "outcomes": {
+                  "contradict": "-",
+                  "support": "-",
+                  "unresolved": "-"
+                },
+                "priority_class": 3,
+                "privacy": "medium",
+                "reason": "unsupported_by_modality",
+                "reliability": "medium",
+                "source": "same_sensors",
+                "tests": []
+              }
+            ],
+            "hypothetical": [
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "what happened in the household; any resident's activity",
+                "cost": "medium",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "verify_device_placement",
+                "new_source": null,
+                "operation": "verify_placement",
+                "outcomes": {
+                  "contradict": "every channel behind the change was verified in place for the interval",
+                  "support": "a channel behind the change was not where it was recorded",
+                  "unresolved": "verification not possible for one or more channels"
+                },
+                "priority_class": 3,
+                "privacy": "low",
+                "reason": "already_verified",
+                "reliability": "high",
+                "source": "technical_check",
+                "tests": []
+              },
+              {
+                "actor": "inst-1",
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [
+                  "H5"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": true,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "technical_check",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H5",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "inst-2",
+                "burden": "low",
+                "cannot_establish": "whether the household's routine changed",
+                "cost": "medium",
+                "distinguishes": [
+                  "H5"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "verify_device_coverage",
+                "new_source": true,
+                "operation": "verify_coverage",
+                "outcomes": {
+                  "contradict": "coverage was verified complete on the compared days",
+                  "support": "coverage was degraded on the compared days",
+                  "unresolved": "coverage records for the days cannot be checked"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "technical_check",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H5",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a health or functional change; who produced the sensor activity",
+                "cost": "low",
+                "distinguishes": [
+                  "H2"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_routine_change",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report that the routine did not change",
+                  "support": "an authorised report of a routine change in the interval, and of its timing and spaces",
+                  "unresolved": "no answer, or an answer without timing"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H2",
+                    "presence"
+                  ],
+                  [
+                    "H2",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "which person produced any given sensor event",
+                "cost": "low",
+                "distinguishes": [
+                  "H3"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_household_composition",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no visitors and no composition change",
+                  "support": "an authorised report of visitors or new occupants during the interval",
+                  "unresolved": "no answer, or visitors at other times only"
+                },
+                "priority_class": 1,
+                "privacy": "medium",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H3",
+                    "presence"
+                  ],
+                  [
+                    "H3",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-1",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "carer-2",
+                "burden": "low",
+                "cannot_establish": "a resident's health; a routine change",
+                "cost": "low",
+                "distinguishes": [
+                  "H4"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "tests_relationship",
+                "kind": "clarify_environment",
+                "new_source": true,
+                "operation": "report_context",
+                "outcomes": {
+                  "contradict": "an authorised report of no environmental change",
+                  "support": "an authorised report of an environmental change in the interval",
+                  "unresolved": "no answer"
+                },
+                "priority_class": 1,
+                "privacy": "low",
+                "reason": "tests_open_parts",
+                "reliability": "medium",
+                "source": "human_report",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H4",
+                    "presence"
+                  ],
+                  [
+                    "H4",
+                    "relationship"
+                  ]
+                ]
+              },
+              {
+                "actor": "clin-1",
+                "burden": "high",
+                "cannot_establish": "that a functional change explains the household sensor change; a diagnosis",
+                "cost": "high",
+                "distinguishes": [
+                  "H1"
+                ],
+                "eligibility": "executable_now",
+                "establishes": "context_only",
+                "kind": "authorised_functional_observation",
+                "new_source": true,
+                "operation": "record_functional_observation",
+                "outcomes": {
+                  "contradict": "an independently verified observation finding no functional change",
+                  "support": "an independently verified functional change within the observation's own scope",
+                  "unresolved": "observation not possible, or outside the interval"
+                },
+                "priority_class": 1,
+                "privacy": "high",
+                "reason": "tests_open_parts",
+                "reliability": "high",
+                "source": "clinical_observation",
+                "source_overlap": null,
+                "tests": [
+                  [
+                    "H1",
+                    "presence"
+                  ]
+                ]
+              },
+              {
+                "actor": null,
+                "burden": "low",
+                "cannot_establish": "any explanation: more data from the same sensors repeats the same source and cannot observe routine, visitors, environment, health or device placement",
+                "cost": "low",
+                "distinguishes": [],
+                "eligibility": "unsupported_or_prohibited",
+                "establishes": "context_only",
+                "kind": "additional_ambient_observation",
+                "new_source": null,
+                "operation": null,
+                "outcomes": {
+                  "contradict": "-",
+                  "support": "-",
+                  "unresolved": "-"
+                },
+                "priority_class": 3,
+                "privacy": "medium",
+                "reason": "unsupported_by_modality",
+                "reliability": "medium",
+                "source": "same_sensors",
+                "tests": []
+              }
+            ]
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T19:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "recommended": {
+            "actual": [
+              {
+                "actor": "carer-1",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_routine_change"
+              }
+            ],
+            "hypothetical": [
+              {
+                "actor": "carer-1",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_environment"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_household_composition"
+              },
+              {
+                "actor": "carer-1",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "carer-2",
+                "kind": "clarify_routine_change"
+              },
+              {
+                "actor": "inst-1",
+                "kind": "verify_device_coverage"
+              },
+              {
+                "actor": "inst-2",
+                "kind": "verify_device_coverage"
+              }
+            ]
+          },
+          "selection": {
+            "actual": {
+              "deferred": [
+                {
+                  "actor": "clin-1",
+                  "kind": "authorised_functional_observation",
+                  "reason": "proportionality_lower_burden_candidates_first"
+                }
+              ],
+              "excluded": [
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_placement",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_coverage",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "additional_ambient_observation",
+                  "reason": "unsupported_by_modality"
+                }
+              ],
+              "operational_order": {
+                "basis": "operational_tiebreak_not_scientific",
+                "order": [
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_routine_change"
+                  }
+                ]
+              },
+              "rule_version": "nbe/0.1-unvalidated",
+              "tied": true
+            },
+            "hypothetical": {
+              "deferred": [
+                {
+                  "actor": "clin-1",
+                  "kind": "authorised_functional_observation",
+                  "reason": "proportionality_lower_burden_candidates_first"
+                }
+              ],
+              "excluded": [
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "verify_device_placement",
+                  "reason": "already_verified"
+                },
+                {
+                  "actor": null,
+                  "eligibility": "unsupported_or_prohibited",
+                  "kind": "additional_ambient_observation",
+                  "reason": "unsupported_by_modality"
+                }
+              ],
+              "operational_order": {
+                "basis": "operational_tiebreak_not_scientific",
+                "order": [
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_environment"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_household_composition"
+                  },
+                  {
+                    "actor": "carer-1",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "carer-2",
+                    "kind": "clarify_routine_change"
+                  },
+                  {
+                    "actor": "inst-1",
+                    "kind": "verify_device_coverage"
+                  },
+                  {
+                    "actor": "inst-2",
+                    "kind": "verify_device_coverage"
+                  }
+                ]
+              },
+              "rule_version": "nbe/0.1-unvalidated",
+              "tied": true
+            }
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:03e672c5a36c6b81b60bdebae18e4f74": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:1fb61f40a4ca5f923b24e71486a8d083": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:24e87580912806cedc4408b4f296c58b": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:302bad5614bab2a7b59343b948c3abab": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:6da073347cb542d050844c0f081e74b1": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:8a0645a1dd88e73da334194d74d11955": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:b798d016e3012fc0ec3741aba91b2ab0": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:d1a06cbcd56eaa2347e363edc67ae056": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Feature|synthetic:mem1:mem_summary:fcef5eb797d8c7096334e8b2b0170985": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Hypothesis|synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T19:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Hypothesis|synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T19:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Hypothesis|synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T19:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Hypothesis|synthetic:mem1:hypothesis:926070f277a2a980c010ecd5e1548c10": {
+          "contributions": {
+            "actual": [
+              {
+                "evidence_id": "synthetic:mem1:coverage_verification:cv1",
+                "family": "H5",
+                "part": "presence",
+                "role": "supports"
+              },
+              {
+                "evidence_id": "synthetic:mem1:coverage_verification:cv1",
+                "family": "H5",
+                "part": "relationship",
+                "role": "supports"
+              }
+            ],
+            "hypothetical": [
+              {
+                "evidence_id": "synthetic:mem1:coverage_verification:cv1",
+                "family": "H5",
+                "part": "presence",
+                "role": "supports"
+              }
+            ]
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T19:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "gaps": {
+            "actual": [],
+            "hypothetical": [
+              {
+                "addressable": true,
+                "applicability": "applicable",
+                "contradicting": [],
+                "departure_days": [
+                  "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                  "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                  "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                  "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                  "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+                ],
+                "family": "H5",
+                "gap_id": "H5:relationship",
+                "interval": [
+                  "2026-03-11T00:00:00.000000Z",
+                  "2026-03-17T00:00:00.000000Z"
+                ],
+                "kind": "missing_sensing_verification",
+                "part": "relationship",
+                "reason": "sensing_limited_days_are_not_the_departure_days",
+                "requirement": "coverage verification of the days on which the change was observed",
+                "spaces": [
+                  "kitchen"
+                ],
+                "supporting": [],
+                "unverified": []
+              }
+            ]
+          },
+          "relationship_reason": {
+            "actual": "verified_impairment_on_some_departure_days",
+            "hypothetical": "sensing_limited_days_are_not_the_departure_days"
+          },
+          "relationship_scope": {
+            "actual": {
+              "confirmed_days": [],
+              "departure_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ],
+              "impaired_days": [
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0"
+              ],
+              "kind": "measurement_impact",
+              "resident_behaviour": "unknown",
+              "unverified_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ]
+            },
+            "hypothetical": {
+              "confirmed_days": [],
+              "departure_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ],
+              "impaired_days": [],
+              "kind": "measurement_impact",
+              "resident_behaviour": "unknown",
+              "unverified_days": [
+                "synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+                "synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+                "synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+                "synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+                "synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02"
+              ]
+            }
+          },
+          "relationship_status": {
+            "actual": "supported",
+            "hypothetical": "unresolved"
+          }
+        },
+        "Hypothesis|synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T19:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "Hypothesis|synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T19:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:0642c9f88c983da0fe9388bf7cb82a34": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-04T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-03T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-04T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-03T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:0db8e8d4868d91e56f0d04bc4931765c": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-15T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-14T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-15T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-14T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:264e723827d4ef120dd381a1aab6ea97": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-11T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-10T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-11T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-10T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:2e91086ae0b98e426e43963de506bf3b": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-09T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-08T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-09T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-08T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:382d47bfa87a8aba5bc59dc20539719b": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-16T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-15T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-16T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-15T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:3ff2869852811488a4830b4fcb78ce8a": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-17T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-16T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-17T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-16T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:46d2e6a561f141f9d604d555c33910ba": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-08T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-07T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-08T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-07T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:4f4c5fdb5ef9f43d43e4a047625b622f": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-10T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-09T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-10T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-09T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:65546c0773f7c8e2323dd409ca50597d": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-12T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-11T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-12T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-11T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:6fa826a2f0897be86054bd7deef57bfb": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-02T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-01T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-02T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-01T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:9e700f0e596d39c3f08fd4dbabe721b8": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-13T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-12T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-13T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-12T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:a04dc12d60b097d0de6ea478fab75f16": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-03T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-02T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-03T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-02T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:a747307d1ce573ad1d113fe4b9e50d21": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-14T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-13T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-14T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-13T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:bee727dcbd32171595d1770c3c340c14": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-05T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-04T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-05T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-04T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:e7b295e41398f55dbe21a66f0e8808a6": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-06T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-05T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-06T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-05T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "ObservationAssessment|synthetic:mem1:obs_assessment:eee8310b1807878496267777ceba0e48": {
+          "aggregate_completeness": {
+            "actual": "complete",
+            "hypothetical": "unknown"
+          },
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          },
+          "registry_ids": {
+            "actual": [
+              "synthetic:mem1:channel:kitchen-pir"
+            ],
+            "hypothetical": [
+              "synthetic:mem1:channel:kitchen-pir",
+              "synthetic:mem1:channel:whatif-bedroom-pir"
+            ]
+          },
+          "segments": {
+            "actual": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "complete",
+                "end": "2026-03-07T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-06T00:00:00.000000Z"
+              }
+            ],
+            "hypothetical": [
+              {
+                "applicable_channels": [
+                  "synthetic:mem1:channel:kitchen-pir",
+                  "synthetic:mem1:channel:whatif-bedroom-pir"
+                ],
+                "capability": "verified_available",
+                "channels": [
+                  {
+                    "capability": "verified_available",
+                    "channel_id": "synthetic:mem1:channel:kitchen-pir",
+                    "reasons": []
+                  },
+                  {
+                    "capability": "unknown",
+                    "channel_id": "synthetic:mem1:channel:whatif-bedroom-pir",
+                    "reasons": [
+                      "coverage_gap"
+                    ]
+                  }
+                ],
+                "communication": "unknown",
+                "completeness": "unknown",
+                "end": "2026-03-07T00:00:00.000000Z",
+                "missing": [],
+                "placed_channels": [
+                  "synthetic:mem1:channel:kitchen-pir"
+                ],
+                "reasons": [],
+                "start": "2026-03-06T00:00:00.000000Z"
+              }
+            ]
+          }
+        },
+        "RoutineVersion|synthetic:mem1:mem_baseline:41a23a23895d064264b3e3195bd9a87e": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        },
+        "RoutineVersion|synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0": {
+          "cutoff_utc": {
+            "actual": "2026-03-17T00:00:00+00:00",
+            "hypothetical": "2026-03-17T20:00:00+00:00"
+          }
+        }
+      },
+      "changed_knowledge_time_only": [
+        "ChangeRecord|synthetic:mem1:mem_change:1921b0cb4cc38155bb980578924c0be9",
+        "DecisionVersion|synthetic:mem1:decision:a875775228b475c5009228b295e3936e",
+        "Feature|synthetic:mem1:mem_summary:03e672c5a36c6b81b60bdebae18e4f74",
+        "Feature|synthetic:mem1:mem_summary:1fb61f40a4ca5f923b24e71486a8d083",
+        "Feature|synthetic:mem1:mem_summary:24e87580912806cedc4408b4f296c58b",
+        "Feature|synthetic:mem1:mem_summary:27fa718326bfde01e61866efe561310b",
+        "Feature|synthetic:mem1:mem_summary:302bad5614bab2a7b59343b948c3abab",
+        "Feature|synthetic:mem1:mem_summary:42f40f2b617d7412a78b1659a0efda86",
+        "Feature|synthetic:mem1:mem_summary:6da073347cb542d050844c0f081e74b1",
+        "Feature|synthetic:mem1:mem_summary:7135c954555dcadd0dc79875b44b6df0",
+        "Feature|synthetic:mem1:mem_summary:837ee2f761adaf5497982e65fb00bc95",
+        "Feature|synthetic:mem1:mem_summary:8a0645a1dd88e73da334194d74d11955",
+        "Feature|synthetic:mem1:mem_summary:b694c53fd3f9edcde52360ef8811c5a3",
+        "Feature|synthetic:mem1:mem_summary:b798d016e3012fc0ec3741aba91b2ab0",
+        "Feature|synthetic:mem1:mem_summary:bb6d9cc225a847e366e7f9501189ab02",
+        "Feature|synthetic:mem1:mem_summary:d1a06cbcd56eaa2347e363edc67ae056",
+        "Feature|synthetic:mem1:mem_summary:e9fd7596d4bf20c65dc8204be77c82cd",
+        "Feature|synthetic:mem1:mem_summary:fcef5eb797d8c7096334e8b2b0170985",
+        "Hypothesis|synthetic:mem1:hypothesis:12f1c5b9fc768c1ac25678c4c259c123",
+        "Hypothesis|synthetic:mem1:hypothesis:53a21b116a36755e8e3ed31c75b9215b",
+        "Hypothesis|synthetic:mem1:hypothesis:821d994eb1b71bae9e710e41681c3af1",
+        "Hypothesis|synthetic:mem1:hypothesis:b7d6cff44d49dd1442cb82f85b64653d",
+        "Hypothesis|synthetic:mem1:hypothesis:c9eedd24de4508b5974f42c41cf86827",
+        "RoutineVersion|synthetic:mem1:mem_baseline:41a23a23895d064264b3e3195bd9a87e",
+        "RoutineVersion|synthetic:mem1:mem_baseline:9a0af525864c0e77274d6210ecc578b0"
+      ],
+      "identical": false,
+      "only_actual": [],
+      "only_hypothetical": [],
+      "semantically_identical": false
+    },
+    "hypothetical_records": [
+      {
+        "key": [
+          "channel",
+          "whatif-bedroom-pir",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      },
+      {
+        "key": [
+          "placement",
+          "whatif-bedroom-pir-p0",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      },
+      {
+        "key": [
+          "coverage",
+          "whatif-bedroom-pir-cov",
+          null
+        ],
+        "outcome": "accepted",
+        "reason": "",
+        "whatif_basis": "hypothetical"
+      }
+    ],
+    "isolation": {
+      "journal": true,
+      "notifications": true,
+      "queue": true,
+      "store": true
+    },
+    "label": "hypothetical: produced by the same engines on a reconstructed branch; not an observation, not evidence, not a prediction",
+    "operation": {
+      "kind": "capability",
+      "params": {
+        "records": [
+          {
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T20:00:00Z",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "detectable_property": "presence",
+            "entity_type": "channel",
+            "modality": "motion",
+            "origin": "SYNTHETIC_LAB",
+            "release": "mem1",
+            "source_key": "whatif-bedroom-pir",
+            "subject_scope": {
+              "key": "home-a",
+              "kind": "household"
+            }
+          },
+          {
+            "availability_basis": "fixture",
+            "available_at": "2026-03-17T20:00:00Z",
+            "channel_key": "whatif-bedroom-pir",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "placement",
+            "extent": "full",
+            "origin": "SYNTHETIC_LAB",
+            "release": "mem1",
+            "source_key": "whatif-bedroom-pir-p0",
+            "source_role": "operator",
+            "spatial_scope": "bedroom",
+            "valid_from": "2026-03-17T20:00:00Z",
+            "verification_state": "unverified"
+          },
+          {
+            "availability_basis": "fixture",
+            "available_at": "2026-03-18T00:00:00Z",
+            "basis": "fixture_declared",
+            "channel_key": "whatif-bedroom-pir",
+            "contract": "unspoken.ingest/1",
+            "dataset_id": "synthetic",
+            "entity_type": "coverage",
+            "event_end": "2026-03-18T00:00:00Z",
+            "event_start": "2026-03-17T20:00:00Z",
+            "origin": "SYNTHETIC_LAB",
+            "release": "mem1",
+            "source_key": "whatif-bedroom-pir-cov",
+            "status": "verified_available"
+          }
+        ]
+      }
+    },
+    "parity": {
+      "by_label": {},
+      "identical": true
+    },
+    "result_kind": "counterfactual",
+    "rule": "whatif/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "status": "reported"
+  },
+  "plan": {
+    "candidates": [
+      {
+        "cost_band": "low",
+        "dominated_by": [],
+        "evidence_quality": "limited",
+        "feasibility": "high",
+        "id": "bedroom-pir",
+        "modality": "motion",
+        "privacy_intrusion": "medium",
+        "property": "presence",
+        "spaces": [
+          "bedroom"
+        ],
+        "unknown_dimensions": [],
+        "unresolved_coverage": [
+          "bedroom:presence"
+        ]
+      },
+      {
+        "cost_band": "high",
+        "dominated_by": [
+          {
+            "better_on": [
+              "feasibility",
+              "cost_band",
+              "evidence_quality"
+            ],
+            "by": "bedroom-pir"
+          }
+        ],
+        "evidence_quality": "candidate_unreviewed",
+        "feasibility": "medium",
+        "id": "bedroom-radar",
+        "modality": "radar",
+        "privacy_intrusion": "medium",
+        "property": "presence",
+        "spaces": [
+          "bedroom"
+        ],
+        "unknown_dimensions": [],
+        "unresolved_coverage": [
+          "bedroom:presence"
+        ]
+      },
+      {
+        "cost_band": "unknown",
+        "dominated_by": [],
+        "evidence_quality": "limited",
+        "feasibility": "high",
+        "id": "kitchen-pir-2",
+        "modality": "motion",
+        "privacy_intrusion": "medium",
+        "property": "presence",
+        "spaces": [
+          "kitchen"
+        ],
+        "unknown_dimensions": [
+          "cost_band"
+        ],
+        "unresolved_coverage": [
+          "synthetic:mem1:channel:kitchen-pir:coverage_impaired_verified"
+        ]
+      }
+    ],
+    "dimensions": [
+      "unresolved_coverage",
+      "feasibility",
+      "privacy_intrusion",
+      "cost_band",
+      "evidence_quality"
+    ],
+    "frontier": [
+      "bedroom-pir",
+      "kitchen-pir-2"
+    ],
+    "method": "pareto_no_weighted_score",
+    "rule": "capability-planning/0.1-synthetic",
+    "statement": "a frontier is a set of trade-offs, not a ranking; unknown dimensions are not compared"
+  },
+  "questions": [
+    {
+      "addressable": true,
+      "from_gap": "coverage_unverified",
+      "id": "synthetic:mem1:channel:help-btn:coverage_unverified",
+      "needs_property": "synthetic_help_signal",
+      "needs_space": "bathroom"
+    },
+    {
+      "addressable": true,
+      "from_gap": "coverage_impaired_verified",
+      "id": "synthetic:mem1:channel:kitchen-pir:coverage_impaired_verified",
+      "needs_property": "presence",
+      "needs_space": "kitchen"
+    },
+    {
+      "addressable": true,
+      "from_gap": "no_channel",
+      "id": "bedroom:presence",
+      "needs_property": "presence",
+      "needs_space": "bedroom"
+    }
+  ],
+  "scenario": "F",
+  "self_audit": {
+    "channels": [
+      {
+        "channel_id": "synthetic:mem1:channel:help-btn",
+        "coverage_verification": {
+          "last_finding": null,
+          "last_id": null,
+          "last_verified_until": null
+        },
+        "gap_classes": [
+          "coverage_unverified"
+        ],
+        "modality": "synthetic_help_signal",
+        "placement": {
+          "id": "synthetic:mem1:placement:help-btn-p@1",
+          "verification_ids": [],
+          "verified": true
+        },
+        "property": "synthetic_help_signal",
+        "space": "bathroom",
+        "usable": true
+      },
+      {
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "coverage_verification": {
+          "last_finding": "coverage_impaired",
+          "last_id": "synthetic:mem1:coverage_verification:cv1@1",
+          "last_verified_until": "2026-03-14T00:00:00+00:00"
+        },
+        "gap_classes": [
+          "coverage_impaired_verified"
+        ],
+        "modality": "motion",
+        "placement": {
+          "id": "synthetic:mem1:placement:kitchen-pir-p@1",
+          "verification_ids": [],
+          "verified": true
+        },
+        "property": "presence",
+        "space": "kitchen",
+        "usable": false
+      }
+    ],
+    "cutoff": "2026-03-18T00:00:00+00:00",
+    "gap_counts": {
+      "conflicting_evidence": 0,
+      "coverage_impaired_verified": 1,
+      "coverage_unverified": 1,
+      "coverage_window_gap": 0,
+      "device_reported_fault": 0,
+      "missing_information": 0,
+      "missing_sensing_verification": 0,
+      "no_active_placement": 0,
+      "not_establishable_by_modality": 0,
+      "outside_model": 0,
+      "placement_unverified": 0,
+      "structurally_unobservable": 3,
+      "unverified_context": 0
+    },
+    "gaps": [
+      {
+        "channel_id": "synthetic:mem1:channel:help-btn",
+        "class": "coverage_unverified",
+        "kind": "technical"
+      },
+      {
+        "channel_id": "synthetic:mem1:channel:kitchen-pir",
+        "class": "coverage_impaired_verified",
+        "kind": "technical"
+      },
+      {
+        "boundary_id": "science:synthetic-sci-s9:boundary:S1:product_constraint:motion_pir@1",
+        "class": "structurally_unobservable",
+        "kind": "epistemic",
+        "promotions": [
+          "resident_inactivity",
+          "fall",
+          "safety"
+        ]
+      },
+      {
+        "boundary_id": "science:synthetic-sci-s9:boundary:S2:product_constraint:motion_pir@1",
+        "class": "structurally_unobservable",
+        "kind": "epistemic",
+        "promotions": [
+          "continuous_occupancy",
+          "toileting",
+          "uti_diagnosis"
+        ]
+      },
+      {
+        "boundary_id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+        "class": "structurally_unobservable",
+        "kind": "epistemic",
+        "promotions": [
+          "diagnosis",
+          "baseline_replacement"
+        ]
+      }
+    ],
+    "observable": {
+      "synthetic_help_signal": [
+        "bathroom"
+      ]
+    },
+    "rule": "selfaudit/0.1-synthetic",
+    "scope_id": "synthetic:mem1:household:home-a",
+    "sensing_questions": [
+      {
+        "addressable": true,
+        "from_gap": "coverage_unverified",
+        "id": "synthetic:mem1:channel:help-btn:coverage_unverified",
+        "needs_property": "synthetic_help_signal",
+        "needs_space": "bathroom"
+      },
+      {
+        "addressable": true,
+        "from_gap": "coverage_impaired_verified",
+        "id": "synthetic:mem1:channel:kitchen-pir:coverage_impaired_verified",
+        "needs_property": "presence",
+        "needs_space": "kitchen"
+      }
+    ],
+    "statement": "technical and epistemic gaps only; no statement about the resident's safety or health",
+    "unsupported_claims": {
+      "by_hypothesis_gap": [],
+      "by_scientific_boundary": [
+        {
+          "boundary_id": "science:synthetic-sci-s9:boundary:S1:product_constraint:motion_pir@1",
+          "measurement_boundary": "STRUCTURALLY_UNOBSERVABLE",
+          "modality": "motion_pir",
+          "prohibited_promotions": [
+            "resident_inactivity",
+            "fall",
+            "safety"
+          ],
+          "property": "presence"
+        },
+        {
+          "boundary_id": "science:synthetic-sci-s9:boundary:S2:product_constraint:motion_pir@1",
+          "measurement_boundary": "STRUCTURALLY_UNOBSERVABLE",
+          "modality": "motion_pir",
+          "prohibited_promotions": [
+            "continuous_occupancy",
+            "toileting",
+            "uti_diagnosis"
+          ],
+          "property": "presence"
+        },
+        {
+          "boundary_id": "science:synthetic-sci-s9:boundary:S9:product_constraint:motion_pir@1",
+          "measurement_boundary": "STRUCTURALLY_UNOBSERVABLE",
+          "modality": "motion_pir",
+          "prohibited_promotions": [
+            "diagnosis",
+            "baseline_replacement"
+          ],
+          "property": "activity"
+        }
+      ]
+    },
+    "usable_channels": [
+      "synthetic:mem1:channel:help-btn"
+    ]
+  }
+}
