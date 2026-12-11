@@ -291,7 +291,7 @@ they are not validated for clinical or real use. No clinical threshold claim is 
 
 ## Verification in this increment
 
-`tests/v2/test_phase8_service.py` holds 39 tests on the real engines and the in-memory Relate store:
+`tests/v2/test_phase8_service.py` holds 43 tests on the real engines and the in-memory Relate store:
 - manifest coverage of every frontend kind;
 - What-if schema validation of valid and invalid cases for each kind;
 - bundle tamper refusal and contract negotiation;
@@ -345,9 +345,16 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
     zoned-window read and `capabilities/availability` over HTTP.
   - Evidence is uploaded as the `phase8-linux-<runner>` artifacts. The result of the first run is
     recorded below once it completes.
-  - **Blocker (owner):** the push credential lacks GitHub's `workflow` scope, so the workflow file
-    could not be pushed to `.github/workflows/`. Until it is added there, Linux execution is still
-    unverified.
+  - The owner added the workflow as `.github/workflows/phase8-linux.yml` (commit `d34744b`). The
+    copy in `deploy/ci/` is the reviewed source; the active file is the one under `.github/`.
+  - **Run 48857664339 on `d34744b` (engine code of `0aac888`):** both jobs completed successfully,
+    `linux (ubuntu-24.04)` and `linux (ubuntu-24.04-arm)`. Every step succeeded: image build, the
+    in-image verification (native stores, `test_store` on files, the Phase 8 suite including the
+    SIGKILL drills, the Gate 3 correction tests) and the HTTP checks of the running container.
+    https://github.com/ys3508/unspoken-relate/actions/runs/48857664339
+  - The staging changes that follow (environment configuration, origin allow-list,
+    `verify-linux.sh` item 5) are covered only by the next run. Its result is recorded once both of
+    its jobs complete.
 - **R44 four-way parity.** `tests/v2/p8_parity.py` runs 13 fixed scenarios through the engine,
   ProductAPI, service and HTTP in one session. Recorded: `docs/v2/phase8/parity/parity-matrix.json`
   (all agree, engine `4e88180`). Test: `Parity`. The browser layer replays the recorded requests on
@@ -355,9 +362,15 @@ valid run used a full copy of the tree, and confirmed the mutated module was the
 - **Demonstrations (supported operations only).** `docs/v2/phase8/demos/`, from
   `tests/v2/make_phase8_demos.py`: seven comparisons through the service. Relationship-only
   ablation and "without the graph store" are listed as not supported and are not simulated.
-- **Public backend deployment: blocker (owner).** The image and its verification exist, but no
-  hosting target, account or domain has been chosen. Deploying needs that decision and the owner's
-  credentials. Nothing has been deployed.
+- **Hosted staging (Devin Session 2 deploys; the backend team does not run a competing one).** See
+  `staging-deployment.md`.
+  - The image is configured from the environment: platform `PORT`, `UNSPOKEN_ALLOW_ORIGIN`, mode,
+    data directory, TTL, session limit.
+  - CORS uses an explicit origin allow-list. A wildcard is refused, `X-Request-Id` and
+    `X-Api-Contract` are exposed, and a preflight from any other origin gets 403.
+  - Tests: `HostedStaging` (4). Mutants P8M27–29 were caught.
+  - `verify-linux.sh` item 5 checks this configuration through the image entrypoint on Linux.
+  - Requirement for the platform: exactly one replica.
 - **Durable revision lifecycle.** The six revision states, two-phase CommandLog recovery and the
   SIGKILL drills are implemented and tested (`RevisionStates`, `CrashRecovery`). No further gap is
   known. Recovery has been verified on macOS only, until the Linux workflow runs.

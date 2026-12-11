@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import logging
 import uuid
 from http import HTTPStatus
@@ -30,7 +31,23 @@ log = logging.getLogger("unspoken.http")
 MAX_BODY = 2 * 1024 * 1024
 
 
-def make_handler(service: Service, *, allow_origin: str | None = None):
+def _origins(allow_origin) -> frozenset[str]:
+    """The configured browser origins: an explicit comma-separated allow-list, never a wildcard."""
+    if not allow_origin:
+        return frozenset()
+    items = allow_origin.split(",") if isinstance(allow_origin, str) else list(allow_origin)
+    out = frozenset(o.strip().rstrip("/") for o in items if o.strip())
+    if "*" in out:
+        raise ValueError("allow_origin_wildcard_refused")
+    return out
+
+
+EXPOSED = "X-Request-Id, X-Api-Contract"
+
+
+def make_handler(service: Service, *, allow_origin=None):
+    origins = _origins(allow_origin)
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "unspoken-api/1"
         sys_version = ""
@@ -39,6 +56,11 @@ def make_handler(service: Service, *, allow_origin: str | None = None):
             return
 
         # ------------------------------------------------------------ plumbing
+        def _cors_origin(self) -> str | None:
+            """The request's Origin if it is on the allow-list, else None (no CORS headers at all)."""
+            o = (self.headers.get("Origin") or "").rstrip("/")
+            return o if o and o in origins else None
+
         def _send(self, status: int, payload: dict, request_id: str) -> None:
             raw = json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
             self.send_response(status)
@@ -47,9 +69,12 @@ def make_handler(service: Service, *, allow_origin: str | None = None):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Request-Id", request_id)
             self.send_header("X-Api-Contract", V.API)
-            if allow_origin:
-                self.send_header("Access-Control-Allow-Origin", allow_origin)
+            if origins:
                 self.send_header("Vary", "Origin")
+                o = self._cors_origin()
+                if o:
+                    self.send_header("Access-Control-Allow-Origin", o)
+                    self.send_header("Access-Control-Expose-Headers", EXPOSED)
             self.end_headers()
             self.wfile.write(raw)
 
@@ -76,10 +101,13 @@ def make_handler(service: Service, *, allow_origin: str | None = None):
                 e.status = 400
                 raise e from None
 
-        def do_OPTIONS(self):                        # CORS preflight for a configured origin only
-            self.send_response(204 if allow_origin else 405)
-            if allow_origin:
-                self.send_header("Access-Control-Allow-Origin", allow_origin)
+        def do_OPTIONS(self):                        # CORS preflight for an allow-listed origin only
+            o = self._cors_origin()
+            self.send_response(204 if o else (403 if origins else 405))
+            if origins:
+                self.send_header("Vary", "Origin")
+            if o:
+                self.send_header("Access-Control-Allow-Origin", o)
                 self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE")
                 self.send_header("Access-Control-Allow-Headers",
                                  "Authorization, Content-Type, Accept-Contract, X-Api-Contract")
@@ -189,21 +217,36 @@ def serve(service: Service, host: str = "127.0.0.1", port: int = 8765, *, allow_
     return httpd
 
 
-def main(argv=None) -> int:
+def parse_args(argv=None, env=None):
+    """Command line first, then the environment (for hosted staging), then the defaults.
+    UNSPOKEN_BUNDLE, UNSPOKEN_MODE, UNSPOKEN_DATA, UNSPOKEN_HOST, PORT or UNSPOKEN_PORT,
+    UNSPOKEN_ALLOW_ORIGIN (comma-separated, no wildcard), UNSPOKEN_TTL, UNSPOKEN_MAX_SESSIONS."""
+    env = os.environ if env is None else env
     ap = argparse.ArgumentParser(description="Unspoken application service, unspoken.api/1 (synthetic only)")
-    ap.add_argument("--bundle", required=True)
-    ap.add_argument("--mode", default="ephemeral", choices=("ephemeral", "persistent"))
-    ap.add_argument("--data")
-    ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--allow-origin")
-    ap.add_argument("--ttl", type=int, default=1800)
-    ap.add_argument("--max-sessions", type=int, default=8)
+    ap.add_argument("--bundle", default=env.get("UNSPOKEN_BUNDLE"))
+    ap.add_argument("--mode", default=env.get("UNSPOKEN_MODE", "ephemeral"), choices=("ephemeral", "persistent"))
+    ap.add_argument("--data", default=env.get("UNSPOKEN_DATA"))
+    ap.add_argument("--host", default=env.get("UNSPOKEN_HOST", "127.0.0.1"))
+    ap.add_argument("--port", type=int, default=int(env.get("PORT") or env.get("UNSPOKEN_PORT") or 8765))
+    ap.add_argument("--allow-origin", default=env.get("UNSPOKEN_ALLOW_ORIGIN"))
+    ap.add_argument("--ttl", type=int, default=int(env.get("UNSPOKEN_TTL") or 1800))
+    ap.add_argument("--max-sessions", type=int, default=int(env.get("UNSPOKEN_MAX_SESSIONS") or 8))
     a = ap.parse_args(argv)
+    if not a.bundle:
+        ap.error("--bundle (or UNSPOKEN_BUNDLE) is required")
+    if a.mode == "persistent" and not a.data:
+        ap.error("persistent mode needs --data (or UNSPOKEN_DATA)")
+    _origins(a.allow_origin)                          # refuse a wildcard before anything starts
+    return a
+
+
+def main(argv=None) -> int:
+    a = parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     svc = Service(a.bundle, mode=a.mode, data_dir=a.data, ttl_seconds=a.ttl, max_sessions=a.max_sessions)
     httpd = serve(svc, a.host, a.port, allow_origin=a.allow_origin)
-    log.info(json.dumps({"event": "listening", "host": a.host, "port": httpd.server_address[1], "mode": a.mode}))
+    log.info(json.dumps({"event": "listening", "host": a.host, "port": httpd.server_address[1], "mode": a.mode,
+                         "allowed_origins": sorted(_origins(a.allow_origin))}))
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

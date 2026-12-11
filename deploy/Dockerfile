@@ -37,7 +37,12 @@ RUN python tests/v2/make_phase8_bundle.py /app/bundle && chown -R unspoken /app/
 RUN mkdir /data && chown unspoken /data
 
 USER unspoken
+# Configuration comes from the environment, so a hosting platform can set it without changing the
+# command: PORT (assigned by most platforms), UNSPOKEN_ALLOW_ORIGIN (the frontend origins,
+# comma-separated, no wildcard), UNSPOKEN_MODE and UNSPOKEN_DATA (persistent mode on a volume),
+# UNSPOKEN_TTL, UNSPOKEN_MAX_SESSIONS. Command-line flags still override them.
+ENV UNSPOKEN_BUNDLE=/app/bundle UNSPOKEN_HOST=0.0.0.0 PORT=8765
 EXPOSE 8765
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD \
-    python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8765/health',timeout=4).status==200 else 1)"
-ENTRYPOINT ["python", "-m", "unspoken.http.server", "--bundle", "/app/bundle", "--host", "0.0.0.0", "--port", "8765"]
+    python -c "import os,urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ.get('PORT','8765'),timeout=4).status==200 else 1)"
+ENTRYPOINT ["python", "-m", "unspoken.http.server"]

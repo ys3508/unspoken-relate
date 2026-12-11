@@ -4,7 +4,9 @@
 #  2. a native Relate store written to disk, closed, reopened read-only, and checked byte-for-byte;
 #  3. the store suite on native (file) stores, the default when UNSPOKEN_TEST_STORE is unset;
 #  4. the Phase 8 service suite, including the persistent-mode SIGKILL crash drills (native stores),
-#     and the Gate 3 correction tests.
+#     and the Gate 3 correction tests;
+#  5. the service started through the image entrypoint, configured only by PORT and
+#     UNSPOKEN_ALLOW_ORIGIN: ready on that port, preflight allowed for the listed origin only.
 set -eu
 cd /app/tests/v2
 python - <<'PY'
@@ -30,3 +32,33 @@ PY
 PYTHONPATH=/app/src python -m unittest -v test_store
 PYTHONPATH=/app/src UNSPOKEN_TEST_STORE=memory python -m unittest -v test_phase8_service test_gate3_privacy \
     test_science_engine.RetractionSemantics
+
+# Hosted configuration through the image's own entrypoint and environment: a platform-assigned PORT,
+# an origin allow-list, no command-line flags (UNSPOKEN_BUNDLE and UNSPOKEN_HOST come from the image).
+PORT=18080 UNSPOKEN_ALLOW_ORIGIN="https://staging.example.test" python -m unspoken.http.server &
+SVC=$!
+python - <<'PY'
+import json, time, urllib.request, urllib.error
+base = "http://127.0.0.1:18080"
+for _ in range(90):
+    try:
+        if urllib.request.urlopen(base + "/ready", timeout=2).status == 200:
+            break
+    except OSError:
+        time.sleep(1)
+else:
+    raise SystemExit("service did not become ready on PORT=18080")
+def pre(origin):
+    r = urllib.request.Request(base + "/api/1/session", method="OPTIONS", headers={"Origin": origin})
+    try:
+        with urllib.request.urlopen(r, timeout=10) as x:
+            return x.status, x.headers.get("Access-Control-Allow-Origin")
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Access-Control-Allow-Origin")
+ok, bad = pre("https://staging.example.test"), pre("https://other.example.test")
+assert ok == (204, "https://staging.example.test"), ok
+assert bad == (403, None), bad
+print(json.dumps({"hosted_env_config": "ok", "port": 18080, "allowed_preflight": ok[0], "other_origin": bad[0]}))
+PY
+kill $SVC
+wait $SVC || true

@@ -826,6 +826,83 @@ class Parity(unittest.TestCase):
         self.assertGreater(len({r["engine"] for r in rows}), 10)
 
 
+# ============================================================================ staging (hosted, cross-origin)
+class HostedStaging(unittest.TestCase):
+    """What an externally hosted frontend needs: an explicit origin allow-list (no wildcard), the
+    contract headers readable from the browser, and configuration from the environment."""
+    STAGING, LOCAL = "https://staging.example.test", "http://localhost:5173"
+
+    @classmethod
+    def setUpClass(cls):
+        from unspoken.http.server import serve
+        cls.svc = APP.Service(BUNDLE)
+        cls.httpd = serve(cls.svc, "127.0.0.1", 0, allow_origin=f"{cls.STAGING}, {cls.LOCAL}/")
+        cls.port = cls.httpd.server_address[1]
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.svc.close()
+
+    def raw(self, method, path, origin=None, body=None):
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", method=method,
+                                     data=None if body is None else json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json",
+                                              **({"Origin": origin} if origin else {})})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.status, dict(r.headers)
+        except urllib.error.HTTPError as e:
+            with e:
+                return e.code, dict(e.headers)
+
+    def test_each_allowed_origin_is_echoed_and_others_get_no_cors_headers(self):
+        for o in (self.STAGING, self.LOCAL):
+            st, h = self.raw("GET", "/api/1/version", o)
+            self.assertEqual((st, h.get("Access-Control-Allow-Origin")), (200, o))
+            exposed = {x.strip() for x in h["Access-Control-Expose-Headers"].split(",")}
+            self.assertEqual(exposed, {"X-Request-Id", "X-Api-Contract"})
+            self.assertIn("Origin", h.get("Vary", ""))
+        for o in ("https://evil.example.test", "https://staging.example.test.evil.test", None):
+            st, h = self.raw("GET", "/api/1/version", o)
+            self.assertEqual(st, 200)                  # the data is public; the browser may not read it
+            self.assertNotIn("Access-Control-Allow-Origin", h)
+            self.assertNotIn("Access-Control-Expose-Headers", h)
+
+    def test_preflight_is_answered_only_for_an_allowed_origin(self):
+        st, h = self.raw("OPTIONS", "/api/1/session", self.STAGING)
+        self.assertEqual(st, 204)
+        self.assertEqual(h.get("Access-Control-Allow-Origin"), self.STAGING)
+        self.assertIn("Authorization", h.get("Access-Control-Allow-Headers", ""))
+        st, h = self.raw("OPTIONS", "/api/1/session", "https://evil.example.test")
+        self.assertEqual(st, 403)
+        self.assertNotIn("Access-Control-Allow-Origin", h)
+
+    def test_a_session_works_from_the_allowed_origin(self):
+        st, h = self.raw("POST", "/api/1/session", self.STAGING)
+        self.assertEqual((st, h.get("Access-Control-Allow-Origin")), (200, self.STAGING))
+
+    def test_configuration_comes_from_the_environment_and_flags_override_it(self):
+        from unspoken.http import server as SV
+        env = {"UNSPOKEN_BUNDLE": "/b", "PORT": "10000", "UNSPOKEN_HOST": "0.0.0.0",
+               "UNSPOKEN_ALLOW_ORIGIN": self.STAGING, "UNSPOKEN_TTL": "600", "UNSPOKEN_MAX_SESSIONS": "4"}
+        a = SV.parse_args([], env)
+        self.assertEqual((a.bundle, a.port, a.host, a.allow_origin, a.ttl, a.max_sessions, a.mode),
+                         ("/b", 10000, "0.0.0.0", self.STAGING, 600, 4, "ephemeral"))
+        self.assertEqual(SV.parse_args(["--port", "9000"], env).port, 9000)
+        self.assertEqual(SV.parse_args([], {"UNSPOKEN_BUNDLE": "/b", "UNSPOKEN_PORT": "9100"}).port, 9100)
+        self.assertEqual(SV.parse_args([], {"UNSPOKEN_BUNDLE": "/b"}).host, "127.0.0.1")   # local by default
+        for bad in ({"UNSPOKEN_BUNDLE": "/b", "UNSPOKEN_ALLOW_ORIGIN": "*"},
+                    {"UNSPOKEN_BUNDLE": "/b", "UNSPOKEN_ALLOW_ORIGIN": f"{self.STAGING},*"},
+                    {"UNSPOKEN_BUNDLE": "/b", "UNSPOKEN_MODE": "persistent"},
+                    {}):
+            import contextlib, io
+            with self.assertRaises((SystemExit, ValueError)), contextlib.redirect_stderr(io.StringIO()):
+                SV.parse_args([], bad)
+
+
 # ============================================================================ HTTP
 class Http(unittest.TestCase):
     @classmethod
