@@ -128,7 +128,9 @@ function nbe(h, t) {
     ["Not supported by this sensing", c => c.eligibility === "unsupported_or_prohibited"],
     ["Other", c => !["executable_now", "requires_external_availability", "unsupported_or_prohibited"].includes(c.eligibility) && c.operation !== "run_investigation"]];
   const order = rec.selection?.operational_order;
-  paint($("#inv-nbe"), groups.map(([title, f]) => { const cs = rec.candidates.filter(f); return cs.length ? `<h3 class="p-subhead">${esc(title)} <small>${cs.length}</small></h3><div class="p-grid3">${cs.map(c => candidateCard(c, rec, {action: true})).join("")}</div>` : ""; }).join("")
+  paint($("#inv-nbe"), groups.map(([title, f], i) => { const cs = rec.candidates.filter(f); if (!cs.length) return "";
+      const body = `<div class="p-grid3">${cs.map(c => candidateCard(c, rec, {action: true})).join("")}</div>`;
+      return i === 0 ? `<h3 class="p-subhead">${esc(title)} <small>${cs.length}</small></h3>${body}` : `<details class="p-group"><summary class="p-subhead">${esc(title)} <small>${cs.length}</small></summary>${body}</details>`; }).join("")
     + (order ? `<details class="p-raw"><summary>Operational order <span>${esc(nice(order.basis))}</span></summary><ol>${(order.order || []).map(o => `<li>${esc(nice(o.kind))} · ${esc(o.actor)}</li>`).join("")}</ol></details>` : "")
     + rawDetails({data: rec}, "Recommendation (exact)"), t);
   paint($("#inv-investigations"), Object.entries(INVESTIGATIONS).map(([kind, title]) => {

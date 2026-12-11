@@ -1,6 +1,6 @@
 {
-  "started": "2026-12-11T18:28:51.847Z",
-  "frontend_commit": "63029c4b37dfecab4f25f4989f824369748859f0",
+  "started": "2026-12-11T18:48:42.385Z",
+  "frontend_commit": "021acaf1ddb47d543c800c4b755d2ece94248dd1",
   "frontend_dirty": false,
   "backend_engine": "9637e3e36182555488adc217307038dade1ce889",
   "backend_bundle_commit": "9637e3e36182555488adc217307038dade1ce889",
@@ -46,7 +46,7 @@
       "id": "observability.time-window-reads",
       "area": "observability",
       "result": "BLOCKED",
-      "detail": "D-01: ambiguous_time:start, ambiguous_time:as_of (observation_assessment, monitoring_summary, assessment_history, coverage)"
+      "detail": "D-01: ambiguous_time:start, ambiguous_time:as_of, ambiguous_time:start (observation_assessment, monitoring_summary, assessment_history, coverage)"
     },
     {
       "id": "memory.chart",
@@ -310,7 +310,7 @@
       "id": "acquisition.request",
       "area": "acquisition",
       "result": "PASS",
-      "detail": "Journal outcome accepted Revision COMPLETED COMMAND ID c0e1c0d9-b2b8-4f5d-969b-1f7dd9667bac JOURNAL POSITION 111 RECORDED AS evidence_request:ui-er-mxjbvy@1 QUE"
+      "detail": "Journal outcome accepted Revision COMPLETED COMMAND ID 5df94d20-fe30-4428-bbcd-100e624afeb3 JOURNAL POSITION 111 RECORDED AS evidence_request:ui-er-mxjcgt@1 QUE"
     },
     {
       "id": "acquisition.installer-cannot-read-reasoning",
@@ -327,8 +327,8 @@
     {
       "id": "acquisition.fulfilled-and-qualified",
       "area": "acquisition",
-      "result": "FAIL",
-      "detail": "ACCEPTED · Qualification of the supplied evidence (receipt and qualification are not resolution) Evidence Received Relevant Qualifi"
+      "result": "PASS",
+      "detail": "FULFILLED · Qualification of the supplied evidence (receipt and qualification are not resolution) Evidence Received Relevant Qualifi"
     },
     {
       "id": "acquisition.fulfilment-not-resolution",
@@ -349,10 +349,22 @@
       "detail": "Older · v1 unresolved applicability: applicable presence status: unresolved relationship status: unresolved Newer · v2 independently verified applicability: applicable presence status: independently v"
     },
     {
-      "id": "lifecycle:crash",
+      "id": "revision.historical-compare",
+      "area": "revision",
+      "result": "PASS",
+      "detail": "STATUS compared VERSION AT A hypothesis:926070f277a2@1 VERSION AT B hypothesis:926070f277a2@2 Older · v1 unresolved applicability: applicable presence status: unresolved relationship status: unresolve"
+    },
+    {
+      "id": "graph.navigation-from-investigation",
+      "area": "graph",
+      "result": "PASS",
+      "detail": "graph opened on the current change"
+    },
+    {
+      "id": "lifecycle.no-script-errors",
       "area": "lifecycle",
-      "result": "FAIL",
-      "detail": "page.waitForFunction: Timeout 60000ms exceeded."
+      "result": "PASS",
+      "detail": "none"
     },
     {
       "id": "guided.1-observe",
@@ -469,10 +481,22 @@
       "detail": "FAILED Connection to the engine was interrupted. Values are withheld; nothing is shown from memory. Retry"
     },
     {
-      "id": "authorisation:crash",
-      "area": "authorisation",
-      "result": "FAIL",
-      "detail": "page.click: Timeout 30000ms exceeded."
+      "id": "network.recovery",
+      "area": "network",
+      "result": "PASS",
+      "detail": "back online: the route was re-read from the engine (automatic, or via Retry)"
+    },
+    {
+      "id": "privacy.withdrawal",
+      "area": "privacy",
+      "result": "PASS",
+      "detail": "withdraw applied; memory afterwards: consent_withdrawn"
+    },
+    {
+      "id": "privacy.erasure",
+      "area": "privacy",
+      "result": "PASS",
+      "detail": "erasure applied; memory afterwards: consent_withdrawn"
     },
     {
       "id": "mobile.overview.no-overflow",
@@ -501,8 +525,8 @@
     {
       "id": "mobile.decision.no-overflow",
       "area": "responsive",
-      "result": "FAIL",
-      "detail": "257px horizontal overflow at 390px"
+      "result": "PASS",
+      "detail": "0px horizontal overflow at 390px"
     },
     {
       "id": "mobile.whatif.no-overflow",
@@ -529,11 +553,11 @@
       "detail": "first Tab reaches the skip link"
     }
   ],
-  "finished": "2026-12-11T18:41:49.030Z",
+  "finished": "2026-12-11T18:56:26.302Z",
   "summary": {
-    "pass": 81,
-    "fail": 4,
+    "pass": 89,
+    "fail": 0,
     "blocked": 1,
-    "total": 86
+    "total": 90
   }
 }

@@ -1,5 +1,7 @@
 # Phase 8 live frontend handoff
 
+> Superseded for current status by [`phase8-product-completion.md`](phase8-product-completion.md) (branch `v2/frontend-product-completion`, backend `9637e3e`). This document records the first live binding at `cc0441b`.
+
 ## Integration target
 
 - Branch: `codex/phase8-live-frontend`

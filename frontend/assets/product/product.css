@@ -155,3 +155,4 @@ body[data-live="true"] .floorplan-panel>.floorplan{display:none}
 .p-live li,.p-live strong,.p-live code,.p-live dd,.p-live small,.p-live td{overflow-wrap:anywhere}
 .decision-workspace>article,.p-live .p-card,.p-case,.p-request{min-width:0}
 .decision-workspace{min-width:0}
+.p-group>summary{cursor:pointer;list-style-position:inside}
