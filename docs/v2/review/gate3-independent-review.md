@@ -171,3 +171,65 @@ No P0 or P1 implementation defect has been confirmed.
 **Verdict: CONDITIONAL PASS.** Remaining:
 - G3-02: archive attached and verified;
 - independent probes A1–A5, D1–D5, E1–E4, F1–F2 and G1 not yet executed by me; the developer tests for them pass in reproduction.
+
+## Update 5 (2026-12-11): judge release verified; retraction and engine privacy defects
+
+Reviewed: frozen target `eb6d95d`; correction candidate `ac8815b`; release `phase7-rc.1` (tag → `933cfae1d6e07c118c0f8493992f7170b4975a2a`).
+
+### G3-02: closed (independent)
+
+| Check | Result |
+|---|---|
+| Assets | `unspoken-phase7-judge-933cfae.tar.gz` (369,266 bytes) and `SHA256SUMS.txt` (4,555 bytes), downloaded from Release Assets |
+| Archive SHA-256 | `c9ca45719e75a7f21743f7eb8160bed2b7411d28e1eec208454a4553e33dcb4a`, **equal** to `SHA256SUMS.txt` and to the reported value |
+| Ownership (Python `tarfile`) | all 43 members uid/gid 0, `root`/`root`; no PAX headers |
+| Inner checksums | 43/43 OK against `SHA256SUMS.txt` |
+| Private strings (`/Users/`, account, email, `/home/`) | none |
+| Native Relate stores | `household.rl` and `registry.rl` reopened with `relate.connect(read_only=True)` from a copy; store bytes unchanged after reopening |
+| Executable queries | **9/9** return exactly the recorded rows: exact_version_lineage 8, reverse_impact 4, recommendation_dependencies 9, selective_revision 7, coverage_to_observation 1, coverage_windows 2, request_fulfilment 4, typed_scientific_relationships 5, applicability_path 3 |
+| Content | stores match the independently regenerated content hashes (Update 1) |
+
+### G3-09 (new, P1, confirmed product defect): a retracted scientific boundary keeps restricting
+
+- **Where:** `science/registry.py:37-51`, `get_boundaries`.
+- **What it does:** it takes the latest version of each `InferenceBoundary` and enforces every `product_constraint` "whatever their review status" (docstring, line 45). A retraction (`science/governance.py:206-216`, `retract=True`) writes a new version with `review_status = RETRACTED_OR_SUPERSEDED`. `get_boundaries` still returns it, and `reasoning.py` puts its `prohibited_promotions` into `boundary_details`, which `nbe_suitability` enforces.
+- **Consequence:** a retracted restriction keeps narrowing or excluding NBE candidates as if it were current knowledge. A correction instead creates a new version with changed content, so restoration after correction works (Update 2, F); retraction does not.
+- **Acceptance criteria:**
+  1. A boundary whose latest version is retracted is not enforced, unless a separate, valid, non-retracted constraint requires the same restriction.
+  2. The retracted version remains in history and in historical receipts pinned to their release.
+  3. An engine-path test: a candidate narrowed by a boundary is restored after that boundary's governed retraction, while an independent valid boundary with the same prohibition keeps it narrowed (control).
+  4. An unrelated retraction changes nothing.
+- **Status:** shown from source; Claude Code reported the same behaviour. My own runtime reproduction is to be done on the correction candidate.
+
+### G3-08 (P1 on synthetic data; P0 before any real data): lineage discloses foreign-household existence and relationships
+
+- **Where:** `trace/lineage.py:66` (`_read` returns ids withheld as another household's), lines 115-118, and line 132: `"withheld_outside_scope": len(withheld)` beside `"unavailable": sorted(unavailable)`.
+- **What it does:** an authorised caller of household A learns **how many inputs of a version belong to another household**, and can tell those apart from nonexistent ids (listed as `unavailable`). That discloses the existence of, and links to, records outside the caller's scope. The `complete` flag in independence analysis (line 265) also branches on that count.
+- **Receipts** are built from `lineage()` (`receipt.py`), so they inherit the field. **Engine level:** HTTP filtering cannot fix this.
+- **Acceptance criteria:**
+  1. The engine response does not distinguish foreign from nonexistent inputs: one category, for example `not_available_to_caller`, with no count split by household and no foreign ids.
+  2. Receipts and shared-ancestry results follow the same rule; independence becomes `unknown` when anything is unavailable, without revealing why.
+  3. Tests: two callers, one with a foreign input and one with a nonexistent input, get byte-identical structure for that part; pagination and depth limits reveal no difference.
+
+### Probes
+
+- **Done independently:** G3-01 (Update 2), D6, G2, PASS 21, and the judge release.
+- **Not independently executed:** A1–A5 (including the A4 conflict visibility), D1–D5, E1–E4, F1–F2 (including the F2 planning and What-if consistency), and G1. The developer tests for them pass in reproduction.
+
+### Finding disposition (final for this round)
+
+| ID | Sev | Disposition |
+|---|---|---|
+| G3-01 | — | Closed: owner ruling plus independent demonstration |
+| G3-02 | — | **Closed (independent)** |
+| G3-03 | — | Closed (PASS 21, independent) |
+| G3-04 to G3-07 | P3 | Closed (`ac8815b`, no behavioural change) |
+| **G3-08** | **P1** | **Open: confirmed engine-level privacy disclosure** |
+| **G3-09** | **P1** | **Open: confirmed retraction defect** |
+| Probes A1–A5, D1–D5, E1–E4, F1–F2, G1 | — | Open (independent execution pending) |
+
+### Verdict
+
+**FAIL (blocking P1 defects).** This changes the earlier CONDITIONAL PASS: two confirmed P1 defects (G3-08, G3-09) are unresolved, and the acceptance matrix requires FAIL in that case. Gate 3 can move to PASS after:
+- both are corrected on an identified correction candidate and independently re-verified against the criteria above;
+- the remaining independent probes are executed.
