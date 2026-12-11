@@ -273,3 +273,71 @@ Reviewed: frozen target `eb6d95d`; correction candidate `ac8815b`; release `phas
 - **Unaffected and done:** D1–D6, F1 (What-if path), E1 and G2.
 
 **Verdict: FAIL** (G3-08 and G3-09 open).
+
+## Update 8 (2026-12-11): correction candidate `fae6a2b0451bff6af43084a3345e9e057b0592f7`
+
+- **Checkout:** a detached worktree at `fae6a2b…` (SHA verified).
+- **Source delta from `eb6d95d`:**
+  - `observability/engine.py`, `science/reasoning.py`, `science/registry.py`, `store/base.py` (subject invariant), `trace/api.py`, `trace/lineage.py`, `trace/receipt.py`;
+  - tests: new `test_gate3_privacy.py`, extended `test_science_engine.py`, changed `test_trace.py`, plus `make_phase7_judge.py`.
+- **No locked V1 file changed.**
+
+### G3-08: closed (independent runtime evidence)
+
+**Probe:** `docs/v2/review/gate3-probes/g308_public_paths.py`, run with `ROOT=<worktree>` on both targets.
+
+| Path | `eb6d95d` (foreign vs nonexistent) | `fae6a2b` |
+|---|---|---|
+| `lineage` | `AccessDenied scope_not_granted "1 records found outside the named subjects"` vs `LookupError "no derived version"` | both `LookupError "no derived version <ID> in this household"` (**identical**) |
+| `receipt` | same split as lineage | both identical `LookupError` |
+| `ReadAPI.explain` | `AccessDenied` vs `ContractError unknown_reference:assessment` | both `ContractError unknown_reference:assessment` (**identical**) |
+| lineage fields | `withheld_outside_scope`, `unavailable` (ids) | `inputs_not_available_to_caller` only; no ids |
+
+- **A second disclosure path was found and closed:** on `eb6d95d` the exception *type* and *message* also told a foreign id from a nonexistent one, beyond the count.
+- **The merged count:** `store/base.py` `_check_subjects` now refuses any relationship joining records of two data subjects, while subject-free registry rows and edges to Scope nodes remain allowed. So a household's derived version cannot depend on another household's records. Its `inputs_not_available_to_caller` count can therefore only reflect its own erased or missing inputs and discloses nothing about other households.
+- The `test_trace` change (foreign refusal → indistinguishable not-found) is a stronger privacy assertion; callers without a grant for the household are still refused (`AccessDenied scope_not_granted`, Update 7 E1).
+- **Not independently probed here:** the store invariant's acceptance of legitimate channel-device and resident relationships. It is covered only by developer tests (reproduced OK below).
+
+### G3-09: closed (independent runtime evidence)
+
+**Probe:** `docs/v2/review/gate3-probes/g309_retraction_downstream.py`. A context with two motion constraints (S2, S9) was selected automatically; S2 was retracted through `record_correction(retract=True)`.
+
+| | `eb6d95d` | `fae6a2b` |
+|---|---|---|
+| current restrictions after retracting S2 | S2 **and** S9 (S2 still enforced) | **S9 only** |
+| retracted listed as history | — | `retracted_boundaries: [S2…@2]` |
+| independent S9 constraint | unchanged | unchanged (overlapping-constraint control) |
+| `get_boundaries` | returns S2@2, no flag | returns S2@2 with `retracted: True` (history kept; versions @1 and @2 present) |
+
+- Because `nbe_suitability` consumes `boundary_details`, removing S2 from it restores suitability where S2 was the only restriction. The mechanism was shown in Update 2, row F.
+- Unreviewed and awaiting-reconciliation product constraints stay enforced (source: the `get_boundaries` docstring and code).
+- **Not independently probed:** as-known-at retrieval of pinned historical receipts after retraction (developer test reproduced below).
+
+### Developer tests reproduced on `fae6a2b` (not independent)
+
+- `test_gate3_privacy`, `test_trace`, `test_science_registry`: 37 run, OK, 1 skipped (owner-source), 3 min 4 s, in-memory.
+- Claude Code's mutants and the confirming full regression on `fae6a2b` were not inspected in this update: **outstanding acceptance dependency**.
+
+### Probe accounting (19 groups)
+
+- **Independently executed, pass:** D1–D6, E1, F1 (What-if path), G2. Plus correction verification of G3-08 and G3-09.
+- **Not independently executed (open):** A1–A5, E2–E4, F2, G1, and the Self-Audit part of F1.
+
+### Finding disposition
+
+| ID | Status |
+|---|---|
+| G3-01 to G3-07 | Closed |
+| **G3-08** | **Closed** on `fae6a2b` (independent) |
+| **G3-09** | **Closed** on `fae6a2b` (independent) |
+
+### Verdict
+
+**CONDITIONAL PASS for the corrected engine `fae6a2b`.** No open P0 or P1 defect.
+
+**Remaining acceptance dependencies:**
+1. Independent probes A1–A5, E2–E4, F2, G1 and F1 (Self-Audit).
+2. The confirming full regression and the targeted-mutant evidence on `fae6a2b`.
+3. A corrected judge artifact. It is not generated yet; this is separate from engine acceptance, and `phase7-rc.1` / `933cfae` stays the historical release.
+
+The relevant evidence for connected context and provenance (for later presentation) is G3-08/G3-09 above, D1–D6 (counterfactual isolation), and Update 2 F (science-driven narrowing and restoration). No claim of storage-architecture superiority is made.
