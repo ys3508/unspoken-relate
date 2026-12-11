@@ -393,3 +393,17 @@ The relevant evidence for connected context and provenance (for later presentati
 ### Verdict
 
 **Corrected engine `fae6a2b`: PASS on every independent review requirement.** **Gate 3 closes as PASS once one dependency is met:** Claude Code publishes the confirming full V2 regression on `fae6a2b` with no failures or errors (the owner-source skip is not a pass). Corrected release-artifact readiness is tracked separately.
+
+## Update 10 (2026-12-11): protocol reconciliation of A-group wording; regression still pending
+
+Checked against the original protocol (`gate3-review-protocol.md` at `9340c5e`, Area A row).
+
+- **A4** reads: "an unresolved conflict must stay visible and not be averaged away", within Area A (registry and governance). **It does not require visibility in hypothesis output.** The Update 9 registry and explain check meets it. No further check was run; the hypothesis-output limitation stays disclosed and is not a requirement.
+- **A2** reads: "an adoption without an `adopt_science_release` grant must be refused". My Update 9 A2 probe tested `record_correction` without authority, which is related but **not the protocol's operation**. I have now run the exact check on `fae6a2b` (`docs/v2/review/gate3-probes/fae6a2b_a2_adoption_grant.py`, runtime):
+  - no grant: H5 `science_context.status = adoption_not_authorised:no_grant_for_actor`;
+  - granted adopter (control): `applied`.
+  - **PASS.**
+- **A3** reads: "a superseded source must keep the historical receipt pinned while the current reads change". Update 9 verified version retrievability at runtime. **The pinned-receipt part rests on reproduced developer tests** (`test_science_engine`, 4 OK), not on a probe of mine. That limitation is disclosed.
+- **A5** remains static source inspection only (disclosed).
+
+**Full V2 regression on `fae6a2b`: still not published.** The branch head is `fae6a2b`, and the locator records only the earlier unclean run (612 run, 2 failures, 1 error, 1 skip). Gate 3 closes when Claude Code publishes a run on exactly `fae6a2b0451bff6af43084a3345e9e057b0592f7` with 0 failures and 0 errors. The owner-source skip will not be counted as a pass.
