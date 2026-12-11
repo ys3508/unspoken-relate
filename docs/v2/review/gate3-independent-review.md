@@ -144,3 +144,12 @@ Conditions:
 - independent probes A1–A5, D1–D5, E1–E4, F1–F2 and G1 executed.
 
 No P0 or P1 implementation defect has been confirmed.
+
+## Update 3 (2026-12-11): G3-02 pre-release check
+
+- The release `phase7-rc.1` exists (pre-release, not a draft, release id 478454525). Its tag resolves to **`933cfae`**, the intended artifact-generation commit. The API field `target_commitish` reads `main`, but that only names the branch used when the tag was created; it is not what the tag points to.
+- **It has no attached assets.** The release API returns `assets: []`, the assets endpoint returns `[]`, and the expanded-assets page has no `releases/download` links.
+- The release notes say the archive, stores, registry, queries, manifests and checksums are "Included", but none is attached.
+- **G3-02 stays open (publication blocker).** No archive could be downloaded, so the SHA-256 (expected `c9ca4571…dcb4a`), tar ownership, contents, stores and queries are unverified from the public release.
+- To resolve it: attach `unspoken-phase7-judge-933cfae.tar.gz` and `SHA256SUMS` (screened replacement only; never the `5e80927` archive). Then I download and verify.
+- The content-level reproduction from Update 1 (household `1bbe19e1…` and registry `83e9fcd2…` hashes match, 9 queries run) still stands.
