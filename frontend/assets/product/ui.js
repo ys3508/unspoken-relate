@@ -2,14 +2,16 @@
 import {esc, nice, cap, shortId, errorText, freshnessPill, fmtTime, idParts} from "./format.js";
 import {stateBadge} from "../platform/states.js";
 import {statusStrip} from "../platform/status.js";
-import {app, read, post, ticket, paint, StaleResponse} from "./app.js";
+import {app, read, post, ticket, sessionTicket, paint, StaleResponse} from "./app.js";
 
 export {statusStrip, stateBadge};
 export const loading = (what = "Asking the engine…") => `<p class="p-loading" role="status"><span class="p-spinner" aria-hidden="true"></span>${esc(what)}</p>`;
 
 /** A refusal or failure, with its exact code. Never rendered as "none" or as an empty success. */
 export function problem(e, context = "") {
-  if (e instanceof StaleResponse) return "";
+  // Painting only happens under a live ticket, so a withdrawal reaching here means a read was
+  // withdrawn under a view that is still current: say so instead of leaving the panel blank.
+  if (e instanceof StaleResponse) return `<p class="p-withheld" data-withheld data-error-code="withdrawn">${esc(context ? `${context}: ` : "")}this result was withdrawn before it arrived. Open the view again to re-read it from the engine.</p>`;
   const x = errorText(e);
   const refused = e?.kind === "refused" || x.status === 403;
   const state = refused ? "refused" : e?.kind === "session_expired" ? "unavailable" : "failed";
@@ -90,7 +92,7 @@ const groupLabels = items => Object.entries(items.reduce((a, i) => (a[i.label] =
 
 export async function openReceipt(versionId) {
   const dlg = document.getElementById("receipt-dialog"); if (!dlg) return;
-  const t = ticket();
+  const t = sessionTicket();
   const summary = dlg.querySelector(".receipt-summary"), groups = dlg.querySelector(".receipt-groups"), tech = dlg.querySelector(".technical-details dl");
   dlg.querySelector("#receipt-title").textContent = "Why does the system say this?";
   dlg.dataset.subject = versionId;

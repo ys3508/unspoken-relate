@@ -2,7 +2,7 @@
 // answers from the service: implemented, authorized (with the engine's reason), prerequisites,
 // eligible. "Not built", "not permitted for you", "nothing to act on yet" and "available" are
 // different messages; the browser derives none of them.
-import {app, ticket, paint, getRoute} from "./app.js";
+import {app, ticket, sessionTicket, paint, getRoute} from "./app.js";
 import {esc, nice, fmtTime} from "./format.js";
 import {problem} from "./ui.js";
 
@@ -15,7 +15,7 @@ export function verdict(x) {
 
 export async function load() {
   const host = document.getElementById("live-access"); if (!host || !app.client.capabilities?.routes) return;
-  const t = ticket();
+  const t = sessionTicket();
   host.querySelector(".p-access-body").innerHTML = "";
   try {
     const env = await app.client.request("capability_availability", {query: {scope: app.scope}, signal: t.signal});

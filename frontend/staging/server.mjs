@@ -14,12 +14,16 @@ const KEY = process.env.ACCESS_KEY;
 if (!KEY || KEY.length < 16) { console.error("ACCESS_KEY (16+ characters) is required"); process.exit(2); }
 const BACKEND = new URL(process.env.BACKEND || "http://127.0.0.1:8775");
 const PORT = Number(process.env.PORT || 4190);
+// Bind address: localhost by default; a container sets HOST=0.0.0.0 (the service stays on localhost).
+const HOST = process.env.HOST || "127.0.0.1";
 const ROOT = new URL("..", import.meta.url).pathname;
 const START = process.env.START || "/workspace.html#guided";
 const SECRET = randomBytes(32);
 const cookieValue = createHmac("sha256", SECRET).update(KEY).digest("hex");
 const TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm"};
 const API = /^\/(api\/1\/|health$|ready$)/;
+// Proxied API paths the product does not use and that report on other reviewers' sessions.
+const BLOCKED = /^\/api\/1\/metrics\/?$/;
 
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 function allowed(req) {
@@ -49,6 +53,7 @@ const server = createServer(async (req, res) => {
     res.end(`<!doctype html><meta charset="utf-8"><title>Unspoken staging</title><body style="font:16px system-ui;max-width:40rem;margin:4rem auto;padding:0 1rem"><h1>Unspoken Phase 8 · reviewer staging</h1><p>This synthetic research preview needs a reviewer key. Open the link you were given (it ends in <code>?key=…</code>), or sign in with any user name and the key as password.</p></body>`);
     return;
   }
+  if (BLOCKED.test(url.pathname)) { log(req, 404); res.writeHead(404, headers({"Content-Type": "application/json"})).end(JSON.stringify({error: {code: "not_found", message: "not available on staging"}})); return; }
   if (API.test(url.pathname)) return proxy(req, res);
   if (url.pathname === "/") { res.writeHead(302, headers({Location: START})).end(); return; }
   const p = normalize(join(ROOT, decodeURIComponent(url.pathname)));
@@ -62,7 +67,10 @@ const server = createServer(async (req, res) => {
 
 function proxy(req, res) {
   const out = httpRequest({hostname: BACKEND.hostname, port: BACKEND.port, method: req.method, path: req.url,
-    headers: Object.fromEntries(Object.entries(req.headers).filter(([k]) => !["host", "cookie", "connection"].includes(k)))}, up => {
+    // The reviewer key never reaches the service: cookies and HTTP Basic credentials stop here; only
+    // the service's own Bearer session token is forwarded.
+    headers: Object.fromEntries(Object.entries(req.headers).filter(([k, v]) =>
+      !["host", "cookie", "connection"].includes(k) && !(k === "authorization" && !/^Bearer\s/i.test(String(v)))))}, up => {
     log(req, up.statusCode);
     const h = {...up.headers}; delete h["access-control-allow-origin"];
     res.writeHead(up.statusCode, headers(h)); up.pipe(res);
@@ -71,4 +79,4 @@ function proxy(req, res) {
   out.on("error", e => { log(req, 502); if (!res.headersSent) res.writeHead(502, headers({"Content-Type": "application/json"})); res.end(JSON.stringify({error: {code: "service_unavailable", message: "the application service is not reachable"}})); });
   req.pipe(out);
 }
-server.listen(PORT, "127.0.0.1", () => console.log(`staging gateway on http://127.0.0.1:${PORT} → ${BACKEND.origin}`));
+server.listen(PORT, HOST, () => console.log(`staging gateway on http://${HOST}:${PORT} → ${BACKEND.origin}`));

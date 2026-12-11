@@ -1,6 +1,6 @@
 // Household model: the engine reads that several views share, cached per authorisation epoch and
 // data generation. A command invalidates the generation; an epoch change discards everything.
-import {app, read, post, entryFor} from "./app.js";
+import {app, read, post, entryFor, StaleResponse} from "./app.js";
 import {logicalOf} from "./format.js";
 
 const cache = new Map();
@@ -9,10 +9,14 @@ app.bus.addEventListener("epoch", () => cache.clear());
 app.bus.addEventListener("command", () => invalidate());
 export function invalidate() { generation += 1; cache.clear(); app.bus.dispatchEvent(new CustomEvent("data")); }
 
-function cached(key, t, fn) {
+// A shared read belongs to the load that started it. If that load is superseded (a newer route load
+// or a reconnection retry), its read is withdrawn; a caller whose own ticket is still live then reads
+// again with its own ticket instead of inheriting the withdrawal (F-01: an empty panel, no error).
+async function cached(key, t, fn) {
   const k = `${app.epoch}|${generation}|${key}`;
   if (!cache.has(k)) cache.set(k, fn().catch(e => { cache.delete(k); throw e; }));
-  return cache.get(k);
+  try { return await cache.get(k); }
+  catch (e) { if (e instanceof StaleResponse && t?.live?.()) return cached(key, t, fn); throw e; }
 }
 export class NoEntry extends Error {
   constructor(what) { super(`No ${what} entry point is published for this household`); this.kind = "no_entry"; this.error = {code: "no_entry_point"}; }

@@ -4,7 +4,7 @@
 import {connectClient} from "./transport.js";
 import {CommandTracker} from "./commands.js";
 import {esc, stateBadge} from "./states.js";
-import {app, newEpoch, ticket, paint, getRoute, StaleResponse} from "../product/app.js";
+import {app, newEpoch, newView, ticket, sessionTicket, paint, getRoute, StaleResponse} from "../product/app.js";
 import {openReceipt, commandResult, problem} from "../product/ui.js";
 import {invalidate} from "../product/model.js";
 import * as overview from "../product/overview.js";
@@ -54,20 +54,31 @@ function withholdAll(reason) {
     x.innerHTML = `<p class="p-withheld" data-withheld>${esc(reason)}</p>`; });
 }
 
-// Route loads run one at a time, so a retry never interleaves with a load still painting.
-let routeLoad = Promise.resolve();
+// Each route load is a new view generation (app.js `newView`): the previous load's requests are
+// aborted and its late output is withheld. Views start sub-panels without awaiting them, so ordering
+// the loads alone could not stop an earlier load from painting over a later one; the generation does.
+// (F-01: an automatic reconnection retry and a Retry click repainted the science panel concurrently.)
 function loadRoute(force = false) {
-  routeLoad = routeLoad.then(async () => {
-    const r = routeOf();
-    if (!app.actor || (!force && loaded.has(r))) return;
-    loaded.add(r);
-    try { await VIEWS[r].load(); } catch (e) { if (!(e instanceof StaleResponse)) console.error(e); }
-  });
-  return routeLoad;
+  const r = routeOf();
+  if (!app.actor || (!force && loaded.has(r))) return Promise.resolve();
+  loaded.add(r);
+  newView();
+  return Promise.resolve().then(() => VIEWS[r].load()).catch(e => { if (!(e instanceof StaleResponse)) console.error(e); });
+}
+
+// One recovery at a time: the `online` event and the Retry button share it. A recovery hides the
+// notice and re-reads the current route from the engine; if the engine is still unreachable, the
+// failing reads raise the notice again (nothing is restored from memory).
+let recovery = null;
+function recover() {
+  if (recovery) return recovery;
+  const box = $("#live-connection"); if (box) box.hidden = true;
+  recovery = loadRoute(true).finally(() => { recovery = null; });
+  return recovery;
 }
 
 async function selectActor(id) {
-  const t = ticket();
+  const t = sessionTicket();
   const env = await app.client.request("session_actor", {method: "POST", body: {actor_id: id}, signal: t.signal});
   if (!t.live()) throw new StaleResponse();
   const scope = env.data.actor.scopes[0];
@@ -91,7 +102,7 @@ function connectionLost(e) {
   const box = $("#live-connection"); if (!box) return;
   box.hidden = false;
   box.innerHTML = `${stateBadge("failed")} <strong>${e.kind === "session_expired" ? "The session is no longer valid." : "Connection to the engine was interrupted."}</strong> Values are withheld; nothing is shown from memory. ${e.kind === "session_expired" ? `<button type="button" id="conn-new">Start a new session</button>` : `<button type="button" id="conn-retry">Retry</button>`}`;
-  $("#conn-retry")?.addEventListener("click", async () => { box.hidden = true; await loadRoute(true); });
+  $("#conn-retry")?.addEventListener("click", () => recover());
   $("#conn-new")?.addEventListener("click", () => location.reload());
   if (e.kind === "session_expired") { withholdAll("Session ended: live values withheld."); setGlobal("unavailable", "Session expired", "Start a new session."); }
 }
@@ -109,12 +120,9 @@ function delegate() {
   addEventListener("hashchange", () => loadRoute());
   addEventListener("offline", () => connectionLost({kind: "network"}));
   // Back online: re-read the current route from the engine (nothing is restored from memory).
-  addEventListener("online", async () => {
-    for (const wait of [500, 1500, 4000]) {
-      await new Promise(r => setTimeout(r, wait));
-      const box = $("#live-connection"); if (!box || box.hidden || $("#conn-new")) return;
-      box.hidden = true; await loadRoute(true);
-    }
+  addEventListener("online", () => {
+    const box = $("#live-connection"); if (!box || box.hidden || $("#conn-new")) return;
+    recover();
   });
   addEventListener("unhandledrejection", ev => { const e = ev.reason; if (e instanceof StaleResponse) { ev.preventDefault(); return; } if (["network", "timeout", "session_expired"].includes(e?.kind)) { ev.preventDefault(); connectionLost(e); } });
   app.bus.addEventListener("data", () => { const r = routeOf(); loaded.clear(); loaded.add(r); });

@@ -12,6 +12,8 @@ export class StaleResponse extends Error {
 export const app = {
   client: null, tracker: null, version: null, session: null, actor: null, scope: null,
   schemas: {}, entry: null, epoch: 0, ctl: new AbortController(), bus: new EventTarget(),
+  // Route-load generation: a new load of the route supersedes the previous one in the same epoch.
+  view: 0, viewCtl: new AbortController(),
   commandLog: [],
   // Evidence requests this session sent: what each request addresses (candidate, actor, interval and
   // the change's channels). Lets an addressee who may not read household reasoning (an installer)
@@ -26,8 +28,24 @@ export function newEpoch() {
   app.bus.dispatchEvent(new CustomEvent("epoch", {detail: app.epoch}));
 }
 
-/** A ticket captures the epoch at the moment a user action or load starts. */
+/** Start a new route load. The previous load of the route is superseded: its requests are aborted
+ * and nothing it receives is painted, so two loads (for example an automatic reconnection retry and a
+ * Retry click) can never interleave their output (F-01). */
+export function newView() {
+  app.view += 1;
+  app.viewCtl.abort();
+  app.viewCtl = new AbortController();
+}
+
+/** A ticket captures the epoch and the route load at the moment a user action or load starts. */
 export function ticket() {
+  const epoch = app.epoch, view = app.view, signal = AbortSignal.any([app.ctl.signal, app.viewCtl.signal]);
+  return {epoch, view, signal, live: () => epoch === app.epoch && view === app.view && !signal.aborted};
+}
+
+/** A ticket for things that outlive a route load (the access panel, the receipt drawer): only an
+ * authorisation change withholds them. */
+export function sessionTicket() {
   const epoch = app.epoch, signal = app.ctl.signal;
   return {epoch, signal, live: () => epoch === app.epoch && !signal.aborted};
 }

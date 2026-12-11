@@ -1,0 +1,20 @@
+#!/bin/bash
+# Staging entrypoint: the service on localhost, then the gateway on $PORT. If either exits, the
+# container exits so the platform restarts it (sessions are in-process and are lost on restart).
+set -euo pipefail
+: "${ACCESS_KEY:?ACCESS_KEY (16+ characters) must be set as a platform secret}"
+# The service must not see the platform's PORT: it listens on UNSPOKEN_PORT, on localhost only.
+env -u PORT -u ACCESS_KEY python -m unspoken.http.server &
+SVC=$!
+for _ in $(seq 1 120); do
+  python -c "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:${UNSPOKEN_PORT}/health', timeout=2)" \
+    2>/dev/null && break
+  kill -0 "$SVC" 2>/dev/null || { echo "service exited during start-up" >&2; exit 1; }
+  sleep 1
+done
+HOST=0.0.0.0 BACKEND="http://127.0.0.1:${UNSPOKEN_PORT}" START="/workspace.html#guided" node /app/frontend/staging/server.mjs &
+GW=$!
+wait -n "$SVC" "$GW"
+echo "a staging process exited; stopping the container" >&2
+kill "$SVC" "$GW" 2>/dev/null || true
+exit 1
