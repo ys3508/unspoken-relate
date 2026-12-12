@@ -1,0 +1,16 @@
+snapshot before: [(200, '1565d937c6b4'), (200, '6c3b705c9571')]
+baseline           HTTP 200 status=reported kind=baseline reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=True
+additive           HTTP 200 status=reported kind=counterfactual reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=True
+scoped_removal     HTTP 200 status=reported kind=counterfactual reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=True
+substitution       HTTP 200 status=reported kind=counterfactual reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=True
+source_ablation    HTTP 200 status=reported kind=counterfactual reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=True
+modality_ablation  HTTP 200 status=reported kind=counterfactual reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=True
+horizon_replay     HTTP 200 status=reported kind=reconstructed_replay reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=True
+coverage_variation HTTP 200 status=reported kind=counterfactual reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=True
+context_variation  HTTP 200 status=reported kind=counterfactual reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=True
+request_outcome    HTTP 500 status=None kind=None reason=internal_error isolation=None unchanged=True
+capability         HTTP 200 status=reported kind=counterfactual reason=None isolation={'journal': True, 'notifications': True, 'queue': True, 'store': True} unchanged=False
+NEG substitution(nonexistent)    HTTP 401 status=None reason=session_invalid
+NEG capability(adds observation) HTTP 401 status=None reason=session_invalid
+NEG unknown kind                 HTTP 401 status=None reason=session_invalid
+NEG foreign actor (carer-b) HTTP 401 status=None reason=session_invalid

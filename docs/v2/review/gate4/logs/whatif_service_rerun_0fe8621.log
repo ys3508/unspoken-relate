@@ -1,0 +1,6 @@
+request_outcome: ('reported', 'counterfactual', None, True)
+capability: ('reported', 'counterfactual', None, True)
+NEG substitution nonexistent: ('refused', None, 'substitution_target_not_found', True)
+NEG capability adds observation: ('refused', None, 'operation_schema_violation', True)
+NEG unknown kind: ('refused', None, 'unknown_operation', True)
+session expires_at fixed?: 2026-12-12T00:47:59.032628+00:00

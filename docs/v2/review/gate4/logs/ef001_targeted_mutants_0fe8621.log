@@ -1,0 +1,3 @@
+EFM1 evidence channel shared treated as context-only: developer tests Ran 5 tests in 164.858s FAILED (failures=1) | my C2/C3/C7: ['{"overlap_status": "known_shared_source", "interpret": "know', '{"overlap_status": "shared_coverage_basis", "interpret": "sh']
+EFM2 coverage counted as evidence-bearing: developer tests Ran 5 tests in 231.159s FAILED (failures=1) | my C2/C3/C7: ['{"overlap_status": "known_shared_source", "interpret": "know', '{"overlap_status": "known_shared_source", "interpret": "know']
+EFM3 coverage-basis pair reported as no_known_overlap: developer tests Ran 5 tests in 173.060s FAILED (failures=2) | my C2/C3/C7: ['{"overlap_status": "known_shared_source", "interpret": "know', '{"overlap_status": "no_known_overlap", "interpret": "no_know']
