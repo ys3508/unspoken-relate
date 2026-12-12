@@ -1,126 +1,113 @@
 WEBVTT
 
-00:00:00.350 --> 00:00:03.200
-NARRATOR: Sometimes, she doesn’t realize she needs help.
+1
+00:00:01.300 --> 00:00:02.920
+Every home has a rhythm.
 
-00:00:04.400 --> 00:00:06.600
-NARRATOR: Sometimes, she doesn’t want to be a burden.
+2
+00:00:08.950 --> 00:00:10.920
+But today, something changed.
 
-00:00:07.400 --> 00:00:10.700
-NARRATOR: And sometimes, she simply can’t ask.
+3
+00:00:13.500 --> 00:00:15.750
+Was she struggling? Was it the machine?
 
-00:00:12.083 --> 00:00:13.750
-DAUGHTER: Hey, Mom. How was your day?
+4
+00:00:16.380 --> 00:00:18.130
+Or was there something we couldn't see?
 
-00:00:14.125 --> 00:00:16.000
-MOTHER: Oh, I’m fine, sweetheart.
+5
+00:00:23.300 --> 00:00:24.800
+How was your day, Mom?
 
-00:00:16.000 --> 00:00:16.333
-[Silence]
+6
+00:00:24.950 --> 00:00:27.050
+Oh, I'm fine, sweetheart.
 
-00:00:16.500 --> 00:00:19.000
-But silence doesn’t mean everything is okay.
+7
+00:00:28.950 --> 00:00:31.250
+Not everything that matters is spoken.
 
-00:00:19.950 --> 00:00:23.500
-Care shouldn't depend on
-being able to ask for it.
+8
+00:00:32.450 --> 00:00:36.670
+Understanding change takes memory, context, and evidence.
 
-00:00:23.890 --> 00:00:26.560
-So I built Unspoken: a research prototype
+9
+00:00:38.000 --> 00:00:40.520
+This is Unspoken, built on Relate.
 
-00:00:26.590 --> 00:00:29.740
-that helps families understand
-everyday life at home.
+10
+00:00:41.170 --> 00:00:46.310
+In this synthetic home, recorded detections fell from six to eight a day, to just two.
 
-00:00:29.930 --> 00:00:32.100
-No cameras. Nothing to wear.
+11
+00:00:46.920 --> 00:00:49.600
+But fewer detections don't always mean less living.
 
-00:00:33.370 --> 00:00:35.760
-A home is full of quiet signals.
+12
+00:00:50.250 --> 00:00:53.300
+Relate connects each one to the home's own history,
 
-00:00:36.010 --> 00:00:37.140
-A door opens.
+13
+00:00:53.320 --> 00:00:56.330
+to its sensors, and to whether they could actually see.
 
-00:00:37.410 --> 00:00:39.040
-A motion sensor turns on.
+14
+00:00:56.970 --> 00:00:58.810
+So Unspoken doesn't guess.
 
-00:00:39.250 --> 00:00:41.480
-Together, they tell part of the story.
+15
+00:00:59.290 --> 00:01:03.590
+It keeps six explanations open, and shows exactly what each one is missing.
 
-00:00:41.690 --> 00:00:42.660
-Not all of it.
+16
+00:01:04.230 --> 00:01:07.650
+Then it asks a better question: what should we learn next?
 
-00:00:42.690 --> 00:00:46.800
-So I asked: can intelligence make
-up for what a home can't see?
+17
+00:01:08.270 --> 00:01:10.110
+Here, check the sensor's coverage.
 
-00:00:48.770 --> 00:00:54.040
-I tested everything from simple baselines to
-machine learning and large language models.
+18
+00:01:10.580 --> 00:01:11.930
+Every step is recorded.
 
-00:00:54.190 --> 00:00:57.700
-The task, and how long it took,
-carried most of the signal.
+19
+00:01:12.580 --> 00:01:16.730
+When the answer arrives, only the explanation that depended on it is revised.
 
-00:00:58.150 --> 00:01:00.220
-Complex models showed no clear gain.
+20
+00:01:17.300 --> 00:01:18.440
+The others stay open.
 
-00:01:00.430 --> 00:01:01.980
-Language models did worse.
+21
+00:01:18.910 --> 00:01:20.100
+Nothing is forgotten.
 
-00:01:02.450 --> 00:01:04.980
-Live alerts caught about
-one mistake in four.
+22
+00:01:20.790 --> 00:01:25.140
+Through Relate and TRACE, we can follow that revision back to the original evidence,
 
-00:01:05.030 --> 00:01:07.580
-So I let the evidence shape the product.
+23
+00:01:25.450 --> 00:01:28.430
+and explore a what-if without touching the real record.
 
-00:01:09.650 --> 00:01:10.000
-Notice.
+24
+00:01:29.060 --> 00:01:32.910
+In twelve synthetic test cases, connected context met eleven.
 
-00:01:10.210 --> 00:01:12.240
-Everyone has their own normal.
+25
+00:01:33.480 --> 00:01:35.000
+Events alone met two.
 
-00:01:12.330 --> 00:01:16.980
-Across 28 households, a person's own
-history fit better than other people's.
+26
+00:01:35.630 --> 00:01:37.610
+Unspoken isn't about watching people.
 
-00:01:17.010 --> 00:01:20.960
-So Unspoken compares each day
-with their own routine first.
+27
+00:01:38.120 --> 00:01:41.270
+It's about assuming a little less, and knowing when to ask.
 
-00:01:22.110 --> 00:01:23.060
-Prioritize.
-
-00:01:23.310 --> 00:01:24.620
-Attention is limited.
-
-00:01:24.950 --> 00:01:29.980
-Unspoken turns finished activities into a
-short review list, ordered by task and time.
-
-00:01:30.050 --> 00:01:34.700
-In the study data, the top tenth had about
-three times the error rate of the rest.
-
-00:01:36.150 --> 00:01:36.520
-Explain.
-
-00:01:36.790 --> 00:01:41.900
-See what was recorded, why it ranks where
-it does, and what the sensors can't confirm.
-
-00:01:42.030 --> 00:01:43.840
-The judgment stays with you.
-
-00:01:45.210 --> 00:01:47.320
-Technology can't replace care.
-
-00:01:47.350 --> 00:01:50.280
-But it can give us a better place to start.
-
-00:01:50.490 --> 00:01:53.140
-To notice more. To assume less.
-
-00:01:53.370 --> 00:01:56.000
-Unspoken. Care beyond words.
+28
+00:01:41.890 --> 00:01:43.440
+Hear what they don't say.
