@@ -68,10 +68,12 @@ function approvalEffect(m) {
     : `The approval was recorded in the journal, but the engine's memory shows no approved baseline afterwards: it did not take effect for ${esc(a.label)}.`}</div>`;
 }
 function baselines(m, t) {
-  const line = (b, stage, active) => b ? `<div class="baseline-line ${active ? "active" : ""}" data-stage="${stage}"><span>${esc(nice(stage))} · v${esc(b.version)}</span><strong>${esc(stage === "reference" ? "Current comparison" : stage === "candidate" ? (m.approved ? "Superseded by approval" : "Not approved") : "Approved")}</strong><small>${esc(fmtDay(b.window?.[0]))}–${esc(fmtDay(b.window?.[1]))} · ${esc(plural(b.support_days || 0, "support day"))} · ${esc(nice(b.status))}${b.intervals?.count ? ` · median ${esc(b.intervals.count.median)}` : ""}</small></div>`
+  const line = (b, stage, active) => b ? `<div class="baseline-line ${active ? "active" : ""}" data-stage="${stage}"><span>${esc(nice(stage))} · v${esc(b.version)}</span><strong>${esc(stage === "reference" ? "Current comparison" : stage === "candidate" ? (m.approved ? "Superseded by approval" : "Not approved") : "Approved")}</strong><small>${esc(fmtDay(b.window?.[0]))}–${esc(fmtDay(b.window?.[1]))} · ${esc(plural(b.support_days || 0, "support day"))} · ${esc(nice(b.status))}${b.intervals?.count ? ` · median ${esc(b.intervals.count.median)}` : ""}</small><span class="p-baseline-trace">${graphLink(b.id, "Days it rests on")}</span></div>`
     : `<div class="baseline-line muted" data-stage="${stage}"><span>${esc(nice(stage))} baseline</span><strong>None</strong><small>${stage === "approved" ? "No approval record" : "Not returned"}</small></div>`;
   const canApprove = m.candidate && !m.approved && !asOf;
-  paint($("#mem-baselines"), `${line(m.reference, "reference", !m.approved)}${line(m.candidate, "candidate", false)}${line(m.approved, "approved", !!m.approved)}${approvalEffect(m)}
+  // Relate: each baseline and the change record are graph nodes linked to the day summaries they rest on.
+  const linked = m.change ? `<p class="p-muted p-linked" data-linked-change>The change record compares recent days with these baselines: ${graphLink(m.change.id, "trace the change to its days and sensors")}</p>` : "";
+  paint($("#mem-baselines"), `${line(m.reference, "reference", !m.approved)}${line(m.candidate, "candidate", false)}${line(m.approved, "approved", !!m.approved)}${linked}${approvalEffect(m)}
     ${canApprove ? `<div class="p-approve"><p class="eyebrow">Baseline approval</p><p>Approving makes the candidate the comparison basis. It needs an <code>approve_baseline</code> grant; the engine refuses anyone else.</p>
       <label>Approval time <input type="datetime-local" id="mem-approve-at" value="${esc(nextTime(clock()).slice(0, 16))}"></label>
       <button type="button" class="button dark" id="mem-approve">Approve candidate as ${esc(app.actor?.label || "actor")}</button><div id="mem-approve-out"></div></div>` : ""}`, t);

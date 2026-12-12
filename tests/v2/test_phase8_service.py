@@ -1089,7 +1089,9 @@ class HostedStaging(unittest.TestCase):
                                      headers={"Content-Type": "application/json",
                                               **({"Origin": origin} if origin else {})})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            # A POST /session builds a household (about 20 s alone, longer on a loaded machine); the
+            # client limit matches the gateway's upstream limit (240 s) instead of failing on load.
+            with urllib.request.urlopen(req, timeout=240) as r:
                 return r.status, dict(r.headers)
         except urllib.error.HTTPError as e:
             with e:

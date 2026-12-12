@@ -284,17 +284,10 @@ class HypothesisEngine:
         ad = active[-1]
         head = {"role": "scientific_context", "contributes": False, "adoption_id": ad["id"],
                 "registry_release": ad["registry_release"], "registry_hash": ad["registry_hash"]}
-        g, why = A.authorise(grants, actor_id=ad["adopted_by"], operation="adopt_science_release", scope_id=scope,
-                             at=ad["available_at" + U], known_at=ad["available_at" + U])
-        if g is None:
-            return {**head, "status": f"adoption_not_authorised:{why}"}
-        reg = (self.science or {}).get(ad["registry_hash"])
-        if reg is None or reg.content_hash() != ad["registry_hash"]:
-            return {**head, "status": "registry_unavailable"}
-        from ..science import governance as SG
-        refused = SG.adoption_admissible(reg, self.store_mode())
+        refused = self.adoption_refusal(ad, grants, scope)
         if refused:
-            return {**head, "status": f"adoption_refused:{refused}"}
+            return {**head, "status": refused}
+        reg = self.science[ad["registry_hash"]]
         from ..science import reasoning as SR
         chans = self._sel("Channel", scope)
         ctx = SR.context_for_change(reg, {"status": cr["status"], "spaces": change["spaces"],
@@ -398,6 +391,21 @@ class HypothesisEngine:
             if k in out:
                 out[k]["investigated" if f["change_id"] == cr["id"] else "previous_finding"] = f["id"]
         return out
+
+    def adoption_refusal(self, ad: dict, grants: list[dict], scope: str) -> str | None:
+        """Why one `science_adoption` request cannot take effect, or None when it does: the adopter's
+        `adopt_science_release` grant when the adoption was made, the exact registry loaded, and the
+        release admissible for this store. The one rule for both reasoning and command outcomes."""
+        g, why = A.authorise(grants, actor_id=ad["adopted_by"], operation="adopt_science_release", scope_id=scope,
+                             at=ad["available_at" + U], known_at=ad["available_at" + U])
+        if g is None:
+            return f"adoption_not_authorised:{why}"
+        reg = (self.science or {}).get(ad["registry_hash"])
+        if reg is None or reg.content_hash() != ad["registry_hash"]:
+            return "registry_unavailable"
+        from ..science import governance as SG
+        refused = SG.adoption_admissible(reg, self.store_mode())
+        return f"adoption_refused:{refused}" if refused else None
 
     def store_mode(self) -> str:
         """The household store's mode (SYNTHETIC_LAB, RESEARCH_REPLAY, WHAT_IF)."""

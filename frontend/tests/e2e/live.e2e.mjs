@@ -335,6 +335,50 @@ if (STAGING && !PUBLIC) await section("staging-access", async () => {
   await close(page);
 });
 
+// ------------------------------------------------------------------ session lifecycle (F4-01, PUBLIC_URL only)
+// A reload and route changes continue the tab's household; another tab gets its own up to the
+// per-browser quota; over it the page explains and only an explicit choice ends the browser's own
+// oldest household; a closed tab is released. Counts come from the service's own /ready.
+if (PUBLIC) await section("session-lifecycle", async () => {
+  const held = async () => (await (await fetch(`${PUBLIC}/ready`)).json()).admission?.sessions;
+  const tokenOf = p => p.evaluate(() => window.__unspoken.session.token);
+  const n0 = await held();
+  const ctx = await browser.newContext({viewport: {width: 1440, height: 1000}});
+  const a = await live("analyst-1", "overview", {context: ctx});
+  const tA = await tokenOf(a);
+  check("sessions.fresh-visitor-admitted", "sessions", !!tA && await held() === n0 + 1, `held ${n0} → ${await held()}`);
+  for (const h of ["memory", "investigation", "decision", "whatif", "research", "guided"]) await go(a, h);
+  await a.waitForTimeout(1500);
+  check("sessions.routes-create-none", "sessions", await held() === n0 + 1, `after six route changes: ${await held() - n0} session(s)`);
+  await a.reload();
+  await a.waitForFunction(() => document.querySelector("#live-state [data-state=live]") && window.__unspoken?.session?.token, null, {timeout: 180000});
+  const tA2 = await tokenOf(a), resumed = await a.evaluate(() => document.body.dataset.sessionResumed);
+  check("sessions.reload-continues", "sessions", tA2 === tA && resumed === "true" && await held() === n0 + 1, `same token ${tA2 === tA}; resumed ${resumed}; held +${await held() - n0}`);
+  const b = await live("analyst-1", "overview", {context: ctx});           // a second tab of the same browser
+  const tB = await tokenOf(b);
+  check("sessions.second-tab-own-household", "sessions", tB && tB !== tA && await held() === n0 + 2, `held +${await held() - n0}`);
+  const c = await ctx.newPage(); c.errors = []; openPages.add(c);
+  await c.goto(`${PUBLIC}/workspace.html?test=1#overview`);
+  const limit = await c.waitForSelector("#conn-replace", {timeout: 120000}).then(() => true, () => false);
+  check("sessions.per-browser-quota", "sessions", limit && await held() === n0 + 2,
+    `third tab: ${(await text(c, "#live-connection")).slice(0, 140)}; held +${await held() - n0}`);
+  await b.evaluate(() => window.__unspoken.client.request("session_view", {method: "GET"}));   // A is now least recently used
+  await c.click("#conn-replace");
+  await c.waitForFunction(() => document.querySelector("#live-state [data-state=live]") && window.__unspoken?.session?.token, null, {timeout: 180000});
+  const aGone = await a.evaluate(() => window.__unspoken.client.request("session_view", {method: "GET"}).then(() => "alive", e => e.kind));
+  const bAlive = await b.evaluate(() => window.__unspoken.client.request("session_view", {method: "GET"}).then(() => "alive", e => e.kind));
+  check("sessions.replace-own-oldest-only", "sessions", aGone === "session_expired" && bAlive === "alive" && await held() === n0 + 2, `A ${aGone}; B ${bAlive}; held +${await held() - n0}`);
+  const visitor2 = await live("analyst-1", "overview");                    // another browser is unaffected
+  check("sessions.other-visitor-admitted", "sessions", await held() === n0 + 3, `held +${await held() - n0}`);
+  await close(visitor2);
+  // Closing the tab releases it (kept 45 s for a reload, then expired and closed).
+  openPages.delete(b); await b.close({runBeforeUnload: true});   // as a user closes a tab: pagehide runs
+  await new Promise(r => setTimeout(r, 62000));
+  check("sessions.closed-tab-released", "sessions", await held() === n0 + 1, `held +${await held() - n0} about 60 s after closing a tab`);
+  check("sessions.no-script-errors", "sessions", [a, c].every(p => p.errors.length === 0), [a, c].flatMap(p => p.errors).join("; ") || "none");
+  await close(c); openPages.delete(a); await ctx.close().catch(() => {});
+});
+
 // ------------------------------------------------------------------ public demo access (PUBLIC_URL only)
 // An anonymous visitor reaches the live product with no prompt; the gateway still hides metrics and
 // its own files; each visitor gets a separate session; another visitor's API needs that visitor's token.

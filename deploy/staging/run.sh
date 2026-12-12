@@ -14,7 +14,9 @@ if [ -z "${UNSPOKEN_ENGINE_COMMIT:-}" ] || [ "${UNSPOKEN_ENGINE_COMMIT}" = "unkn
 fi
 echo "{\"event\": \"staging_start\", \"engine_commit\": \"${UNSPOKEN_ENGINE_COMMIT}\", \"mode\": \"${UNSPOKEN_MODE:-}\", \"max_sessions\": \"${UNSPOKEN_MAX_SESSIONS:-}\", \"public_demo\": \"${PUBLIC_DEMO:-false}\"}"
 # The service must not see the platform's PORT: it listens on UNSPOKEN_PORT, on localhost only.
-env -u PORT -u ACCESS_KEY -u PUBLIC_DEMO python -m unspoken.http.server &
+# UNSPOKEN_TRUST_GATEWAY: the service reads the gateway's visitor and network keys for its session
+# quotas (F4-01); it is bound to localhost, so only the gateway can reach it.
+env -u PORT -u ACCESS_KEY -u PUBLIC_DEMO UNSPOKEN_TRUST_GATEWAY=1 python -m unspoken.http.server &
 SVC=$!
 for _ in $(seq 1 120); do
   python -c "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:${UNSPOKEN_PORT}/health', timeout=2)" \

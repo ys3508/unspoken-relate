@@ -33,17 +33,23 @@ const loaded = new Set();
 function sessionShell() {
   const el = document.createElement("section");
   el.className = "live-session"; el.id = "live-session";
-  el.innerHTML = `<div><span class="ls-kicker">Your demo household</span><strong id="live-state">Connecting…</strong><small id="live-detail">No fixture fallback</small></div>
-    <label>Household<select id="scenario-select" disabled title="Each household is a separate synthetic scenario; changing it starts a new session"><option>…</option></select></label>
+  // One quiet row: state, household, point of view, actions; access details open as a panel.
+  el.innerHTML = `<div class="ls-status"><span class="ls-kicker">Your demo household</span><strong id="live-state">Connecting…</strong><small id="live-detail">No fixture fallback</small></div>
+    <div class="ls-controls"><label>Household<select id="scenario-select" disabled title="Each household is a separate synthetic scenario; changing it starts a new session"><option>…</option></select></label>
     <label>Viewing as<select id="actor-select" disabled><option>Starting session…</option></select></label>
     <div class="live-session__actions"><button id="session-reset" disabled title="Rebuild this household from the start">Start over</button><button id="session-end" disabled>End session</button></div>
-    <details id="live-access" class="p-access"><summary>Your access · <span>checking…</span></summary><div class="p-access-body"></div></details>
+    <details id="live-access" class="p-access"><summary>Your access · <span>checking…</span></summary><div class="p-access-body"></div></details></div>
     <div id="live-connection" class="p-connection" role="alert" hidden></div>`;
   document.querySelector(".topbar").after(el);
 }
 let preparingTimer = null;
+/** A person-readable role name: the synthetic actor's label without its household qualifier
+ *  ("Caregiver who may request evidence (home A)" → "Caregiver who may request evidence"). The full
+ *  label and the actor id stay in the title and in "Your access". */
+const roleName = label => { const base = String(label || "").split(" (")[0], m = /^(.*?) who (may .*)$/.exec(base); return m ? `${m[1]} · ${m[2]}` : base; };
 function setGlobal(state, message, detail = "") {
   clearInterval(preparingTimer); preparingTimer = null; $("#live-state").title = "";
+  $("#live-session").dataset.state = state; delete $("#live-detail").dataset.important; $("#live-detail").title = detail;
   $("#live-state").innerHTML = `${stateBadge(state)} ${esc(message)}`;
   $("#live-detail").textContent = detail;
   $("#workspace-source").textContent = state === "live" ? "Live Phase 8 engine" : state[0].toUpperCase() + state.slice(1);
@@ -97,8 +103,8 @@ async function selectActor(id) {
   if (scope !== app.scope) app.clock = null;          // household knowledge time is per household, not per actor
   app.actor = env.data.actor; app.scope = scope;
   $("#actor-select").value = id;
-  setGlobal("live", app.actor.label, `Synthetic household · engine ${String(app.version.data.engine || "unknown").slice(0, 7)}`);
-  $("#live-state").title = `${app.scope} · engine ${app.version.data.engine} · synthetic, unauthenticated actor`;
+  setGlobal("live", "synthetic", `Synthetic household · engine ${String(app.version.data.engine || "unknown").slice(0, 7)} · values below are live engine records unless marked otherwise`);
+  $("#live-state").title = `${app.actor.label} · ${app.actor.actor_id} · ${app.scope} · engine ${app.version.data.engine} · synthetic, unauthenticated actor`;
   availability.load();
 }
 export async function switchActor(id) {
@@ -116,7 +122,7 @@ function connectionLost(e) {
   box.hidden = false;
   box.innerHTML = `${stateBadge("failed")} <strong>${e.kind === "session_expired" ? "The session is no longer valid." : "Connection to the engine was interrupted."}</strong> Values are withheld; nothing is shown from memory. ${e.kind === "session_expired" ? `<button type="button" id="conn-new">Start a new session</button>` : `<button type="button" id="conn-retry">Retry</button>`}`;
   $("#conn-retry")?.addEventListener("click", () => recover());
-  $("#conn-new")?.addEventListener("click", () => location.reload());
+  $("#conn-new")?.addEventListener("click", () => { forgetSession(); location.reload(); });
   if (e.kind === "session_expired") { withholdAll("Session ended: live values withheld."); setGlobal("unavailable", "Session expired", "Start a new session."); }
 }
 
@@ -167,9 +173,53 @@ function mountViews() {
   const banner = $(".prototype-banner span"); if (banner) banner.textContent = "Synthetic household · live engine session · research software, not a medical or safety tool";
 }
 
+// F4-01: a tab keeps its session across reloads (sessionStorage is per tab and is cleared when the tab
+// closes), so a refresh continues the same household instead of building another. Leaving the page
+// only releases the session: the service keeps it for a short grace period for a reload, then closes it.
+const SESSION_KEY = "unspoken.demo.session";
+const rememberSession = (token, scenario) => { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({token, scenario})); } catch {} };
+const forgetSession = () => { try { sessionStorage.removeItem(SESSION_KEY); } catch {} };
+const storedSession = () => { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } };
+
+/** Continue this tab's session if the service still holds it for the wanted household; else end it. */
+async function resumeSession(wanted) {
+  const st = storedSession(); if (!st?.token) return null;
+  app.client.setSession({token: st.token});
+  try {
+    const s = await app.client.request("session_view", {method: "GET"});
+    if (!wanted || s.data.scenario?.key === wanted) return {...s, data: {...s.data, token: st.token}, resumed: true};
+    await app.client.request("session_end", {method: "DELETE"}).catch(() => {});   // another household was chosen
+  } catch {}
+  app.client.setSession(null); forgetSession(); return null;
+}
+
+async function createSession(wanted, replaceOwn = false) {
+  const body = {...(wanted ? {scenario: wanted} : {}), ...(replaceOwn ? {replace_own: true} : {})};
+  return app.client.request("session", {method: "POST", body});
+}
+
+/** Capacity, quota and rate limits are stated as such, with what the visitor can do; nothing else is shown. */
+function admissionRefused(e) {
+  const code = e.error?.code, wait = Number(e.error?.retry_after_seconds) || null;
+  const box = $("#live-connection"); if (!box) return;
+  const after = wait ? ` A slot frees within about ${wait < 90 ? `${wait} seconds` : `${Math.ceil(wait / 60)} minutes`}.` : "";
+  const msg = {
+    visitor_session_limit: ["This browser already has its demo households open", `Each browser may hold ${e.error?.limit || 2} private households at once, and yours are open in other tabs or windows. Continue there, or start here: that ends the household you used least recently in this browser.`],
+    network_session_limit: ["Your network already holds its share of demo households", `Visitors on one network may hold ${e.error?.limit || "a few"} households at once, so others can try the demo too.${after}`],
+    session_capacity: ["Every demo household is in use", `Each visitor gets a private synthetic household, and all of them are taken right now.${after}`],
+    rate_limited: ["Too many new sessions from this browser", "Please wait a moment before starting another household."],
+    busy: ["The demo is busy", "Please retry in a few seconds."],
+  }[code] || ["The live demo is busy", "Please retry in a minute."];
+  setGlobal("unavailable", msg[0], "No fixture fallback is shown.");
+  box.hidden = false;
+  box.innerHTML = `${stateBadge("unavailable")} <strong>${esc(msg[0])}.</strong> ${esc(msg[1])} <button type="button" id="conn-new">Retry</button>${code === "visitor_session_limit" ? ` <button type="button" id="conn-replace">Start here instead</button>` : ""}`;
+  $("#conn-new")?.addEventListener("click", () => location.reload());
+  $("#conn-replace")?.addEventListener("click", () => { sessionStorage.setItem(SESSION_KEY + ".replace", "1"); location.reload(); });
+}
+
 async function begin() {
   sessionShell();
-  if (explicitExample) { setGlobal("snapshot", "Engine-generated example", "Explicit reproducibility mode; no live requests."); $("#diagnostics-link")?.remove(); return; }
+  if (explicitExample) { document.body.dataset.mode = "example"; setGlobal("snapshot", "Engine-generated example", "Explicit reproducibility mode; no live requests."); $("#diagnostics-link")?.remove(); return; }
   if (!baseUrl) { setGlobal("unavailable", "Application service URL required", "Add ?api=https://service.example. No fallback loaded."); return; }
   try {
     // What-if branches rebuild the household (about 20–40 s locally), so the per-request limit is generous;
@@ -182,13 +232,14 @@ async function begin() {
     // new session, so nothing of one household is ever shown in another.
     const scenarios = app.version?.data?.bundle?.scenarios || [];
     const wanted = qs.get("scenario");
-    const s = await app.client.request("session", {method: "POST", body: wanted ? {scenario: wanted} : {}});
-    app.session = s.data; app.client.setSession(s.data);
-    // The session dies with the page (its token is held only in memory): end it when the page goes
-    // away, so a closed tab or a reload frees its household at once instead of after the idle TTL.
+    const replaceOwn = sessionStorage.getItem(SESSION_KEY + ".replace") === "1"; sessionStorage.removeItem(SESSION_KEY + ".replace");
+    const s = (await resumeSession(wanted)) || await createSession(wanted, replaceOwn);
+    app.session = s.data; app.client.setSession(s.data); rememberSession(s.data.token, s.data.scenario?.key || null);
+    document.body.dataset.sessionResumed = s.resumed ? "true" : "false";
+    // Leaving the page releases the session (kept briefly for a reload of this tab, then closed).
     addEventListener("pagehide", () => {
       const tok = app.session?.token; if (!tok) return;
-      fetch(`${baseUrl}/api/1/session`, {method: "DELETE", keepalive: true, headers: {Authorization: `Bearer ${tok}`}}).catch(() => {});
+      fetch(`${baseUrl}/api/1/session/release`, {method: "POST", keepalive: true, headers: {Authorization: `Bearer ${tok}`}}).catch(() => {});
     });
     // The science release this session's household runs with (a scenario may carry its own).
     app.scienceRelease = s.provenance?.science_release || app.version?.data?.science_release || null;
@@ -206,7 +257,8 @@ async function begin() {
       document.body.dataset.scenario = cur || "";
     }
     const select = $("#actor-select");
-    select.innerHTML = s.data.actors.map(a => `<option value="${a.actor_id}"${a.actor_id === (qs.get("actor") || "analyst-1") ? " selected" : ""}>${esc(a.label)}</option>`).join("");
+    const startActor = qs.get("actor") || s.data.actor?.actor_id || "analyst-1";   // a resumed session keeps its actor
+    select.innerHTML = s.data.actors.map(a => `<option value="${a.actor_id}" title="${esc(a.label)} · ${esc(a.actor_id)}"${a.actor_id === startActor ? " selected" : ""}>${esc(roleName(a.label))}</option>`).join("");
     select.disabled = false;
     app.tracker = new CommandTracker({client: app.client});
     await selectActor(select.value);
@@ -224,21 +276,16 @@ async function begin() {
     $("#session-end").onclick = async () => {
       withholdAll("Session ended: live values withheld.");
       await app.client.request("session_end", {method: "DELETE"}).catch(() => {});
-      app.client.setSession(null); app.actor = null; app.tasks = []; app.commandLog = []; guided.resetGuide();
+      forgetSession(); app.client.setSession(null); app.actor = null; app.tasks = []; app.commandLog = []; guided.resetGuide();
       setGlobal("unavailable", "Session ended", "Live values withheld.");
       select.disabled = true; $("#session-reset").disabled = true; $("#session-end").disabled = true;
     };
-    if (app.entry?.mismatch) setGlobal("live", app.actor.label, "This session's fixture differs from the published entry points; household views cannot start (D-02).");
+    if (app.entry?.mismatch) { setGlobal("live", roleName(app.actor.label), "This session's fixture differs from the published entry points; household views cannot start (D-02)."); $("#live-detail").dataset.important = "1"; }
     await loadRoute(true);
   } catch (e) {
     // Capacity and rate limits are stated as such, with a retry; nothing is shown in their place.
-    const busy = e.status === 503 || e.status === 429 || ["session_capacity", "rate_limited", "busy"].includes(e.error?.code);
-    if (busy) {
-      setGlobal("unavailable", "The demo is at capacity", "Every synthetic household slot is in use or this browser started too many sessions. No fixture fallback is shown.");
-      const box = $("#live-connection");
-      if (box) { box.hidden = false; box.innerHTML = `${stateBadge("unavailable")} <strong>The live demo is busy.</strong> Each visitor gets a private synthetic household, and all slots are in use. Please retry in a minute. <button type="button" id="conn-new">Retry</button>`; $("#conn-new")?.addEventListener("click", () => location.reload()); }
-      return;
-    }
+    const busy = e.status === 503 || e.status === 429 || ["session_capacity", "rate_limited", "busy", "visitor_session_limit", "network_session_limit"].includes(e.error?.code);
+    if (busy) { admissionRefused(e); return; }
     setGlobal(e.kind === "refused" ? "refused" : "failed", "Live service unavailable", `${e.kind || "error"}: ${e.message}. No fixture fallback.`);
   }
 }

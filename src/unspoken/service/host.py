@@ -250,6 +250,67 @@ class StoreHost:
                 "refusal": logged[-1] if logged else None,
                 "refusal_source": "revision_log_this_process" if logged else "not_recorded"}
 
+    def command_effect(self, kind: str, seq: int) -> dict:
+        """F4-02/F4-03: what one accepted command actually did in the domain, from the engine's own
+        state (owner thread). `status`:
+
+          pending   its revision work has not finished
+          failed    its revision work is parked
+          applied   the engine applied it (for an evidence request: the request is open; for a
+                    baseline approval: the approved baseline exists; for a science adoption: the
+                    engine's adoption rule admits it; otherwise: processed with no refusal)
+          refused   the engine processed it and refused it; `reason` is the engine's code
+          unknown   processed, not applied, and the refusal code is not recorded (after a restart)
+
+        `source` says where the answer comes from: `store` (durable), `engine_rule` (the engine's
+        rule over durable records), `revision_log_this_process` (lost on restart) or `not_recorded`."""
+        e = self.journal.entry(seq)
+        if seq > self.store.applied_seq:
+            return {"status": "pending", "reason": "journalled_not_yet_applied", "source": "journal"}
+        prefix = f"chg:{seq:010d}:"
+        g = self.engine_grant()
+        rows = [r for r in self.store.queue(g) if str(r["id"]).startswith(prefix)]
+        if any(r["status"] == "failed" for r in rows):
+            return {"status": "failed", "reason": "revision_parked", "source": "store"}
+        if any(r["status"] in ("pending", "in_flight") for r in rows):
+            return {"status": "pending", "reason": None, "source": "store"}
+        if not (e.logical_id and e.version):
+            return {"status": "applied", "reason": None, "source": "store"}
+        nid = ids.node_id(e.logical_id, e.version)
+        node = self.store.get(g, [nid], scope_ids=None).get(nid)
+        if node is None:
+            return {"status": "unknown", "reason": "record_not_found", "source": "store"}
+        logged = [x.get("refused") for x in getattr(self.rt.reviser, "log", [])
+                  if str(x.get("change", "")).startswith(prefix) and x.get("refused")]
+        if kind == "evidence_request_command":
+            eff = self._request_effect(nid, prefix)
+            if eff is not None:
+                if eff["applied"]:
+                    return {"status": "applied", "reason": None, "source": "store", "request_version": eff["request_version"]}
+                if eff["refusal"]:
+                    return {"status": "refused", "reason": eff["refusal"], "source": eff["refusal_source"] or "store"}
+                return {"status": "unknown", "reason": None, "source": "not_recorded"}
+        if kind == "baseline_approval":
+            got = self.store.select(g, "RoutineVersion", [("approval_id", "=", nid)], scope_ids=[node["scope_id"]])
+            if got:
+                return {"status": "applied", "reason": None, "source": "store", "approved_baseline": got[0]["id"]}
+            if logged:
+                return {"status": "refused", "reason": logged[-1], "source": "revision_log_this_process"}
+            return {"status": "unknown", "reason": None, "source": "not_recorded"}
+        if kind == "science_adoption":
+            hyp = getattr(self.rt, "hyp", None)
+            if hyp is None:
+                return {"status": "unknown", "reason": "no_hypothesis_engine", "source": "not_recorded"}
+            scope = node["scope_id"]
+            grants = [x for x in self.store.select(g, "ConsentGrant", [("scope_id", "=", scope)], scope_ids=[scope])
+                      if x["recorded_at_utc"] <= node["recorded_at_utc"]]
+            why = hyp.adoption_refusal(node, grants, scope)
+            return {"status": "refused", "reason": why, "source": "engine_rule"} if why else \
+                {"status": "applied", "reason": None, "source": "engine_rule"}
+        if logged:
+            return {"status": "refused", "reason": logged[-1], "source": "revision_log_this_process"}
+        return {"status": "applied", "reason": None, "source": "store"}
+
     def queue_metrics(self) -> dict:
         rows = self.store.queue(self.engine_grant())
         return {"by_status": {s: sum(1 for r in rows if r["status"] == s) for s in QUEUE_STATES},

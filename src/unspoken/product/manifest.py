@@ -21,6 +21,7 @@ ROUTES: dict[str, tuple[str, str]] = {
     "health": ("GET", "/health"), "ready": ("GET", "/ready"), "metrics": ("GET", f"{BASE}/metrics"),
     "session": ("POST", f"{BASE}/session"), "session_actor": ("POST", f"{BASE}/session/actor"),
     "session_reset": ("POST", f"{BASE}/session/reset"), "session_end": ("DELETE", f"{BASE}/session"),
+    "session_release": ("POST", f"{BASE}/session/release"),
     "session_view": ("GET", f"{BASE}/session"),
     "command": ("POST", f"{BASE}/command"), "command_status": ("GET", f"{BASE}/command_status"),
     "what_if": ("POST", f"{BASE}/what_if"), "whatif_schemas": ("GET", f"{BASE}/what_if/schemas"),

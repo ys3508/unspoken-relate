@@ -27,6 +27,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from concurrent.futures import TimeoutError as FutureTimeout
 from typing import Any
 
 from ..contracts import ids
@@ -99,6 +100,14 @@ class Unavailable(ServiceError):
     status, code = 503, "unavailable"
 
 
+class OperationTimeout(ServiceError):
+    status, code = 503, "operation_timeout"
+
+
+class TooMany(ServiceError):
+    status, code = 429, "too_many_sessions"
+
+
 @dataclass
 class Session:
     token: str
@@ -107,6 +116,10 @@ class Session:
     host: StoreHost
     actor: Actor | None = None
     lock: threading.Lock = field(default_factory=threading.Lock)
+    visitor: str | None = None        # opaque, from the gateway: one browser (signed cookie)
+    network: str | None = None        # opaque, from the gateway: a hash of the client address
+    last_used: float = 0.0
+    released: bool = False            # the page said it was leaving: expires after the grace period
 
 
 def body_hash(body: dict) -> str:
@@ -191,22 +204,31 @@ class CommandLog:
 class Service:
     def __init__(self, bundle_dir: str | Path, *, mode: str = "ephemeral", data_dir: str | Path | None = None,
                  ttl_seconds: int = 1800, max_sessions: int = 8, wait_default_ms: int = WAIT_DEFAULT_MS,
-                 wait_cap_ms: int = WAIT_CAP_MS, now=time.time) -> None:
+                 wait_cap_ms: int = WAIT_CAP_MS, now=time.time, per_visitor: int = 2, per_network: int | None = None,
+                 release_grace_seconds: int = 45) -> None:
         if mode not in ("ephemeral", "persistent"):
             raise ValueError("mode must be ephemeral or persistent")
         if mode == "persistent" and data_dir is None:
             raise ValueError("persistent mode needs a data directory")
         self.bundle = Bundle(bundle_dir)
         self.mode, self.ttl, self.max_sessions = mode, ttl_seconds, max_sessions
+        # F4-01: no one browser and no one network may hold every household. A network (one client
+        # address, which a household or office shares) may hold at most half the slots.
+        self.per_visitor = max(1, per_visitor)
+        self.per_network = max(self.per_visitor, per_network if per_network is not None else max_sessions // 2)
+        self.release_grace = release_grace_seconds
+        self._building: list[tuple[str | None, str | None]] = []   # slots reserved by sessions being built
         self.wait_default, self.wait_cap = wait_default_ms, wait_cap_ms
+        self.call_timeout = 120.0                     # seconds one read or What-if may take (F4-09)
         self.now = now
         self.engine = V.engine_commit()
         self.sessions: dict[str, Session] = {}
         self._lock = threading.Lock()
+        self._stop = threading.Event()
         self._logs: dict[int, CommandLog] = {}
         self.started = self.now()
         self.metrics = {"commands": 0, "command_seconds": 0.0, "reads": 0, "refusals": 0, "sessions_created": 0,
-                        "sessions_expired": 0}
+                        "sessions_expired": 0, "sessions_released": 0, "admission_refused": 0}
         self.shared: StoreHost | None = None
         if mode == "persistent":
             d = Path(data_dir)
@@ -251,10 +273,28 @@ class Service:
     def health(self) -> dict:
         return {"status": "ok", "uptime_seconds": round(self.now() - self.started, 1)}
 
+    def admission(self) -> dict:
+        """F4-04: whether a new session can be admitted now, apart from whether the service runs."""
+        self._sweep()
+        with self._lock:
+            used = len(self.sessions) + len(self._building)
+            soonest = min((s.expires for s in self.sessions.values()), default=None)
+        open_ = used < self.max_sessions
+        out = {"accepting_new_sessions": open_, "sessions": used, "max_sessions": self.max_sessions,
+               "per_visitor": self.per_visitor, "per_network": self.per_network, "idle_timeout_seconds": self.ttl}
+        if not open_:
+            out.update(reason="session_capacity", retry_after_seconds=self._retry_after(soonest))
+        return out
+
+    def _retry_after(self, soonest: float | None) -> int:
+        """Seconds until the next slot frees at the latest (an idle session expiring), at least 15."""
+        return max(15, min(self.ttl, int((soonest or self.now()) - self.now()) + 1))
+
     def ready(self) -> dict:
-        """Ready when the persistent store (if any) answers and its queue holds no parked work
-        older than nothing: parked changes are reported, not hidden."""
-        out = {"mode": self.mode, "sessions": len(self.sessions), "max_sessions": self.max_sessions}
+        """F4-04. `ready` is operational readiness: the service runs and can serve the sessions it
+        holds. Admitting a new session is a separate question (`admission`): a full service is ready
+        and says plainly that it is not accepting new sessions. A persistent store reports its queue."""
+        out = {"mode": self.mode, "serving_existing_sessions": True, "admission": self.admission()}
         if self.shared is not None:
             try:
                 q = self.shared.call(self.shared.queue_metrics, timeout=10)
@@ -272,6 +312,8 @@ class Service:
 
     # ---------------------------------------------------------------- sessions
     def _sweep(self) -> None:
+        """Expire idle and released sessions and close their native Relate stores (and session
+        directories); a background thread also calls this, so resources are freed without traffic."""
         t = self.now()
         with self._lock:
             dead = [k for k, s in self.sessions.items() if s.expires <= t]
@@ -288,22 +330,63 @@ class Service:
         self._logs[id(h)] = CommandLog(None)
         return h
 
-    def create_session(self, scenario: str | None = None) -> dict:
+    def create_session(self, scenario: str | None = None, *, visitor: str | None = None, network: str | None = None,
+                       replace_own: bool = False) -> dict:
         """`scenario`: one of the bundle's synthetic households (`version` lists them); default the
-        bundle's default. Persistent mode serves one shared household, the default."""
+        bundle's default. Persistent mode serves one shared household, the default.
+
+        F4-01 admission, all under one lock so concurrent creates cannot overshoot: a slot is
+        reserved before the household is built (about 20 s) and released if the build fails.
+        `visitor` (one browser) may hold `per_visitor` sessions and `network` (one client address)
+        `per_network`. Over its own quota a visitor may ask to end its own least recently used
+        session (`replace_own`); no session of anyone else is ever ended to admit a visitor."""
         self._sweep()
         if scenario is not None and (not isinstance(scenario, str) or scenario not in self.bundle.scenarios):
             raise NotFound("unknown_scenario")
         if self.shared is not None and scenario not in (None, self.bundle.default_scenario):
             raise Refused("scenario_not_available_in_persistent_mode")
+        slot = (visitor, network)
+        replaced = None
         with self._lock:
-            if len(self.sessions) >= self.max_sessions:
-                raise Unavailable("session_capacity", "too many sessions; retry later")
-        host = self.shared or self._new_host(scenario)
-        t = self.now()
-        s = Session(secrets.token_urlsafe(32), t, t + self.ttl, host)
-        with self._lock:
-            self.sessions[s.token] = s
+            live = list(self.sessions.values())
+            mine = sorted((s for s in live if visitor and s.visitor == visitor), key=lambda s: s.last_used)
+            n_mine = len(mine) + sum(1 for v, _ in self._building if visitor and v == visitor)
+            n_net = sum(1 for s in live if network and s.network == network) + \
+                sum(1 for _, n in self._building if network and n == network)
+            used = len(live) + len(self._building)
+            if visitor and n_mine >= self.per_visitor:
+                if not (replace_own and mine):
+                    self.metrics["admission_refused"] += 1
+                    raise TooMany("visitor_session_limit", "this browser already holds its demo households",
+                                  limit=self.per_visitor, retry_after_seconds=self.release_grace)
+                replaced = mine[0]
+                self.sessions.pop(replaced.token, None)
+                used -= 1
+                n_net -= 1 if replaced.network == network else 0
+            if network and n_net >= self.per_network:
+                self.metrics["admission_refused"] += 1
+                raise TooMany("network_session_limit", "this network already holds its share of demo households",
+                              limit=self.per_network, retry_after_seconds=self._retry_after(
+                                  min((s.expires for s in live if s.network == network), default=None)))
+            if used >= self.max_sessions:
+                self.metrics["admission_refused"] += 1
+                raise Unavailable("session_capacity", "every demo household is in use; retry later",
+                                  retry_after_seconds=self._retry_after(min((s.expires for s in live), default=None)))
+            self._building.append(slot)
+        if replaced is not None and replaced.host is not self.shared:
+            self._logs.pop(id(replaced.host), None)
+            replaced.host.close()
+            self.metrics["sessions_released"] += 1
+        try:
+            host = self.shared or self._new_host(scenario)
+            t = self.now()
+            s = Session(secrets.token_urlsafe(32), t, t + self.ttl, host, visitor=visitor, network=network,
+                        last_used=t)
+            with self._lock:
+                self.sessions[s.token] = s
+        finally:
+            with self._lock:
+                self._building.remove(slot)
         self.metrics["sessions_created"] += 1
         log.info(json.dumps({"event": "session_created", "mode": self.mode, "scenario": host.scenario,
                              "build_seconds": host.build_seconds}))
@@ -325,8 +408,31 @@ class Service:
         # The TTL is an idle timeout: every use of the session extends it, so an active visitor is never
         # cut off, and an abandoned session (a closed tab that sent no end) frees its household after
         # `ttl` seconds without use.
-        s.expires = max(s.expires, self.now() + self.ttl)
+        t = self.now()
+        s.expires, s.last_used, s.released = t + self.ttl, t, False
         return s
+
+    def release(self, token: str | None) -> dict:
+        """The page is leaving (closed, reloaded or navigated away). The session stays usable for
+        `release_grace` seconds, so a reload of the same tab continues it; if nothing uses it by
+        then, it expires and its household is closed. Ending it at once would lose it on a reload."""
+        s = self.sessions.get(token or "")
+        if s is None:
+            raise SessionInvalid("session_invalid", "no such session or it has expired")
+        s.expires, s.released = min(s.expires, self.now() + self.release_grace), True
+        return self.envelope("session_released", {"released": True, "grace_seconds": self.release_grace})
+
+    def start_sweeper(self, interval: float = 15.0) -> threading.Thread:
+        """Expire idle sessions on a timer as well as on each request, so their stores close promptly."""
+        def loop():
+            while not self._stop.wait(interval):
+                try:
+                    self._sweep()
+                except Exception as e:                 # noqa: BLE001 - keep sweeping; report the class
+                    log.error(json.dumps({"event": "sweep_error", "type": type(e).__name__}))
+        th = threading.Thread(target=loop, name="session-sweeper", daemon=True)
+        th.start()
+        return th
 
     def select_actor(self, token: str, actor_id: str) -> dict:
         s = self.session(token)
@@ -357,6 +463,7 @@ class Service:
         return self.envelope("session_ended", {"ended": True})
 
     def close(self) -> None:
+        self._stop.set()
         for k in list(self.sessions):
             try:
                 self.end(k)
@@ -467,7 +574,16 @@ class Service:
     def _call(self, s: Session, fn) -> dict:
         t0 = time.perf_counter()
         try:
-            out = s.host.call(fn)
+            fut = s.host.submit(fn)
+            try:
+                out = fut.result(timeout=self.call_timeout)
+            except FutureTimeout:
+                started = not fut.cancel()         # still queued: cancelled, never runs
+                self.metrics["timeouts"] = self.metrics.get("timeouts", 0) + 1
+                raise OperationTimeout("operation_timeout", "the operation did not finish in time on this shared "
+                                       "instance; nothing in the household changed; retry shortly",
+                                       timeout_seconds=int(self.call_timeout), still_running=started,
+                                       retry_after_seconds=30) from None
             self.metrics["reads"] += 1
             return out
         except AccessDenied as e:
@@ -673,10 +789,42 @@ class Service:
         view.update(revision=None if revision is None else revision["state"], revision_detail=revision,
                     repeated_request=duplicate_request, waited_ms=round(waited * 1000),
                     wait_cap_ms=self.wait_cap)
+        view.update(self._command_result(s, row, revision))
         if row.get("outcome") == "rejected":
             raise Invalid("record_rejected", "the ingestor refused the record", refusal=row.get("reason"),
                           command=view)
         return self.envelope("command", view, host=s.host)
+
+    @staticmethod
+    def _command_result(s: Session, row: dict, revision: dict | None) -> dict:
+        """F4-02/F4-03: the command's outcome in four separate parts, and one `result` to key on.
+
+          received     the service received and validated the command (transport and contract)
+          outcome      the journal's decision on the record (accepted, corrected, duplicate, rejected...)
+          revision     the state of the revision work it caused (pending, completed...)
+          effect       what the engine actually did in the domain (`HOST.command_effect`)
+          result       applied | refused | pending | failed | rejected | quarantined | no_change |
+                       unknown: a
+                       client shows success only for `applied`"""
+        oc = row.get("outcome")
+        if oc == "rejected":
+            return {"received": True, "effect": {"status": "rejected", "reason": row.get("reason"), "source": "journal"},
+                    "result": "rejected"}
+        if row.get("kind") in PRIVACY_COMMANDS:
+            eff = {"status": "applied" if oc == "applied" else "unknown", "reason": None, "source": "store"}
+        elif row.get("kind") == "requeue_change":
+            eff = {"status": "pending" if oc == "requeued" else "refused",
+                   "reason": None if oc == "requeued" else row.get("reason"), "source": "store"}
+        elif oc in ("accepted", "corrected") and row.get("journal_seq"):
+            h = s.host
+            eff = h.call(lambda: h.command_effect(row["kind"], row["journal_seq"]))
+        elif oc == "duplicate":
+            eff = {"status": "no_change", "reason": "duplicate_record", "source": "journal"}
+        elif oc == "quarantined":                       # held by the ingestor, not applied
+            eff = {"status": "quarantined", "reason": row.get("reason"), "source": "journal"}
+        else:
+            eff = {"status": "unknown", "reason": oc, "source": "journal"}
+        return {"received": True, "effect": eff, "result": eff["status"]}
 
     def command_status(self, token: str, command_id: str) -> dict:
         s = self.session(token)

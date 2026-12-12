@@ -1,6 +1,6 @@
 // Care decisions and lifecycle, plus belief revision across the session's commands.
 import {app, ticket, paint, read, command, entryFor} from "./app.js";
-import {esc, nice, fmtTime, fmtDay, logicalOf, shortId, familyName} from "./format.js";
+import {esc, nice, fmtTime, fmtDay, logicalOf, shortId, familyName, idParts} from "./format.js";
 import {loading, problem, chip, dl, idChip, receiptLink, graphLink, commandResult, busy, statusStrip, rawDetails, empty} from "./ui.js";
 import {care, memory, hypotheses, clock, advanceClock, invalidate} from "./model.js";
 import {careEvent, nextTime} from "./records.js";
@@ -38,10 +38,28 @@ function decisionPanel(d, t) {
   if (!dec) return paint($("#dc-decision"), `<div class="decision-head"><div><p class="eyebrow">Current care decision</p><h2>No decision returned</h2></div></div><p>The engine returned no decision for this request.</p>`, t);
   const actions = Object.entries(dec.actions || {});
   paint($("#dc-decision"), `<div class="decision-head"><div><p class="eyebrow" title="${esc(dec.episode_key || "")}">Current care decision <span class="calm-id">· ${esc(dec.episode_key || "")}</span></p><h2>${esc(actions.map(([k]) => nice(k)).join(" · ") || "No action")}</h2></div>${statusStrip({source: "live", mode: "actual", freshness: dec.freshness})}</div>
-    <p>The decision is the engine's, under a synthetic development policy. The browser computes no action, urgency or expiry.</p>
+    ${plainDecision(dec, actions)}
+    <p class="p-muted">The decision is the engine's, under a synthetic development policy: not clinical advice and not a care instruction. The browser computes no action, urgency or expiry.</p>
+    <div class="p-actions">${receiptLink(dec.id, "Decision receipt")}${graphLink(dec.id, "Trace the evidence behind it")}</div>
+    <details class="p-engine-detail"><summary>Engine detail: rules, inputs and identifiers</summary>
     ${actions.map(([k, a]) => `<div class="p-card"><p class="eyebrow">${esc(nice(k))}</p>${dl([["Rules", esc((a.rules || []).map(nice).join(", "))], ["Spaces", esc((a.spaces || []).map(nice).join(", "))], ["Basis", (a.basis_ids || []).map(idChip).join(" ")]])}</div>`).join("")}
-    ${dl([["Abstains because", esc((dec.abstain_reasons || []).map(r => nice(r.split(":")[0])).join(", ") || "—")], ["Limitations", esc((dec.limitations || []).map(nice).join(", ") || "none")], ["Placement basis", esc(nice(dec.placement_basis))], ["Cut-off", esc(fmtTime(dec.cutoff))], ["Inputs", (dec.input_ids || []).map(idChip).join(" ")]])}
-    <div class="p-actions">${receiptLink(dec.id, "Decision receipt")}${graphLink(dec.id, "Decision evidence")}</div>`, t);
+    ${dl([["Abstains because", esc((dec.abstain_reasons || []).map(r => nice(r.split(":")[0])).join(", ") || "—")], ["Limitations", esc((dec.limitations || []).map(nice).join(", ") || "none")], ["Placement basis", esc(nice(dec.placement_basis))], ["Cut-off", esc(fmtTime(dec.cutoff))], ["Inputs", (dec.input_ids || []).map(idChip).join(" ")]])}</details>`, t);
+}
+
+/** The decision in plain words, from the engine's own fields only: what it supports, what stays
+ *  unknown, why (the records it rests on, each traceable in the graph), what to learn next, and
+ *  where revisions are compared. Nothing is inferred beyond those fields. */
+function plainDecision(dec, actions) {
+  const spaces = [...new Set(actions.flatMap(([, a]) => a.spaces || []))].map(nice);
+  const basis = [...new Set(actions.flatMap(([, a]) => a.basis_ids || []))];
+  const unknown = [...(dec.abstain_reasons || []).map(r => nice(r.split(":")[0])), ...(dec.limitations || []).map(nice)];
+  return `<ul class="p-plain" data-plain-decision>
+    <li><small>What the engine supports</small><p>${actions.length ? `${esc(actions.map(([k]) => nice(k)).join(" and "))}${spaces.length ? ` for ${esc(spaces.join(", "))}` : ""}.` : "No action."}</p></li>
+    <li><small>What remains unknown</small><p>${unknown.length ? esc(unknown.join("; ")) : "No limitation was reported with this decision; the cause of the change is not part of it."}</p></li>
+    <li><small>Why</small><p>It rests on ${esc(String(basis.length))} engine record${basis.length === 1 ? "" : "s"}${basis.length ? ":" : "."} ${basis.slice(0, 3).map(id => graphLink(id, ({mem_change: "the observed change", mem_baseline: "the baseline"})[idParts(id).type] || nice(idParts(id).type || shortId(id)))).join(" ")}</p></li>
+    <li><small>What to learn next</small><p><a class="text-button" href="#investigation">Evidence that could distinguish the explanations <span>→</span></a></p></li>
+    <li><small>What changed with new evidence</small><p><button type="button" class="text-button" data-jump-versions>Compare this decision's versions <span>↓</span></button></p></li>
+  </ul>`;
 }
 
 function casesPanel(d, t) {
@@ -111,6 +129,7 @@ async function versionsPicker(t) {
     paint(sel, objs.map(([k, id, label, hist]) => `<option value="${esc(id)}" data-hist="${esc(hist || "")}">${esc(label)}</option>`).join(""), t);
     const show = () => { const o = sel.selectedOptions[0]; if (o) versionTimeline($("#dc-versions"), o.value, o.textContent, t, o.dataset.hist || null); };
     sel.onchange = show; show();
+    document.querySelector("[data-jump-versions]")?.addEventListener("click", ev => { ev.preventDefault(); const d = objs.find(x => x[0] === "dec"); if (d) { sel.value = d[1]; show(); } sel.scrollIntoView({behavior: "smooth", block: "center"}); });
   } catch (e) { paint($("#dc-versions"), problem(e, "Versions"), t); }
 }
 

@@ -41,6 +41,7 @@ export function mount(route) {
     <section class="p-band" id="inv-investigations-band"><header class="p-band__head"><div><p class="eyebrow">Research-derived investigations</p><h2>Reanalysis of records the system already holds</h2></div><p>An investigation re-reads existing household records. Its finding is reanalysis, never new independent evidence.</p></header><div class="p-grid2" id="inv-investigations"></div></section>
     <section class="p-band" data-capability="acquisition"><header class="p-band__head"><div><p class="eyebrow">Evidence acquisition</p><h2>Requests, responses and qualification</h2></div><p>Receiving evidence, qualifying it and resolving a proposition are separate. A fulfilled request does not resolve anything by itself.</p></header><div id="inv-requests"></div><div id="inv-findings"></div></section>
   </div>`);
+  route.addEventListener("click", ev => { const b = ev.target.closest("[data-scroll]"); if (b) { ev.preventDefault(); document.querySelector(b.dataset.scroll)?.scrollIntoView({behavior: "smooth", block: "start"}); } });
   const history = route.querySelector('[data-investigation-view="history"]');
   for (const el of history.children) el.hidden = true;
   history.insertAdjacentHTML("beforeend", `<section class="history-layout p-live" data-capability="revision"><div class="history-intro"><p class="eyebrow">Revision history</p><h2>What the system believed, and why that changed.</h2><p>Every version stays readable as history. Comparisons are computed by the engine from stored versions.</p></div><div id="inv-history"></div></section>`);
@@ -133,6 +134,7 @@ function nbe(h, t) {
   const top = rec.recommended?.[0] && rec.candidates.find(c => c.kind === rec.recommended[0].kind && c.actor === rec.recommended[0].actor);
   paint($("#inv-nbe-top"), `${statusStrip({source: "live", mode: "actual", freshness: rec.freshness})}<p class="p-lede">Engine status: <strong>${esc(nice(rec.status))}</strong> · ${esc(plural(rec.recommended?.length || 0, "recommended request"))}</p>
     ${top ? candidateCard(top, rec, {action: true}) : empty(rec.status === "abstain" ? "The engine abstains: no useful authorised evidence." : "No recommended candidate.")}
+    <ol class="p-flowline" aria-label="From request to revision"><li>Request it here</li><li><button type="button" class="text-button" data-scroll="#inv-requests">the response is recorded and qualified</button></li><li><button type="button" class="text-button" data-scroll="#inv-hyp-detail">the explanations it bears on are revised</button></li><li><a href="#history">see what changed</a></li></ol>
     <a class="text-button" href="#inv-nbe-band">All ${esc(rec.candidates.length)} candidates <span>↓</span></a>${recScience(rec)}`, t);
   const groups = [["Can be requested now", c => c.eligibility === "executable_now" && c.operation !== "run_investigation"],
     ["Needs something this household lacks", c => c.eligibility === "requires_external_availability" && c.operation !== "run_investigation"],

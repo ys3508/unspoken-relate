@@ -13,12 +13,19 @@ import {EVIDENCE_FORMS} from "./investigation.js";
 import {hypotheticalDiff, open as openGraph} from "./graph-view.js";
 
 const $ = (s, r = document) => r.querySelector(s);
-let ctx = null, current = "baseline";
+// Questions a person would ask come first; replay and the parity control (an acceptance check that
+// the branch reproduces the record exactly) stay one click away. All eleven operations are offered.
+const QUESTIONS = ["source_ablation", "coverage_variation", "context_variation", "request_outcome", "additive", "scoped_removal", "substitution", "modality_ablation", "capability"];
+const CONTROLS = ["horizon_replay", "baseline"];
+const ordered = kinds => kinds.map(k => WHATIF_OPERATIONS.find(o => o.kind === k)).filter(Boolean);
+let ctx = null, current = "source_ablation";
 
 export function mount(route) {
   const shell = route.querySelector(".whatif-shell");
+  const opBtn = o => `<button type="button" role="radio" aria-checked="${o.kind === current}" data-op="${o.kind}" class="p-op ${o.kind === current ? "active" : ""}"><strong>${esc(o.title)}</strong><small>${esc(o.role === "control" ? "parity control" : o.summary)}</small></button>`;
+  const rest = WHATIF_OPERATIONS.filter(o => ![...QUESTIONS, ...CONTROLS].includes(o.kind));     // none today; never dropped
   shell.innerHTML = `<aside class="whatif-controls" data-capability="whatif"><p class="eyebrow">Eleven isolated operations</p>
-      <div class="p-ops" role="radiogroup" aria-label="What-if operation">${WHATIF_OPERATIONS.map(o => `<button type="button" role="radio" aria-checked="${o.kind === current}" data-op="${o.kind}" class="p-op ${o.kind === current ? "active" : ""}"><strong>${esc(o.title)}</strong><small>${esc(o.role === "control" ? "parity control" : o.summary)}</small></button>`).join("")}</div>
+      <div class="p-ops" role="radiogroup" aria-label="What-if operation"><p class="p-ops-group">What if…</p>${ordered(QUESTIONS).map(opBtn).join("")}${rest.map(opBtn).join("")}<p class="p-ops-group">Replay and controls</p>${ordered(CONTROLS).map(opBtn).join("")}</div>
       <p class="p-muted">No client-authored graph writes. Every branch is discarded after its report; the household record is never touched.</p></aside>
     <div class="whatif-canvas"><form id="wi-form" class="p-wi-form" novalidate></form><div id="wi-out" aria-live="polite"></div></div>`;
   shell.dataset.product = "mounted";
@@ -88,7 +95,7 @@ async function form(t) {
     paint(host, `<header><p class="eyebrow">${esc(op.role === "control" ? "Parity control" : "Transformation")} · ${esc(current)}</p><h2>${esc(op.title)}</h2><p>${esc(INTERACTIONS[current]?.intro || op.summary)}</p></header>
       ${statusStrip({source: "live", mode: "hypothetical"})}${schema ? "" : `<p class="p-note p-note--warn">The service published no schema for this operation.</p>`}
       <div class="p-wi-controls">${controls(current, c)}</div><div class="u-errors" role="alert" aria-live="polite"></div>
-      <div class="p-actions"><button type="submit" class="button dark" ${schema ? "" : "disabled"}>Run isolated simulation</button><button type="button" class="button outline" id="wi-graph" hidden>Show difference in the evidence graph</button></div>
+      <div class="p-actions"><button type="submit" class="button dark" ${schema ? "" : "disabled"}>Run isolated simulation</button><button type="button" class="button outline" id="wi-graph" hidden>Show the affected dependencies in the evidence graph</button></div>
       <details class="p-raw"><summary>Operation <span>advanced · exact request</span></summary><pre id="wi-preview"></pre></details>`, t);
     const sync = () => { host.querySelectorAll("[data-when]").forEach(d => { const sel = host.querySelector('[name="evidence_type"],[name="mode"]'); d.hidden = sel && d.dataset.when !== sel.value; }); preview(c); };
     host.querySelectorAll("select,input").forEach(i => i.addEventListener("change", sync));
@@ -160,12 +167,34 @@ async function runOp(c, t) {
       paint(out, report(env, operation), t);
       const g = $("#wi-graph"); g.hidden = env.status !== "hypothetical_result" || !c.m.change;
       g.onclick = () => { openGraph(c.m.change.id).then(() => hypotheticalDiff(operation)); };
-    } catch (e) { paint(out, problem(e, "What-if"), t); }
+    } catch (e) {
+      const to = e.error?.code === "operation_timeout";
+      paint(out, to ? `<div class="p-problem" role="alert" data-error-code="operation_timeout"><strong>This What-if took longer than the shared demo allows (${esc(e.error.timeout_seconds || 120)} s).</strong> It ran in an isolated branch, so nothing in the household changed. Please run it again in about ${esc(e.error.retry_after_seconds || 30)} seconds.</div>` : problem(e, "What-if"), t);
+    }
   });
 }
 
 const short = v => Array.isArray(v) ? (v.length > 3 ? `${v.length} items` : v.filter(x => x !== null && x !== undefined).map(x => typeof x === "object" ? (Array.isArray(x) ? x.filter(Boolean).join(" ") : x.class || x.key || JSON.stringify(x)) : nice(x)).join(", ") || "none") : v && typeof v === "object" ? JSON.stringify(v).slice(0, 80) : nice(v ?? "none");
 const JUDGEMENT = ["ChangeRecord", "Hypothesis", "EvidenceRecommendation", "DecisionVersion", "CareCase"];
+
+/** One line of answers, from the engine's comparison only: what the record is, what the branch
+ *  changed, which judgements differ, which judgement types are unchanged, and whether the
+ *  authoritative household state stayed untouched. */
+function summaryRow(d, judge, cmp, iso) {
+  const by = cmp.by_label || {};
+  // The engine's comparison lists every derived object that differs (compare.diff); a type it does
+  // not list is identical in the branch. No count of unchanged objects is reported, so none is shown.
+  const identical = !!cmp.identical;
+  const NAMES = {ChangeRecord: "change record", Hypothesis: "explanations", EvidenceRecommendation: "next evidence", DecisionVersion: "care decision", CareCase: "care cases"};
+  const intact = Object.keys(iso).length && Object.values(iso).every(Boolean);
+  return `<ul class="p-wi-summary" data-wi-summary>
+    <li><small>Actual</small><strong>${esc(plural(d.actual_records || 0, "record"))}</strong><span>the household journal</span></li>
+    <li><small>Hypothetical change</small><strong>+${esc(d.changes?.added?.length || 0)} · −${esc(d.changes?.removed?.length || 0)}</strong><span>records in the branch only</span></li>
+    <li><small>Judgements that differ</small><strong>${esc(judge.length)}</strong><span>${judge.length ? esc([...new Set(judge.map(([k]) => NAMES[k.split("|")[0]] || k.split("|")[0]))].join(", ")) : "none"}</span></li>
+    <li><small>Unchanged</small><strong>${identical ? "Everything" : "All else"}</strong><span>${identical ? "the branch equals the record" : `the engine lists every difference; ${esc(JUDGEMENT.filter(l => !by[l]).map(l => NAMES[l]).join(", ") || "no judgement type")}: no difference`}</span></li>
+    <li><small>Isolation</small><strong>${intact ? "Record untouched" : Object.keys(iso).length ? "CHECK" : "Not reported"}</strong><span>store, journal, queue, notifications</span></li>
+  </ul>`;
+}
 
 export function report(env, operation) {
   const d = env.data || {}, refused = env.status === "refusal" || d.status === "refused";
@@ -183,6 +212,7 @@ export function report(env, operation) {
     <h3>${esc(d.result_kind === "reconstructed_replay" ? "Reconstructed replay — not actual history" : d.result_kind === "baseline" ? "Parity control" : "Hypothetical branch")}</h3><p class="p-muted">${esc(d.label || "")}</p>
     ${isoHTML}
     ${operation.kind === "baseline" ? `<p class="p-parity" data-parity="${cmp.identical ? "identical" : "different"}"><strong>Parity:</strong> ${cmp.identical ? "the branch equals the actual record" : "the branch differs from the actual record"} (semantically ${cmp.semantically_identical ? "identical" : "different"}).</p>` : ""}
+    ${summaryRow(d, judge, cmp, iso)}
     <div class="u-compare"><div class="u-panel"><h4>Actual record</h4><p>${esc(plural(d.actual_records || 0, "record"))} in the household journal.</p></div><div class="u-panel"><h4>Hypothetical branch</h4><p>${esc(plural(d.changes?.added?.length || 0, "record"))} added · ${esc(plural(d.changes?.removed?.length || 0, "record"))} removed · ${esc(plural(rej.length, "input"))} rejected</p></div></div>
     <h4 class="p-subhead">Judgement changes <small>${judge.length}</small></h4>${judge.length ? changedBlock(judge) : empty("No change record, hypothesis, recommendation, decision or case changed.")}
     ${rows.length ? `<table class="u-table p-bylabel"><caption>Engine comparison by object type</caption><thead><tr><th scope="col">Type</th><th scope="col">Changed</th><th scope="col">Only actual</th><th scope="col">Only hypothetical</th><th scope="col">Knowledge time only</th></tr></thead><tbody>${rows.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${v.changed}</td><td>${v.only_actual}</td><td>${v.only_hypothetical}</td><td>${v.changed_knowledge_time_only}</td></tr>`).join("")}</tbody></table>` : ""}

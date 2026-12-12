@@ -197,7 +197,9 @@ class ProductAPI:
         return self.env("label_audit", LA.label_audit(self.store, grant, scope_id))
 
     # ---------------------------------------------------------------- typed graph queries (R40)
-    def graph(self, grant: Grant, scope_id: str, operation: str, **p) -> dict:
+    def graph(self, grant: Grant, scope_id: str, operation: str, /, **p) -> dict:
+        # `operation` is positional-only: hypothetical_diff's body carries its own `operation` (the
+        # What-if operation), which must reach `p` (Gate 4 F4-11).
         if operation not in GQ.OPERATIONS:
             raise InvalidRequest(f"unknown_graph_operation:{operation}")
         s, g = self.store, grant

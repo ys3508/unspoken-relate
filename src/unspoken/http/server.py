@@ -45,7 +45,13 @@ def _origins(allow_origin) -> frozenset[str]:
 EXPOSED = "X-Request-Id, X-Api-Contract"
 
 
-def make_handler(service: Service, *, allow_origin=None):
+VISITOR_HEADER, NETWORK_HEADER = "X-Unspoken-Visitor", "X-Unspoken-Network"
+
+
+def make_handler(service: Service, *, allow_origin=None, trust_gateway: bool = False):
+    """`trust_gateway`: read the visitor and network keys the staging gateway sets (F4-01). Only
+    for a service reachable from that gateway alone (bound to localhost in the image): the gateway
+    drops any such header a client sends."""
     origins = _origins(allow_origin)
 
     class Handler(BaseHTTPRequestHandler):
@@ -64,6 +70,9 @@ def make_handler(service: Service, *, allow_origin=None):
         def _send(self, status: int, payload: dict, request_id: str) -> None:
             raw = json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
             self.send_response(status)
+            retry = (payload.get("error") or {}).get("retry_after_seconds") if isinstance(payload, dict) else None
+            if status in (429, 503) and isinstance(retry, int):
+                self.send_header("Retry-After", str(retry))
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
@@ -81,6 +90,10 @@ def make_handler(service: Service, *, allow_origin=None):
         def _error(self, status: int, code: str, message: str, request_id: str, **extra) -> None:
             self._send(status, {"error": {"code": code, "message": message, **extra}, "request_id": request_id},
                        request_id)
+
+        def _key(self, name: str) -> str | None:
+            v = (self.headers.get(name) or "").strip()
+            return v if 8 <= len(v) <= 128 and v.replace("-", "").replace("_", "").isalnum() else None
 
         def _token(self) -> str | None:
             h = self.headers.get("Authorization", "")
@@ -167,12 +180,17 @@ def make_handler(service: Service, *, allow_origin=None):
                 return s.envelope("metrics", s.metrics_view())
             if rel == "/session":
                 if method == "POST":
-                    return s.create_session(self._body().get("scenario"))
+                    b = self._body()
+                    who = {"visitor": self._key(VISITOR_HEADER), "network": self._key(NETWORK_HEADER)} \
+                        if trust_gateway else {}
+                    return s.create_session(b.get("scenario"), replace_own=b.get("replace_own") is True, **who)
                 if method == "DELETE":
                     return s.end(t)
                 if method == "GET":
                     ss = s.session(t)
                     return s.envelope("session", s._session_view(ss), host=ss.host)
+            if method == "POST" and rel == "/session/release":
+                return s.release(t)
             if method == "POST" and rel == "/session/actor":
                 return s.select_actor(t, self._body().get("actor_id"))
             if method == "POST" and rel == "/session/reset":
@@ -212,8 +230,10 @@ def _int(v) -> int:
         raise e from None
 
 
-def serve(service: Service, host: str = "127.0.0.1", port: int = 8765, *, allow_origin: str | None = None):
-    httpd = ThreadingHTTPServer((host, port), make_handler(service, allow_origin=allow_origin))
+def serve(service: Service, host: str = "127.0.0.1", port: int = 8765, *, allow_origin: str | None = None,
+          trust_gateway: bool = False):
+    httpd = ThreadingHTTPServer((host, port), make_handler(service, allow_origin=allow_origin,
+                                                           trust_gateway=trust_gateway))
     httpd.daemon_threads = True
     return httpd
 
@@ -232,6 +252,10 @@ def parse_args(argv=None, env=None):
     ap.add_argument("--allow-origin", default=env.get("UNSPOKEN_ALLOW_ORIGIN"))
     ap.add_argument("--ttl", type=int, default=int(env.get("UNSPOKEN_TTL") or 1800))
     ap.add_argument("--max-sessions", type=int, default=int(env.get("UNSPOKEN_MAX_SESSIONS") or 8))
+    ap.add_argument("--per-visitor", type=int, default=int(env.get("UNSPOKEN_SESSIONS_PER_VISITOR") or 2))
+    ap.add_argument("--per-network", type=int, default=int(env["UNSPOKEN_SESSIONS_PER_NETWORK"])
+                    if env.get("UNSPOKEN_SESSIONS_PER_NETWORK") else None)
+    ap.add_argument("--trust-gateway", action="store_true", default=env.get("UNSPOKEN_TRUST_GATEWAY") == "1")
     a = ap.parse_args(argv)
     if not a.bundle:
         ap.error("--bundle (or UNSPOKEN_BUNDLE) is required")
@@ -244,8 +268,12 @@ def parse_args(argv=None, env=None):
 def main(argv=None) -> int:
     a = parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    svc = Service(a.bundle, mode=a.mode, data_dir=a.data, ttl_seconds=a.ttl, max_sessions=a.max_sessions)
-    httpd = serve(svc, a.host, a.port, allow_origin=a.allow_origin)
+    if a.trust_gateway and a.host not in ("127.0.0.1", "::1", "localhost"):
+        raise SystemExit("--trust-gateway needs a service bound to localhost (only the gateway may reach it)")
+    svc = Service(a.bundle, mode=a.mode, data_dir=a.data, ttl_seconds=a.ttl, max_sessions=a.max_sessions,
+                  per_visitor=a.per_visitor, per_network=a.per_network)
+    svc.start_sweeper()
+    httpd = serve(svc, a.host, a.port, allow_origin=a.allow_origin, trust_gateway=a.trust_gateway)
     log.info(json.dumps({"event": "listening", "host": a.host, "port": httpd.server_address[1], "mode": a.mode,
                          "allowed_origins": sorted(_origins(a.allow_origin))}))
     try:

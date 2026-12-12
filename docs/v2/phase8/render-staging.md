@@ -104,19 +104,63 @@ The owner authorised a public competition demo. With `PUBLIC_DEMO=true` (set in 
   | `MAX_INFLIGHT` | `24` | Requests in flight across all visitors; beyond it the gateway answers 503 |
 
   Requests over a limit get 429 with `Retry-After`. The full browser suite peaks at about 263 requests per minute and 16 sessions per run.
-- **Capacity.** `UNSPOKEN_MAX_SESSIONS` (default 6) still caps the households held in memory. When every slot is taken, the workspace says "The demo is at capacity" with a Retry button. It never substitutes fixture data.
+- **Capacity.** `UNSPOKEN_MAX_SESSIONS` (default 12) still caps the households held in memory. When every slot is taken, the workspace says so with the time until a slot frees and a Retry button (see *Session lifecycle and quotas* below). It never substitutes fixture data.
 - **Label.** Every page reads "Public demo · synthetic data only · not independently accepted · commit …" until independent acceptance.
 - **Returning to reviewer-only access.** Delete `PUBLIC_DEMO` (or set it to `false`) and keep `ACCESS_KEY`.
 
-## Session capacity (measured 2026-12-11)
+## Session lifecycle and quotas (Gate 4 F4-01, F4-04, F4-06)
 
-- **Idle timeout.** `UNSPOKEN_TTL` is an idle timeout: every use of a session extends it. An active visitor is never cut off. A session whose tab closed without ending it frees its slot after 15 minutes of inactivity.
-  - Before this change, sessions expired a fixed time after creation, so abandoned sessions held slots for the full hour.
-  - That exhausted the 6 slots on Render during the browser runs, which then returned 503 `session_capacity` to new visitors.
-- **The browser suite cleans up.** It now ends every session it opens, including when a section fails.
-- **Memory.**
-  - Locally (macOS RSS, approximate), the service used about 57 MB with no sessions and 60–72 MB with 1–6 households.
-  - Service RSS peaked at about 83 MB during a full suite run.
-  - The Starter instance has 512 MB, so 12 concurrent households is a conservative limit.
-  - CPU (0.5) is the tighter constraint: one household took about 17 s to build on Render.
-  - The Render Metrics page is the authority for production memory.
+**Render dashboard values override the image.** The service on Render was created in the dashboard, not from `render.yaml`. Its environment variables therefore win over the image defaults: on 2026-12-11 the live `/ready` still reported `max_sessions: 6` after the image default became 12. Set them in **Dashboard → Environment**:
+
+| Variable | Value | Meaning |
+|---|---|---|
+| `UNSPOKEN_MAX_SESSIONS` | `12` | households in memory at once |
+| `UNSPOKEN_TTL` | `900` | idle timeout in seconds (each use extends it) |
+| `UNSPOKEN_SESSIONS_PER_VISITOR` | optional, default `2` | households one browser may hold |
+| `UNSPOKEN_SESSIONS_PER_NETWORK` | optional, default half of the maximum | households one client address may hold |
+
+**Lifecycle.**
+
+| Event | What happens |
+|---|---|
+| First visit in a tab | A household is built (about 20 s on Render). The session token is kept in that tab's `sessionStorage`. |
+| Reload, route change or hash change | The same session continues (`GET /api/1/session`). Nothing is rebuilt. |
+| Another tab or window | That tab gets its own household, up to the per-browser quota. |
+| A third tab (quota reached) | `429 visitor_session_limit`. The page explains this and offers **Start here instead**, which explicitly ends that browser's least recently used household. Another visitor's session is never ended to admit someone. |
+| Tab closed or navigated away | `POST /api/1/session/release` (keepalive). The session is kept 45 s for a reload, then expires. |
+| No use for `UNSPOKEN_TTL` seconds | Expires. A background sweeper closes its native Relate store and deletes its directory within about 15 s, without needing traffic. |
+| Household selector changed | The old session is ended before the new household is built. |
+| Expired, or service restarted or redeployed | The next call gets `401 session_invalid`. The page withholds values and offers **Start a new session**; nothing is shown from memory. In-memory sessions are not durable across restarts. The persistent native Relate judge artifact is separate and unaffected. |
+
+**Admission (server side, one lock, so concurrent creation cannot overshoot).**
+- A slot is reserved before the household is built. If the build fails, the slot is returned.
+- Quotas are enforced in this order: per browser (`visitor_session_limit`, 429), per network (`network_session_limit`, 429), then overall capacity (`session_capacity`, 503).
+- Each refusal carries `retry_after_seconds` and a `Retry-After` header: the time until the next idle session expires.
+- **Visitor and network keys.** The gateway gives each browser an opaque random cookie (`unspoken_visitor`, no personal data). It gives each client address a salted hash (the address never reaches the service).
+  - The service reads these keys only with `UNSPOKEN_TRUST_GATEWAY=1` (set by `run.sh`), and only when bound to localhost.
+  - A client's own `X-Unspoken-*` headers are dropped by the gateway.
+  - A script without cookies gets a fresh visitor id per request, so it is bounded by its network's quota.
+- **Shared networks.** One address may hold half the slots (6 of 12). Several judges behind one office address are admitted, and a single address cannot take every slot.
+
+**Readiness (F4-04).**
+- `/healthz` (the gateway) and `/health` are liveness only. A full service stays healthy, so Render does not restart it.
+- `/ready` reports:
+  - `ready` (operational);
+  - `serving_existing_sessions`;
+  - `admission`: `accepting_new_sessions`, occupancy, quotas and the idle timeout, plus a `reason` and `retry_after_seconds` when full.
+
+**Measured resources (local, macOS arm64, Python 3.14, relate-db 1.6.0, the deployed bundle; 2026-12-11).**
+- **Physical footprint of the service process** (`footprint`; RSS is not used because macOS compresses memory):
+
+  | Households | Footprint |
+  |---|---|
+  | 0 | 89 MB |
+  | 6 | 104 MB |
+  | 12 | 132 MB |
+  | All 12 ended | 88 MB (released) |
+
+  That is about 3.6 MB per household. 12 households are well inside the Starter instance's 512 MB.
+- **What was not measured:** the transient memory of a What-if branch rebuild, which builds a second temporary household, and Linux memory on Render itself. The Render Metrics page is the authority there.
+- **CPU is the constraint, not memory.** One household took 17–25 s to build on Render's 0.5 CPU. Locally, 3 simultaneous arrivals took about 53 s each, because the builds share the CPU.
+  - Reusing sessions on reload and across routes is what keeps this to one build per tab.
+  - More CPU (Render Standard, 1 CPU) would shorten builds. It is not needed for capacity or memory: an owner decision, not a requirement.

@@ -7,7 +7,7 @@
 // Usage: ACCESS_KEY=<key> BACKEND=http://127.0.0.1:8775 PORT=4190 node staging/server.mjs
 import {createServer, request as httpRequest} from "node:http";
 import {readFile} from "node:fs/promises";
-import {createHmac, timingSafeEqual} from "node:crypto";
+import {createHash, createHmac, randomBytes, timingSafeEqual} from "node:crypto";
 import {extname, join, normalize} from "node:path";
 
 // PUBLIC_DEMO=true: anyone may open the product without a key (a public competition demo). The
@@ -20,7 +20,7 @@ if (!PUBLIC && KEY.length < 16) { console.error("ACCESS_KEY (16+ characters) is 
 const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : d; };
 // Per-visitor limits (all configurable): API requests per minute, new sessions per 10 minutes, and
 // requests in flight across everyone (beyond it the gateway answers 503 instead of queueing).
-const LIMIT_API = num(process.env.RATE_API_PER_MIN, 600), LIMIT_SESSIONS = num(process.env.RATE_SESSIONS_PER_10MIN, 20),
+const LIMIT_API = num(process.env.RATE_API_PER_MIN, 600), LIMIT_SESSIONS = num(process.env.RATE_SESSIONS_PER_10MIN, 10),
       MAX_INFLIGHT = num(process.env.MAX_INFLIGHT, 24);
 const BACKEND = new URL(process.env.BACKEND || "http://127.0.0.1:8775");
 const PORT = Number(process.env.PORT || 4190);
@@ -40,6 +40,17 @@ const BANNER = `<style>body{padding-bottom:26px}@media(max-width:640px){body{pad
 // cf-connecting-ip itself); the socket address otherwise.
 const clientIp = req => String(req.headers["cf-connecting-ip"] || req.headers["true-client-ip"]
   || String(req.headers["x-forwarded-for"] || "").split(",")[0] || req.socket.remoteAddress || "?").trim();
+// F4-01: the service enforces session quotas per browser and per network. This gateway gives each
+// browser an opaque visitor id (a random cookie, no personal data) and each client address an opaque
+// network key (a salted hash; the address itself never reaches the service). A client without the
+// cookie (a script, or a browser refusing cookies) is one visitor per network, so dropping or never
+// keeping the cookie does not multiply the per-visitor quota.
+const SALT = randomBytes(16);
+const VISITOR_COOKIE = /(?:^|;\s*)unspoken_visitor=([A-Za-z0-9_-]{22})(?:;|$)/;
+const visitorOf = req => VISITOR_COOKIE.exec(req.headers.cookie || "")?.[1] || null;
+const newVisitor = () => randomBytes(16).toString("base64url");
+const visitorCookie = (req, id) => `unspoken_visitor=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400${secure(req) ? "; Secure" : ""}`;
+const networkOf = req => createHash("sha256").update(SALT).update(clientIp(req)).digest("base64url").slice(0, 32);
 const visitors = new Map();
 setInterval(() => { const t = Date.now(); for (const [k, v] of visitors) if (t - v.seen > 15 * 60000) visitors.delete(k); }, 60000).unref();
 function limited(req, url) {
@@ -107,7 +118,8 @@ const server = createServer(async (req, res) => {
     res.on("close", release); res.on("finish", release);
     return proxy(req, res);
   }
-  const viaBasic = via === "basic" ? {"Set-Cookie": sessionCookie(req)} : {};
+  const cookies = [...(via === "basic" ? [sessionCookie(req)] : []), ...(visitorOf(req) ? [] : [visitorCookie(req, newVisitor())])];
+  const viaBasic = cookies.length ? {"Set-Cookie": cookies} : {};
   if (url.pathname === "/") { res.writeHead(302, headers({Location: START, ...viaBasic})).end(); return; }
   const p = normalize(join(ROOT, decodeURIComponent(url.pathname)));
   if (!p.startsWith(ROOT) || /\/(node_modules|tests|staging|tools)\//.test(p)) { log(req, 404); res.writeHead(404, headers()).end(); return; }
@@ -123,8 +135,10 @@ function proxy(req, res) {
   const out = httpRequest({hostname: BACKEND.hostname, port: BACKEND.port, method: req.method, path: req.url,
     // The reviewer key never reaches the service: cookies and HTTP Basic credentials stop here; only
     // the service's own Bearer session token is forwarded.
-    headers: Object.fromEntries(Object.entries(req.headers).filter(([k, v]) =>
-      !["host", "cookie", "connection"].includes(k) && !(k === "authorization" && !/^Bearer\s/i.test(String(v)))))}, up => {
+    // A client's own x-unspoken-* headers are dropped; the gateway sets the visitor and network keys.
+    headers: {...Object.fromEntries(Object.entries(req.headers).filter(([k, v]) =>
+      !["host", "cookie", "connection"].includes(k) && !k.startsWith("x-unspoken-") && !(k === "authorization" && !/^Bearer\s/i.test(String(v))))),
+      "x-unspoken-visitor": visitorOf(req) || `n-${networkOf(req)}`, "x-unspoken-network": networkOf(req)}}, up => {
     log(req, up.statusCode);
     const h = {...up.headers}; delete h["access-control-allow-origin"];
     res.writeHead(up.statusCode, headers(h)); up.pipe(res);

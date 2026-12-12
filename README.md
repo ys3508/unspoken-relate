@@ -87,7 +87,19 @@ reg = RegistryStore.open_release("var/judge/stores/registry.rl", "var/judge/stor
 reg.query("MATCH (c:ScientificClaim) RETURN c.id AS id, c.scenario_key AS s ORDER BY id")
 ```
 
-- **Judge queries:** `queries.json` lists every judge query with its text, parameters and the rows it returned.
+- **Nine executable read-only queries** in `queries.json` (each with its Cypher text, parameters and the rows it returned; re-executed against the reopened read-only stores before release, with identical rows; committed copy: [docs/v2/phase7/examples/queries.json](docs/v2/phase7/examples/queries.json)):
+
+  | Query | Store | What it answers |
+  |---|---|---|
+  | `exact_version_lineage` | household | the exact-version evidence lineage of the current H5 hypothesis |
+  | `reverse_impact` | household | the derived versions that depend, directly or transitively, on one coverage verification |
+  | `recommendation_dependencies` | household | what the current recommendation tests and depends on |
+  | `selective_revision` | household | every version of each hypothesis, and what superseded what |
+  | `coverage_to_observation` | household | the observations each channel produced, and its coverage windows |
+  | `coverage_windows` | household | coverage windows per channel, with status and basis |
+  | `request_fulfilment` | household | an evidence request and the exact evidence that fulfilled it |
+  | `typed_scientific_relationships` | registry | typed relationships out of one S9 claim |
+  | `applicability_path` | registry | product constraints of the motion modality and the scenarios they bound |
 - **Household store:** opens through `unspoken.store.base.Store.open("relate", path, ...)` behind the authorisation gateway. A raw read-only Cypher query needs a researcher grant, and only on a synthetic store.
 - **More:** the [judge artifact guide](docs/v2/phase7/judge-artifact.md).
 
@@ -104,10 +116,10 @@ The deployed image is `deploy/staging/Dockerfile` (one container: the service on
 | Item | Status |
 |---|---|
 | **Gate 3 (Phase 7 engine)** | **Independently verified PASS on `fae6a2b` and accepted by the owner.** The reviewer reproduced the full regression: 611 pass, 0 failures, 1 disclosed skip. |
-| **Engine in this branch** | The Gate 3 engine corrections are carried into Phase 8 (`72a1f56`, from `fae6a2b`). The independent reviewer confirmed the engine is identical apart from the new service layers, a read-only store helper, EF-001 and a docstring (F4-05, being restored). |
+| **Engine in this branch** | The Gate 3 engine corrections are carried into Phase 8 (`72a1f56`, from `fae6a2b`). The independent reviewer confirmed the engine is identical apart from the new service layers, a read-only store helper, EF-001 and a docstring (F4-05, now restored). |
 | **EF-001** (shared source vs shared coverage context) | Corrected; the independent engine-level controls PASS (Gate 4 checkpoint 1). |
 | **Linux** | GitHub Actions run [48859358848](https://github.com/ys3508/unspoken-relate/actions/runs/48859358848) on `4275113`: the x86_64 and arm64 jobs succeeded (tests plus a container build). |
-| **Gate 4 (independent, in progress)** | Checkpoint 1 is open, with P1 F4-01 (public-demo session capacity) and P2 findings on command-outcome reporting. Corrections are in progress. **Gate 4 has not passed, and UIB acceptance has not been claimed.** |
+| **Gate 4 (independent, in progress)** | Checkpoint 1 raised F4-01 (P1: public-demo session capacity), F4-02/F4-03/F4-04 (P2: command outcomes, readiness) and two advisories. Corrections are committed on this branch with tests ([render-staging.md](docs/v2/phase8/render-staging.md#session-lifecycle-and-quotas-gate-4-f4-01-f4-04-f4-06)) and await the reviewer's recheck. **Gate 4 has not passed, and UIB acceptance has not been claimed.** |
 | **Phase 8 product** | Implemented and tested by the developer; not independently accepted. |
 
 Review records: [docs/v2/review/](docs/v2/review/).
@@ -141,7 +153,7 @@ Review records: [docs/v2/review/](docs/v2/review/).
 - **Synthetic authorisation.** Actors are labelled "synthetic, unauthenticated". The engine enforces their grants, but there is no real identity system.
 - **Development rules.** Memory, hypothesis and care parameters are unvalidated development values. The engine names no cause, computes no risk and makes no diagnosis.
 - **Science as context.** The registry is a synthetic, reviewed fixture. It informs reasoning but is never counted as household evidence.
-- **Demo capacity.** One instance holds a limited number of private households at once. Idle sessions are released after 15 minutes. When all slots are in use, the app says so and offers a retry, instead of showing anything else.
+- **Demo capacity.** One instance holds up to 12 private households (about 3.6 MB each, measured). A browser may hold 2, a network half. A reload continues the same household. Closed tabs free their slot after 45 s, idle sessions after 15 minutes. When all slots are in use, the app says when one frees and offers a retry. Demo sessions live in memory and do not survive a redeploy ([details](docs/v2/phase8/render-staging.md#session-lifecycle-and-quotas-gate-4-f4-01-f4-04-f4-06)).
 
 ## Tools and AI use
 

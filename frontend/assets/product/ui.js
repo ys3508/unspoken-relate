@@ -48,7 +48,16 @@ export function commandResult(cmd) {
     ? `<p class="p-note" data-request-effect="applied">The engine applied this event: request ${esc(nice((eff.state || "").toLowerCase()))}.</p>`
     : `<div class="p-problem" role="alert" data-request-effect="refused" data-error-code="${esc(eff.refusal || "not_recorded")}">${stateBadge("refused")}<div><strong>${eff.request_version === null && d.note === "request_not_opened" ? "The engine did not open a request." : "The engine refused this event."}</strong> The command was journalled, but nothing was acquired.
         <code>${esc(eff.refusal || "reason not recorded")}</code><small>${esc(eff.refusal_source === "revision_log_this_process" ? "Reason from this service process's revision log." : eff.refusal_source === "store" ? "Reason recorded with the request." : "The reason is no longer available (the service restarted); it is not guessed.")}</small></div></div>`;
-  return `<div class="p-cmd" data-command="${esc(cmd.id || cmd.command_id)}" data-outcome="${esc(cmd.outcome ?? "none")}"${eff ? ` data-applied="${eff.applied ? "true" : "false"}"` : ""}>
+  // F4-02/F4-03: what the engine actually did (`result`, from `effect`), shown first. A journal
+  // "accepted" only means the record was stored; success is shown only for `applied`.
+  const res = cmd.result, why = cmd.effect?.reason, src = cmd.effect?.source;
+  const RES = {applied: ["ok", "Applied by the engine"], refused: ["refused", "Refused by the engine: nothing changed"],
+    pending: ["pending", "Not finished yet"], failed: ["failed", "Revision work parked"], rejected: ["refused", "Rejected: not recorded"],
+    no_change: ["info", "No change: the same record was already recorded"], quarantined: ["failed", "Held by the ingestor: not applied"], unknown: ["unavailable", "Effect unknown: not recorded after a restart"]};
+  const [tone, label] = RES[res] || [];
+  const resultLine = !res ? "" : `<p class="p-cmd__result p-cmd__result--${esc(tone)}" data-cmd-result="${esc(res)}"><strong>${esc(label)}</strong>${why ? ` <code>${esc(why)}</code>` : ""}${res !== "applied" && src === "revision_log_this_process" ? ` <small>reason from this service process; not kept across a restart</small>` : ""}</p>`;
+  return `<div class="p-cmd" data-command="${esc(cmd.id || cmd.command_id)}" data-outcome="${esc(cmd.outcome ?? "none")}" data-result="${esc(res ?? "none")}"${eff ? ` data-applied="${eff.applied ? "true" : "false"}"` : ""}>
+    ${resultLine}
     <div class="p-cmd__head"><span>Journal outcome <strong data-cmd-outcome>${esc(nice(cmd.outcome ?? (cmd.error ? "not recorded" : "unknown")))}</strong></span><span>Revision ${rev}</span>${cmd.repeated_request ? chip("repeated request · stored outcome", "info") : ""}</div>
     ${dl([["Command id", `<code>${esc(cmd.id || cmd.command_id)}</code>`], cmd.journal_seq ? ["Journal position", esc(cmd.journal_seq)] : null,
       cmd.node_id ? ["Recorded as", idChip(cmd.node_id)] : null, d.by_status ? ["Queued work", esc(Object.entries(d.by_status).map(([k, v]) => `${k} ${v}`).join(" · "))] : null,
