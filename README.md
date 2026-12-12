@@ -2,6 +2,8 @@
 
 **A home that remembers everyday patterns, investigates meaningful changes, and keeps every conclusion connected to its evidence: built on Relate.**
 
+![Unspoken: hear what they don't say](docs/images/00-homepage-hero.png)
+
 Unspoken is a privacy-first research prototype about camera-free household sensing for older adults. This repository is its entry for the [Relate by Neo4j Hackathon](https://relate.devpost.com/). It adds a connected-context intelligence layer to the earlier Unspoken research, with a native Relate graph ([`relate-db`](https://pypi.org/project/relate-db/) 1.6.0) as the authoritative store.
 
 | | |
@@ -65,6 +67,10 @@ Eleven operations run on an isolated Relate branch. Actual and hypothetical outc
 
 Each visitor gets a private, freshly built synthetic household: a native Relate store held in memory for that session. Building it takes about 20 seconds. Pick a household and a point of view ("Viewing as" a carer, clinician, analyst and so on). Every value on screen comes from the live engine, and nothing is static.
 
+| Investigation: six explanations stay open, and the engine asks what to learn next | Selective revision: only the affected explanation moves to version 2 |
+|---|---|
+| ![Investigation and next best evidence](docs/images/03-investigation-next-best-evidence.png) | ![Selective belief revision](docs/images/05-selective-belief-revision.png) |
+
 | Area | What it shows |
 |---|---|
 | **Guided Investigation** | Seven steps, from an observed change through evidence, open explanations, next evidence, revision and receipt |
@@ -83,6 +89,8 @@ Each visitor gets a private, freshly built synthetic household: a native Relate 
 **18 engine capabilities** are published by the service's discovery endpoint, and **11 What-if schemas** by `/api/1/what_if/schemas`. What each actor may use is decided by the engine and shown in the app ("Your access").
 
 ## How it uses Relate
+
+![Native Relate evidence graph: a change traced to its day summaries, sensors and coverage](docs/images/06-native-relate-evidence-graph.png)
 
 ### Two modes, one engine
 
