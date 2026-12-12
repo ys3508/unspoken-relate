@@ -255,3 +255,87 @@ Probe `probes/inventory.py` and `probes/inv2.py`.
 | Frontend, F-01, browser parity | Excluded (conflict) |
 
 **Status: not acceptable** (open P1 F4-01 and F4-11). Next checkpoint: D-04 execution lifecycle, D-10 historical and pinned receipts, F4-01 and F4-11 re-verification when corrected, and Linux evidence at the frozen candidate.
+
+---
+
+# Checkpoint 3: competition candidate `68800bd71256b9a42677e801a206d3b06eefff92` (2026-12-11)
+
+## C3.0 Process incident (disclosed)
+
+One of my first gateway probes ran on port 4199, which was already bound by a process I had not started (`node staging/server.mjs`, PID 45926, started 17:25, most likely the owner's local recording gateway).
+- My own gateway failed to bind (`EADDRINUSE`), so the first `gw.py` run (about 10 session creates and deletes) went to **that** process.
+- Every session token I received was ended immediately (`DELETE /session`). I sent no other commands to it, and it is still running, untouched.
+- Those results are void. All gateway results below come from my own gateway on port 4291 in front of my own service on port 8799. Neither the public demo nor production was used.
+
+## C3.1 Candidate provenance and change scope
+
+- `68800bd` is on `v2/phase8-product-integration`. Its commit carries no Devin marker.
+- **Changes since `f62f3c8`:**
+  - `http/server.py`, `service/app.py` and `service/host.py`;
+  - `frontend/staging/server.mjs` and `deploy/staging/run.sh`;
+  - `product/api.py` and `product/manifest.py`;
+  - `trace/api.py` (docstring);
+  - **`hypothesis/engine.py`** (adoption rule extracted into `adoption_refusal`; the logic is moved unchanged, by diff reading);
+  - tests: `test_gate4_corrections.py` (new) and `test_phase8_service.py`.
+- **Gate 3 does not carry over** to `hypothesis/engine.py`. The extraction is behaviour-preserving by inspection, and D-12 behaviour was re-verified at runtime below.
+- **Environment:** isolated local service built from `68800bd`, bundle `phase8-synthetic-df0e73a5c10e-83e9fcd2551b`, `--trust-gateway`, max 6. Gateway: `frontend/staging/server.mjs` on 4291, `PUBLIC_DEMO=true`.
+
+## C3.2 Correction verification
+
+| Finding | Independent observation | Disposition |
+|---|---|---|
+| **F4-01** (P1) | **Service** with valid gateway keys: visitor A third create → `429 visitor_session_limit`; fourth session on one network → `429 network_session_limit` (`retry_after` given); another network admitted; `replace_own` ends only the caller's own least recently used session. **Gateway (own instance):** a cookieless client spoofing `X-Unspoken-*` headers: the headers are dropped (the gateway sets its own network-keyed visitor id), so the third create → `429`; extra cookieless "browsers" from one address share the network visitor → `429`. `/metrics` → 404. **Service without gateway keys** (direct, as configured only behind the localhost gateway): no per-visitor quota (6 creates → 6 × 200, then `503 session_capacity`). This is accepted only because `--trust-gateway` refuses a non-localhost bind | **Resolved** at the service and gateway policy level. Limitations: (a) per-network = `max_sessions // 2` (6 of 12 deployed), so two networks can still fill the demo; (b) many visitors behind one NAT share 6 sessions; (c) quotas depend on the gateway; (d) the base proxy code of the gateway (Devin session 2) is outside my independence |
+| **F4-02** (P2) | Evidence request naming a nonexistent recommendation → command `result: "refused"`, `effect: {status: refused, reason: recommendation_not_found_in_scope, source: revision_log_this_process}` | **Resolved** (top-level `result`). The source is still the in-process log; after a restart the documented answer is `unknown`/`not_recorded` (not re-tested here) |
+| **F4-03** (P2) | Adoption by carer-1 → `effect {status: refused, reason: adoption_not_authorised:operation_not_granted, source: engine_rule}`; by sci-1 → `effect {status: applied}` | **Resolved** |
+| **F4-04** (P2) | `/ready` at capacity: `ready: true, serving_existing_sessions: true`, `admission: {accepting_new_sessions: false, reason: session_capacity, retry_after_seconds: …}`; create → `503 session_capacity` | **Resolved** (readiness and admission separated) |
+| **F4-05** | The `investigation_findings` docstring has the `as_of` clarification again | **Resolved** (source) |
+| **F4-09** (P2) | With `call_timeout` forced to 0.5 s, a What-if raises `OperationTimeout` (HTTP 503 `operation_timeout`); the same session serves a read afterwards | **Resolved** |
+| **F4-11** (P1) | `POST /graph/hypothetical_diff` → 200, `status reported`, `result_kind baseline`, isolation all true (positional-only `operation` in `ProductAPI.graph`) | **Resolved** |
+
+**Developer tests reproduced** (not independent): `test_gate4_corrections`: 18 OK, 3 min 32 s (log `logs/developer_test_gate4_corrections_68800bd.txt`).
+
+## C3.3 Remaining requirements executed
+
+- **D-04 (full lifecycle, HTTP, `investigations` scenario).** Run at `f62f3c8`; the `hypothesis/engine.py` change in `68800bd` touches only adoption, so this carries forward by diff. Probe `probes/d04.py`.
+  - Each of the four research kinds: request (carer-3) → `REQUESTED`, accept (inst-2) → `ACCEPTED`, execute (analyst-1) → `FULFILLED`. 4 findings, all `current`, `is_new_evidence: false`, fit for current use.
+  - Execution by carer-1 → refused `actor_not_authorised:operation_not_granted`.
+  - "Fulfil" with supplied evidence → refused `investigation_is_fulfilled_by_execution`; the request stays `ACCEPTED`.
+  - **PASS.**
+- **D-10 (HTTP, `68800bd`).** Probe `probes/d10r.py`. The judge release (`synthetic-sci-s9`): H5 receipt pinned to that release, S9 boundary listed, `contributes: false`; `inference_check` diagnosis and baseline_replacement → `allowed: false, prohibited_by_product_constraint`. The retraction release (`synthetic-sci-s9-retraction`): receipt pinned to the retraction release, no boundary; `inference_check` → `allowed: true, reason: not_named_by_any_constraint` for **diagnosis** and baseline_replacement → **F4-13**.
+
+## C3.4 New finding
+
+| ID | Sev | Finding |
+|---|---|---|
+| **F4-13** | **P1 (epistemic; owner may rule)** | In the public `retraction` scenario, `GET /read/inference_check?modalities=motion&property=presence&promotion=diagnosis` answers **`allowed: true`** ("not_named_by_any_constraint"). The only protective constraint (S9) is retracted, and no other constraint prohibits a diagnosis from household motion. The engine has no diagnosis construct, so nothing is inferred. But the product API states that motion may establish a diagnosis, which contradicts §10 (no unsupported clinical claims) and the retraction acceptance criterion ("unless a separate valid constraint requires the same restriction"). **Proposed acceptance criterion:** clinical promotions (at least diagnosis and baseline replacement) stay prohibited by a non-retractable product rule, or the retraction fixture keeps an independent constraint; the response then names the remaining basis. Owner decision on which |
+
+## C3.5 Still open or not covered
+
+- **R43 Linux:** GitHub Actions shows no run at or after `2cfd6e6` (latest runs: `2cfd6e6`, `4275113`, `d34744b`). **No Linux evidence for `68800bd`.**
+- **The deployed instance** was not probed for this candidate (owner instruction: do not occupy public sessions). Deployment provenance for `68800bd` is therefore unverified by me.
+- F4-06 (ephemeral runtime) and the advisories F4-10 and F4-12 remain disclosed.
+- Frontend, F-01 and browser parity: excluded (conflict). The separate reviewer is pending.
+
+## C3.6 Findings register (current)
+
+| ID | Sev | Status at `68800bd` |
+|---|---|---|
+| F4-01 | P1 | Resolved (limitations listed) |
+| F4-02, F4-03, F4-04, F4-09 | P2 | Resolved |
+| F4-05 | Advisory | Resolved |
+| F4-06 | Advisory | Disclosed limitation |
+| F4-08 | P2 | Resolved (`f62f3c8`) |
+| F4-10, F4-12 | Advisory | Open |
+| F4-11 | P1 | Resolved |
+| **F4-13** | **P1** | **Open** |
+
+## C3.7 Status
+
+**Gate 4: NOT_ACCEPTED.** Blocking or outstanding:
+1. F4-13 (or an owner ruling);
+2. Linux evidence at the frozen candidate;
+3. deployment provenance of the frozen candidate;
+4. the independent frontend, F-01 and browser-parity review;
+5. an owner-frozen final candidate.
+
+All other in-scope corrections verified.
