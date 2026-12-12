@@ -13,6 +13,54 @@ Unspoken is a privacy-first research prototype about camera-free household sensi
 
 ---
 
+## See Unspoken in action
+
+<p align="center">
+  <img src="docs/v2/media/gallery/hero.png" alt="Unspoken — a privacy-first home that remembers and investigates meaningful changes" width="100%">
+</p>
+
+### A home that remembers
+
+Living Memory preserves the household's reference rhythm, marks coverage limits, and keeps missing time from silently becoming zero.
+
+<p align="center">
+  <img src="docs/v2/media/gallery/living-memory.png" alt="Living Memory timeline with preserved reference and coverage-aware daily observations" width="100%">
+</p>
+
+### Investigation, not guessing
+
+Six competing explanation families stay open while the engine identifies the next evidence that would reduce uncertainty—with privacy, authority, cost, and limitations visible.
+
+<p align="center">
+  <img src="docs/v2/media/gallery/investigation.png" alt="Investigation workspace showing competing explanations and Next Best Evidence" width="100%">
+</p>
+
+### Learning without forgetting
+
+New evidence revises only the knowledge that depends on it. Earlier versions remain queryable, so the product can show exactly what changed, what did not, and why.
+
+<p align="center">
+  <img src="docs/v2/media/gallery/learning-without-forgetting.gif" alt="Evidence acquisition followed by selective belief revision" width="100%">
+</p>
+
+### Native Relate graph and TRACE
+
+Relate is the reasoning substrate: temporal facts, typed evidence roles, exact-version dependencies, reverse impact, and human-readable TRACE receipts all come from the authoritative graph.
+
+<p align="center">
+  <img src="docs/v2/media/gallery/relate-graph-trace.gif" alt="Interactive native Relate evidence graph and TRACE receipt" width="100%">
+</p>
+
+### What-if intelligence
+
+Eleven operations run on an isolated Relate branch. Actual and hypothetical outcomes are shown side by side, while the household record remains intact.
+
+<p align="center">
+  <img src="docs/v2/media/gallery/what-if.png" alt="What-if comparison showing actual and hypothetical branches" width="100%">
+</p>
+
+---
+
 ## What you can do in the demo
 
 Each visitor gets a private, freshly built synthetic household: a native Relate store held in memory for that session. Building it takes about 20 seconds. Pick a household and a point of view ("Viewing as" a carer, clinician, analyst and so on). Every value on screen comes from the live engine, and nothing is static.
